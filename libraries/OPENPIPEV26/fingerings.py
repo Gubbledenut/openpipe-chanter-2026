@@ -17,7 +17,7 @@
 
 # Designed & Developed by OpenPipe (www.openpipe.cc).
 # Upstream: https://github.com/openpipelabs/OpenPipeLibrary
-# Modified for OHMI V26 Teensy and XIAO, 2026-11-28. See LICENSE.
+# Modified for OPENPIPEV26 Teensy and XIAO, 2026-11-28. See LICENSE.
 
 """Edit the presets below, then run python3 fingerings.py.
 
@@ -243,7 +243,7 @@ def generate_header():
         "// Fingering data and generator adapted from OpenPipe and its contributors.",
         "// Designed & Developed by OpenPipe (www.openpipe.cc).",
         "// Upstream: https://github.com/openpipelabs/OpenPipeLibrary",
-        "// Modified for OHMI V26 Teensy and XIAO, 2026-11-28. See LICENSE.",
+        "// Modified for OPENPIPEV26 Teensy and XIAO, 2026-11-28. See LICENSE.",
         "",
     ]
     definitions = {}

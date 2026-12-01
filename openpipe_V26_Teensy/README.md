@@ -1,6 +1,6 @@
 # Flash openpipe_V26_Teensy from a HEX file
 
-The sketches share the local [OHMIChanter Arduino library](../libraries/OHMIChanter). Install that library folder in the Arduino sketchbook’s `libraries` directory. For CLI builds, pass `--libraries ../libraries` from this sketch folder. To edit the fingering tables, update the shared `fingerings.py` and run `python3 ../libraries/OHMIChanter/fingerings.py` before compiling.
+The sketches share the local [OPENPIPEV26 Arduino library](../libraries/OPENPIPEV26). Install that library folder in the Arduino sketchbook’s `libraries` directory. For CLI builds, pass `--libraries ../libraries` from this sketch folder. To edit the fingering tables, update the shared `fingerings.py` and run `python3 ../libraries/OPENPIPEV26/fingerings.py` before compiling.
 
 Use a HEX built for **Teensy 4.0** with **USB Type → MIDI** and the fingering preset you want. These settings are built into the HEX.
 

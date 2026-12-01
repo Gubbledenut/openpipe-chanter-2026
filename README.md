@@ -7,6 +7,6 @@ David Jacobs’s continuation of the [original OpenPipe project](https://github.
 | [Teensy](openpipe_V26_Teensy) | Teensy 4.0 with MPR121 and USB MIDI |
 | [XIAO](openpipe_V26_XIAO) | Seeed XIAO RP2040 with MPR121 and USB MIDI |
 
-Install [OHMIChanter](libraries/OHMIChanter) in your Arduino sketchbook’s `libraries` directory. Follow the README for the sketch you’re building.
+Install [OPENPIPEV26](libraries/OPENPIPEV26) in your Arduino sketchbook’s `libraries` directory. Follow the README for the sketch you’re building.
 
 The standalone headphone audio version is maintained separately.

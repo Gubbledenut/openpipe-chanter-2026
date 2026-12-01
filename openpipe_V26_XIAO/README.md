@@ -1,6 +1,6 @@
 # OHMI V26 for Seeed XIAO RP2040
 
-The sketches share the local [OHMIChanter Arduino library](../libraries/OHMIChanter). Install that library folder in the Arduino sketchbook’s `libraries` directory. For CLI builds, pass `--libraries ../libraries` from this sketch folder. To edit the fingering tables, update the shared `fingerings.py` and run `python3 ../libraries/OHMIChanter/fingerings.py` before compiling.
+The sketches share the local [OPENPIPEV26 Arduino library](../libraries/OPENPIPEV26). Install that library folder in the Arduino sketchbook’s `libraries` directory. For CLI builds, pass `--libraries ../libraries` from this sketch folder. To edit the fingering tables, update the shared `fingerings.py` and run `python3 ../libraries/OPENPIPEV26/fingerings.py` before compiling.
 
 Connect the MPR121 to **D4 (GPIO6)** for SDA, **D5 (GPIO7)** for SCL, **3V3** for power, and **GND**. Keep its I²C address at `0x5A` and leave IRQ unconnected. The main sketch documents the touch-pad connections for each layout.
 

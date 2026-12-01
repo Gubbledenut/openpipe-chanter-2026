@@ -16,8 +16,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef OHMI_MPR121_H
-#define OHMI_MPR121_H
+#ifndef OPENPIPEV26_MPR121_H
+#define OPENPIPEV26_MPR121_H
 
 class Mpr121Class
 {

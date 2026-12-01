@@ -94,18 +94,18 @@ All other patterns are silent.
 #else
 
 #include <Adafruit_TinyUSB.h>
-// Shared OHMIChanter files, relative to this sketch folder:
-// MPR121 driver: ../libraries/OHMIChanter/src/Mpr121.cpp and Mpr121.h
-// Fingering generator: ../libraries/OHMIChanter/fingerings.py
-// Generated tables: ../libraries/OHMIChanter/src/Fingerings.h
-#include <OHMIChanter.h>
+// Shared OPENPIPEV26 files, relative to this sketch folder:
+// MPR121 driver: ../libraries/OPENPIPEV26/src/Mpr121.cpp and Mpr121.h
+// Fingering generator: ../libraries/OPENPIPEV26/fingerings.py
+// Generated tables: ../libraries/OPENPIPEV26/src/Fingerings.h
+#include <OPENPIPEV26.h>
 
 constexpr uint8_t MIDI_CHANNEL = 1;
 constexpr uint8_t MIDI_PROGRAM = 66;  // Tenor sax, zero-based MIDI program
 constexpr uint8_t NO_NOTE = 0xFF;
 
 // Select one fingering before compiling. To change the tables, edit and run
-// ../libraries/OHMIChanter/fingerings.py, then select the generated preset here.
+// ../libraries/OPENPIPEV26/fingerings.py, then select the generated preset here.
 #ifndef FINGERING
 //#define FINGERING FINGERING_GAITA_GALEGA               // E5 = ON
 //#define FINGERING FINGERING_GAITA_ASTURIANA            // E5 = ON

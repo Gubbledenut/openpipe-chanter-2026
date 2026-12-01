@@ -1,6 +1,6 @@
 // Adapted from the OpenPipe Arduino Library, copyright 2017 OpenPipe Labs.
 // Designed & Developed by OpenPipe (www.openpipe.cc).
-// Modified for OHMI V26 Teensy and XIAO, 2026-11-28. GPL-3.0-or-later.
+// Modified for OPENPIPEV26 Teensy and XIAO, 2026-11-28. GPL-3.0-or-later.
 // See Mpr121.h for the original copyright notice and LICENSE for license terms.
 
 #include <Arduino.h>
