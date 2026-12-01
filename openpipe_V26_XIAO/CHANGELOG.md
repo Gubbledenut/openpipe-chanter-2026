@@ -1,0 +1,13 @@
+# OpenPipe V26 XIAO changelog
+
+## 1 December 2026
+
+- Renamed the sketch folder and main file to `openpipe_V26_XIAO` and added a Brisbane revision timestamp in the sketch.
+- Moved the MPR121 driver, fingering generator and generated tables into the [shared OPENPIPEV26 library](../libraries/OPENPIPEV26). The sketch documents the shared paths.
+- Verified compilation for Seeed XIAO RP2040 with the Adafruit TinyUSB stack.
+
+## 28 November 2026 · XIAO MIDI baseline
+
+- Ported the Teensy MPR121 touch and USB MIDI design to the Seeed XIAO RP2040. The MPR121 uses the default I²C pins D4 (SDA) and D5 (SCL).
+- Set OHMI Highland (A tonic) as the default and retained the legacy presets. E5 acts as a note sensor in OHMI Highland and as ON in legacy presets.
+- Added TinyUSB MIDI event handling and documented board selection, wiring and UF2 upload. Carried forward OpenPipe attribution and source notices.

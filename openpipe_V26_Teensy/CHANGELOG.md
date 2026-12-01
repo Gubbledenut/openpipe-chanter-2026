@@ -1,0 +1,13 @@
+# OpenPipe V26 Teensy changelog
+
+## 1 December 2026
+
+- Renamed the sketch folder and main file to `openpipe_V26_Teensy` and added a Brisbane revision timestamp in the sketch.
+- Moved the MPR121 driver, fingering generator and generated tables into the [shared OPENPIPEV26 library](../libraries/OPENPIPEV26). The sketch documents the shared paths.
+- Verified compilation for Teensy 4.0 with USB Type set to MIDI.
+
+## 28 November 2026 · V26 baseline
+
+- Organised the OpenPipe-derived MPR121 driver and fingering tables into sketch tabs. Added an editable fingering generator, wiring notes for both electrode layouts, and HEX upload instructions.
+- Included legacy fingerings and OHMI Highland (A tonic). E5 gates legacy presets and acts as a note sensor in OHMI Highland. Invalid patterns are silent.
+- Set Gaita Galega as the default. Kept Teensy USB MIDI as the output and added attribution to OpenPipe Labs, Xulio Coira, and David Jacobs with ChatGPT.
