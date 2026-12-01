@@ -1,0 +1,295 @@
+#!/usr/bin/env python3
+
+#    Copyright (c) 2017 Xulio Coira <xulioc@gmail.com>. All rights reserved.
+#
+#    This program is free software: you can redistribute it and/or modify
+#    it under the terms of the GNU General Public License as published by
+#    the Free Software Foundation, either version 3 of the License, or
+#    (at your option) any later version.
+#
+#    This program is distributed in the hope that it will be useful,
+#    but WITHOUT ANY WARRANTY; without even the implied warranty of
+#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#    GNU General Public License for more details.
+#
+#    You should have received a copy of the GNU General Public License
+#    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+# Designed & Developed by OpenPipe (www.openpipe.cc).
+# Upstream: https://github.com/openpipelabs/OpenPipeLibrary
+# Modified for OHMI V26 Teensy and XIAO, 2026-11-28. See LICENSE.
+
+"""Edit the presets below, then run python3 fingerings.py.
+
+This regenerates src/Fingerings.h in the shared library. Choose the
+generated FINGERING_ name in the main sketch before compiling.
+
+Each preset contains its name, base MIDI note, tonic MIDI note, drone MIDI note,
+then rows of (semitones above base, tuple of alternate fingering strings).
+Use a trailing comma for a single string: (7, ("10001",)).
+
+Five-position patterns use T, 1, 2, 3, 4 (E9, E4, E2, E1, E5).
+Use 1 for touched, 0 for released, and - for either. If E5 is ON, put -
+in the last position. If E5 selects notes, register the preset with False in PRESETS.
+
+The legacy format is "XX XXX XXXX": extra thumb, top thumb, three upper
+front holes, four lower front holes. Use C for touched, O for released,
+and - for either. E5 is separate from this legacy pattern. Rows match in
+order, so put more specific patterns before any overlapping wildcards.
+"""
+
+# For board selection and firmware upload, see the README in each sketch folder.
+
+from pathlib import Path
+
+
+#GAITA GALEGA
+galician_mastergaita=(
+    ("GAITA GALEGA"), #FINGERING NAME
+    (71), #BASE MIDI NOTE (THE LOWEST IN THE TABLE)
+    (72), #TONIC MIDI NOTE
+    (48), #DRONE MIDI NOTES
+    #FINGERINGS (SEMITONES FROM BASE NOTE, (FINGERINGS,))
+    (0,("-C CCC CCCC",)), # B3
+    (1,("-C CCC CCCO",)), # C4
+    (2,("-C CCC CCOC",)), # C#4
+    (3,("-C CCC CCOO",)), # D4
+    (4,("-C CCC COCO",)), # Eb4
+    (5,("-C CCC COO-", "-C CCC COCC")), # E4
+    (6,("-C CCC O---", "-C CCC OCC-")), # F4
+    (7,("-C CCO C-OO", "-C CCO CCCC")), # F#4
+    (8,("-C CCO O---", "-C CCO CCCO")), # G4
+    (9,("-C COC ----",)), # Ab4
+    (10,("-C COO ----",)), # A4
+    (11,("-C OCO ----",)), # Bb4
+    (12,("-C OOO ----", "-O CCC CCCC", "-C OCC CCCC")), # B4
+    (13,("-O OOO ----", "-O CCC CCCO", "-C OCC ---O")), # C5
+    (14,("-O CCC CCOC",)), # C#5
+    (15,("-O CCC CCOO",)), # D5
+    (16,("-O CCC COCO",)), # Eb5
+    (17,("-O CCC COO-", "-O CCC COCC")), # E5
+    (18,("-O CCC O---",)), # F5
+    (19,("-O CCO C-OO", "-O CCO CCCC")), # F#5
+    (20,("-O CCO O---", "-O CCO CCCO")), # G5
+    (21,("-O COC ----",)), # Ab5
+    (22,("-O COO ----",)), # A5
+    (23,("-O OCO ----",)), # Bb5
+    (24,("-O OCC CCCC",)), # B5
+    (25,("-O OCC CCCO",)), # C6
+)
+
+#GAITA ASTURIANA (thanks to Juan Pablo <gaiterujp@gmail.com>)
+asturian_gaita=(
+    ("GAITA ASTURIANA"), #FINGERING NAME
+    (71), #BASE MIDI NOTE (THE LOWEST IN THE TABLE)
+    (72), #TONIC MIDI NOTE
+    (48), #DRONE MIDI NOTES
+    #FINGERINGS (SEMITONES FROM BASE NOTE, (FINGERINGS,))
+    (0,("-C CCC CCCC",)), # B3
+    (1,("-C CCC CCCO",)), # C4
+    (2,("-C CCC CCOC",)), # C#4
+    (3,("-C CCC CCOO",)), # D4
+    (4,("-C CCC COOO",)), # Eb4
+    (5,("-C CCC COCO",)), # E4
+    (6,("-C CCC OCCO",)), # F4
+    (7,("-C CCC OCCC",)), # F#4
+    (8,("-C CCO CCCO", "-C CCO COCO", "-C CCO OCCO")), # G4
+    (9,("-C COO OCCO",)), # Ab4
+    (10,("-C COO CCCO", "-C COO CCCC")), # A4
+    (11,("-C OOO CCCO",)), # Bb4
+    (12,("-O COO CCCO", "-C OCC CCCC", "-O CCC CCCC")), # B4
+    (13,("-O CCC CCCO", "-C OCC CCCO")), # C5
+    (14,("-O OCC OCCO",)), # C#5
+    (15,("-O CCC CCOO", "-C OCC CCOO")), # D5
+    (16,("-O CCC COOO",)), # Eb5
+    (17,("-O CCC COCO",)), # E5
+    (18,("-O CCC OCCO",)), # F5
+)
+
+# GREAT HIGHLAND BAGPIPE
+#http://www.bagpipejourney.com/articles/finger_positions.shtml
+great_highland_bagpipe=(
+    ("GREAT HIGHLAND BAGPIPE"), #FINGERING NAME
+    (67), #BASE MIDI NOTE (THE LOWEST IN THE TABLE) G4
+    (69), #TONIC MIDI NOTE A4
+    (57), #DRONE MIDI NOTE
+    #FINGERINGS (SEMITONES FROM BASE NOTE, (FINGERINGS,))
+    (0,("-C CCC CCCC",)), # LOW G (G4)
+    (2,("-C CCC CCCO",)), # LOW A (A4)
+    (4,("-C CCC CCOO",)), # B (B4)
+    (5,("-C CCC COOC", "-C CCC CO--")), # C (C5)
+    (7,("-C CCC OOOC", "-C CCC OO--")), # D (D5)
+    (9,("-C CCO CCCO", "-C CCO ----")), # E (E5)
+    (10,("-C COO CCCO", "-C COO ----")), # F (F5)
+    (12,("-C OOO CCCO", "-C OOO ----")), # HIGH G (G5)
+    (14,("-O OOO CCCO", "-O OOO ----")), # HIGH A (A5)
+)
+
+# ADD YOUR FINGERING TABLE HERE
+
+#ONE HAND 4 HOLE   C tonic #DJ Added Ver07022026A
+one_handed=(
+    ("ONE HAND 4 HOLE"), #FINGERING NAME
+    (71), #BASE MIDI NOTE (THE LOWEST IN THE TABLE)
+    (72), #TONIC MIDI NOTE
+    (48), #DRONE MIDI NOTES
+    #FINGERINGS (SEMITONES FROM BASE NOTE, (FINGERINGS,))
+(0,( "-C --- OOC-",)), # B4
+(1,( "-C --- CCC-",)), # C4
+(3,( "-C --- CCO-",)), # D4
+(4,( "-C --- OOC-",)), # D#4/Eb4
+(5,( "-C --- COC-",)), # E4
+(6,( "-C --- OCC-",)), # F4
+(8,( "-O --- CCC-",)), # G4
+(10,( "-O --- CCO-",)), # A4
+(11,( "-O --- COO-",)), # Bb4
+(12,( "-O --- COC-",)), # B4
+(13,( "-O --- OCC-",)), # C5
+(15,( "-O --- OOC-",)), # D5
+(17,( "-O --- OCO-",)), # E5
+(18,( "-O --- OOO-",)), # F5
+
+   #	  -T --- 456-T2
+   #	  -T 123 4567
+
+ )
+
+ #ONE HAND 4 HOLE   D tonic #DJ Added 16/02/2026
+one_handed_D=(
+    ("ONE HAND 4 HOLE D"), #FINGERING NAME
+    (73), #BASE MIDI NOTE (THE LOWEST IN THE TABLE) C#
+    (74), #TONIC MIDI NOTE
+    (49), #DRONE MIDI NOTES
+    #FINGERINGS (SEMITONES FROM BASE NOTE, (FINGERINGS,))
+(0,( "-C --- OOC-",)), # C#4
+(1,( "-C --- CCC-",)), # D4
+(3,( "-C --- CCO-",)), # E4
+(4,( "-C --- OOC-",)), # F4
+(5,( "-C --- COC-",)), # F#4
+(6,( "-C --- OCC-",)), # G4
+(8,( "-O --- CCC-",)), # A4
+(9,( "-O --- OOO-",)), # Bb4
+(10,( "-O --- CCO-",)), # B4
+(11,( "-O --- COO-",)), # C5
+(12,( "-O --- COC-",)), # C#5
+(13,( "-O --- OCC-",)), # D5
+(15,( "-O --- OOC-",)), # E5
+(17,( "-O --- OCO-",)), # F#5
+#(18,( "-O --- OOO-",)), # G5
+
+   #	  -T --- 456-T2
+   #	  -T 123 4567
+
+ )
+
+
+# Five-bit OHMI patterns are in thumb, fingers 1–4 order (1 = touched).
+# Hazel uses the distinct B pattern from the working file.
+ohmi_highland = (
+    "OHMI HIGHLAND",
+    67, 69, 57,  # Base, tonic and drone MIDI notes
+    (0, ('11111',)),  # MIDI 67
+    (2, ('11110', '01110')),  # MIDI 69
+    (4, ('11100',)),  # MIDI 71
+    (5, ('11001',)),  # MIDI 72
+    (7, ('10001', '10100', '11010')),  # MIDI 74
+    (9, ('01100', '00001', '11011')),  # MIDI 76
+    (10, ('11000', '01000')),  # MIDI 77 (F5)
+    (12, ('10000', '00100', '01001', '01111')),  # MIDI 79
+    (14, ('00010',)),  # MIDI 81
+)
+
+
+# Register new presets here. The second value says whether E5 is the ON switch.
+PRESETS = (
+    (galician_mastergaita, True),
+    (asturian_gaita, True),
+    (great_highland_bagpipe, True),
+    (one_handed, True),
+    (one_handed_D, True),
+    (ohmi_highland, False),
+)
+
+
+def encode_pattern(pattern, e5_is_on):
+    if len(pattern) == 5 and set(pattern) <= set("01-"):
+        if e5_is_on and pattern[-1] != "-":
+            raise ValueError(f"E5 is ON, so the last position must be '-': {pattern!r}")
+        positions = zip((7, 3, 2, 1, 10), pattern)
+        closed = "1"
+    elif (len(pattern) == 11 and pattern[2] == pattern[6] == " "
+          and set(pattern[:2] + pattern[3:6] + pattern[7:]) <= set("CO-")):
+        positions = ((bit, pattern[index]) for bit, index in
+                     enumerate((10, 9, 8, 7, 5, 4, 3, 1, 0)))
+        closed = "C"
+    else:
+        raise ValueError(f"Invalid fingering pattern: {pattern!r}")
+
+    value = 0
+    mask = 0
+    for bit, state in positions:
+        if state != "-":
+            mask |= 1 << bit
+        if state == closed:
+            value |= 1 << bit
+    return 0x80000000 | (value << 16) | mask
+
+
+def generate_header():
+    lines = [
+        "#pragma once",
+        "",
+        "// Generated by fingerings.py. Edit that file to change presets.",
+        "// Fingering data and generator adapted from OpenPipe and its contributors.",
+        "// Designed & Developed by OpenPipe (www.openpipe.cc).",
+        "// Upstream: https://github.com/openpipelabs/OpenPipeLibrary",
+        "// Modified for OHMI V26 Teensy and XIAO, 2026-11-28. See LICENSE.",
+        "",
+    ]
+    definitions = {}
+    for index, (preset, e5_is_on) in enumerate(PRESETS):
+        name, base, tonic, drone, *rows = preset
+        symbol = "FINGERING_" + "_".join(name.upper().split())
+        if not symbol.isascii() or not symbol.isidentifier() or symbol in definitions:
+            raise ValueError(f"Choose a unique preset name using letters, numbers and spaces: {name!r}")
+        if not all(0 <= note <= 127 for note in (base, tonic, drone)):
+            raise ValueError(f"{name}: MIDI notes must be between 0 and 127.")
+        definitions[symbol] = "ON" if e5_is_on else "note (finger 4)"
+        lines += [
+            f"// {name}",
+            f'const char fingering_name_{index}[] = {{"{name}"}};',
+            f"const unsigned long fingering_table_{index}[] = {{",
+            f"    {base}, {tonic}, {drone},",
+        ]
+        for offset, patterns in rows:
+            if not 0 <= offset <= 127 - base or not patterns or isinstance(patterns, str):
+                raise ValueError(f"{name}: invalid pitch or pattern tuple: {(offset, patterns)!r}")
+            encoded = [encode_pattern(pattern, e5_is_on) for pattern in patterns]
+            encoded.append(offset << 24)
+            lines.append("    " + ", ".join(f"0x{word:08X}" for word in encoded) + ",")
+        lines += ["    0xFFFFFFFF", "};", ""]
+
+    for index, (symbol, role) in enumerate(definitions.items()):
+        lines.append(f"#define {symbol} {index}  // E5 = {role}")
+    lines += [
+        "",
+        "typedef struct {",
+        "    char* name;",
+        "    unsigned long* table;",
+        "} fingering_t;",
+        "",
+        f"#define TOTAL_FINGERINGS {len(PRESETS)}",
+        "constexpr bool FINGERING_USES_ON_SENSOR[TOTAL_FINGERINGS] = {",
+        "    " + ", ".join(str(e5_is_on).lower() for _, e5_is_on in PRESETS),
+        "};",
+        "const fingering_t fingerings[TOTAL_FINGERINGS] = {",
+    ]
+    for index in range(len(PRESETS)):
+        lines.append(f"    {{(char*)fingering_name_{index}, (unsigned long*)fingering_table_{index}}},")
+    return "\n".join(lines + ["};", ""])
+
+
+if __name__ == "__main__":
+    output = Path(__file__).resolve().parent / "src" / "Fingerings.h"
+    output.write_text(generate_header(), encoding="utf-8")
+    print(f"Generated {output}")
