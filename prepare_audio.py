@@ -6,6 +6,7 @@ import re
 import shutil
 import sys
 import tempfile
+import wave
 
 ROOT = Path(__file__).resolve().parent
 XIAO = ROOT / "openpipe_V26_XIAO_Audio"
@@ -13,14 +14,21 @@ NAMES = {"smallpipes": "Samples.cpp", "recorder": "TenorRecoderSamples.cpp",
          "classic": "ClassicHighlandSamples.cpp"}
 
 
-def classic(header):
-    source = re.sub(r"/\*.*?\*/|//[^\n]*", "", header.read_text(), flags=re.S)
+def classic(path):
+    source = None if path.is_dir() else re.sub(
+        r"/\*.*?\*/|//[^\n]*", "", path.read_text(), flags=re.S)
     lines = ['// eChanter v3.1 by Tim Malcolm and contributors. Chanter credited to Kyo.',
              '// Original eChanter project notice: CC BY-NC-SA 4.0.',
              '#include "Samples.h"', 'namespace {']
     for array, name, length in [("INST_DATA", "chanter", 104), ("DRONE_DATA", "drone", 365)]:
-        match = re.search(rf"{array}\s*\[\s*\]\s*=\s*\{{([^}}]+)\}}", source)
-        values = [int(v.strip()) for v in match[1].split(",") if v.strip()] if match else []
+        if source is None:
+            with wave.open(str(path / f"{name}.wav"), "rb") as wav:
+                if (wav.getnchannels(), wav.getsampwidth(), wav.getframerate()) != (1, 1, 44100):
+                    raise ValueError(f"Expected 44.1 kHz, mono 8-bit PCM in {name}.wav")
+                values = [v - 128 for v in wav.readframes(wav.getnframes())]
+        else:
+            match = re.search(rf"{array}\s*\[\s*\]\s*=\s*\{{([^}}]+)\}}", source)
+            values = [int(v.strip()) for v in match[1].split(",") if v.strip()] if match else []
         if len(values) != length or not all(-128 <= v <= 127 for v in values):
             raise ValueError(f"Expected the eChanter v3.1 Highland {array} table")
         lines.append(f"const int16_t {name}Pcm[] = {{")
@@ -61,7 +69,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("board", choices=("xiao", "teensy"))
     parser.add_argument("bank", choices=NAMES)
-    parser.add_argument("source", type=Path, help="WAV folder or v3.1 Highland ghb.h")
+    parser.add_argument("source", type=Path, help="WAV folder or original v3.1 Highland ghb.h")
     args = parser.parse_args()
     pcm = generate(args.bank, args.source.resolve())
     if args.board == "teensy":

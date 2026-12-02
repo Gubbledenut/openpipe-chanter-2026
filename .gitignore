@@ -10,3 +10,8 @@ __pycache__/
 /openpipe_V26_*_Audio/Samples.cpp
 /openpipe_V26_*_Audio/TenorRecoderSamples.cpp
 /openpipe_V26_*_Audio/ClassicHighlandSamples.cpp
+
+# Checked-in source audio
+!/samples/smallpipes/*.wav
+!/samples/echanter-v3.1/highland/*.wav
+!/samples/echanter-v3.1/practice-chanter/*.wav
