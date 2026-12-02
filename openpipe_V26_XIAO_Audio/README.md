@@ -4,6 +4,73 @@ The sketches share the local [OPENPIPEV26 Arduino library](../libraries/OPENPIPE
 
 USB MIDI and standalone stereo headphone playback from the same fingering events. USB-C powers the XIAO from a computer or a power bank. The local headphone mix does not require a connected MIDI host.
 
+## Wiring pinout
+
+### MPR121 to controller
+
+Set the MPR121 I²C address to `0x5A`. Connect the controller to the computer with a USB data cable for power and MIDI.
+
+| MPR121 pin | XIAO RP2040 |
+| --- | --- |
+| SDA | D4 (GPIO6) |
+| SCL | D5 (GPIO7) |
+| 3.3 V power input | 3.3 V |
+| GND | GND |
+| IRQ | Leave unconnected |
+
+### One-hand touch pads
+
+For OHMI Highland and legacy One Hand 4 Hole (C or D). E5 selects notes in OHMI Highland and acts as ON in legacy One Hand 4 Hole.
+
+| Touch pad | MPR121 electrode | Wire colour |
+| --- | --- | --- |
+| Rear thumb | E9 | Blue |
+| Finger 1 (top front) | E4 | Yellow |
+| Finger 2 | E2 | Orange |
+| Finger 3 | E1 | Red |
+| Finger 4 (bottom) | E5 | Green |
+
+### Legacy standard touch pads
+
+For Gaita Galega, Gaita Asturiana and Great Highland Bagpipe.
+
+| Touch pad | MPR121 electrode | Wire colour |
+| --- | --- | --- |
+| Left thumb (rear) | E9 | Grey |
+| Left finger 1 | E10 | White |
+| Left finger 2 | E6 | Violet |
+| Left finger 3 | E7 | Blue |
+| Right finger 1 | E4 | Yellow |
+| Right thumb (ON) | E5 | Green |
+| Right finger 2 | E2 | Orange |
+| Right finger 3 | E1 | Red |
+| Right finger 4 | E0 | Brown |
+
+### Headphone audio board
+
+The DAC shares SDA and SCL with the MPR121. Plug headphones into the DAC’s 3.5 mm jack. The current firmware disables the speaker output. [A4 wiring diagram](XIAO-Audio-Pinout.svg)
+
+| TLV320DAC3100 pin | XIAO RP2040 |
+| --- | --- |
+| VIN | 3V3 |
+| GND | GND |
+| SDA | D4 (GPIO6) |
+| SCL | D5 (GPIO7) |
+| BCK | D6 (GPIO0) |
+| WSEL | D7 (GPIO1) |
+| DIN | D8 (GPIO2) |
+| RST | D9 (GPIO4) |
+| MCK | Leave unconnected |
+
+### Volume controls
+
+Use two 10 kΩ linear potentiometers.
+
+| Pot | Centre wiper | Outer terminals |
+| --- | --- | --- |
+| Master volume | D0 (GPIO26) | 3V3 and GND |
+| Drone / attack | D1 (GPIO27) | 3V3 and GND |
+
 ## Wiring and controls
 
 Open [XIAO Audio pinout](XIAO-Audio-Pinout.svg) for the XIAO, MPR121, TLV320DAC3100 and two B10K linear potentiometers. Use the DAC breakout's 3.5 mm jack. Turn the master knob down before the first test. The mix is mono on both channels. The second knob controls drone level for Smallpipes and Classic eChanter Highland or note attack (about 3–50 ms) for Tenor Recoder.

@@ -2,13 +2,79 @@
 
 Local Teensy 4.0 version with simultaneous USB MIDI and standalone headphone playback. It uses the shared OPENPIPEV26 MPR121 driver and fingering tables. The main sketch retains the Teensy touch wiring and default Gaita Galega preset. Select a different fingering or choose Smallpipes, Tenor Recoder or Classic eChanter Highland in the main sketch. The recorder preset plays without drones.
 
+## Wiring pinout
+
+### MPR121 to controller
+
+Set the MPR121 I²C address to `0x5A`. Connect the controller to the computer with a USB data cable for power and MIDI.
+
+| MPR121 pin | Teensy 4.0 |
+| --- | --- |
+| SDA | 18 (A4) |
+| SCL | 19 (A5) |
+| 3.3 V power input | 3.3 V |
+| GND | GND |
+| IRQ | Leave unconnected |
+
+### One-hand touch pads
+
+For OHMI Highland and legacy One Hand 4 Hole (C or D). E5 selects notes in OHMI Highland and acts as ON in legacy One Hand 4 Hole.
+
+| Touch pad | MPR121 electrode | Wire colour |
+| --- | --- | --- |
+| Rear thumb | E9 | Blue |
+| Finger 1 (top front) | E4 | Yellow |
+| Finger 2 | E2 | Orange |
+| Finger 3 | E1 | Red |
+| Finger 4 (bottom) | E5 | Green |
+
+### Legacy standard touch pads
+
+For Gaita Galega, Gaita Asturiana and Great Highland Bagpipe.
+
+| Touch pad | MPR121 electrode | Wire colour |
+| --- | --- | --- |
+| Left thumb (rear) | E9 | Grey |
+| Left finger 1 | E10 | White |
+| Left finger 2 | E6 | Violet |
+| Left finger 3 | E7 | Blue |
+| Right finger 1 | E4 | Yellow |
+| Right thumb (ON) | E5 | Green |
+| Right finger 2 | E2 | Orange |
+| Right finger 3 | E1 | Red |
+| Right finger 4 | E0 | Brown |
+
+### Headphone audio board
+
+The socketed Rev D/D2 adapter connects through its headers. Use this table if wiring the adapter separately. Plug headphones into the adapter’s 3.5 mm socket. [A4 wiring diagram](Teensy-Audio-Pinout.svg)
+
+| Audio Adapter pin | Teensy 4.0 |
+| --- | --- |
+| DIN | 7 |
+| LRCLK | 20 |
+| BCLK | 21 |
+| MCLK | 23 |
+| SDA | 18 (A4) |
+| SCL | 19 (A5) |
+| 3.3 V | 3.3 V |
+| GND | GND |
+
+### Volume controls
+
+Use two 10 kΩ linear potentiometers.
+
+| Pot | Centre wiper | Outer terminals |
+| --- | --- | --- |
+| Master volume | A0 (pin 14) | 3.3 V and GND |
+| Drone / attack | A1 (pin 15) | 3.3 V and GND |
+
 ## Headphones with the Teensy Audio Adapter
 
 Use a Teensy 4.x Audio Adapter marked **Rev D** or **Rev D2** and plug headphones into its onboard 3.5 mm socket. The same USB connection powers the setup and carries MIDI. A USB power bank can power standalone headphone playback.
 
-If mounting the adapter separately, wire Teensy 7 to adapter DIN, 20 to LRCLK, 21 to BCLK and 23 to MCLK. Wire 18 (SDA), 19 (SCL), 3.3 V and GND to the matching adapter pins. The MPR121 stays on the same I²C bus. For a remote headphone socket, use an insulated stereo jack and keep its sleeve isolated from Teensy ground. See the [PJRC adapter pinout](https://www.pjrc.com/store/teensy3_audio.html).
+The adapter and MPR121 share the I²C bus. For a remote headphone socket, use an insulated stereo jack and keep its sleeve isolated from Teensy ground. See the [PJRC adapter pinout](https://www.pjrc.com/store/teensy3_audio.html).
 
-## Volume controls
+## Using the volume controls
 
 For the B10K master and drone pots, wire the outer terminals to Teensy 3.3 V and GND. Connect the master wiper to A0 (pin 14) and the drone/attack wiper to A1 (pin 15). If omitting the pots, tie A0 to 3.3 V and A1 to GND. A1 controls drone level for Smallpipes and Classic eChanter Highland and note attack for Tenor Recoder. In recorder mode, turn the knob up for a slower onset, from about 3 to 50 ms. Each new note takes the current setting. Start the first test with the master volume low.
 
