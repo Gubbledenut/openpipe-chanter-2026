@@ -1,5 +1,12 @@
 # OpenPipe V26 XIAO changelog
 
+## 2 December 2026
+
+- Simplified preset selection in the sketch and README. Add or remove leading `//` to keep one active fingering.
+- Documented the shipped default of OHMI Highland (A tonic) fingering.
+- Added README pinout tables for the MPR121 and both touch-pad layouts.
+- Aligned the sketch header and README with the OpenPipe V26 filename.
+
 ## 1 December 2026
 
 - Renamed the sketch folder and main file to `openpipe_V26_XIAO` and added a Brisbane revision timestamp in the sketch.

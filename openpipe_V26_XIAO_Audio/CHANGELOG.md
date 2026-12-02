@@ -2,6 +2,12 @@
 
 ## 2 December 2026
 
+- Simplified preset selection in the sketch and README. Add or remove leading `//` to keep one active fingering and one active sample bank.
+- Documented the shipped defaults of OHMI Highland (A tonic) fingering and Smallpipes samples.
+- Added README pinout tables for the MPR121 and both touch-pad layouts, plus the audio board and both pots.
+- Formatted the point-to-point wiring diagram for A4 portrait printing.
+- Published the audio sketch source and sample preparation instructions. Recordings, generated sample banks and firmware binaries remain local.
+- Documented optional passive speaker wiring in the pinout. The current sketch enables headphone output.
 - Added Classic eChanter Highland as a third sample option, with the original v3.1 chanter and drone waveforms. The second pot controls the drone level.
 
 ## 1 December 2026
