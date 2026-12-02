@@ -2,6 +2,15 @@
 
 The sketches share the local [OPENPIPEV26 Arduino library](../libraries/OPENPIPEV26). Install that library folder in the Arduino sketchbook’s `libraries` directory. For CLI builds, pass `--libraries ../libraries` from this sketch folder. To edit the fingering tables, update the shared `fingerings.py` and run `python3 ../libraries/OPENPIPEV26/fingerings.py` before compiling.
 
+## Choose a fingering
+
+Open [`openpipe_V26_XIAO.ino`](openpipe_V26_XIAO.ino) in Arduino IDE.
+
+1. Find `FINGERING`. Add `//` at the start of the active line to turn it off. Remove the leading `//` from the line you want. Leave **exactly one** fingering line active.
+2. Compile and upload.
+
+**Default:** OHMI Highland (A tonic) fingering.
+
 ## Wiring pinout
 
 ### MPR121 to controller
@@ -46,7 +55,7 @@ For Gaita Galega, Gaita Asturiana and Great Highland Bagpipe.
 
 ## Build
 
-In Arduino IDE, use the **Arduino-Pico** board package, select **Seeed XIAO RP2040**, then choose **Tools → USB Stack → Adafruit TinyUSB**. The Arduino-Pico package supplies Wire and TinyUSB. OHMI Highland is selected by default.
+In Arduino IDE, use the **Arduino-Pico** board package, select **Seeed XIAO RP2040**, then choose **Tools → USB Stack → Adafruit TinyUSB**. The Arduino-Pico package supplies Wire and TinyUSB.
 
 ## Flash a compiled UF2
 

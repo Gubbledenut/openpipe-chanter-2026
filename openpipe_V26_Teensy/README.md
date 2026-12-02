@@ -9,6 +9,15 @@ Use a HEX built for **Teensy 4.0** with **USB Type → MIDI** and the fingering 
 3. Turn on **Auto**, then briefly press and release the Teensy's physical **Program** button.
 4. Wait for Teensy Loader to finish programming and reboot the board.
 
+## Choose a fingering
+
+Open [`openpipe_V26_Teensy.ino`](openpipe_V26_Teensy.ino) in Arduino IDE.
+
+1. Find `FINGERING`. Add `//` at the start of the active line to turn it off. Remove the leading `//` from the line you want. Leave **exactly one** fingering line active.
+2. Compile and upload.
+
+**Default:** Gaita Galega fingering.
+
 ## Wiring pinout
 
 ### MPR121 to controller

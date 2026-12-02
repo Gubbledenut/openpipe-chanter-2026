@@ -104,15 +104,16 @@ constexpr uint8_t MIDI_CHANNEL = 1;
 constexpr uint8_t MIDI_PROGRAM = 66;  // Tenor sax, zero-based MIDI program
 constexpr uint8_t NO_NOTE = 0xFF;
 
-// Select one fingering before compiling. To change the tables, edit and run
-// ../libraries/OPENPIPEV26/fingerings.py, then select the generated preset here.
+// Fingering: add // to the active #define and remove // from your choice.
+// Leave exactly one FINGERING line active, then compile.
+// To edit custom fingerings, use ../libraries/OPENPIPEV26/fingerings.py.
 #ifndef FINGERING
 //#define FINGERING FINGERING_GAITA_GALEGA               // E5 = ON
 //#define FINGERING FINGERING_GAITA_ASTURIANA            // E5 = ON
 //#define FINGERING FINGERING_GREAT_HIGHLAND_BAGPIPE     // E5 = ON
 //#define FINGERING FINGERING_ONE_HAND_4_HOLE            // E5 = ON, C tonic
 //#define FINGERING FINGERING_ONE_HAND_4_HOLE_D          // E5 = ON, D tonic
-#define FINGERING FINGERING_OHMI_HIGHLAND                // E5 = note (finger 4), A tonic
+#define FINGERING FINGERING_OHMI_HIGHLAND                // Default. E5 = note (finger 4), A tonic
 #endif
 
 static_assert(FINGERING >= 0 && FINGERING < TOTAL_FINGERINGS,

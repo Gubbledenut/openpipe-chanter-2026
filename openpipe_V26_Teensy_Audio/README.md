@@ -1,6 +1,16 @@
 # Teensy Audio
 
-Local Teensy 4.0 version with simultaneous USB MIDI and standalone headphone playback. It uses the shared OPENPIPEV26 MPR121 driver and fingering tables. The main sketch retains the Teensy touch wiring and default Gaita Galega preset. Select a different fingering or choose Smallpipes, Tenor Recoder or Classic eChanter Highland in the main sketch. The recorder preset plays without drones.
+Local Teensy 4.0 version with simultaneous USB MIDI and standalone headphone playback. It uses the shared OPENPIPEV26 MPR121 driver and fingering tables. The recorder preset plays without drones.
+
+## Choose a fingering and sound
+
+Open [`openpipe_V26_Teensy_Audio.ino`](openpipe_V26_Teensy_Audio.ino) in Arduino IDE.
+
+1. Find `FINGERING`. Add `//` at the start of the active line to turn it off. Remove the leading `//` from the line you want. Leave **exactly one** fingering line active.
+2. Do the same under `AUDIO_SAMPLES`. Leave **exactly one** sample line active.
+3. Compile and upload.
+
+**Defaults:** Gaita Galega fingering and Tenor Recoder samples.
 
 ## Wiring pinout
 

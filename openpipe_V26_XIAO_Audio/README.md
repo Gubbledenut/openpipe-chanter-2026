@@ -4,6 +4,16 @@ The sketches share the local [OPENPIPEV26 Arduino library](../libraries/OPENPIPE
 
 USB MIDI and standalone stereo headphone playback from the same fingering events. USB-C powers the XIAO from a computer or a power bank. The local headphone mix does not require a connected MIDI host.
 
+## Choose a fingering and sound
+
+Open [`openpipe_V26_XIAO_Audio.ino`](openpipe_V26_XIAO_Audio.ino) in Arduino IDE.
+
+1. Find `FINGERING`. Add `//` at the start of the active line to turn it off. Remove the leading `//` from the line you want. Leave **exactly one** fingering line active.
+2. Do the same under `AUDIO_SAMPLES`. Leave **exactly one** sample line active.
+3. Compile and upload.
+
+**Defaults:** OHMI Highland (A tonic) fingering and Smallpipes samples.
+
 ## Wiring pinout
 
 ### MPR121 to controller
@@ -75,7 +85,7 @@ Use two 10 kΩ linear potentiometers.
 
 Open [XIAO Audio pinout](XIAO-Audio-Pinout.svg) for the XIAO, MPR121, TLV320DAC3100 and two B10K linear potentiometers. Use the DAC breakout's 3.5 mm jack. Turn the master knob down before the first test. The mix is mono on both channels. The second knob controls drone level for Smallpipes and Classic eChanter Highland or note attack (about 3–50 ms) for Tenor Recoder.
 
-OHMI Highland is the default. In the legacy presets, the E5 ON pad gates the drone and chanter. In OHMI Highland, a valid fingering starts the drone, which continues for up to 120 ms after the last valid fingering before fading. E5 is finger 4 in that preset.
+In the legacy presets, the E5 ON pad gates the drone and chanter. In OHMI Highland, a valid fingering starts the drone, which continues for up to 120 ms after the last valid fingering before fading. E5 is finger 4 in that preset.
 
 ## USB MIDI pot controls
 
