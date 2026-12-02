@@ -2,8 +2,7 @@
 
 ## 2 December 2026
 
-- Simplified preset selection in the sketch and README. Add or remove leading `//` to keep one active fingering and one active sample bank.
-- Documented the shipped defaults of Gaita Galega fingering and Tenor Recoder samples.
+- Simplified preset selection and labelled the defaults.
 - Added README pinout tables for the MPR121 and both touch-pad layouts, plus the audio board and both pots.
 - Formatted the point-to-point wiring diagram for A4 portrait printing.
 - Published the audio sketch source and sample preparation instructions. Recordings, generated sample banks and firmware binaries remain local.
