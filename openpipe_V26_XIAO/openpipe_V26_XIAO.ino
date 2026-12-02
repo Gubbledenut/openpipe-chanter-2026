@@ -1,4 +1,4 @@
-// ohmi_V26_XIAO: OHMI USB MIDI chanter for Seeed Studio XIAO RP2040.
+// openpipe_V26_XIAO: OHMI USB MIDI chanter for Seeed Studio XIAO RP2040.
 // Revision timestamp: 2026-12-01 17:50:00 AEST (Australia/Brisbane).
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //

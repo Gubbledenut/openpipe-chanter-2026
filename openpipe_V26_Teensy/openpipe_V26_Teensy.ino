@@ -1,4 +1,4 @@
-// ohmi_V26_Teensy: OHMI chanter with USB MIDI output for Teensy.
+// openpipe_V26_Teensy: OHMI chanter with USB MIDI output for Teensy.
 // Revision timestamp: 2026-12-01 17:50:00 AEST (Australia/Brisbane).
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //

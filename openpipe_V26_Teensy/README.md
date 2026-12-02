@@ -14,3 +14,5 @@ Use a HEX built for **Teensy 4.0** with **USB Type → MIDI** and the fingering 
 In Arduino IDE, open `openpipe_V26_Teensy.ino`, select the desired fingering, and set **Board → Teensy 4.0** and **USB Type → MIDI**. Choose **Sketch → Export Compiled Binary** to generate the HEX.
 
 [PJRC Teensy Loader guide for Mac](https://www.pjrc.com/teensy/loader_mac.html)
+
+See [CHANGELOG.md](CHANGELOG.md) for the revision history.

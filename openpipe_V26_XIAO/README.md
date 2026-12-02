@@ -1,4 +1,4 @@
-# OHMI V26 for Seeed XIAO RP2040
+# OpenPipe V26 for Seeed XIAO RP2040
 
 The sketches share the local [OPENPIPEV26 Arduino library](../libraries/OPENPIPEV26). Install that library folder in the Arduino sketchbook’s `libraries` directory. For CLI builds, pass `--libraries ../libraries` from this sketch folder. To edit the fingering tables, update the shared `fingerings.py` and run `python3 ../libraries/OPENPIPEV26/fingerings.py` before compiling.
 
@@ -15,3 +15,5 @@ Hold **BOOT** while plugging the XIAO into USB. When **RPI-RP2** appears in Find
 [Seeed XIAO RP2040 guide](https://wiki.seeedstudio.com/XIAO-RP2040/) · [Arduino-Pico USB documentation](https://arduino-pico.readthedocs.io/en/latest/usb.html)
 
 The MPR121 driver and fingering generator are adapted from the [OpenPipe Arduino library](https://github.com/openpipelabs/OpenPipeLibrary) under GPLv3 or later. See the source notices and LICENSE.
+
+See [CHANGELOG.md](CHANGELOG.md) for the revision history.
