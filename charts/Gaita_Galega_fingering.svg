@@ -1,0 +1,724 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1913" viewBox="0 0 1200 1913" role="img" aria-labelledby="title desc">
+<title id="title">Gaita Galega fingering chart</title>
+<desc id="desc">OpenPipe V26 firmware fingering chart. Columns show touch-pad states and resulting MIDI pitches.</desc>
+<style>text{fill:#17242d;font:16px Arial,sans-serif}.title{font:bold 32px Arial,sans-serif}.pitch{font:bold 17px Arial,sans-serif}.small{font:14px Arial,sans-serif}.badge{font:bold 15px Arial,sans-serif;fill:#814200}</style>
+<rect width="1200" height="1913" fill="white"/>
+<text x="42" y="54" class="title">Gaita Galega fingering chart</text>
+<text x="43" y="84" class="">OpenPipe V26 · MIDI pitch labels · Right thumb ON must be touched to sound a note</text>
+<text x="43" y="142" class="">Rear thumb</text>
+<path d="M206 150L1151 150" stroke="#e6ecee"/>
+<text x="43" y="168" class="">Left finger 1</text>
+<path d="M206 176L1151 176" stroke="#e6ecee"/>
+<text x="43" y="194" class="">Left finger 2</text>
+<path d="M206 202L1151 202" stroke="#e6ecee"/>
+<text x="43" y="220" class="">Left finger 3</text>
+<path d="M206 228L1151 228" stroke="#e6ecee"/>
+<text x="43" y="246" class="">Right finger 1</text>
+<path d="M206 254L1151 254" stroke="#e6ecee"/>
+<text x="43" y="272" class="">Right thumb · ON</text>
+<path d="M206 280L1151 280" stroke="#e6ecee"/>
+<text x="43" y="298" class="">Right finger 2</text>
+<path d="M206 306L1151 306" stroke="#e6ecee"/>
+<text x="43" y="324" class="">Right finger 3</text>
+<path d="M206 332L1151 332" stroke="#e6ecee"/>
+<text x="43" y="350" class="">Right finger 4</text>
+<path d="M206 358L1151 358" stroke="#e6ecee"/>
+<path d="M207 585L1151 585" stroke="#82919a"/>
+<path d="M207 565L1151 565" stroke="#82919a"/>
+<path d="M207 545L1151 545" stroke="#82919a"/>
+<path d="M207 525L1151 525" stroke="#82919a"/>
+<path d="M207 505L1151 505" stroke="#82919a"/>
+<text x="43" y="550" class="small">Treble staff</text>
+<text x="43" y="643" class="small">Sounding note</text>
+<g aria-label="B4, -C CCC CCCC">
+<circle cx="238" cy="137" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="238" cy="163" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="238" cy="189" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="238" cy="215" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="238" cy="241" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="238" cy="267" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="238" cy="293" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="238" cy="319" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="238" cy="345" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<ellipse cx="238" cy="545" rx="9" ry="6" fill="#17242d" transform="rotate(-17 238 545)"/>
+<text x="238" y="643" class="pitch" text-anchor="middle">B4</text>
+</g>
+<path d="M269.5 122L269.5 360" stroke="#b6c2c7"/>
+<g aria-label="C5, -C CCC CCCO">
+<circle cx="301" cy="137" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="163" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="189" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="215" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="241" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="267" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="293" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="319" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="345" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<ellipse cx="301" cy="535" rx="9" ry="6" fill="#17242d" transform="rotate(-17 301 535)"/>
+<text x="301" y="643" class="pitch" text-anchor="middle">C5</text>
+</g>
+<path d="M332.5 122L332.5 360" stroke="#b6c2c7"/>
+<g aria-label="C♯5, -C CCC CCOC">
+<circle cx="364" cy="137" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="163" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="189" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="215" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="241" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="267" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="293" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="319" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="345" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<text x="342" y="540" class="">♯</text>
+<ellipse cx="364" cy="535" rx="9" ry="6" fill="#17242d" transform="rotate(-17 364 535)"/>
+<text x="364" y="643" class="pitch" text-anchor="middle">C♯5</text>
+</g>
+<path d="M395.5 122L395.5 360" stroke="#b6c2c7"/>
+<g aria-label="D5, -C CCC CCOO">
+<circle cx="427" cy="137" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="163" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="189" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="215" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="241" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="267" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="293" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="319" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="345" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<ellipse cx="427" cy="525" rx="9" ry="6" fill="#17242d" transform="rotate(-17 427 525)"/>
+<text x="427" y="643" class="pitch" text-anchor="middle">D5</text>
+</g>
+<path d="M458.5 122L458.5 360" stroke="#b6c2c7"/>
+<g aria-label="E♭5, -C CCC COCO">
+<circle cx="490" cy="137" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="490" cy="163" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="490" cy="189" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="490" cy="215" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="490" cy="241" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="490" cy="267" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="490" cy="293" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="490" cy="319" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="490" cy="345" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<text x="468" y="520" class="">♭</text>
+<ellipse cx="490" cy="515" rx="9" ry="6" fill="#17242d" transform="rotate(-17 490 515)"/>
+<text x="490" y="643" class="pitch" text-anchor="middle">E♭5</text>
+</g>
+<path d="M521.5 122L521.5 360" stroke="#b6c2c7"/>
+<g aria-label="E5, -C CCC COO-">
+<circle cx="553" cy="137" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="163" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="189" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="215" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="241" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="267" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="293" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="319" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="345" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M549 345L557 345" stroke="#17242d"/>
+<ellipse cx="553" cy="515" rx="9" ry="6" fill="#17242d" transform="rotate(-17 553 515)"/>
+<text x="553" y="643" class="pitch" text-anchor="middle">E5</text>
+</g>
+<g aria-label="E5, -C CCC COCC">
+<circle cx="616" cy="137" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="163" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="189" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="215" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="241" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="267" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="293" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="319" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="345" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<ellipse cx="616" cy="515" rx="9" ry="6" fill="#17242d" transform="rotate(-17 616 515)"/>
+<text x="616" y="643" class="pitch" text-anchor="middle">E5</text>
+</g>
+<path d="M647.5 122L647.5 360" stroke="#b6c2c7"/>
+<g aria-label="F5, -C CCC O---">
+<circle cx="679" cy="137" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="679" cy="163" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="679" cy="189" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="679" cy="215" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="679" cy="241" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="679" cy="267" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="679" cy="293" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M675 293L683 293" stroke="#17242d"/>
+<circle cx="679" cy="319" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M675 319L683 319" stroke="#17242d"/>
+<circle cx="679" cy="345" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M675 345L683 345" stroke="#17242d"/>
+<ellipse cx="679" cy="505" rx="9" ry="6" fill="#17242d" transform="rotate(-17 679 505)"/>
+<text x="679" y="643" class="pitch" text-anchor="middle">F5</text>
+</g>
+<g aria-label="F5, -C CCC OCC-">
+<circle cx="742" cy="137" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="742" cy="163" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="742" cy="189" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="742" cy="215" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="742" cy="241" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="742" cy="267" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="742" cy="293" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="742" cy="319" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="742" cy="345" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M738 345L746 345" stroke="#17242d"/>
+<ellipse cx="742" cy="505" rx="9" ry="6" fill="#17242d" transform="rotate(-17 742 505)"/>
+<text x="742" y="643" class="pitch" text-anchor="middle">F5</text>
+</g>
+<path d="M773.5 122L773.5 360" stroke="#b6c2c7"/>
+<g aria-label="F♯5, -C CCO C-OO">
+<circle cx="805" cy="137" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="805" cy="163" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="805" cy="189" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="805" cy="215" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="805" cy="241" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="805" cy="267" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="805" cy="293" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M801 293L809 293" stroke="#17242d"/>
+<circle cx="805" cy="319" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="805" cy="345" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<text x="783" y="510" class="">♯</text>
+<ellipse cx="805" cy="505" rx="9" ry="6" fill="#17242d" transform="rotate(-17 805 505)"/>
+<text x="805" y="643" class="pitch" text-anchor="middle">F♯5</text>
+</g>
+<g aria-label="F♯5, -C CCO CCCC">
+<circle cx="868" cy="137" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="868" cy="163" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="868" cy="189" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="868" cy="215" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="868" cy="241" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="868" cy="267" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="868" cy="293" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="868" cy="319" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="868" cy="345" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<text x="846" y="510" class="">♯</text>
+<ellipse cx="868" cy="505" rx="9" ry="6" fill="#17242d" transform="rotate(-17 868 505)"/>
+<text x="868" y="643" class="pitch" text-anchor="middle">F♯5</text>
+</g>
+<path d="M899.5 122L899.5 360" stroke="#b6c2c7"/>
+<g aria-label="G5, -C CCO O---">
+<circle cx="931" cy="137" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="931" cy="163" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="931" cy="189" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="931" cy="215" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="931" cy="241" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="931" cy="267" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="931" cy="293" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M927 293L935 293" stroke="#17242d"/>
+<circle cx="931" cy="319" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M927 319L935 319" stroke="#17242d"/>
+<circle cx="931" cy="345" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M927 345L935 345" stroke="#17242d"/>
+<ellipse cx="931" cy="495" rx="9" ry="6" fill="#17242d" transform="rotate(-17 931 495)"/>
+<text x="931" y="643" class="pitch" text-anchor="middle">G5</text>
+</g>
+<g aria-label="G5, -C CCO CCCO">
+<circle cx="994" cy="137" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="994" cy="163" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="994" cy="189" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="994" cy="215" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="994" cy="241" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="994" cy="267" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="994" cy="293" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="994" cy="319" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="994" cy="345" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<ellipse cx="994" cy="495" rx="9" ry="6" fill="#17242d" transform="rotate(-17 994 495)"/>
+<text x="994" y="643" class="pitch" text-anchor="middle">G5</text>
+</g>
+<path d="M1025.5 122L1025.5 360" stroke="#b6c2c7"/>
+<g aria-label="A♭5, -C COC ----">
+<circle cx="1057" cy="137" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1057" cy="163" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1057" cy="189" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1057" cy="215" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1057" cy="241" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M1053 241L1061 241" stroke="#17242d"/>
+<circle cx="1057" cy="267" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1057" cy="293" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M1053 293L1061 293" stroke="#17242d"/>
+<circle cx="1057" cy="319" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M1053 319L1061 319" stroke="#17242d"/>
+<circle cx="1057" cy="345" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M1053 345L1061 345" stroke="#17242d"/>
+<path d="M1042 485L1072 485" stroke="#17242d"/>
+<text x="1035" y="490" class="">♭</text>
+<ellipse cx="1057" cy="485" rx="9" ry="6" fill="#17242d" transform="rotate(-17 1057 485)"/>
+<text x="1057" y="643" class="pitch" text-anchor="middle">A♭5</text>
+</g>
+<path d="M1088.5 122L1088.5 360" stroke="#b6c2c7"/>
+<g aria-label="A5, -C COO ----">
+<circle cx="1120" cy="137" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1120" cy="163" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1120" cy="189" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1120" cy="215" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1120" cy="241" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M1116 241L1124 241" stroke="#17242d"/>
+<circle cx="1120" cy="267" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1120" cy="293" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M1116 293L1124 293" stroke="#17242d"/>
+<circle cx="1120" cy="319" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M1116 319L1124 319" stroke="#17242d"/>
+<circle cx="1120" cy="345" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M1116 345L1124 345" stroke="#17242d"/>
+<path d="M1105 485L1135 485" stroke="#17242d"/>
+<ellipse cx="1120" cy="485" rx="9" ry="6" fill="#17242d" transform="rotate(-17 1120 485)"/>
+<text x="1120" y="643" class="pitch" text-anchor="middle">A5</text>
+</g>
+<text x="43" y="719" class="">Rear thumb</text>
+<path d="M206 727L1151 727" stroke="#e6ecee"/>
+<text x="43" y="745" class="">Left finger 1</text>
+<path d="M206 753L1151 753" stroke="#e6ecee"/>
+<text x="43" y="771" class="">Left finger 2</text>
+<path d="M206 779L1151 779" stroke="#e6ecee"/>
+<text x="43" y="797" class="">Left finger 3</text>
+<path d="M206 805L1151 805" stroke="#e6ecee"/>
+<text x="43" y="823" class="">Right finger 1</text>
+<path d="M206 831L1151 831" stroke="#e6ecee"/>
+<text x="43" y="849" class="">Right thumb · ON</text>
+<path d="M206 857L1151 857" stroke="#e6ecee"/>
+<text x="43" y="875" class="">Right finger 2</text>
+<path d="M206 883L1151 883" stroke="#e6ecee"/>
+<text x="43" y="901" class="">Right finger 3</text>
+<path d="M206 909L1151 909" stroke="#e6ecee"/>
+<text x="43" y="927" class="">Right finger 4</text>
+<path d="M206 935L1151 935" stroke="#e6ecee"/>
+<path d="M207 1162L1151 1162" stroke="#82919a"/>
+<path d="M207 1142L1151 1142" stroke="#82919a"/>
+<path d="M207 1122L1151 1122" stroke="#82919a"/>
+<path d="M207 1102L1151 1102" stroke="#82919a"/>
+<path d="M207 1082L1151 1082" stroke="#82919a"/>
+<text x="43" y="1127" class="small">Treble staff</text>
+<text x="43" y="1220" class="small">Sounding note</text>
+<g aria-label="B♭5, -C OCO ----">
+<circle cx="238" cy="714" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="238" cy="740" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="238" cy="766" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="238" cy="792" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="238" cy="818" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M234 818L242 818" stroke="#17242d"/>
+<circle cx="238" cy="844" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="238" cy="870" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M234 870L242 870" stroke="#17242d"/>
+<circle cx="238" cy="896" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M234 896L242 896" stroke="#17242d"/>
+<circle cx="238" cy="922" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M234 922L242 922" stroke="#17242d"/>
+<path d="M223 1062L253 1062" stroke="#17242d"/>
+<text x="216" y="1057" class="">♭</text>
+<ellipse cx="238" cy="1052" rx="9" ry="6" fill="#17242d" transform="rotate(-17 238 1052)"/>
+<text x="238" y="1220" class="pitch" text-anchor="middle">B♭5</text>
+</g>
+<path d="M269.5 699L269.5 937" stroke="#b6c2c7"/>
+<g aria-label="B5, -C OOO ----">
+<circle cx="301" cy="714" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="740" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="766" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="792" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="818" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M297 818L305 818" stroke="#17242d"/>
+<circle cx="301" cy="844" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="870" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M297 870L305 870" stroke="#17242d"/>
+<circle cx="301" cy="896" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M297 896L305 896" stroke="#17242d"/>
+<circle cx="301" cy="922" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M297 922L305 922" stroke="#17242d"/>
+<path d="M286 1062L316 1062" stroke="#17242d"/>
+<ellipse cx="301" cy="1052" rx="9" ry="6" fill="#17242d" transform="rotate(-17 301 1052)"/>
+<text x="301" y="1220" class="pitch" text-anchor="middle">B5</text>
+</g>
+<g aria-label="B5, -O CCC CCCC">
+<circle cx="364" cy="714" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="740" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="766" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="792" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="818" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="844" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="870" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="896" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="922" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<path d="M349 1062L379 1062" stroke="#17242d"/>
+<ellipse cx="364" cy="1052" rx="9" ry="6" fill="#17242d" transform="rotate(-17 364 1052)"/>
+<text x="364" y="1220" class="pitch" text-anchor="middle">B5</text>
+</g>
+<g aria-label="B5, -C OCC CCCC">
+<circle cx="427" cy="714" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="740" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="766" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="792" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="818" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="844" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="870" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="896" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="922" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<path d="M412 1062L442 1062" stroke="#17242d"/>
+<ellipse cx="427" cy="1052" rx="9" ry="6" fill="#17242d" transform="rotate(-17 427 1052)"/>
+<text x="427" y="1220" class="pitch" text-anchor="middle">B5</text>
+</g>
+<path d="M458.5 699L458.5 937" stroke="#b6c2c7"/>
+<g aria-label="C6, -O OOO ----">
+<circle cx="490" cy="714" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="490" cy="740" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="490" cy="766" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="490" cy="792" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="490" cy="818" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M486 818L494 818" stroke="#17242d"/>
+<circle cx="490" cy="844" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="490" cy="870" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M486 870L494 870" stroke="#17242d"/>
+<circle cx="490" cy="896" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M486 896L494 896" stroke="#17242d"/>
+<circle cx="490" cy="922" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M486 922L494 922" stroke="#17242d"/>
+<path d="M475 1062L505 1062" stroke="#17242d"/>
+<path d="M475 1042L505 1042" stroke="#17242d"/>
+<ellipse cx="490" cy="1042" rx="9" ry="6" fill="#17242d" transform="rotate(-17 490 1042)"/>
+<text x="490" y="1220" class="pitch" text-anchor="middle">C6</text>
+</g>
+<g aria-label="C6, -O CCC CCCO">
+<circle cx="553" cy="714" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="740" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="766" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="792" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="818" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="844" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="870" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="896" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="922" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M538 1062L568 1062" stroke="#17242d"/>
+<path d="M538 1042L568 1042" stroke="#17242d"/>
+<ellipse cx="553" cy="1042" rx="9" ry="6" fill="#17242d" transform="rotate(-17 553 1042)"/>
+<text x="553" y="1220" class="pitch" text-anchor="middle">C6</text>
+</g>
+<g aria-label="C6, -C OCC ---O">
+<circle cx="616" cy="714" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="740" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="766" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="792" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="818" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M612 818L620 818" stroke="#17242d"/>
+<circle cx="616" cy="844" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="870" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M612 870L620 870" stroke="#17242d"/>
+<circle cx="616" cy="896" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M612 896L620 896" stroke="#17242d"/>
+<circle cx="616" cy="922" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M601 1062L631 1062" stroke="#17242d"/>
+<path d="M601 1042L631 1042" stroke="#17242d"/>
+<ellipse cx="616" cy="1042" rx="9" ry="6" fill="#17242d" transform="rotate(-17 616 1042)"/>
+<text x="616" y="1220" class="pitch" text-anchor="middle">C6</text>
+</g>
+<path d="M647.5 699L647.5 937" stroke="#b6c2c7"/>
+<g aria-label="C♯6, -O CCC CCOC">
+<circle cx="679" cy="714" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="679" cy="740" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="679" cy="766" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="679" cy="792" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="679" cy="818" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="679" cy="844" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="679" cy="870" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="679" cy="896" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="679" cy="922" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<path d="M664 1062L694 1062" stroke="#17242d"/>
+<path d="M664 1042L694 1042" stroke="#17242d"/>
+<text x="657" y="1047" class="">♯</text>
+<ellipse cx="679" cy="1042" rx="9" ry="6" fill="#17242d" transform="rotate(-17 679 1042)"/>
+<text x="679" y="1220" class="pitch" text-anchor="middle">C♯6</text>
+</g>
+<path d="M710.5 699L710.5 937" stroke="#b6c2c7"/>
+<g aria-label="D6, -O CCC CCOO">
+<circle cx="742" cy="714" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="742" cy="740" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="742" cy="766" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="742" cy="792" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="742" cy="818" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="742" cy="844" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="742" cy="870" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="742" cy="896" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="742" cy="922" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M727 1062L757 1062" stroke="#17242d"/>
+<path d="M727 1042L757 1042" stroke="#17242d"/>
+<ellipse cx="742" cy="1032" rx="9" ry="6" fill="#17242d" transform="rotate(-17 742 1032)"/>
+<text x="742" y="1220" class="pitch" text-anchor="middle">D6</text>
+</g>
+<path d="M773.5 699L773.5 937" stroke="#b6c2c7"/>
+<g aria-label="E♭6, -O CCC COCO">
+<circle cx="805" cy="714" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="805" cy="740" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="805" cy="766" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="805" cy="792" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="805" cy="818" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="805" cy="844" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="805" cy="870" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="805" cy="896" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="805" cy="922" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M790 1062L820 1062" stroke="#17242d"/>
+<path d="M790 1042L820 1042" stroke="#17242d"/>
+<path d="M790 1022L820 1022" stroke="#17242d"/>
+<text x="783" y="1027" class="">♭</text>
+<ellipse cx="805" cy="1022" rx="9" ry="6" fill="#17242d" transform="rotate(-17 805 1022)"/>
+<text x="805" y="1220" class="pitch" text-anchor="middle">E♭6</text>
+</g>
+<path d="M836.5 699L836.5 937" stroke="#b6c2c7"/>
+<g aria-label="E6, -O CCC COO-">
+<circle cx="868" cy="714" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="868" cy="740" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="868" cy="766" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="868" cy="792" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="868" cy="818" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="868" cy="844" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="868" cy="870" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="868" cy="896" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="868" cy="922" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M864 922L872 922" stroke="#17242d"/>
+<path d="M853 1062L883 1062" stroke="#17242d"/>
+<path d="M853 1042L883 1042" stroke="#17242d"/>
+<path d="M853 1022L883 1022" stroke="#17242d"/>
+<ellipse cx="868" cy="1022" rx="9" ry="6" fill="#17242d" transform="rotate(-17 868 1022)"/>
+<text x="868" y="1220" class="pitch" text-anchor="middle">E6</text>
+</g>
+<g aria-label="E6, -O CCC COCC">
+<circle cx="931" cy="714" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="931" cy="740" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="931" cy="766" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="931" cy="792" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="931" cy="818" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="931" cy="844" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="931" cy="870" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="931" cy="896" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="931" cy="922" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<path d="M916 1062L946 1062" stroke="#17242d"/>
+<path d="M916 1042L946 1042" stroke="#17242d"/>
+<path d="M916 1022L946 1022" stroke="#17242d"/>
+<ellipse cx="931" cy="1022" rx="9" ry="6" fill="#17242d" transform="rotate(-17 931 1022)"/>
+<text x="931" y="1220" class="pitch" text-anchor="middle">E6</text>
+</g>
+<path d="M962.5 699L962.5 937" stroke="#b6c2c7"/>
+<g aria-label="F6, -O CCC O---">
+<circle cx="994" cy="714" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="994" cy="740" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="994" cy="766" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="994" cy="792" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="994" cy="818" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="994" cy="844" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="994" cy="870" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M990 870L998 870" stroke="#17242d"/>
+<circle cx="994" cy="896" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M990 896L998 896" stroke="#17242d"/>
+<circle cx="994" cy="922" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M990 922L998 922" stroke="#17242d"/>
+<path d="M979 1062L1009 1062" stroke="#17242d"/>
+<path d="M979 1042L1009 1042" stroke="#17242d"/>
+<path d="M979 1022L1009 1022" stroke="#17242d"/>
+<ellipse cx="994" cy="1012" rx="9" ry="6" fill="#17242d" transform="rotate(-17 994 1012)"/>
+<text x="994" y="1220" class="pitch" text-anchor="middle">F6</text>
+</g>
+<path d="M1025.5 699L1025.5 937" stroke="#b6c2c7"/>
+<g aria-label="F♯6, -O CCO C-OO">
+<circle cx="1057" cy="714" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1057" cy="740" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1057" cy="766" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1057" cy="792" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1057" cy="818" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1057" cy="844" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1057" cy="870" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M1053 870L1061 870" stroke="#17242d"/>
+<circle cx="1057" cy="896" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1057" cy="922" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M1042 1062L1072 1062" stroke="#17242d"/>
+<path d="M1042 1042L1072 1042" stroke="#17242d"/>
+<path d="M1042 1022L1072 1022" stroke="#17242d"/>
+<text x="1035" y="1017" class="">♯</text>
+<ellipse cx="1057" cy="1012" rx="9" ry="6" fill="#17242d" transform="rotate(-17 1057 1012)"/>
+<text x="1057" y="1220" class="pitch" text-anchor="middle">F♯6</text>
+</g>
+<g aria-label="F♯6, -O CCO CCCC">
+<circle cx="1120" cy="714" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1120" cy="740" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1120" cy="766" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1120" cy="792" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1120" cy="818" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1120" cy="844" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1120" cy="870" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1120" cy="896" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="1120" cy="922" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<path d="M1105 1062L1135 1062" stroke="#17242d"/>
+<path d="M1105 1042L1135 1042" stroke="#17242d"/>
+<path d="M1105 1022L1135 1022" stroke="#17242d"/>
+<text x="1098" y="1017" class="">♯</text>
+<ellipse cx="1120" cy="1012" rx="9" ry="6" fill="#17242d" transform="rotate(-17 1120 1012)"/>
+<text x="1120" y="1220" class="pitch" text-anchor="middle">F♯6</text>
+</g>
+<text x="43" y="1296" class="">Rear thumb</text>
+<path d="M206 1304L647 1304" stroke="#e6ecee"/>
+<text x="43" y="1322" class="">Left finger 1</text>
+<path d="M206 1330L647 1330" stroke="#e6ecee"/>
+<text x="43" y="1348" class="">Left finger 2</text>
+<path d="M206 1356L647 1356" stroke="#e6ecee"/>
+<text x="43" y="1374" class="">Left finger 3</text>
+<path d="M206 1382L647 1382" stroke="#e6ecee"/>
+<text x="43" y="1400" class="">Right finger 1</text>
+<path d="M206 1408L647 1408" stroke="#e6ecee"/>
+<text x="43" y="1426" class="">Right thumb · ON</text>
+<path d="M206 1434L647 1434" stroke="#e6ecee"/>
+<text x="43" y="1452" class="">Right finger 2</text>
+<path d="M206 1460L647 1460" stroke="#e6ecee"/>
+<text x="43" y="1478" class="">Right finger 3</text>
+<path d="M206 1486L647 1486" stroke="#e6ecee"/>
+<text x="43" y="1504" class="">Right finger 4</text>
+<path d="M206 1512L647 1512" stroke="#e6ecee"/>
+<path d="M207 1739L647 1739" stroke="#82919a"/>
+<path d="M207 1719L647 1719" stroke="#82919a"/>
+<path d="M207 1699L647 1699" stroke="#82919a"/>
+<path d="M207 1679L647 1679" stroke="#82919a"/>
+<path d="M207 1659L647 1659" stroke="#82919a"/>
+<text x="43" y="1704" class="small">Treble staff</text>
+<text x="43" y="1797" class="small">Sounding note</text>
+<g aria-label="G6, -O CCO O---">
+<circle cx="238" cy="1291" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="238" cy="1317" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="238" cy="1343" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="238" cy="1369" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="238" cy="1395" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="238" cy="1421" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="238" cy="1447" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M234 1447L242 1447" stroke="#17242d"/>
+<circle cx="238" cy="1473" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M234 1473L242 1473" stroke="#17242d"/>
+<circle cx="238" cy="1499" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M234 1499L242 1499" stroke="#17242d"/>
+<path d="M223 1639L253 1639" stroke="#17242d"/>
+<path d="M223 1619L253 1619" stroke="#17242d"/>
+<path d="M223 1599L253 1599" stroke="#17242d"/>
+<path d="M223 1579L253 1579" stroke="#17242d"/>
+<ellipse cx="238" cy="1579" rx="9" ry="6" fill="#17242d" transform="rotate(-17 238 1579)"/>
+<text x="238" y="1797" class="pitch" text-anchor="middle">G6</text>
+</g>
+<g aria-label="G6, -O CCO CCCO">
+<circle cx="301" cy="1291" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="1317" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="1343" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="1369" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="1395" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="1421" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="1447" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="1473" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="301" cy="1499" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M286 1639L316 1639" stroke="#17242d"/>
+<path d="M286 1619L316 1619" stroke="#17242d"/>
+<path d="M286 1599L316 1599" stroke="#17242d"/>
+<path d="M286 1579L316 1579" stroke="#17242d"/>
+<ellipse cx="301" cy="1579" rx="9" ry="6" fill="#17242d" transform="rotate(-17 301 1579)"/>
+<text x="301" y="1797" class="pitch" text-anchor="middle">G6</text>
+</g>
+<path d="M332.5 1276L332.5 1514" stroke="#b6c2c7"/>
+<g aria-label="A♭6, -O COC ----">
+<circle cx="364" cy="1291" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="1317" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="1343" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="1369" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="1395" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M360 1395L368 1395" stroke="#17242d"/>
+<circle cx="364" cy="1421" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="364" cy="1447" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M360 1447L368 1447" stroke="#17242d"/>
+<circle cx="364" cy="1473" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M360 1473L368 1473" stroke="#17242d"/>
+<circle cx="364" cy="1499" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M360 1499L368 1499" stroke="#17242d"/>
+<path d="M349 1639L379 1639" stroke="#17242d"/>
+<path d="M349 1619L379 1619" stroke="#17242d"/>
+<path d="M349 1599L379 1599" stroke="#17242d"/>
+<path d="M349 1579L379 1579" stroke="#17242d"/>
+<text x="342" y="1574" class="">♭</text>
+<ellipse cx="364" cy="1569" rx="9" ry="6" fill="#17242d" transform="rotate(-17 364 1569)"/>
+<text x="364" y="1797" class="pitch" text-anchor="middle">A♭6</text>
+</g>
+<path d="M395.5 1276L395.5 1514" stroke="#b6c2c7"/>
+<g aria-label="A6, -O COO ----">
+<circle cx="427" cy="1291" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="1317" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="1343" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="1369" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="1395" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M423 1395L431 1395" stroke="#17242d"/>
+<circle cx="427" cy="1421" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="427" cy="1447" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M423 1447L431 1447" stroke="#17242d"/>
+<circle cx="427" cy="1473" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M423 1473L431 1473" stroke="#17242d"/>
+<circle cx="427" cy="1499" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M423 1499L431 1499" stroke="#17242d"/>
+<path d="M412 1639L442 1639" stroke="#17242d"/>
+<path d="M412 1619L442 1619" stroke="#17242d"/>
+<path d="M412 1599L442 1599" stroke="#17242d"/>
+<path d="M412 1579L442 1579" stroke="#17242d"/>
+<ellipse cx="427" cy="1569" rx="9" ry="6" fill="#17242d" transform="rotate(-17 427 1569)"/>
+<text x="427" y="1797" class="pitch" text-anchor="middle">A6</text>
+</g>
+<path d="M458.5 1276L458.5 1514" stroke="#b6c2c7"/>
+<g aria-label="B♭6, -O OCO ----">
+<circle cx="490" cy="1291" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="490" cy="1317" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="490" cy="1343" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="490" cy="1369" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="490" cy="1395" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M486 1395L494 1395" stroke="#17242d"/>
+<circle cx="490" cy="1421" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="490" cy="1447" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M486 1447L494 1447" stroke="#17242d"/>
+<circle cx="490" cy="1473" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M486 1473L494 1473" stroke="#17242d"/>
+<circle cx="490" cy="1499" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M486 1499L494 1499" stroke="#17242d"/>
+<path d="M475 1639L505 1639" stroke="#17242d"/>
+<path d="M475 1619L505 1619" stroke="#17242d"/>
+<path d="M475 1599L505 1599" stroke="#17242d"/>
+<path d="M475 1579L505 1579" stroke="#17242d"/>
+<path d="M475 1559L505 1559" stroke="#17242d"/>
+<text x="468" y="1564" class="">♭</text>
+<ellipse cx="490" cy="1559" rx="9" ry="6" fill="#17242d" transform="rotate(-17 490 1559)"/>
+<text x="490" y="1797" class="pitch" text-anchor="middle">B♭6</text>
+</g>
+<path d="M521.5 1276L521.5 1514" stroke="#b6c2c7"/>
+<g aria-label="B6, -O OCC CCCC">
+<circle cx="553" cy="1291" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="1317" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="1343" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="1369" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="1395" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="1421" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="1447" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="1473" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="553" cy="1499" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<path d="M538 1639L568 1639" stroke="#17242d"/>
+<path d="M538 1619L568 1619" stroke="#17242d"/>
+<path d="M538 1599L568 1599" stroke="#17242d"/>
+<path d="M538 1579L568 1579" stroke="#17242d"/>
+<path d="M538 1559L568 1559" stroke="#17242d"/>
+<ellipse cx="553" cy="1559" rx="9" ry="6" fill="#17242d" transform="rotate(-17 553 1559)"/>
+<text x="553" y="1797" class="pitch" text-anchor="middle">B6</text>
+</g>
+<path d="M584.5 1276L584.5 1514" stroke="#b6c2c7"/>
+<g aria-label="C7, -O OCC CCCO">
+<circle cx="616" cy="1291" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="1317" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="1343" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="1369" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="1395" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="1421" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="1447" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="1473" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<circle cx="616" cy="1499" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M601 1639L631 1639" stroke="#17242d"/>
+<path d="M601 1619L631 1619" stroke="#17242d"/>
+<path d="M601 1599L631 1599" stroke="#17242d"/>
+<path d="M601 1579L631 1579" stroke="#17242d"/>
+<path d="M601 1559L631 1559" stroke="#17242d"/>
+<ellipse cx="616" cy="1549" rx="9" ry="6" fill="#17242d" transform="rotate(-17 616 1549)"/>
+<text x="616" y="1797" class="pitch" text-anchor="middle">C7</text>
+</g>
+<circle cx="51" cy="1855" r="8.5" fill="#17242d" stroke="#17242d" stroke-width="1.7"/>
+<text x="65" y="1860" class="small">Touched</text>
+<circle cx="158" cy="1855" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<text x="172" y="1860" class="small">Released</text>
+<circle cx="265" cy="1855" r="8.5" fill="white" stroke="#17242d" stroke-width="1.7"/>
+<path d="M261 1855L269 1855" stroke="#17242d"/>
+<text x="279" y="1860" class="small">Either</text>
+<text x="360" y="1860" class="small">The first matching pattern wins. Unlisted fingerings are silent.</text>
+</svg>

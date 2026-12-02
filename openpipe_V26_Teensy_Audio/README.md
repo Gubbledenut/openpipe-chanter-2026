@@ -28,9 +28,11 @@ Set the MPR121 I²C address to `0x5A`. Connect the controller to the computer wi
 | GND | GND |
 | IRQ | Leave unconnected |
 
+See the [fingering charts](../README.md#fingering-charts) for note patterns.
+
 ### One-hand touch pads
 
-For OHMI Highland and legacy One Hand 4 Hole (C or D). E5 selects notes in OHMI Highland and acts as ON in legacy One Hand 4 Hole.
+For OHMI Highland and legacy OH 4 C and OH 4 D. E5 selects notes in OHMI Highland and acts as ON in legacy OH 4 C and OH 4 D.
 
 | Touch pad | MPR121 electrode | Wire colour |
 | --- | --- | --- |

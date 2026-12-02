@@ -11,7 +11,7 @@
 // See the original notices in Mpr121.h and fingerings.py and the LICENSE file.
 //
 // One-hand OHMI chanter: touch pads to MPR121
-// Presets: OHMI Highland and legacy One Hand 4 Hole (C or D).
+// Presets: OHMI Highland and legacy OH 4 C and OH 4 D.
 // Touch pad              MPR121       Wire colour
 // Thumb (rear)          -> E9         Blue
 // Finger 1 (top front)  -> E4         Yellow
@@ -19,7 +19,7 @@
 // Finger 3              -> E1         Red
 // Finger 4 (bottom)     -> E5         Green
 // E5 selects notes in OHMI Highland.
-// E5 is the ON switch for the legacy One Hand 4 Hole presets.
+// E5 is the ON switch for the legacy OH 4 C and OH 4 D presets.
 //
 // Legacy standard chanter: touch pads to MPR121
 // Presets: Gaita Galega, Gaita Asturiana, and Great Highland Bagpipe.
@@ -116,8 +116,8 @@ constexpr uint8_t NO_NOTE = 0xFF;
 #define FINGERING FINGERING_GAITA_GALEGA               // Default. E5 = ON
 //#define FINGERING FINGERING_GAITA_ASTURIANA            // E5 = ON
 //#define FINGERING FINGERING_GREAT_HIGHLAND_BAGPIPE     // E5 = ON
-//#define FINGERING FINGERING_ONE_HAND_4_HOLE            // E5 = ON, C tonic
-//#define FINGERING FINGERING_ONE_HAND_4_HOLE_D          // E5 = ON, D tonic
+//#define FINGERING FINGERING_OH_4_C            // E5 = ON, C tonic
+//#define FINGERING FINGERING_OH_4_D          // E5 = ON, D tonic
 //#define FINGERING FINGERING_OHMI_HIGHLAND                // E5 = note (finger 4), A tonic
 #endif
 

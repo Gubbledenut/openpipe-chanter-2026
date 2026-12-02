@@ -1,5 +1,10 @@
 # Teensy Audio changelog
 
+## 26.1.1 · 3 December 2026
+
+- Renamed the legacy one-hand presets to OH 4 C and OH 4 D. Existing saved selections remain compatible.
+- Added six fingering charts with simplified touch-pad labels.
+
 ## 26.1.0 · 3 December 2026
 
 - Added USB MIDI fingering selection and saved startup presets through the OpenPipe V26 Configurator. Added firmware version and sketch identification. Changing the active fingering retunes the drone.

@@ -26,6 +26,12 @@ uint8_t reply[MAX_FRAME];
 uint8_t replyLength = 0;
 
 uint32_t nameHash(const char *name) {
+  // Reuse the startup preset keys written by firmware 26.1.0.
+  if (strcmp(name, "OH 4 C") == 0) {
+    name = "ONE HAND 4 HOLE";
+  } else if (strcmp(name, "OH 4 D") == 0) {
+    name = "ONE HAND 4 HOLE D";
+  }
   uint32_t hash = 2166136261u;
   for (; *name; ++name) {
     hash = (hash ^ uint8_t(*name)) * 16777619u;

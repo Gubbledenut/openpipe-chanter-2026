@@ -127,9 +127,9 @@ great_highland_bagpipe=(
 
 # ADD YOUR FINGERING TABLE HERE
 
-#ONE HAND 4 HOLE   C tonic #DJ Added Ver07022026A
+#OH 4 C #DJ Added Ver07022026A
 one_handed=(
-    ("ONE HAND 4 HOLE"), #FINGERING NAME
+    ("OH 4 C"), #FINGERING NAME
     (71), #BASE MIDI NOTE (THE LOWEST IN THE TABLE)
     (72), #TONIC MIDI NOTE
     (48), #DRONE MIDI NOTES
@@ -154,9 +154,9 @@ one_handed=(
 
  )
 
- #ONE HAND 4 HOLE   D tonic #DJ Added 16/02/2026
+ #OH 4 D #DJ Added 16/02/2026
 one_handed_D=(
-    ("ONE HAND 4 HOLE D"), #FINGERING NAME
+    ("OH 4 D"), #FINGERING NAME
     (73), #BASE MIDI NOTE (THE LOWEST IN THE TABLE) C#
     (74), #TONIC MIDI NOTE
     (49), #DRONE MIDI NOTES

@@ -81,8 +81,8 @@ const unsigned long fingering_table_2[] = {
     0xFFFFFFFF
 };
 
-// ONE HAND 4 HOLE
-const char fingering_name_3[] = {"ONE HAND 4 HOLE"};
+// OH 4 C
+const char fingering_name_3[] = {"OH 4 C"};
 const unsigned long fingering_table_3[] = {
     71, 72, 48,
     0x8082008E, 0x00000000,
@@ -102,8 +102,8 @@ const unsigned long fingering_table_3[] = {
     0xFFFFFFFF
 };
 
-// ONE HAND 4 HOLE D
-const char fingering_name_4[] = {"ONE HAND 4 HOLE D"};
+// OH 4 D
+const char fingering_name_4[] = {"OH 4 D"};
 const unsigned long fingering_table_4[] = {
     73, 74, 49,
     0x8082008E, 0x00000000,
@@ -142,8 +142,8 @@ const unsigned long fingering_table_5[] = {
 #define FINGERING_GAITA_GALEGA 0  // E5 = ON
 #define FINGERING_GAITA_ASTURIANA 1  // E5 = ON
 #define FINGERING_GREAT_HIGHLAND_BAGPIPE 2  // E5 = ON
-#define FINGERING_ONE_HAND_4_HOLE 3  // E5 = ON
-#define FINGERING_ONE_HAND_4_HOLE_D 4  // E5 = ON
+#define FINGERING_OH_4_C 3  // E5 = ON
+#define FINGERING_OH_4_D 4  // E5 = ON
 #define FINGERING_OHMI_HIGHLAND 5  // E5 = note (finger 4)
 
 typedef struct {
