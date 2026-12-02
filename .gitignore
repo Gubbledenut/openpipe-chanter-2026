@@ -4,3 +4,9 @@ __pycache__/
 *.uf2
 *.wav
 *.sf2
+
+# Local audio inputs and generated banks
+/openpipe_V26_*_Audio/sample_sources/
+/openpipe_V26_*_Audio/Samples.cpp
+/openpipe_V26_*_Audio/TenorRecoderSamples.cpp
+/openpipe_V26_*_Audio/ClassicHighlandSamples.cpp

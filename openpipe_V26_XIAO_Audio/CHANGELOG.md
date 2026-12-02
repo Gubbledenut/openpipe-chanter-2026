@@ -1,0 +1,18 @@
+# OpenPipe V26 XIAO Audio changelog
+
+## 2 December 2026
+
+- Added Classic eChanter Highland as a third sample option, with the original v3.1 chanter and drone waveforms. The second pot controls the drone level.
+
+## 1 December 2026
+
+- Added Tenor Recoder as a compile-time sample option alongside Smallpipes, which remains selected. Included 27 recorder sustain loops and a generator. The recorder has no drones. Removed the local exported firmware folder.
+- Added simultaneous headphone and USB MIDI pot control. D0 controls local volume and sends CC7. D1 controls local drone level in Smallpipes or note attack of about 3–50 ms in Tenor Recoder, and sends CC1 by default. The sketch can send CC73 instead or disable MIDI knob messages.
+- Renamed the sketch folder and main file to `openpipe_V26_XIAO_Audio`, added a Brisbane revision timestamp, and switched to the [shared OPENPIPEV26 library](../libraries/OPENPIPEV26).
+- Updated the [wiring diagram](XIAO-Audio-Pinout.svg) to label the second pot's dual role. The SolidCraft cap gained a screw-secured XIAO carrier and audio-board mounting posts, with side access to the headphone jack and BOOT button and a 25 mm tenon socket.
+- Both sample modes compiled with Arduino-Pico and Adafruit TinyUSB. Playback and host MIDI control response still need a hardware check.
+
+## 30 November 2026 · XIAO Audio baseline
+
+- Added standalone 3.5 mm headphone playback through the TLV320DAC3100 alongside USB MIDI. Used looped BlueIce Mike Smallpipes samples and tonic-matched drones.
+- Added two 10 kΩ linear pots for master and drone level, kept the MPR121 touch presets, and documented the MIDI-only and audio wiring layouts.

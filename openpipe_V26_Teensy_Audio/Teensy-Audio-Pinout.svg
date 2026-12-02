@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" role="img" aria-labelledby="title desc">
+<title id="title">Teensy 4.0 and stacked Audio Adapter wiring</title>
+<desc id="desc">Point-to-point external wiring for the MPR121 and volume controls, with the Teensy 4.0 socketed onto a Rev D or D2 headphone audio shield.</desc>
+<style>
+text{font-family:Arial,sans-serif;fill:#192638}.title{font-size:32px;font-weight:bold}.heading{font-size:20px;font-weight:bold}.label{font-size:16px}.small{font-size:14px}.muted{fill:#4c6072}.right{text-anchor:end}
+</style>
+<rect width="210" height="297" fill="#fff"/>
+<g transform="translate(8.000000000 60.160714286) scale(0.173214286)">
+<rect width="1120" height="1020" fill="#f3f6fa"/>
+
+<text x="36" y="52" class="title">Teensy Audio · stacked shield wiring</text>
+<text x="36" y="79" class="label muted">Teensy 4.0 socketed onto Audio Adapter Rev D or D2</text>
+<rect x="36" y="112" width="246" height="222" rx="12" fill="#fff" stroke="#bdcbd8"/>
+<rect x="438" y="112" width="360" height="500" rx="12" fill="#e7f1ff" stroke="#7c9ac2"/>
+<rect x="830" y="112" width="254" height="222" rx="12" fill="#fff" stroke="#bdcbd8"/>
+<rect x="830" y="359" width="254" height="253" rx="12" fill="#fff" stroke="#bdcbd8"/>
+<rect x="36" y="359" width="246" height="112" rx="12" fill="#fff" stroke="#bdcbd8"/>
+<rect x="36" y="494" width="246" height="118" rx="12" fill="#fff" stroke="#bdcbd8"/>
+<text x="54" y="145" class="heading">MPR121 touch board</text>
+<text x="54" y="166" class="small muted">I²C address 0x5A</text>
+<text x="456" y="145" class="heading">Teensy 4.0 + Audio Adapter</text>
+<text x="456" y="166" class="small muted">Teensy pin labels shown at wire ends</text>
+<path d="M282 192H438" stroke="#9a5d00" stroke-width="3" fill="none"/>
+<circle cx="282" cy="192" r="4" fill="#9a5d00"/>
+<circle cx="438" cy="192" r="4" fill="#9a5d00"/>
+<text x="267" y="197" class="label right">SDA</text>
+<text x="454" y="197" class="label">18 / SDA</text>
+<path d="M282 225H438" stroke="#2459ad" stroke-width="3" fill="none"/>
+<circle cx="282" cy="225" r="4" fill="#2459ad"/>
+<circle cx="438" cy="225" r="4" fill="#2459ad"/>
+<text x="267" y="230" class="label right">SCL</text>
+<text x="454" y="230" class="label">19 / SCL</text>
+<path d="M282 258H438" stroke="#bf3448" stroke-width="3" fill="none"/>
+<circle cx="282" cy="258" r="4" fill="#bf3448"/>
+<circle cx="438" cy="258" r="4" fill="#bf3448"/>
+<text x="267" y="263" class="label right">3.3 V power input</text>
+<text x="454" y="263" class="label">3.3 V</text>
+<path d="M282 291H438" stroke="#364251" stroke-width="3" fill="none"/>
+<circle cx="282" cy="291" r="4" fill="#364251"/>
+<circle cx="438" cy="291" r="4" fill="#364251"/>
+<text x="267" y="296" class="label right">GND</text>
+<text x="454" y="296" class="label">GND</text>
+<text x="54" y="319" class="small muted">IRQ stays unconnected.</text>
+<text x="54" y="385" class="heading">Master volume · B10K</text>
+<path d="M282 405H438" stroke="#bf3448" stroke-width="3" fill="none"/>
+<circle cx="282" cy="405" r="4" fill="#bf3448"/>
+<circle cx="438" cy="405" r="4" fill="#bf3448"/>
+<text x="267" y="410" class="label right">Outer terminal</text>
+<text x="454" y="410" class="label">3.3 V</text>
+<path d="M282 429H438" stroke="#00736e" stroke-width="3" fill="none"/>
+<circle cx="282" cy="429" r="4" fill="#00736e"/>
+<circle cx="438" cy="429" r="4" fill="#00736e"/>
+<text x="267" y="434" class="label right">Wiper</text>
+<text x="454" y="434" class="label">A0 / pin 14</text>
+<path d="M282 453H438" stroke="#364251" stroke-width="3" fill="none"/>
+<circle cx="282" cy="453" r="4" fill="#364251"/>
+<circle cx="438" cy="453" r="4" fill="#364251"/>
+<text x="267" y="458" class="label right">Outer terminal</text>
+<text x="454" y="458" class="label">GND</text>
+<text x="54" y="520" class="heading">Drone / attack · B10K</text>
+<path d="M282 540H438" stroke="#bf3448" stroke-width="3" fill="none"/>
+<circle cx="282" cy="540" r="4" fill="#bf3448"/>
+<circle cx="438" cy="540" r="4" fill="#bf3448"/>
+<text x="267" y="545" class="label right">Outer terminal</text>
+<text x="454" y="545" class="label">3.3 V</text>
+<path d="M282 564H438" stroke="#79439c" stroke-width="3" fill="none"/>
+<circle cx="282" cy="564" r="4" fill="#79439c"/>
+<circle cx="438" cy="564" r="4" fill="#79439c"/>
+<text x="267" y="569" class="label right">Wiper</text>
+<text x="454" y="569" class="label">A1 / pin 15</text>
+<path d="M282 588H438" stroke="#364251" stroke-width="3" fill="none"/>
+<circle cx="282" cy="588" r="4" fill="#364251"/>
+<circle cx="438" cy="588" r="4" fill="#364251"/>
+<text x="267" y="593" class="label right">Outer terminal</text>
+<text x="454" y="593" class="label">GND</text>
+<path d="M798 192H830" stroke="#324e7a" stroke-width="3" fill="none"/>
+<circle cx="798" cy="192" r="4" fill="#324e7a"/>
+<circle cx="830" cy="192" r="4" fill="#324e7a"/>
+<path d="M798 258H830" stroke="#324e7a" stroke-width="3" fill="none"/>
+<circle cx="798" cy="258" r="4" fill="#324e7a"/>
+<circle cx="830" cy="258" r="4" fill="#324e7a"/>
+<text x="782" y="197" class="label right">Teensy USB port</text>
+<text x="782" y="263" class="label right">Shield 3.5 mm jack</text>
+<text x="846" y="145" class="heading">External connections</text>
+<text x="846" y="189" class="label">Computer USB</text>
+<text x="846" y="212" class="small muted">Power and MIDI</text>
+<text x="846" y="255" class="label">Stereo headphones</text>
+<text x="846" y="278" class="small muted">Plug into the shield jack.</text>
+<text x="846" y="308" class="small muted">Keep jack sleeve isolated.</text>
+<text x="846" y="392" class="heading">Stacked header links</text>
+<text x="846" y="425" class="label">7 → DIN</text>
+<text x="846" y="449" class="label">20 → LRCLK</text>
+<text x="846" y="473" class="label">21 → BCLK</text>
+<text x="846" y="497" class="label">23 → MCLK</text>
+<text x="846" y="521" class="label">18 → SDA and 19 → SCL</text>
+<text x="846" y="545" class="label">3.3 V and GND</text>
+<text x="846" y="583" class="small muted">These connections need no wires.</text>
+<text x="36" y="645" class="label muted">Without pots, connect A0 to 3.3 V and A1 to GND. A1 sets drone level or recorder attack.</text>
+<rect x="36" y="674" width="514" height="310" rx="12" fill="#fff" stroke="#bdcbd8"/>
+<rect x="570" y="674" width="514" height="310" rx="12" fill="#fff" stroke="#bdcbd8"/>
+<text x="54" y="708" class="heading">Touch pads · one-hand layouts</text>
+<text x="588" y="708" class="heading">Touch pads · legacy standard layout</text>
+<text x="54" y="748" class="label">Rear thumb</text>
+<path d="M265 743H331" stroke="#607a91" stroke-width="3" fill="none"/>
+<circle cx="265" cy="743" r="4" fill="#607a91"/>
+<circle cx="331" cy="743" r="4" fill="#607a91"/>
+<text x="345" y="748" class="label">E9</text>
+<text x="54" y="773" class="label">Finger 1 · top front</text>
+<path d="M265 768H331" stroke="#607a91" stroke-width="3" fill="none"/>
+<circle cx="265" cy="768" r="4" fill="#607a91"/>
+<circle cx="331" cy="768" r="4" fill="#607a91"/>
+<text x="345" y="773" class="label">E4</text>
+<text x="54" y="798" class="label">Finger 2</text>
+<path d="M265 793H331" stroke="#607a91" stroke-width="3" fill="none"/>
+<circle cx="265" cy="793" r="4" fill="#607a91"/>
+<circle cx="331" cy="793" r="4" fill="#607a91"/>
+<text x="345" y="798" class="label">E2</text>
+<text x="54" y="823" class="label">Finger 3</text>
+<path d="M265 818H331" stroke="#607a91" stroke-width="3" fill="none"/>
+<circle cx="265" cy="818" r="4" fill="#607a91"/>
+<circle cx="331" cy="818" r="4" fill="#607a91"/>
+<text x="345" y="823" class="label">E1</text>
+<text x="54" y="848" class="label">Finger 4 · bottom</text>
+<path d="M265 843H331" stroke="#607a91" stroke-width="3" fill="none"/>
+<circle cx="265" cy="843" r="4" fill="#607a91"/>
+<circle cx="331" cy="843" r="4" fill="#607a91"/>
+<text x="345" y="848" class="label">E5</text>
+<text x="588" y="748" class="label">Left thumb</text>
+<path d="M799 743H865" stroke="#607a91" stroke-width="3" fill="none"/>
+<circle cx="799" cy="743" r="4" fill="#607a91"/>
+<circle cx="865" cy="743" r="4" fill="#607a91"/>
+<text x="879" y="748" class="label">E9</text>
+<text x="588" y="773" class="label">Left finger 1</text>
+<path d="M799 768H865" stroke="#607a91" stroke-width="3" fill="none"/>
+<circle cx="799" cy="768" r="4" fill="#607a91"/>
+<circle cx="865" cy="768" r="4" fill="#607a91"/>
+<text x="879" y="773" class="label">E10</text>
+<text x="588" y="798" class="label">Left finger 2</text>
+<path d="M799 793H865" stroke="#607a91" stroke-width="3" fill="none"/>
+<circle cx="799" cy="793" r="4" fill="#607a91"/>
+<circle cx="865" cy="793" r="4" fill="#607a91"/>
+<text x="879" y="798" class="label">E6</text>
+<text x="588" y="823" class="label">Left finger 3</text>
+<path d="M799 818H865" stroke="#607a91" stroke-width="3" fill="none"/>
+<circle cx="799" cy="818" r="4" fill="#607a91"/>
+<circle cx="865" cy="818" r="4" fill="#607a91"/>
+<text x="879" y="823" class="label">E7</text>
+<text x="588" y="848" class="label">Right finger 1</text>
+<path d="M799 843H865" stroke="#607a91" stroke-width="3" fill="none"/>
+<circle cx="799" cy="843" r="4" fill="#607a91"/>
+<circle cx="865" cy="843" r="4" fill="#607a91"/>
+<text x="879" y="848" class="label">E4</text>
+<text x="588" y="873" class="label">Right thumb · ON</text>
+<path d="M799 868H865" stroke="#607a91" stroke-width="3" fill="none"/>
+<circle cx="799" cy="868" r="4" fill="#607a91"/>
+<circle cx="865" cy="868" r="4" fill="#607a91"/>
+<text x="879" y="873" class="label">E5</text>
+<text x="588" y="898" class="label">Right finger 2</text>
+<path d="M799 893H865" stroke="#607a91" stroke-width="3" fill="none"/>
+<circle cx="799" cy="893" r="4" fill="#607a91"/>
+<circle cx="865" cy="893" r="4" fill="#607a91"/>
+<text x="879" y="898" class="label">E2</text>
+<text x="588" y="923" class="label">Right finger 3</text>
+<path d="M799 918H865" stroke="#607a91" stroke-width="3" fill="none"/>
+<circle cx="799" cy="918" r="4" fill="#607a91"/>
+<circle cx="865" cy="918" r="4" fill="#607a91"/>
+<text x="879" y="923" class="label">E1</text>
+<text x="588" y="948" class="label">Right finger 4</text>
+<path d="M799 943H865" stroke="#607a91" stroke-width="3" fill="none"/>
+<circle cx="799" cy="943" r="4" fill="#607a91"/>
+<circle cx="865" cy="943" r="4" fill="#607a91"/>
+<text x="879" y="948" class="label">E0</text>
+<text x="54" y="901" class="small muted">E5 selects notes in OHMI Highland.</text>
+<text x="54" y="925" class="small muted">E5 is ON in the legacy One Hand 4 Hole presets.</text>
+</g>
+</svg>

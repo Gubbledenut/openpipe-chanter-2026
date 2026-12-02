@@ -6,7 +6,19 @@ David Jacobs’s continuation of the [original OpenPipe project](https://github.
 | --- | --- |
 | [Teensy](openpipe_V26_Teensy) | Teensy 4.0 with MPR121 and USB MIDI |
 | [XIAO](openpipe_V26_XIAO) | Seeed XIAO RP2040 with MPR121 and USB MIDI |
+| [Teensy Audio](openpipe_V26_Teensy_Audio) | Teensy 4.0 Audio Adapter, headphones and USB MIDI |
+| [XIAO Audio](openpipe_V26_XIAO_Audio) | XIAO RP2040 with TLV320DAC3100, headphones and USB MIDI |
 
 Install [OPENPIPEV26](libraries/OPENPIPEV26) in your Arduino sketchbook’s `libraries` directory. Follow the README for the sketch you’re building.
 
-The standalone headphone audio version is maintained separately.
+## Build an audio sketch
+
+Supply your own source recordings or eChanter waveform header. The original recordings, generated sample banks and compiled firmware are kept local. From the repository root, use Python 3 to generate the bank matching `AUDIO_SAMPLES` in the chosen sketch.
+
+| Setting | Bank argument | Source argument |
+| --- | --- | --- |
+| `SMALLPIPES` | `smallpipes` | Folder containing the BlueIce Mike WAVs listed in `make_samples.py` |
+| `TENOR_RECODER` | `recorder` | Folder containing the Forte WAVs listed in `make_recorder_samples.py` |
+| `CLASSIC_ECHANTER_HIGHLAND` | `classic` | Original eChanter v3.1 Highland `ghb.h` |
+
+Run `python3 prepare_audio.py xiao smallpipes "/path/to/Smallpipes WAVs"`, substituting `teensy` for the Teensy project and your selected bank and source. Then compile the corresponding sketch. Each project's README describes its board settings and wiring.
