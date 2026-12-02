@@ -131,14 +131,11 @@ AudioConnection left(source, 0, output, 0);
 AudioConnection right(source, 0, output, 1);
 }
 
-void beginChanterAudio(uint8_t tonic, const AudioSample *samples,
-                      size_t sampleCount, const AudioSample *droneBank,
-                      bool classicHighland) {
-  static_assert(AUDIO_SAMPLE_RATE_EXACT == SAMPLE_RATE, "Sample rate must match the recordings.");
-  recorderMode = droneBank == nullptr;
-  instrumentSamples = samples;
-  instrumentSampleCount = sampleCount;
-
+void setChanterDroneTonic(uint8_t tonic, const AudioSample *droneBank, bool classicHighland) {
+  AudioNoInterrupts();
+  drone = Voice{};
+  lowDrone = Voice{};
+  droneGain = 0;
   if (droneBank) {
     const uint8_t pitchClass = tonic % 12;
     if (classicHighland) {
@@ -150,7 +147,19 @@ void beginChanterAudio(uint8_t tonic, const AudioSample *samples,
       selectVoice(lowDrone, droneBank[2], noteHz(36 + pitchClass));
     }
   }
+  AudioInterrupts();
+}
+
+void beginChanterAudio(uint8_t tonic, const AudioSample *samples,
+                      size_t sampleCount, const AudioSample *droneBank,
+                      bool classicHighland) {
+  static_assert(AUDIO_SAMPLE_RATE_EXACT == SAMPLE_RATE, "Sample rate must match the recordings.");
+  recorderMode = droneBank == nullptr;
+  instrumentSamples = samples;
+  instrumentSampleCount = sampleCount;
+
   AudioMemory(8);
+  setChanterDroneTonic(tonic, droneBank, classicHighland);
 
   static AudioControlSGTL5000 codec;
   if (codec.enable()) {

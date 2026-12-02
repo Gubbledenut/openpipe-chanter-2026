@@ -13,6 +13,20 @@ The [samples folder](samples) contains the Smallpipes recordings and the origina
 
 Install [OPENPIPEV26](libraries/OPENPIPEV26) in your Arduino sketchbook’s `libraries` directory. Follow the README for the sketch you’re building.
 
+## OpenPipe V26 Configurator
+
+[Open Configurator](https://gubbledenut.github.io/openpipe-chanter-v26/)
+
+Flash the configuration-enabled sketch once. Then open the configurator in desktop Chrome or Edge, connect the chanter by USB and allow MIDI access. Select its MIDI port. The page shows the connected sketch and its firmware version. Choose a fingering. **Apply** changes the active fingering. **Save as startup preset** stores the applied fingering on the board. Until you save a preset, the active line in the sketch is the startup default.
+
+Settings travel directly between the browser and chanter over USB MIDI. The sound bank remains selected in the audio sketch. Changing fingering also updates the drone tonic for audio banks with drones.
+
+For repository maintainers, the configurator is a static page under [`docs/`](docs). In GitHub **Settings → Pages**, choose **Deploy from a branch**, then select **main** and **/docs**. To run it locally, serve the folder with `python3 -m http.server 8000 --directory docs` and open `http://localhost:8000` in Chrome or Edge.
+
+### Firmware numbering
+
+All four sketches share a firmware version declared in [`OpenPipeConfig.h`](libraries/OPENPIPEV26/src/OpenPipeConfig.h). **26.1.0** is the first release with USB configuration. The first number identifies the major firmware generation, the second adds features, and the third tracks fixes. The sketch variant is reported separately, as is the USB configuration protocol revision. Keep the protocol revision stable for compatible releases.
+
 ## Build an audio sketch
 
 Smallpipes and Classic eChanter Highland can use the included WAVs. Supply your own Forte WAVs for Tenor Recoder. Generated sample banks and compiled firmware are kept local. From the repository root, use Python 3 to generate the bank matching `AUDIO_SAMPLES` in the chosen sketch.

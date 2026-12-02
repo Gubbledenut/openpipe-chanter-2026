@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenPipe V26 Configurator</title>
+  <meta name="description" content="Select and save your OpenPipe chanter fingering over USB MIDI.">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="configurator.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>OpenPipe V26 Configurator</h1>
+      <p>Choose a fingering for your chanter over USB MIDI.</p>
+    </header>
+    <section aria-labelledby="connection-title">
+      <h2 id="connection-title">Connection</h2>
+      <p>Plug in a chanter running configuration-enabled firmware. Open this page in Chrome or Edge and allow MIDI access.</p>
+      <button type="button" id="connect">Connect USB MIDI</button>
+      <div id="ports" hidden>
+        <label for="port">MIDI device</label>
+        <select id="port"><option value="">Choose a device</option></select>
+      </div>
+      <p id="firmware" hidden></p>
+      <p id="status" role="status" aria-live="polite">Waiting for a connection.</p>
+    </section>
+    <section aria-labelledby="fingering-title">
+      <h2 id="fingering-title">Fingering</h2>
+      <dl>
+        <div><dt>Playing now</dt><dd id="current">—</dd></div>
+        <div><dt>Startup preset</dt><dd id="startup">—</dd></div>
+      </dl>
+      <label for="preset">Choose a fingering</label>
+      <select id="preset" disabled><option value="">Connect your chanter first</option></select>
+      <div class="actions">
+        <button type="button" id="apply" disabled>Apply</button>
+        <button type="button" id="save" class="secondary" disabled>Save as startup preset</button>
+      </div>
+      <p class="hint">Apply changes the playing preset immediately. Save remembers the applied preset after power-off.</p>
+    </section>
+    <footer><a href="https://github.com/Gubbledenut/openpipe-chanter-v26">Firmware and wiring on GitHub</a></footer>
+  </main>
+</body>
+</html>

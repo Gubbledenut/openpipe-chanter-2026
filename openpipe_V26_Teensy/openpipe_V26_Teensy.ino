@@ -93,6 +93,7 @@ All other patterns are silent.
 // Fingering generator: ../libraries/OPENPIPEV26/fingerings.py
 // Generated tables: ../libraries/OPENPIPEV26/src/Fingerings.h
 #include <OPENPIPEV26.h>
+#include <OpenPipeConfig.h>
 
 #if !defined(MIDI_INTERFACE) && !defined(USB_MIDI) && !defined(USB_MIDI4) && \
     !defined(USB_MIDI16) && !defined(USB_MIDI_SERIAL) && !defined(USB_MIDI4_SERIAL) && \
@@ -109,7 +110,7 @@ constexpr uint8_t MIDI_PROGRAM = 66;  // Tenor sax, zero-based MIDI program
 constexpr uint8_t NO_NOTE = 0xFF;
 
 // Fingering: add // to the active #define and remove // from your choice.
-// Leave exactly one FINGERING line active, then compile.
+// Leave one active as the firmware default. The USB Configurator can override it.
 // To edit custom fingerings, use ../libraries/OPENPIPEV26/fingerings.py.
 #ifndef FINGERING
 #define FINGERING FINGERING_GAITA_GALEGA               // Default. E5 = ON
@@ -122,7 +123,7 @@ constexpr uint8_t NO_NOTE = 0xFF;
 
 static_assert(FINGERING >= 0 && FINGERING < TOTAL_FINGERINGS,
               "Select a fingering listed in Fingerings.h.");
-constexpr bool USE_ON_SENSOR = FINGERING_USES_ON_SENSOR[FINGERING];
+uint8_t activeFingering = FINGERING;
 
 uint8_t soundingNote = NO_NOTE;
 
@@ -133,14 +134,21 @@ void setup() {
     delay(500);  // Give the MPR121 time to power up before configuration.
   }
   Mpr121.config();
-  Mpr121.setFingering(FINGERING);
+  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_MIDI);
+  activeFingering = OpenPipeConfig::current();
+  Mpr121.setFingering(activeFingering);
   usbMIDI.sendProgramChange(MIDI_PROGRAM, MIDI_CHANNEL);
   usbMIDI.send_now();
 }
 
 void loop() {
+  OpenPipeConfig::poll();
+  if (activeFingering != OpenPipeConfig::current()) {
+    activeFingering = OpenPipeConfig::current();
+    Mpr121.setFingering(activeFingering);
+  }
   Mpr121.readFingers();
-  const uint8_t note = USE_ON_SENSOR && !Mpr121.isON() ? NO_NOTE : Mpr121.note;
+  const uint8_t note = FINGERING_USES_ON_SENSOR[activeFingering] && !Mpr121.isON() ? NO_NOTE : Mpr121.note;
   if (note == soundingNote) {
     return;
   }

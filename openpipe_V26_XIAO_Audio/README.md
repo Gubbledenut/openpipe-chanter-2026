@@ -6,6 +6,8 @@ USB MIDI and standalone stereo headphone playback from the same fingering events
 
 ## Choose a fingering and sound
 
+Use the [USB configurator](../README.md#openpipe-v26-configurator) after flashing this firmware once. To set the firmware default in Arduino IDE, follow the steps below.
+
 Open [`openpipe_V26_XIAO_Audio.ino`](openpipe_V26_XIAO_Audio.ino) in Arduino IDE.
 
 1. Find `FINGERING`. Add `//` at the start of the active line to turn it off. Remove the leading `//` from the line you want. Leave **exactly one** fingering line active.

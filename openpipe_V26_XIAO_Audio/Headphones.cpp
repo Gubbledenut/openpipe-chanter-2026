@@ -101,6 +101,23 @@ void selectChanter(uint8_t note) {
 }
 }
 
+void setHeadphoneDroneTonic(uint8_t tonic, const AudioSample *droneBank, bool classicHighland) {
+  drone = Voice{};
+  lowDrone = Voice{};
+  droneGain = 0;
+  if (droneBank) {
+    const uint8_t pitchClass = tonic % 12;
+    if (classicHighland) {
+      selectVoice(drone, droneBank[0], noteHz(36 + pitchClass));  // One drone in octave 2.
+    } else if (pitchClass == 9) {
+      selectVoice(drone, droneBank[0], noteHz(57));  // A3
+    } else {
+      selectVoice(drone, droneBank[1], noteHz(48 + pitchClass));
+      selectVoice(lowDrone, droneBank[2], noteHz(36 + pitchClass));
+    }
+  }
+}
+
 bool beginHeadphones(uint8_t tonic, const AudioSample *samples,
                      size_t sampleCount, const AudioSample *droneBank,
                      bool classicHighland) {
@@ -145,19 +162,7 @@ bool beginHeadphones(uint8_t tonic, const AudioSample *samples,
     return false;
   }
 
-  if (!droneBank) {
-    return true;
-  }
-
-  const uint8_t pitchClass = tonic % 12;
-  if (classicHighland) {
-    selectVoice(drone, droneBank[0], noteHz(36 + pitchClass));  // One drone in octave 2.
-  } else if (pitchClass == 9) {
-    selectVoice(drone, droneBank[0], noteHz(57));  // A3
-  } else {
-    selectVoice(drone, droneBank[1], noteHz(48 + pitchClass));
-    selectVoice(lowDrone, droneBank[2], noteHz(36 + pitchClass));
-  }
+  setHeadphoneDroneTonic(tonic, droneBank, classicHighland);
   return true;
 }
 

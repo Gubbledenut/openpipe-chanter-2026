@@ -1,5 +1,9 @@
 # OpenPipe V26 XIAO Audio changelog
 
+## 26.1.0 · 3 December 2026
+
+- Added USB MIDI fingering selection and saved startup presets through the OpenPipe V26 Configurator. Added firmware version and sketch identification. Changing the active fingering retunes the drone.
+
 ## 2 December 2026
 
 - Simplified preset selection and labelled the defaults.

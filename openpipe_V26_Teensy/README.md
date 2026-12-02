@@ -11,6 +11,8 @@ Use a HEX built for **Teensy 4.0** with **USB Type → MIDI** and the fingering 
 
 ## Choose a fingering
 
+Use the [USB configurator](../README.md#openpipe-v26-configurator) after flashing this firmware once. To set the firmware default in Arduino IDE, follow the steps below.
+
 Open [`openpipe_V26_Teensy.ino`](openpipe_V26_Teensy.ino) in Arduino IDE.
 
 1. Find `FINGERING`. Add `//` at the start of the active line to turn it off. Remove the leading `//` from the line you want. Leave **exactly one** fingering line active.

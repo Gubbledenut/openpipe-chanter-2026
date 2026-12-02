@@ -105,6 +105,7 @@ All other patterns are silent.
 // Fingering generator: ../libraries/OPENPIPEV26/fingerings.py
 // Generated tables: ../libraries/OPENPIPEV26/src/Fingerings.h
 #include <OPENPIPEV26.h>
+#include <OpenPipeConfig.h>
 #include "Headphones.h"
 
 constexpr uint8_t MIDI_CHANNEL = 1;
@@ -112,7 +113,7 @@ constexpr uint8_t MIDI_PROGRAM = 66;  // Tenor sax, zero-based MIDI program
 constexpr uint8_t NO_NOTE = 0xFF;
 
 // Fingering: add // to the active #define and remove // from your choice.
-// Leave exactly one FINGERING line active, then compile.
+// Leave one active as the firmware default. The USB Configurator can override it.
 // To edit custom fingerings, use ../libraries/OPENPIPEV26/fingerings.py.
 #ifndef FINGERING
 //#define FINGERING FINGERING_GAITA_GALEGA               // E5 = ON
@@ -149,7 +150,7 @@ constexpr size_t AUDIO_SAMPLE_COUNT = PLAY_CLASSIC_HIGHLAND
 
 static_assert(FINGERING >= 0 && FINGERING < TOTAL_FINGERINGS,
               "Select a fingering listed in Fingerings.h.");
-constexpr bool USE_ON_SENSOR = FINGERING_USES_ON_SENSOR[FINGERING];
+uint8_t activeFingering = FINGERING;
 
 Adafruit_USBD_MIDI usbMidi;
 uint8_t soundingNote = NO_NOTE;
@@ -208,8 +209,10 @@ void setup() {
   delay(500);
   // Arduino-Pico's XIAO variant uses D4 and D5 for the default Wire bus.
   Mpr121.config();
-  Mpr121.setFingering(FINGERING);
-  if (!beginHeadphones(fingerings[FINGERING].table[1], AUDIO_CHANTER_SAMPLES,
+  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::XIAO_AUDIO);
+  activeFingering = OpenPipeConfig::current();
+  Mpr121.setFingering(activeFingering);
+  if (!beginHeadphones(fingerings[activeFingering].table[1], AUDIO_CHANTER_SAMPLES,
                        AUDIO_SAMPLE_COUNT, AUDIO_DRONE_SAMPLES,
                        PLAY_CLASSIC_HIGHLAND)) {
     Serial.println("Headphone DAC setup failed. USB MIDI remains available.");
@@ -217,15 +220,24 @@ void setup() {
 }
 
 void loop() {
+  OpenPipeConfig::poll();
+  if (activeFingering != OpenPipeConfig::current()) {
+    activeFingering = OpenPipeConfig::current();
+    Mpr121.setFingering(activeFingering);
+    hasPlayed = false;
+    setHeadphoneDroneTonic(fingerings[activeFingering].table[1],
+                        AUDIO_DRONE_SAMPLES, PLAY_CLASSIC_HIGHLAND);
+  }
   readPots(millis());
   Mpr121.readFingers();
   const bool on = Mpr121.isON();
-  const uint8_t note = USE_ON_SENSOR && !on ? NO_NOTE : Mpr121.note;
+  const bool useOnSensor = FINGERING_USES_ON_SENSOR[activeFingering];
+  const uint8_t note = useOnSensor && !on ? NO_NOTE : Mpr121.note;
   if (note != NO_NOTE) {
     hasPlayed = true;
     lastValidNote = millis();
   }
-  const bool droneOn = USE_ON_SENSOR ? on : hasPlayed && millis() - lastValidNote < 120;
+  const bool droneOn = useOnSensor ? on : hasPlayed && millis() - lastValidNote < 120;
   serviceHeadphones(note, droneOn);
 
   if (!TinyUSBDevice.mounted()) {
