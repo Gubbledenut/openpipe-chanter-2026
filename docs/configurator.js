@@ -1,7 +1,7 @@
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
-const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, NONE = 127;
+const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, NONE = 127;
 const byId = id => document.getElementById(id);
 const connect = byId("connect");
 const ports = byId("ports");
@@ -18,6 +18,16 @@ const soundChoice = byId("sound-choice");
 const applySound = byId("apply-sound");
 const soundNames = ["Smallpipes", "Tenor Recorder", "Classic eChanter Highland"];
 
+const updateSection = byId("update-section");
+const updateInstructions = byId("update-instructions");
+const enterUpdate = byId("enter-update");
+const updateResult = byId("update-result");
+
+function versionAtLeast(data, patch) {
+  return data[13] > 26 || (data[13] === 26 &&
+    (data[14] > 1 || (data[14] === 1 && data[15] >= patch)));
+}
+
 let midi, output, inputId, pending;
 let sequence = 0, generation = 0;
 let names = [], deviceState, soundState, busy = false;
@@ -26,6 +36,9 @@ function render() {
   const connected = Boolean(deviceState && output);
   firmware.hidden = !connected;
   firmware.textContent = connected ? `${deviceState.variant} · Firmware ${deviceState.versionLabel}` : "";
+  updateSection.hidden = !connected || !deviceState.updateSupported;
+  enterUpdate.disabled = updateSection.hidden || busy;
+  updateInstructions.textContent = updateSection.hidden ? "" : deviceState.updateInstructions;
   soundSection.hidden = !connected || !soundState?.mask;
   soundChoice.disabled = soundSection.hidden || busy;
   applySound.disabled = soundChoice.disabled || Number(soundChoice.value) === soundState?.sound;
@@ -46,8 +59,8 @@ function receive(event) {
   if (data[11] < 1 || data[11] >= NONE || data[9] >= data[11] ||
       (data[10] !== NONE && data[10] >= data[11])) return;
   if (pending.command === GET &&
-      ((data.length !== 17 && data.length !== 18) || data[12] >= variants.length ||
-       (data.length === 18 && data[16] !== (data[12] >= 2 ? 65 : 77)))) return;
+      ((data.length !== 17 && data.length !== 18 && data.length !== 19) || data[12] >= variants.length ||
+       (data.length >= 18 && data[16] !== (data[12] >= 2 ? 65 : 77)))) return;
   const soundReply = pending.command === SOUND_GET || pending.command === SOUND_APPLY;
   if (soundReply && (data.length !== 15 || data[13] > 7 ||
       (data[13] && (data[12] >= soundNames.length || !(data[13] & (1 << data[12])))))) return;
@@ -56,7 +69,8 @@ function receive(event) {
   clearTimeout(response.timer);
   if (data[8]) {
     response.reject(new Error(data[8] === 2 ? "The chanter could not save the preset." :
-      soundReply ? "The chanter rejected that sample set." : "The chanter rejected that fingering."));
+      soundReply ? "The chanter rejected that sample set." :
+      response.command === ENTER_UPDATE ? "The chanter rejected update mode." : "The chanter rejected that fingering."));
     return;
   }
   inputId = event.target.id;
@@ -64,12 +78,15 @@ function receive(event) {
     active: data[9], saved: data[10], count: data[11],
     ...(response.command === GET && {
       variant: variants[data[12]],
-      versionLabel: (data.length === 18 ? String.fromCharCode(data[16]) : data[12] >= 2 ? "A" : "M") +
+      versionLabel: (data.length >= 18 ? String.fromCharCode(data[16]) : data[12] >= 2 ? "A" : "M") +
         [...data.slice(13, 16)].join("."),
     }),
     ...(response.command === GET && {
-      soundSupported: data[12] >= 2 && (data[13] > 26 ||
-        (data[13] === 26 && (data[14] > 1 || (data[14] === 1 && data[15] >= 2)))),
+      soundSupported: data[12] >= 2 && versionAtLeast(data, 2),
+      updateSupported: data.length === 19 && data[17] === 1,
+      updateInstructions: data[12] % 2 === 1
+        ? `Copy the ${variants[data[12]]} .uf2 file to the RPI-RP2 drive.`
+        : `Program the ${variants[data[12]]} .hex file with Teensy Loader.`,
     }),
     ...(soundReply && {sound: data[12], mask: data[13]}),
     name: String.fromCharCode(...data.slice(12, -1)),
@@ -112,7 +129,7 @@ async function selectDevice(id) {
   status.textContent = output ? "Reading fingering presets from the chanter…" : "Choose an OpenPipe MIDI device.";
   if (!output) return;
   try {
-    const state = await request(GET, 1);
+    const state = await request(GET, 2);
     const labels = [];
     for (let i = 0; i < state.count; i++) {
       labels.push((await request(NAME, i)).name || `Fingering ${i + 1}`);
@@ -201,3 +218,24 @@ apply.addEventListener("click", () => change(APPLY));
 save.addEventListener("click", () => change(SAVE));
 soundChoice.addEventListener("change", render);
 applySound.addEventListener("click", () => change(SOUND_APPLY));
+
+enterUpdate.addEventListener("click", async () => {
+  if (enterUpdate.disabled || !window.confirm("Enter firmware update mode? The chanter will stop playing and disconnect from USB MIDI.")) return;
+  const attempt = generation;
+  const instructions = deviceState.updateInstructions;
+  busy = true;
+  updateResult.hidden = true;
+  render();
+  try {
+    await request(ENTER_UPDATE, 0x55);
+    updateResult.textContent = `Update mode requested. ${instructions}`;
+    updateResult.hidden = false;
+  } catch (error) {
+    if (attempt === generation) status.textContent = error.message;
+  } finally {
+    if (attempt === generation) {
+      busy = false;
+      render();
+    }
+  }
+});

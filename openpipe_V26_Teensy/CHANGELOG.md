@@ -1,5 +1,9 @@
 # OpenPipe V26 Teensy changelog
 
+## M26.1.3 · 3 December 2026
+
+- Added USB entry to the firmware bootloader from the configurator.
+
 ## M26.1.2 · 3 December 2026
 
 - Added a firmware version prefix for MIDI-only builds.

@@ -1,5 +1,9 @@
 # Teensy Audio changelog
 
+## A26.1.3 · 3 December 2026
+
+- Added USB entry to the firmware bootloader from the configurator.
+
 ## A26.1.2 · 3 December 2026
 
 - Added a firmware version prefix for MIDI plus local audio builds.

@@ -7,6 +7,7 @@
 
 #if defined(ARDUINO_SEEED_XIAO_RP2040)
 #include <Adafruit_TinyUSB.h>
+#include <pico/bootrom.h>
 extern Adafruit_USBD_MIDI usbMidi;
 #endif
 
@@ -26,6 +27,8 @@ uint8_t activeSound = NONE;
 uint8_t savedPreset = NONE;
 uint8_t reply[MAX_FRAME];
 uint8_t replyLength = 0;
+bool updateRequested = false;
+uint32_t updateRequestedAt = 0;
 
 uint32_t nameHash(const char *name) {
   // Reuse the startup preset keys written by firmware 26.1.0.
@@ -64,11 +67,20 @@ void receive(const uint8_t *data, size_t length) {
   const uint8_t command = data[sizeof(PREFIX)];
   const uint8_t sequence = data[sizeof(PREFIX) + 1];
   const uint8_t argument = data[sizeof(PREFIX) + 2];
-  if (command < GET || command > SOUND_APPLY || sequence > 127 || argument > 127) {
+  if (command < GET || command > ENTER_UPDATE || sequence > 127 || argument > 127) {
     return;
   }
 
   uint8_t status = 0;
+  if (command == ENTER_UPDATE) {
+    // Require the explicit confirmation argument before scheduling a reboot.
+    if (argument != 0x55) {
+      status = 1;
+    } else {
+      updateRequestedAt = millis();
+      updateRequested = true;
+    }
+  }
   if ((command == APPLY || command == NAME) && argument >= TOTAL_FINGERINGS) {
     status = 1;
   } else if (command == APPLY) {
@@ -96,9 +108,12 @@ void receive(const uint8_t *data, size_t length) {
     for (uint8_t part : FIRMWARE_VERSION) {
       reply[replyLength++] = part;
     }
-    // GET argument 1 adds the firmware prefix. GET argument 0 retains the original layout.
-    if (argument == 1) {
+    // GET 1 adds the firmware prefix. GET 2 also reports USB update support.
+    if (argument == 1 || argument == 2) {
       reply[replyLength++] = variant == TEENSY_AUDIO || variant == XIAO_AUDIO ? 'A' : 'M';
+      if (argument == 2) {
+        reply[replyLength++] = 1;
+      }
     }
   } else if (command == SOUND_GET || command == SOUND_APPLY) {
     reply[replyLength++] = activeSound;
@@ -217,6 +232,15 @@ void poll() {
     }
   }
 #endif
+
+  // Give the host time to receive the acknowledgment before USB disconnects.
+  if (updateRequested && replyLength == 0 && millis() - updateRequestedAt >= 250) {
+#if defined(ARDUINO_SEEED_XIAO_RP2040)
+    reset_usb_boot(0, 0);
+#else
+    _reboot_Teensyduino_();
+#endif
+  }
 }
 }
 #endif
