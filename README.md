@@ -39,15 +39,3 @@ After flashing 26.1.3 once, connect the chanter in the configurator and select *
 ### Firmware numbering
 
 All four sketches share a firmware version declared in [`OpenPipeConfig.h`](libraries/OPENPIPEV26/src/OpenPipeConfig.h). **26.1.3** is the current firmware version. The firmware reports **M26.1.3** for MIDI-only or **A26.1.3** for MIDI plus local audio. The configurator also displays the board name. USB configuration was introduced in 26.1.0. The first number identifies the major firmware generation, the second adds features, and the third tracks fixes. The sketch variant is reported separately, as is the USB configuration protocol revision. Keep the protocol revision stable for compatible releases.
-
-## Build an audio sketch
-
-Use your local WAV recordings or the original eChanter waveform header. Generated sample banks and compiled firmware are kept local. From the repository root, use Python 3 to generate each bank you want to offer in the configurator. Include the bank selected by `AUDIO_SAMPLES`, which sets the startup sound.
-
-| Setting | Bank argument | Source argument |
-| --- | --- | --- |
-| `SMALLPIPES` | `smallpipes` | Folder containing the Smallpipes WAVs listed in `make_samples.py` |
-| `TENOR_RECODER` | `recorder` | Folder containing the Forte WAVs listed in `make_recorder_samples.py` |
-| `CLASSIC_ECHANTER_HIGHLAND` | `classic` | Folder with the Highland `chanter.wav` and `drone.wav`, or the original eChanter v3.1 Highland `ghb.h` |
-
-Run `python3 prepare_audio.py xiao smallpipes "/path/to/Smallpipes WAVs"`, substituting `teensy` for the Teensy project and your selected bank and source. Then compile the corresponding sketch. Each project's README describes its board settings and wiring.

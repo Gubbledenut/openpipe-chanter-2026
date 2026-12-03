@@ -97,7 +97,7 @@ For the first Arduino upload, hold **BOOT** while connecting USB and select **UF
 
 ## Samples
 
-Generate each bank you want to include locally before compiling. Set `AUDIO_SAMPLES` in the sketch to the startup bank. Follow the [sample preparation instructions](../README.md#build-an-audio-sketch). Smallpipes recordings are credited to BlueIce Mike.
+Smallpipes recordings are credited to BlueIce Mike.
 
 ## Classic eChanter Highland
 

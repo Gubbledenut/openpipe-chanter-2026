@@ -94,7 +94,7 @@ By default, the master pot also sends CC7 (channel volume) and the second pot se
 
 In Arduino IDE, choose Teensy 4.0 and USB Type MIDI. The Teensy Audio Library comes with Teensyduino. Install the local library from `../libraries/OPENPIPEV26` in the Arduino sketchbook if it is not already linked. Audio comes from the adapter’s headphone socket.
 
-Generate each bank you want to include locally before compiling. Set `AUDIO_SAMPLES` in the sketch to the startup bank. Follow the [sample preparation instructions](../README.md#build-an-audio-sketch). Smallpipes recordings are credited to BlueIce Mike.
+Smallpipes recordings are credited to BlueIce Mike.
 
 - [PJRC Teensy 4.0 power and pinout](https://www.pjrc.com/store/teensy40.html)
 
