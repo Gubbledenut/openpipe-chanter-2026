@@ -20,6 +20,15 @@ const firmwareTargets = [
   "teensy-lc", "teensy-3.5", "teensy-3.6", "teensy-4.1", "teensy-4.1",
 ];
 const downloadVersion = "26.1.3";
+const downloadVersionParts = downloadVersion.split(".").map(Number);
+
+function firmwareVersionStatus(installed) {
+  for (const [index, available] of downloadVersionParts.entries()) {
+    if (installed[index] < available) return `Update available (${downloadVersion})`;
+    if (installed[index] > available) return "Newer than the available download";
+  }
+  return "Up to date";
+}
 const hasAudio = variant => variant === 2 || variant === 3 || variant === 8;
 const isXiao = variant => variant === 1 || variant === 3;
 
@@ -65,7 +74,7 @@ let names = [], deviceState, soundState, busy = false;
 function render() {
   const connected = Boolean(deviceState && output);
   firmware.hidden = !connected;
-  firmware.textContent = connected ? `${deviceState.variant} · Firmware ${deviceState.versionLabel}` : "";
+  firmware.textContent = connected ? `${deviceState.variant} · Firmware ${deviceState.versionLabel} · ${firmwareVersionStatus(deviceState.versionParts)}` : "";
   if (connected) downloadChoice.value = String(deviceState.variantId);
   downloadChoice.disabled = connected;
   renderDownload();
@@ -111,6 +120,7 @@ function receive(event) {
     active: data[9], saved: data[10], count: data[11],
     ...(response.command === GET && {
       variantId: data[12],
+      versionParts: [...data.slice(13, 16)],
       variant: variants[data[12]],
       versionLabel: (data.length >= 18 ? String.fromCharCode(data[16]) : hasAudio(data[12]) ? "A" : "M") +
         [...data.slice(13, 16)].join("."),
