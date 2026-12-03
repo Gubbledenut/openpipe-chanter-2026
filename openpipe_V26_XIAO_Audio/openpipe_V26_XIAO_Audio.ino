@@ -127,7 +127,7 @@ constexpr uint8_t NO_NOTE = 0xFF;
 enum AudioPreset { SMALLPIPES, TENOR_RECODER, CLASSIC_ECHANTER_HIGHLAND };
 
 // Samples: add // to the active AUDIO_SAMPLES line and remove // from your choice.
-// Leave exactly one AUDIO_SAMPLES line active, then compile.
+// Leave one AUDIO_SAMPLES line active as the startup sound.
 constexpr AudioPreset AUDIO_SAMPLES = SMALLPIPES;       // Default. Smallpipes with drones
 //constexpr AudioPreset AUDIO_SAMPLES = TENOR_RECODER;   // Tenor Recoder without drones
 //constexpr AudioPreset AUDIO_SAMPLES = CLASSIC_ECHANTER_HIGHLAND;  // Original v3.1 waves and drone
@@ -137,16 +137,30 @@ constexpr bool SEND_MIDI_POTS = true;
 constexpr uint8_t MIDI_VOLUME_CC = 7;
 constexpr uint8_t MIDI_SECOND_POT_CC = 1;  // 1: modulation, 73: attack on supported instruments.
 
-constexpr bool PLAY_SMALLPIPES = AUDIO_SAMPLES == SMALLPIPES;
-constexpr bool PLAY_CLASSIC_HIGHLAND = AUDIO_SAMPLES == CLASSIC_ECHANTER_HIGHLAND;
-constexpr const AudioSample *AUDIO_CHANTER_SAMPLES = PLAY_CLASSIC_HIGHLAND
-    ? classicHighlandSamples : (PLAY_SMALLPIPES ? chanterSamples : tenorRecoderSamples);
-constexpr const AudioSample *AUDIO_DRONE_SAMPLES = PLAY_CLASSIC_HIGHLAND
-    ? &classicHighlandDrone : (PLAY_SMALLPIPES ? droneSamples : nullptr);
-constexpr size_t AUDIO_SAMPLE_COUNT = PLAY_CLASSIC_HIGHLAND
-    ? sizeof(classicHighlandSamples) / sizeof(AudioSample)
-    : (PLAY_SMALLPIPES ? sizeof(chanterSamples) / sizeof(AudioSample)
-                       : sizeof(tenorRecoderSamples) / sizeof(AudioSample));
+// Descriptor indices match the USB sound IDs. Missing generated banks are omitted.
+constexpr AudioBank audioBanks[] = {
+#if __has_include("Samples.cpp")
+    {chanterSamples, sizeof(chanterSamples) / sizeof(AudioSample), droneSamples, false},
+#else
+    {},
+#endif
+#if __has_include("TenorRecoderSamples.cpp")
+    {tenorRecoderSamples, sizeof(tenorRecoderSamples) / sizeof(AudioSample), nullptr, false},
+#else
+    {},
+#endif
+#if __has_include("ClassicHighlandSamples.cpp")
+    {classicHighlandSamples, sizeof(classicHighlandSamples) / sizeof(AudioSample),
+     &classicHighlandDrone, true},
+#else
+    {},
+#endif
+};
+constexpr uint8_t availableSounds = (audioBanks[0].count ? 1 : 0)
+    | (audioBanks[1].count ? 2 : 0) | (audioBanks[2].count ? 4 : 0);
+static_assert(audioBanks[AUDIO_SAMPLES].count != 0,
+              "Generate the selected startup sample bank before compiling.");
+uint8_t activeSound = AUDIO_SAMPLES;
 
 static_assert(FINGERING >= 0 && FINGERING < TOTAL_FINGERINGS,
               "Select a fingering listed in Fingerings.h.");
@@ -212,21 +226,26 @@ void setup() {
   OpenPipeConfig::begin(FINGERING, OpenPipeConfig::XIAO_AUDIO);
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
-  if (!beginHeadphones(fingerings[activeFingering].table[1], AUDIO_CHANTER_SAMPLES,
-                       AUDIO_SAMPLE_COUNT, AUDIO_DRONE_SAMPLES,
-                       PLAY_CLASSIC_HIGHLAND)) {
+  OpenPipeConfig::registerSounds(availableSounds, AUDIO_SAMPLES);
+  if (!beginHeadphones(fingerings[activeFingering].table[1], audioBanks[activeSound])) {
     Serial.println("Headphone DAC setup failed. USB MIDI remains available.");
   }
 }
 
 void loop() {
   OpenPipeConfig::poll();
-  if (activeFingering != OpenPipeConfig::current()) {
+  const bool fingeringChanged = activeFingering != OpenPipeConfig::current();
+  if (fingeringChanged) {
     activeFingering = OpenPipeConfig::current();
     Mpr121.setFingering(activeFingering);
     hasPlayed = false;
-    setHeadphoneDroneTonic(fingerings[activeFingering].table[1],
-                        AUDIO_DRONE_SAMPLES, PLAY_CLASSIC_HIGHLAND);
+  }
+  const uint8_t tonic = fingerings[activeFingering].table[1];
+  if (activeSound != OpenPipeConfig::currentSound()) {
+    activeSound = OpenPipeConfig::currentSound();
+    setHeadphoneBank(tonic, audioBanks[activeSound]);
+  } else if (fingeringChanged) {
+    setHeadphoneDroneTonic(tonic, audioBanks[activeSound]);
   }
   readPots(millis());
   Mpr121.readFingers();

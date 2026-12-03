@@ -6,13 +6,7 @@ USB MIDI and standalone stereo headphone playback from the same fingering events
 
 ## Choose a fingering and sound
 
-Use the [USB configurator](../README.md#openpipe-v26-configurator) after flashing this firmware once. To set the firmware default in Arduino IDE, follow the steps below.
-
-Open [`openpipe_V26_XIAO_Audio.ino`](openpipe_V26_XIAO_Audio.ino) in Arduino IDE.
-
-1. Find `FINGERING`. Add `//` at the start of the active line to turn it off. Remove the leading `//` from the line you want. Leave **exactly one** fingering line active.
-2. Do the same under `AUDIO_SAMPLES`. Leave **exactly one** sample line active.
-3. Compile and upload.
+Use the [USB configurator](../README.md#openpipe-v26-configurator) to choose a fingering and a sample set over USB. The sample set returns to the firmware default at startup.
 
 **Defaults:** OHMI Highland (A tonic) fingering and Smallpipes samples.
 
@@ -103,8 +97,8 @@ For the first Arduino upload, hold **BOOT** while connecting USB and select **UF
 
 ## Samples
 
-Generate the selected bank locally before compiling. Follow the [sample preparation instructions](../README.md#build-an-audio-sketch). Smallpipes recordings are credited to BlueIce Mike.
+Generate each bank you want to include locally before compiling. Set `AUDIO_SAMPLES` in the sketch to the startup bank. Follow the [sample preparation instructions](../README.md#build-an-audio-sketch). Smallpipes recordings are credited to BlueIce Mike.
 
 ## Classic eChanter Highland
 
-Select `CLASSIC_ECHANTER_HIGHLAND` under `AUDIO_SAMPLES` in the main sketch. It uses the original eChanter v3.1 Highland chanter and drone loops. The single drone follows the chosen fingering preset’s tonic in octave 2. Use the second pot to set its level or turn it fully down to mute it. This option is independent of the selected fingering. The source waveforms are credited in `ClassicHighlandSamples.cpp`.
+Choose Classic eChanter Highland in the configurator when that bank is included in the build. It uses the original eChanter v3.1 Highland chanter and drone loops. The single drone follows the chosen fingering preset’s tonic in octave 2. Use the second pot to set its level or turn it fully down to mute it. This option is independent of the selected fingering. The source waveforms are credited in `ClassicHighlandSamples.cpp`.

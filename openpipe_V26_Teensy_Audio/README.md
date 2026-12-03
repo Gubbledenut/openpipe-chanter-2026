@@ -4,13 +4,7 @@ Local Teensy 4.0 version with simultaneous USB MIDI and standalone headphone pla
 
 ## Choose a fingering and sound
 
-Use the [USB configurator](../README.md#openpipe-v26-configurator) after flashing this firmware once. To set the firmware default in Arduino IDE, follow the steps below.
-
-Open [`openpipe_V26_Teensy_Audio.ino`](openpipe_V26_Teensy_Audio.ino) in Arduino IDE.
-
-1. Find `FINGERING`. Add `//` at the start of the active line to turn it off. Remove the leading `//` from the line you want. Leave **exactly one** fingering line active.
-2. Do the same under `AUDIO_SAMPLES`. Leave **exactly one** sample line active.
-3. Compile and upload.
+Use the [USB configurator](../README.md#openpipe-v26-configurator) to choose a fingering and a sample set over USB. The sample set returns to the firmware default at startup.
 
 **Defaults:** Gaita Galega fingering and Tenor Recoder samples.
 
@@ -100,11 +94,11 @@ By default, the master pot also sends CC7 (channel volume) and the second pot se
 
 In Arduino IDE, choose Teensy 4.0 and USB Type MIDI. The Teensy Audio Library comes with Teensyduino. Install the local library from `../libraries/OPENPIPEV26` in the Arduino sketchbook if it is not already linked. Audio comes from the adapter’s headphone socket.
 
-Generate the selected bank locally before compiling. Follow the [sample preparation instructions](../README.md#build-an-audio-sketch). Smallpipes recordings are credited to BlueIce Mike.
+Generate each bank you want to include locally before compiling. Set `AUDIO_SAMPLES` in the sketch to the startup bank. Follow the [sample preparation instructions](../README.md#build-an-audio-sketch). Smallpipes recordings are credited to BlueIce Mike.
 
 - [PJRC Teensy 4.0 power and pinout](https://www.pjrc.com/store/teensy40.html)
 
 
 ## Classic eChanter Highland
 
-Select `CLASSIC_ECHANTER_HIGHLAND` under `AUDIO_SAMPLES` in the main sketch. It uses the original eChanter v3.1 Highland chanter and drone loops. The single drone follows the chosen fingering preset’s tonic in octave 2. Use the second pot to set its level or turn it fully down to mute it. This option is independent of the selected fingering. The source waveforms are credited in `ClassicHighlandSamples.cpp`.
+Choose Classic eChanter Highland in the configurator when that bank is included in the build. It uses the original eChanter v3.1 Highland chanter and drone loops. The single drone follows the chosen fingering preset’s tonic in octave 2. Use the second pot to set its level or turn it fully down to mute it. This option is independent of the selected fingering. The source waveforms are credited in `ClassicHighlandSamples.cpp`.

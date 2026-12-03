@@ -131,14 +131,14 @@ AudioConnection left(source, 0, output, 0);
 AudioConnection right(source, 0, output, 1);
 }
 
-void setChanterDroneTonic(uint8_t tonic, const AudioSample *droneBank, bool classicHighland) {
-  AudioNoInterrupts();
+static void retuneDrones(uint8_t tonic, const AudioBank &bank) {
+  const AudioSample *droneBank = bank.drones;
   drone = Voice{};
   lowDrone = Voice{};
   droneGain = 0;
   if (droneBank) {
     const uint8_t pitchClass = tonic % 12;
-    if (classicHighland) {
+    if (bank.classicHighland) {
       selectVoice(drone, droneBank[0], noteHz(36 + pitchClass));  // One drone in octave 2.
     } else if (pitchClass == 9) {
       selectVoice(drone, droneBank[0], noteHz(57));
@@ -147,19 +147,33 @@ void setChanterDroneTonic(uint8_t tonic, const AudioSample *droneBank, bool clas
       selectVoice(lowDrone, droneBank[2], noteHz(36 + pitchClass));
     }
   }
+}
+
+void setChanterDroneTonic(uint8_t tonic, const AudioBank &bank) {
+  AudioNoInterrupts();
+  retuneDrones(tonic, bank);
   AudioInterrupts();
 }
 
-void beginChanterAudio(uint8_t tonic, const AudioSample *samples,
-                      size_t sampleCount, const AudioSample *droneBank,
-                      bool classicHighland) {
+void setChanterBank(uint8_t tonic, const AudioBank &bank) {
+  AudioNoInterrupts();
+  recorderMode = bank.drones == nullptr;
+  instrumentSamples = bank.chanter;
+  instrumentSampleCount = bank.count;
+  selectedNote = NO_NOTE;
+  noteOn = false;
+  chanter = Voice{};
+  chanterGain = 0;
+  droneTarget = 0;
+  retuneDrones(tonic, bank);
+  AudioInterrupts();
+}
+
+void beginChanterAudio(uint8_t tonic, const AudioBank &bank) {
   static_assert(AUDIO_SAMPLE_RATE_EXACT == SAMPLE_RATE, "Sample rate must match the recordings.");
-  recorderMode = droneBank == nullptr;
-  instrumentSamples = samples;
-  instrumentSampleCount = sampleCount;
 
   AudioMemory(8);
-  setChanterDroneTonic(tonic, droneBank, classicHighland);
+  setChanterBank(tonic, bank);
 
   static AudioControlSGTL5000 codec;
   if (codec.enable()) {

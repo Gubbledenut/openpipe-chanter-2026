@@ -2,8 +2,6 @@
 
 David Jacobs’s continuation of the [original OpenPipe project](https://github.com/openpipelabs/OpenPipeLibrary). The shared MPR121 driver and fingering generator build on the work of OpenPipe Labs and Xulio Coira. See the source notices and GPL license for attribution and terms.
 
-The [samples folder](samples) contains the Smallpipes recordings and the original eChanter v3.1 Highland and Practice Chanter waveform loops.
-
 | Sketch | Hardware and output |
 | --- | --- |
 | [Teensy](openpipe_V26_Teensy) | Teensy 4.0 with MPR121 and USB MIDI |
@@ -15,7 +13,14 @@ Install [OPENPIPEV26](libraries/OPENPIPEV26) in your Arduino sketchbook’s `lib
 
 ## Fingering charts
 
-[Gaita Galega](charts/Gaita_Galega_fingering.svg) · [Gaita Asturiana](charts/Gaita_Asturiana_fingering.svg) · [Great Highland Bagpipe](charts/Great_Highland_Bagpipe_fingering.svg) · [OH 4 C](charts/OH_4_C_fingering.svg) · [OH 4 D](charts/OH_4_D_fingering.svg) · [OHMI Highland](charts/Ohmi_Highland_fingering.svg)
+| Preset | SVG | A4 PDF |
+| --- | --- | --- |
+| Gaita Galega | [SVG](fingering%20charts/Gaita_Galega_fingering.svg) | [PDF](fingering%20charts/Gaita_Galega_fingering.pdf) |
+| Gaita Asturiana | [SVG](fingering%20charts/Gaita_Asturiana_fingering.svg) | [PDF](fingering%20charts/Gaita_Asturiana_fingering.pdf) |
+| Great Highland Bagpipe | [SVG](fingering%20charts/Great_Highland_Bagpipe_fingering.svg) | [PDF](fingering%20charts/Great_Highland_Bagpipe_fingering.pdf) |
+| OH 4 C | [SVG](fingering%20charts/OH_4_C_fingering.svg) | [PDF](fingering%20charts/OH_4_C_fingering.pdf) |
+| OH 4 D | [SVG](fingering%20charts/OH_4_D_fingering.svg) | [PDF](fingering%20charts/OH_4_D_fingering.pdf) |
+| OHMI Highland | [SVG](fingering%20charts/Ohmi_Highland_fingering.svg) | [PDF](fingering%20charts/Ohmi_Highland_fingering.pdf) |
 
 ## OpenPipe V26 Configurator
 
@@ -23,22 +28,22 @@ Install [OPENPIPEV26](libraries/OPENPIPEV26) in your Arduino sketchbook’s `lib
 
 Flash the configuration-enabled sketch once. Then open the configurator in desktop Chrome or Edge, connect the chanter by USB and allow MIDI access. Select its MIDI port. The page shows the connected sketch and its firmware version. Choose a fingering. **Apply** changes the active fingering. **Save as startup preset** stores the applied fingering on the board. Until you save a preset, the active line in the sketch is the startup default.
 
-Settings travel directly between the browser and chanter over USB MIDI. The sound bank remains selected in the audio sketch. Changing fingering also updates the drone tonic for audio banks with drones.
+Settings travel directly between the browser and chanter over USB MIDI. On audio firmware, **Local audio** lists the sample banks included in that build. **Apply sample set** changes headphone and speaker playback immediately. Restarting restores the sample set selected in the sketch. MIDI-only firmware offers fingering controls. Changing fingering also updates the drone tonic for audio banks with drones.
 
 For repository maintainers, the configurator is a static page under [`docs/`](docs). In GitHub **Settings → Pages**, choose **Deploy from a branch**, then select **main** and **/docs**. To run it locally, serve the folder with `python3 -m http.server 8000 --directory docs` and open `http://localhost:8000` in Chrome or Edge.
 
 ### Firmware numbering
 
-All four sketches share a firmware version declared in [`OpenPipeConfig.h`](libraries/OPENPIPEV26/src/OpenPipeConfig.h). **26.1.1** is the current firmware version. USB configuration was introduced in 26.1.0. The first number identifies the major firmware generation, the second adds features, and the third tracks fixes. The sketch variant is reported separately, as is the USB configuration protocol revision. Keep the protocol revision stable for compatible releases.
+All four sketches share a firmware version declared in [`OpenPipeConfig.h`](libraries/OPENPIPEV26/src/OpenPipeConfig.h). **26.2.0** is the current firmware version. The firmware reports **M26.2.0** for MIDI-only or **A26.2.0** for MIDI plus local audio. The configurator also displays the board name. USB configuration was introduced in 26.1.0. The first number identifies the major firmware generation, the second adds features, and the third tracks fixes. The sketch variant is reported separately, as is the USB configuration protocol revision. Keep the protocol revision stable for compatible releases.
 
 ## Build an audio sketch
 
-Smallpipes and Classic eChanter Highland can use the included WAVs. Supply your own Forte WAVs for Tenor Recoder. Generated sample banks and compiled firmware are kept local. From the repository root, use Python 3 to generate the bank matching `AUDIO_SAMPLES` in the chosen sketch.
+Use your local WAV recordings or the original eChanter waveform header. Generated sample banks and compiled firmware are kept local. From the repository root, use Python 3 to generate each bank you want to offer in the configurator. Include the bank selected by `AUDIO_SAMPLES`, which sets the startup sound.
 
 | Setting | Bank argument | Source argument |
 | --- | --- | --- |
-| `SMALLPIPES` | `smallpipes` | [`samples/smallpipes`](samples/smallpipes) |
+| `SMALLPIPES` | `smallpipes` | Folder containing the Smallpipes WAVs listed in `make_samples.py` |
 | `TENOR_RECODER` | `recorder` | Folder containing the Forte WAVs listed in `make_recorder_samples.py` |
-| `CLASSIC_ECHANTER_HIGHLAND` | `classic` | [`samples/echanter-v3.1/highland`](samples/echanter-v3.1/highland) or the original `ghb.h` |
+| `CLASSIC_ECHANTER_HIGHLAND` | `classic` | Folder with the Highland `chanter.wav` and `drone.wav`, or the original eChanter v3.1 Highland `ghb.h` |
 
-Run `python3 prepare_audio.py xiao smallpipes samples/smallpipes`, substituting `teensy` for the Teensy project and your selected bank and source. Then compile the corresponding sketch. Each project's README describes its board settings and wiring.
+Run `python3 prepare_audio.py xiao smallpipes "/path/to/Smallpipes WAVs"`, substituting `teensy` for the Teensy project and your selected bank and source. Then compile the corresponding sketch. Each project's README describes its board settings and wiring.

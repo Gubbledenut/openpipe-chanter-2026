@@ -39,6 +39,14 @@
       </div>
       <p class="hint">Apply changes the playing preset immediately. Save remembers the applied preset after power-off.</p>
     </section>
+    <section id="sound-section" aria-labelledby="sound-title" hidden>
+      <h2 id="sound-title">Local audio</h2>
+      <dl><div><dt>Sample set in use</dt><dd id="sound-current">—</dd></div></dl>
+      <label for="sound-choice">Choose a sample set</label>
+      <select id="sound-choice"></select>
+      <div class="actions"><button type="button" id="apply-sound">Apply sample set</button></div>
+      <p class="hint">The firmware’s default sample set returns when the chanter restarts.</p>
+    </section>
     <footer><a href="https://github.com/Gubbledenut/openpipe-chanter-v26">Firmware and wiring on GitHub</a></footer>
   </main>
 </body>

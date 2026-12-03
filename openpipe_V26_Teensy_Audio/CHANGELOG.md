@@ -1,5 +1,10 @@
 # Teensy Audio changelog
 
+## A26.2.0 · 3 December 2026
+
+- Added a firmware version prefix for MIDI plus local audio builds.
+- Added USB selection of the sample banks built into the firmware.
+
 ## 26.1.1 · 3 December 2026
 
 - Renamed the legacy one-hand presets to OH 4 C and OH 4 D. Existing saved selections remain compatible.

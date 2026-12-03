@@ -101,13 +101,14 @@ void selectChanter(uint8_t note) {
 }
 }
 
-void setHeadphoneDroneTonic(uint8_t tonic, const AudioSample *droneBank, bool classicHighland) {
+static void retuneDrones(uint8_t tonic, const AudioBank &bank) {
+  const AudioSample *droneBank = bank.drones;
   drone = Voice{};
   lowDrone = Voice{};
   droneGain = 0;
   if (droneBank) {
     const uint8_t pitchClass = tonic % 12;
-    if (classicHighland) {
+    if (bank.classicHighland) {
       selectVoice(drone, droneBank[0], noteHz(36 + pitchClass));  // One drone in octave 2.
     } else if (pitchClass == 9) {
       selectVoice(drone, droneBank[0], noteHz(57));  // A3
@@ -118,12 +119,22 @@ void setHeadphoneDroneTonic(uint8_t tonic, const AudioSample *droneBank, bool cl
   }
 }
 
-bool beginHeadphones(uint8_t tonic, const AudioSample *samples,
-                     size_t sampleCount, const AudioSample *droneBank,
-                     bool classicHighland) {
-  recorderMode = droneBank == nullptr;
-  instrumentSamples = samples;
-  instrumentSampleCount = sampleCount;
+void setHeadphoneDroneTonic(uint8_t tonic, const AudioBank &bank) {
+  retuneDrones(tonic, bank);
+}
+
+void setHeadphoneBank(uint8_t tonic, const AudioBank &bank) {
+  recorderMode = bank.drones == nullptr;
+  instrumentSamples = bank.chanter;
+  instrumentSampleCount = bank.count;
+  selectedNote = NO_NOTE;
+  chanter = Voice{};
+  chanterGain = 0;
+  droneTarget = 0;
+  retuneDrones(tonic, bank);
+}
+
+bool beginHeadphones(uint8_t tonic, const AudioBank &bank) {
   pinMode(RESET_PIN, OUTPUT);
   digitalWrite(RESET_PIN, LOW);
   delay(2);
@@ -162,7 +173,7 @@ bool beginHeadphones(uint8_t tonic, const AudioSample *samples,
     return false;
   }
 
-  setHeadphoneDroneTonic(tonic, droneBank, classicHighland);
+  setHeadphoneBank(tonic, bank);
   return true;
 }
 

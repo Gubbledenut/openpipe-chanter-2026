@@ -1,7 +1,7 @@
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
-const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, NONE = 127;
+const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, NONE = 127;
 const byId = id => document.getElementById(id);
 const connect = byId("connect");
 const ports = byId("ports");
@@ -13,14 +13,23 @@ const status = byId("status");
 const firmware = byId("firmware");
 const variants = ["Teensy MIDI", "XIAO MIDI", "Teensy Audio", "XIAO Audio"];
 
+const soundSection = byId("sound-section");
+const soundChoice = byId("sound-choice");
+const applySound = byId("apply-sound");
+const soundNames = ["Smallpipes", "Tenor Recorder", "Classic eChanter Highland"];
+
 let midi, output, inputId, pending;
 let sequence = 0, generation = 0;
-let names = [], deviceState, busy = false;
+let names = [], deviceState, soundState, busy = false;
 
 function render() {
   const connected = Boolean(deviceState && output);
   firmware.hidden = !connected;
-  firmware.textContent = connected ? `${deviceState.variant} · Firmware ${deviceState.version}` : "";
+  firmware.textContent = connected ? `${deviceState.variant} · Firmware ${deviceState.versionLabel}` : "";
+  soundSection.hidden = !connected || !soundState?.mask;
+  soundChoice.disabled = soundSection.hidden || busy;
+  applySound.disabled = soundChoice.disabled || Number(soundChoice.value) === soundState?.sound;
+  byId("sound-current").textContent = soundNames[soundState?.sound] || "—";
   preset.disabled = !connected || busy;
   apply.disabled = !connected || busy || Number(preset.value) === deviceState?.active;
   save.disabled = !connected || busy || deviceState?.active === deviceState?.saved;
@@ -37,21 +46,31 @@ function receive(event) {
   if (data[11] < 1 || data[11] >= NONE || data[9] >= data[11] ||
       (data[10] !== NONE && data[10] >= data[11])) return;
   if (pending.command === GET &&
-      (data.length !== 17 || data[12] >= variants.length)) return;
+      ((data.length !== 17 && data.length !== 18) || data[12] >= variants.length ||
+       (data.length === 18 && data[16] !== (data[12] >= 2 ? 65 : 77)))) return;
+  const soundReply = pending.command === SOUND_GET || pending.command === SOUND_APPLY;
+  if (soundReply && (data.length !== 15 || data[13] > 7 ||
+      (data[13] && (data[12] >= soundNames.length || !(data[13] & (1 << data[12])))))) return;
   const response = pending;
   pending = undefined;
   clearTimeout(response.timer);
   if (data[8]) {
     response.reject(new Error(data[8] === 2 ? "The chanter could not save the preset." :
-      "The chanter rejected that fingering."));
+      soundReply ? "The chanter rejected that sample set." : "The chanter rejected that fingering."));
     return;
   }
   inputId = event.target.id;
   response.resolve({
     active: data[9], saved: data[10], count: data[11],
     ...(response.command === GET && {
-      variant: variants[data[12]], version: [...data.slice(13, 16)].join("."),
+      variant: variants[data[12]],
+      versionLabel: (data.length === 18 ? String.fromCharCode(data[16]) : data[12] >= 2 ? "A" : "M") +
+        [...data.slice(13, 16)].join("."),
     }),
+    ...(response.command === GET && {
+      soundSupported: data[12] >= 2 && (data[13] > 26 || (data[13] === 26 && data[14] >= 2)),
+    }),
+    ...(soundReply && {sound: data[12], mask: data[13]}),
     name: String.fromCharCode(...data.slice(12, -1)),
   });
 }
@@ -84,6 +103,7 @@ async function selectDevice(id) {
   output = midi.outputs.get(id);
   inputId = undefined;
   deviceState = undefined;
+  soundState = undefined;
   names = [];
   busy = Boolean(output);
   preset.replaceChildren(new Option(output ? "Reading presets…" : "Connect your chanter first", ""));
@@ -91,7 +111,7 @@ async function selectDevice(id) {
   status.textContent = output ? "Reading fingering presets from the chanter…" : "Choose an OpenPipe MIDI device.";
   if (!output) return;
   try {
-    const state = await request(GET);
+    const state = await request(GET, 1);
     const labels = [];
     for (let i = 0; i < state.count; i++) {
       labels.push((await request(NAME, i)).name || `Fingering ${i + 1}`);
@@ -102,6 +122,14 @@ async function selectDevice(id) {
     preset.replaceChildren(...labels.map((label, i) => new Option(label, String(i))));
     preset.value = String(state.active);
     status.textContent = "Chanter connected.";
+    if (state.soundSupported) {
+      const sounds = await request(SOUND_GET);
+      if (attempt !== generation) return;
+      soundState = sounds;
+      soundChoice.replaceChildren(...soundNames.flatMap((label, i) =>
+        sounds.mask & (1 << i) ? [new Option(label, String(i))] : []));
+      soundChoice.value = String(sounds.sound);
+    }
   } catch (error) {
     if (attempt === generation) status.textContent = error.message;
   } finally {
@@ -131,8 +159,15 @@ async function change(command) {
   busy = true;
   render();
   try {
-    const state = await request(command, command === APPLY ? Number(preset.value) : 0);
+    const state = await request(command, command === SOUND_APPLY ? Number(soundChoice.value) :
+      command === APPLY ? Number(preset.value) : 0);
     if (attempt !== generation) return;
+    if (command === SOUND_APPLY) {
+      soundState = state;
+      soundChoice.value = String(state.sound);
+      status.textContent = "Sample set applied.";
+      return;
+    }
     deviceState = {...deviceState, ...state};
     status.textContent = command === APPLY ? "Fingering applied." : "Startup fingering saved.";
   } catch (error) {
@@ -163,3 +198,5 @@ port.addEventListener("change", () => selectDevice(port.value));
 preset.addEventListener("change", render);
 apply.addEventListener("click", () => change(APPLY));
 save.addEventListener("click", () => change(SAVE));
+soundChoice.addEventListener("change", render);
+applySound.addEventListener("click", () => change(SOUND_APPLY));

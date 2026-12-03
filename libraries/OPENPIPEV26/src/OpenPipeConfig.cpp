@@ -21,6 +21,8 @@ struct SavedPreset {
 constexpr uint32_t STORAGE_MAGIC = 0x4F503601;
 uint8_t activePreset;
 Variant variant;
+uint8_t soundMask = 0;
+uint8_t activeSound = NONE;
 uint8_t savedPreset = NONE;
 uint8_t reply[MAX_FRAME];
 uint8_t replyLength = 0;
@@ -62,7 +64,7 @@ void receive(const uint8_t *data, size_t length) {
   const uint8_t command = data[sizeof(PREFIX)];
   const uint8_t sequence = data[sizeof(PREFIX) + 1];
   const uint8_t argument = data[sizeof(PREFIX) + 2];
-  if (command < GET || command > SAVE || sequence > 127 || argument > 127) {
+  if (command < GET || command > SOUND_APPLY || sequence > 127 || argument > 127) {
     return;
   }
 
@@ -73,6 +75,12 @@ void receive(const uint8_t *data, size_t length) {
     activePreset = argument;
   } else if (command == SAVE && !savePreset()) {
     status = 2;
+  } else if (command == SOUND_APPLY) {
+    if (argument >= 3 || !(soundMask & (1 << argument))) {
+      status = 1;
+    } else {
+      activeSound = argument;
+    }
   }
 
   memcpy(reply, PREFIX, sizeof(PREFIX));
@@ -88,6 +96,13 @@ void receive(const uint8_t *data, size_t length) {
     for (uint8_t part : FIRMWARE_VERSION) {
       reply[replyLength++] = part;
     }
+    // GET argument 1 adds the firmware prefix. GET argument 0 retains the original layout.
+    if (argument == 1) {
+      reply[replyLength++] = variant == TEENSY_AUDIO || variant == XIAO_AUDIO ? 'A' : 'M';
+    }
+  } else if (command == SOUND_GET || command == SOUND_APPLY) {
+    reply[replyLength++] = activeSound;
+    reply[replyLength++] = soundMask;
   } else if (command == NAME && status == 0) {
     for (const char *name = fingerings[argument].name; *name && replyLength < MAX_FRAME - 1; ++name) {
       const uint8_t byte = *name;
@@ -165,6 +180,15 @@ void begin(uint8_t defaultPreset, Variant sketch) {
 
 uint8_t current() {
   return activePreset;
+}
+
+void registerSounds(uint8_t available, uint8_t startup) {
+  soundMask = available;
+  activeSound = startup;
+}
+
+uint8_t currentSound() {
+  return activeSound;
 }
 
 void poll() {
