@@ -2,6 +2,8 @@
 __pycache__/
 *.hex
 *.uf2
+!/docs/firmware/*.hex
+!/docs/firmware/*.uf2
 *.wav
 *.sf2
 

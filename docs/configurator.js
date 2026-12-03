@@ -15,6 +15,11 @@ const variants = [
   "Teensy 4.0 MIDI", "XIAO MIDI", "Teensy 4.0 Audio", "XIAO Audio",
   "Teensy LC MIDI", "Teensy 3.5 MIDI", "Teensy 3.6 MIDI", "Teensy 4.1 MIDI", "Teensy 4.1 Audio",
 ];
+const firmwareTargets = [
+  "teensy-4.0", "xiao-rp2040", "teensy-4.0", "xiao-rp2040",
+  "teensy-lc", "teensy-3.5", "teensy-3.6", "teensy-4.1", "teensy-4.1",
+];
+const downloadVersion = "26.1.3";
 const hasAudio = variant => variant === 2 || variant === 3 || variant === 8;
 const isXiao = variant => variant === 1 || variant === 3;
 
@@ -22,6 +27,26 @@ const soundSection = byId("sound-section");
 const soundChoice = byId("sound-choice");
 const applySound = byId("apply-sound");
 const soundNames = ["Smallpipes", "Tenor Recorder", "Classic eChanter Highland"];
+
+const downloadChoice = byId("download-choice");
+const downloadLink = byId("download-firmware");
+downloadChoice.replaceChildren(new Option("Choose your board and firmware type", ""),
+  ...variants.map((label, id) => new Option(label, String(id))));
+
+function renderDownload() {
+  const instructions = byId("download-instructions");
+  downloadLink.parentElement.hidden = !downloadChoice.value;
+  instructions.hidden = !downloadChoice.value;
+  if (!downloadChoice.value) return;
+  const id = Number(downloadChoice.value);
+  const prefix = hasAudio(id) ? "A" : "M";
+  const extension = isXiao(id) ? "uf2" : "hex";
+  downloadLink.href = `firmware/OpenPipe-${firmwareTargets[id]}-${prefix}${downloadVersion}.${extension}`;
+  downloadLink.textContent = `Download ${variants[id]} ${prefix}${downloadVersion} (.${extension})`;
+  instructions.textContent = isXiao(id)
+    ? "Copy the downloaded UF2 to RPI-RP2 once the board is in bootloader mode."
+    : "Open the downloaded HEX in Teensy Loader and program the board in bootloader mode.";
+}
 
 const updateSection = byId("update-section");
 const updateInstructions = byId("update-instructions");
@@ -41,6 +66,9 @@ function render() {
   const connected = Boolean(deviceState && output);
   firmware.hidden = !connected;
   firmware.textContent = connected ? `${deviceState.variant} · Firmware ${deviceState.versionLabel}` : "";
+  if (connected) downloadChoice.value = String(deviceState.variantId);
+  downloadChoice.disabled = connected;
+  renderDownload();
   updateSection.hidden = !connected || !deviceState.updateSupported;
   enterUpdate.disabled = updateSection.hidden || busy;
   updateInstructions.textContent = updateSection.hidden ? "" : deviceState.updateInstructions;
@@ -82,6 +110,7 @@ function receive(event) {
   response.resolve({
     active: data[9], saved: data[10], count: data[11],
     ...(response.command === GET && {
+      variantId: data[12],
       variant: variants[data[12]],
       versionLabel: (data.length >= 18 ? String.fromCharCode(data[16]) : hasAudio(data[12]) ? "A" : "M") +
         [...data.slice(13, 16)].join("."),
@@ -222,6 +251,8 @@ preset.addEventListener("change", render);
 apply.addEventListener("click", () => change(APPLY));
 save.addEventListener("click", () => change(SAVE));
 soundChoice.addEventListener("change", render);
+downloadChoice.addEventListener("change", renderDownload);
+renderDownload();
 applySound.addEventListener("click", () => change(SOUND_APPLY));
 
 enterUpdate.addEventListener("click", async () => {
