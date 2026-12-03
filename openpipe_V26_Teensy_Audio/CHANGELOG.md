@@ -2,6 +2,7 @@
 
 ## A26.1.3 · 3 December 2026
 
+- Added Teensy 4.1 support with PJRC Audio Adapter Rev D and D2.
 - Added USB entry to the firmware bootloader from the configurator.
 
 ## A26.1.2 · 3 December 2026

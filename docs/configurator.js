@@ -11,8 +11,12 @@ const apply = byId("apply");
 const save = byId("save");
 const status = byId("status");
 const firmware = byId("firmware");
-const variants = ["Teensy MIDI", "XIAO MIDI", "Teensy Audio", "XIAO Audio", "Teensy LC MIDI"];
-const hasAudio = variant => variant === 2 || variant === 3;
+const variants = [
+  "Teensy 4.0 MIDI", "XIAO MIDI", "Teensy 4.0 Audio", "XIAO Audio",
+  "Teensy LC MIDI", "Teensy 3.5 MIDI", "Teensy 3.6 MIDI", "Teensy 4.1 MIDI", "Teensy 4.1 Audio",
+];
+const hasAudio = variant => variant === 2 || variant === 3 || variant === 8;
+const isXiao = variant => variant === 1 || variant === 3;
 
 const soundSection = byId("sound-section");
 const soundChoice = byId("sound-choice");
@@ -85,7 +89,7 @@ function receive(event) {
     ...(response.command === GET && {
       soundSupported: hasAudio(data[12]) && versionAtLeast(data, 2),
       updateSupported: data.length === 19 && data[17] === 1,
-      updateInstructions: data[12] % 2 === 1
+      updateInstructions: isXiao(data[12])
         ? `Copy the ${variants[data[12]]} .uf2 file to the RPI-RP2 drive.`
         : `Program the ${variants[data[12]]} .hex file with Teensy Loader.`,
     }),

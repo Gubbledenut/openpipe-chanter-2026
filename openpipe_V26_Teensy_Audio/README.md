@@ -1,6 +1,6 @@
 # Teensy Audio
 
-Local Teensy 4.0 version with simultaneous USB MIDI and standalone headphone playback. It uses the shared OPENPIPEV26 MPR121 driver and fingering tables. The recorder preset plays without drones.
+Local Teensy 4.0 and 4.1 version with simultaneous USB MIDI and standalone headphone playback. It uses the shared OPENPIPEV26 MPR121 driver and fingering tables. The recorder preset plays without drones.
 
 ## Choose a fingering and sound
 
@@ -14,7 +14,7 @@ Use the [USB configurator](../README.md#openpipe-v26-configurator) to choose a f
 
 Set the MPR121 I²C address to `0x5A`. Connect the controller to the computer with a USB data cable for power and MIDI.
 
-| MPR121 pin | Teensy 4.0 |
+| MPR121 pin | Teensy 4.0 or 4.1 |
 | --- | --- |
 | SDA | 18 (A4) |
 | SCL | 19 (A5) |
@@ -56,7 +56,7 @@ For Gaita Galega, Gaita Asturiana and Great Highland Bagpipe.
 
 The socketed Rev D/D2 adapter connects through its headers. Use this table if wiring the adapter separately. Plug headphones into the adapter’s 3.5 mm socket. [A4 wiring diagram](Teensy-Audio-Pinout.svg)
 
-| Audio Adapter pin | Teensy 4.0 |
+| Audio Adapter pin | Teensy 4.0 or 4.1 |
 | --- | --- |
 | DIN | 7 |
 | LRCLK | 20 |
@@ -92,7 +92,7 @@ By default, the master pot also sends CC7 (channel volume) and the second pot se
 
 ## Build
 
-In Arduino IDE, choose Teensy 4.0 and USB Type MIDI. The Teensy Audio Library comes with Teensyduino. Install the local library from `../libraries/OPENPIPEV26` in the Arduino sketchbook if it is not already linked. Audio comes from the adapter’s headphone socket.
+In Arduino IDE, choose your exact board (**Teensy 4.0** or **Teensy 4.1**) and **USB Type → MIDI**. The [PJRC Audio Adapter Rev D and D2](https://www.pjrc.com/store/teensy3_audio.html) use the same wiring on both boards. PJRC pairs the Teensy 3.x series with the Rev C adapter. The Teensy Audio Library comes with Teensyduino. Install the local library from `../libraries/OPENPIPEV26` in the Arduino sketchbook if it is not already linked. Audio comes from the adapter’s headphone socket.
 
 Smallpipes recordings are credited to BlueIce Mike.
 

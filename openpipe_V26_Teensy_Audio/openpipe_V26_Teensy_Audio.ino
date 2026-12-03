@@ -1,4 +1,4 @@
-// openpipe_V26_Teensy_Audio: Teensy 4.0 USB MIDI and standalone headphone audio.
+// openpipe_V26_Teensy_Audio: Teensy 4.0 or 4.1 USB MIDI and standalone headphone audio.
 // Audio adaptation: David Jacobs with ChatGPT, 1 December 2026.
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //
@@ -43,6 +43,8 @@
 // IRQ                   -> Leave unconnected (the sketch polls over I2C).
 // Leave A2 and A3 free with this wiring.
 //
+// Compatible boards: Teensy 4.0 and 4.1 with the PJRC Audio Adapter Rev D or D2.
+// Select the exact board and USB Type MIDI in Arduino IDE.
 // Dependencies: Teensy board package with USB Type set to MIDI.
 // Wire and USB MIDI come with the board package.
 /*
@@ -231,7 +233,13 @@ void setup() {
     delay(500);  // Give the MPR121 time to power up before configuration.
   }
   Mpr121.config();
+#if defined(ARDUINO_TEENSY41)
+  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_41_AUDIO);
+#elif defined(ARDUINO_TEENSY40)
   OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_AUDIO);
+#else
+#error "Select Teensy 4.0 or 4.1 for an Audio Adapter Rev D or D2."
+#endif
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
   OpenPipeConfig::registerSounds(availableSounds, AUDIO_SAMPLES);

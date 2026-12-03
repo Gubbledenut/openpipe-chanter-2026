@@ -4,9 +4,9 @@ David Jacobs’s continuation of the [original OpenPipe project](https://github.
 
 | Sketch | Hardware and output |
 | --- | --- |
-| [Teensy](openpipe_V26_Teensy) | Teensy 4.0 with MPR121 and USB MIDI |
+| [Teensy](openpipe_V26_Teensy) | Teensy LC, 3.5, 3.6, 4.0 or 4.1 with MPR121 and USB MIDI |
 | [XIAO](openpipe_V26_XIAO) | Seeed XIAO RP2040 with MPR121 and USB MIDI |
-| [Teensy Audio](openpipe_V26_Teensy_Audio) | Teensy 4.0 Audio Adapter, headphones and USB MIDI |
+| [Teensy Audio](openpipe_V26_Teensy_Audio) | Teensy 4.0 or 4.1 with Audio Adapter Rev D or D2, headphones and USB MIDI |
 | [XIAO Audio](openpipe_V26_XIAO_Audio) | XIAO RP2040 with TLV320DAC3100, headphones and USB MIDI |
 
 Install [OPENPIPEV26](libraries/OPENPIPEV26) in your Arduino sketchbook’s `libraries` directory. Follow the README for the sketch you’re building.

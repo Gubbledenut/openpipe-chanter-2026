@@ -1,6 +1,8 @@
 #include "OpenPipeConfig.h"
 
-#if defined(ARDUINO_TEENSY40) || defined(ARDUINO_TEENSYLC) || defined(ARDUINO_SEEED_XIAO_RP2040)
+#if defined(ARDUINO_TEENSY40) || defined(ARDUINO_TEENSY41) || \
+    defined(ARDUINO_TEENSY35) || defined(ARDUINO_TEENSY36) || \
+    defined(ARDUINO_TEENSYLC) || defined(ARDUINO_SEEED_XIAO_RP2040)
 #include <EEPROM.h>
 #include <string.h>
 #include "Fingerings.h"
@@ -110,7 +112,8 @@ void receive(const uint8_t *data, size_t length) {
     }
     // GET 1 adds the firmware prefix. GET 2 also reports USB update support.
     if (argument == 1 || argument == 2) {
-      reply[replyLength++] = variant == TEENSY_AUDIO || variant == XIAO_AUDIO ? 'A' : 'M';
+      reply[replyLength++] = variant == TEENSY_AUDIO || variant == XIAO_AUDIO ||
+                             variant == TEENSY_41_AUDIO ? 'A' : 'M';
       if (argument == 2) {
         reply[replyLength++] = 1;
       }

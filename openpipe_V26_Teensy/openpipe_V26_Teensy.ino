@@ -43,6 +43,8 @@
 // IRQ                   -> Leave unconnected (the sketch polls over I2C).
 // Leave A2 and A3 free with this wiring.
 //
+// Compatible boards: Teensy LC, 3.5, 3.6, 4.0 and 4.1.
+// Select the exact board and USB Type MIDI in Arduino IDE.
 // Dependencies: Teensy board package with USB Type set to MIDI.
 // Wire and USB MIDI come with the board package.
 /*
@@ -136,8 +138,16 @@ void setup() {
   Mpr121.config();
 #if defined(ARDUINO_TEENSYLC)
   OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_LC_MIDI);
-#else
+#elif defined(ARDUINO_TEENSY35)
+  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_35_MIDI);
+#elif defined(ARDUINO_TEENSY36)
+  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_36_MIDI);
+#elif defined(ARDUINO_TEENSY41)
+  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_41_MIDI);
+#elif defined(ARDUINO_TEENSY40)
   OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_MIDI);
+#else
+#error "Select Teensy LC, 3.5, 3.6, 4.0 or 4.1 under Tools > Board."
 #endif
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
