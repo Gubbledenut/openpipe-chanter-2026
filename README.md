@@ -34,7 +34,7 @@ For repository maintainers, the configurator is a static page under [`docs/`](do
 
 ### Firmware numbering
 
-All four sketches share a firmware version declared in [`OpenPipeConfig.h`](libraries/OPENPIPEV26/src/OpenPipeConfig.h). **26.2.0** is the current firmware version. The firmware reports **M26.2.0** for MIDI-only or **A26.2.0** for MIDI plus local audio. The configurator also displays the board name. USB configuration was introduced in 26.1.0. The first number identifies the major firmware generation, the second adds features, and the third tracks fixes. The sketch variant is reported separately, as is the USB configuration protocol revision. Keep the protocol revision stable for compatible releases.
+All four sketches share a firmware version declared in [`OpenPipeConfig.h`](libraries/OPENPIPEV26/src/OpenPipeConfig.h). **26.1.2** is the current firmware version. The firmware reports **M26.1.2** for MIDI-only or **A26.1.2** for MIDI plus local audio. The configurator also displays the board name. USB configuration was introduced in 26.1.0. The first number identifies the major firmware generation, the second adds features, and the third tracks fixes. The sketch variant is reported separately, as is the USB configuration protocol revision. Keep the protocol revision stable for compatible releases.
 
 ## Build an audio sketch
 

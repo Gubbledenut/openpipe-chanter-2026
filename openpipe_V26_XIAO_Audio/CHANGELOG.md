@@ -1,6 +1,6 @@
 # OpenPipe V26 XIAO Audio changelog
 
-## A26.2.0 · 3 December 2026
+## A26.1.2 · 3 December 2026
 
 - Added a firmware version prefix for MIDI plus local audio builds.
 - Added USB selection of the sample banks built into the firmware.

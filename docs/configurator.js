@@ -68,7 +68,8 @@ function receive(event) {
         [...data.slice(13, 16)].join("."),
     }),
     ...(response.command === GET && {
-      soundSupported: data[12] >= 2 && (data[13] > 26 || (data[13] === 26 && data[14] >= 2)),
+      soundSupported: data[12] >= 2 && (data[13] > 26 ||
+        (data[13] === 26 && (data[14] > 1 || (data[14] === 1 && data[15] >= 2)))),
     }),
     ...(soundReply && {sound: data[12], mask: data[13]}),
     name: String.fromCharCode(...data.slice(12, -1)),
