@@ -2,9 +2,9 @@
 
 The sketches share the local [OPENPIPEV26 Arduino library](../libraries/OPENPIPEV26). Install that library folder in the Arduino sketchbook’s `libraries` directory. For CLI builds, pass `--libraries ../libraries` from this sketch folder. To edit the fingering tables, update the shared `fingerings.py` and run `python3 ../libraries/OPENPIPEV26/fingerings.py` before compiling.
 
-Use a HEX built for **Teensy 4.0** with **USB Type → MIDI** and the fingering preset you want. These settings are built into the HEX.
+Use a HEX built for your board (**Teensy 4.0** or **Teensy LC**) with **USB Type → MIDI** and the fingering preset you want. These settings are built into the HEX.
 
-1. Connect the Teensy 4.0 with a USB data cable. If other Teensy boards are connected, unplug them first.
+1. Connect the Teensy with a USB data cable. If other Teensy boards are connected, unplug them first.
 2. Open **Teensy Loader**, choose **File → Open HEX File**, and select the compiled file.
 3. Turn on **Auto**, then briefly press and release the Teensy's physical **Program** button.
 4. Wait for Teensy Loader to finish programming and reboot the board.
@@ -26,7 +26,7 @@ Open [`openpipe_V26_Teensy.ino`](openpipe_V26_Teensy.ino) in Arduino IDE.
 
 Set the MPR121 I²C address to `0x5A`. Connect the controller to the computer with a USB data cable for power and MIDI.
 
-| MPR121 pin | Teensy 4.0 |
+| MPR121 pin | Teensy 4.0 or LC |
 | --- | --- |
 | SDA | 18 (A4) |
 | SCL | 19 (A5) |
@@ -66,7 +66,7 @@ For Gaita Galega, Gaita Asturiana and Great Highland Bagpipe.
 
 ## Export a fresh HEX
 
-In Arduino IDE, open `openpipe_V26_Teensy.ino`, select the desired fingering, and set **Board → Teensy 4.0** and **USB Type → MIDI**. Choose **Sketch → Export Compiled Binary** to generate the HEX.
+In Arduino IDE, open `openpipe_V26_Teensy.ino`, select the desired fingering, and set **Board → Teensy 4.0** or **Board → Teensy LC** and **USB Type → MIDI**. Choose **Sketch → Export Compiled Binary** to generate the HEX.
 
 [PJRC Teensy Loader guide for Mac](https://www.pjrc.com/teensy/loader_mac.html)
 

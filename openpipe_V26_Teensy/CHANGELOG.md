@@ -2,6 +2,7 @@
 
 ## M26.1.3 · 3 December 2026
 
+- Enabled Teensy LC builds and board identification for the MPR121 MIDI sketch.
 - Added USB entry to the firmware bootloader from the configurator.
 
 ## M26.1.2 · 3 December 2026

@@ -11,7 +11,8 @@ const apply = byId("apply");
 const save = byId("save");
 const status = byId("status");
 const firmware = byId("firmware");
-const variants = ["Teensy MIDI", "XIAO MIDI", "Teensy Audio", "XIAO Audio"];
+const variants = ["Teensy MIDI", "XIAO MIDI", "Teensy Audio", "XIAO Audio", "Teensy LC MIDI"];
+const hasAudio = variant => variant === 2 || variant === 3;
 
 const soundSection = byId("sound-section");
 const soundChoice = byId("sound-choice");
@@ -60,7 +61,7 @@ function receive(event) {
       (data[10] !== NONE && data[10] >= data[11])) return;
   if (pending.command === GET &&
       ((data.length !== 17 && data.length !== 18 && data.length !== 19) || data[12] >= variants.length ||
-       (data.length >= 18 && data[16] !== (data[12] >= 2 ? 65 : 77)))) return;
+       (data.length >= 18 && data[16] !== (hasAudio(data[12]) ? 65 : 77)))) return;
   const soundReply = pending.command === SOUND_GET || pending.command === SOUND_APPLY;
   if (soundReply && (data.length !== 15 || data[13] > 7 ||
       (data[13] && (data[12] >= soundNames.length || !(data[13] & (1 << data[12])))))) return;
@@ -78,11 +79,11 @@ function receive(event) {
     active: data[9], saved: data[10], count: data[11],
     ...(response.command === GET && {
       variant: variants[data[12]],
-      versionLabel: (data.length >= 18 ? String.fromCharCode(data[16]) : data[12] >= 2 ? "A" : "M") +
+      versionLabel: (data.length >= 18 ? String.fromCharCode(data[16]) : hasAudio(data[12]) ? "A" : "M") +
         [...data.slice(13, 16)].join("."),
     }),
     ...(response.command === GET && {
-      soundSupported: data[12] >= 2 && versionAtLeast(data, 2),
+      soundSupported: hasAudio(data[12]) && versionAtLeast(data, 2),
       updateSupported: data.length === 19 && data[17] === 1,
       updateInstructions: data[12] % 2 === 1
         ? `Copy the ${variants[data[12]]} .uf2 file to the RPI-RP2 drive.`

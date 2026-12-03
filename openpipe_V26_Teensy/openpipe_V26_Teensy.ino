@@ -134,7 +134,11 @@ void setup() {
     delay(500);  // Give the MPR121 time to power up before configuration.
   }
   Mpr121.config();
+#if defined(ARDUINO_TEENSYLC)
+  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_LC_MIDI);
+#else
   OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_MIDI);
+#endif
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
   usbMIDI.sendProgramChange(MIDI_PROGRAM, MIDI_CHANNEL);

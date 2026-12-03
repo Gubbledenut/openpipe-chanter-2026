@@ -1,6 +1,6 @@
 #include "OpenPipeConfig.h"
 
-#if defined(ARDUINO_TEENSY40) || defined(ARDUINO_SEEED_XIAO_RP2040)
+#if defined(ARDUINO_TEENSY40) || defined(ARDUINO_TEENSYLC) || defined(ARDUINO_SEEED_XIAO_RP2040)
 #include <EEPROM.h>
 #include <string.h>
 #include "Fingerings.h"
