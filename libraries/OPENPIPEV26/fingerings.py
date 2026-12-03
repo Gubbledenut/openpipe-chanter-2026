@@ -36,6 +36,9 @@ The legacy format is "XX XXX XXXX": extra thumb, top thumb, three upper
 front holes, four lower front holes. Use C for touched, O for released,
 and - for either. E5 is separate from this legacy pattern. Rows match in
 order, so put more specific patterns before any overlapping wildcards.
+
+Recorder patterns use eight positions (rear thumb, front holes 1–7).
+Use C for covered, O for open and ? for either. Partial holes are open.
 """
 
 # For board selection and firmware upload, see the README in each sketch folder.
@@ -200,6 +203,39 @@ ohmi_highland = (
 )
 
 
+# Mollenhauer Kynseker soprano in C, fingering chart (2012).
+# Sounding pitches follow the chart's octave-up treble clef.
+# C#5, Eb5 and A6 duplicate D5, E5 and C#6 when partial holes are open.
+soprano_recorder = (
+    "Soprano Recorder (Single Holes)",
+    72, 72, 48,
+    (0, ("CCCCCCCC",)),
+    (2, ("CCCCCCCO",)),
+    (4, ("CCCCCCOO",)),
+    (5, ("CCCCCOCC",)),
+    (6, ("CCCCOCCO",)),
+    (7, ("CCCCOOOO",)),
+    (8, ("CCCOCCCO",)),
+    (9, ("CCCOOOOO",)),
+    (10, ("CCOCCO?O",)),
+    (11, ("CCOOOOOO",)),
+    (12, ("COCOOOOO",)),
+    (13, ("OCCOOOOO",)),
+    (14, ("OOCOOOOO",)),
+    (15, ("OOCCCCCO",)),
+    (16, ("OCCCCCOO",)),
+    (17, ("OCCCCOCO",)),
+    (18, ("OCCCOCOO",)),
+    (19, ("OCCCOOOO",)),
+    (20, ("OCCOCOOO",)),
+    (22, ("OCCOCCCO",)),
+    (23, ("OCCOCCOO",)),
+    (24, ("OCOOCCOO",)),
+    (25, ("OCOCCOCC",)),
+    (26, ("OCOCCOCO",)),
+)
+
+
 # Register new presets here. The second value says whether E5 is the ON switch.
 PRESETS = (
     (galician_mastergaita, True),
@@ -208,6 +244,7 @@ PRESETS = (
     (one_handed, True),
     (one_handed_D, True),
     (ohmi_highland, False),
+    (soprano_recorder, True),
 )
 
 
@@ -217,6 +254,10 @@ def encode_pattern(pattern, e5_is_on):
             raise ValueError(f"E5 is ON, so the last position must be '-': {pattern!r}")
         positions = zip((7, 3, 2, 1, 10), pattern)
         closed = "1"
+    elif len(pattern) == 8 and set(pattern) <= set("CO?") and e5_is_on:
+        # E9, E10, E6, E7, E4, E2, E1, E0. E5 is the separate ON pad.
+        positions = zip((7, 6, 5, 4, 3, 2, 1, 0), pattern.replace("?", "-"))
+        closed = "C"
     elif (len(pattern) == 11 and pattern[2] == pattern[6] == " "
           and set(pattern[:2] + pattern[3:6] + pattern[7:]) <= set("CO-")):
         positions = ((bit, pattern[index]) for bit, index in
@@ -249,7 +290,7 @@ def generate_header():
     definitions = {}
     for index, (preset, e5_is_on) in enumerate(PRESETS):
         name, base, tonic, drone, *rows = preset
-        symbol = "FINGERING_" + "_".join(name.upper().split())
+        symbol = "FINGERING_" + "_".join(name.upper().replace("(", "").replace(")", "").split())
         if not symbol.isascii() or not symbol.isidentifier() or symbol in definitions:
             raise ValueError(f"Choose a unique preset name using letters, numbers and spaces: {name!r}")
         if not all(0 <= note <= 127 for note in (base, tonic, drone)):

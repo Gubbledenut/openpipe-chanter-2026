@@ -137,6 +137,7 @@ constexpr uint8_t NO_NOTE = 0xFF;
 //#define FINGERING FINGERING_OH_4_C            // E5 = ON, C tonic
 //#define FINGERING FINGERING_OH_4_D          // E5 = ON, D tonic
 //#define FINGERING FINGERING_OHMI_HIGHLAND                // E5 = note (finger 4), A tonic
+//#define FINGERING FINGERING_SOPRANO_RECORDER_SINGLE_HOLES // E5 = ON; partial holes open
 #endif
 
 enum AudioPreset { SMALLPIPES, TENOR_RECODER, CLASSIC_ECHANTER_HIGHLAND };

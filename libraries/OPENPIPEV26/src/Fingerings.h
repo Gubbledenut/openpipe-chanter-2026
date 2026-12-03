@@ -139,21 +139,53 @@ const unsigned long fingering_table_5[] = {
     0xFFFFFFFF
 };
 
+// Soprano Recorder (Single Holes)
+const char fingering_name_6[] = {"Soprano Recorder (Single Holes)"};
+const unsigned long fingering_table_6[] = {
+    72, 72, 48,
+    0x80FF00FF, 0x00000000,
+    0x80FE00FF, 0x02000000,
+    0x80FC00FF, 0x04000000,
+    0x80FB00FF, 0x05000000,
+    0x80F600FF, 0x06000000,
+    0x80F000FF, 0x07000000,
+    0x80EE00FF, 0x08000000,
+    0x80E000FF, 0x09000000,
+    0x80D800FD, 0x0A000000,
+    0x80C000FF, 0x0B000000,
+    0x80A000FF, 0x0C000000,
+    0x806000FF, 0x0D000000,
+    0x802000FF, 0x0E000000,
+    0x803E00FF, 0x0F000000,
+    0x807C00FF, 0x10000000,
+    0x807A00FF, 0x11000000,
+    0x807400FF, 0x12000000,
+    0x807000FF, 0x13000000,
+    0x806800FF, 0x14000000,
+    0x806E00FF, 0x16000000,
+    0x806C00FF, 0x17000000,
+    0x804C00FF, 0x18000000,
+    0x805B00FF, 0x19000000,
+    0x805A00FF, 0x1A000000,
+    0xFFFFFFFF
+};
+
 #define FINGERING_GAITA_GALEGA 0  // E5 = ON
 #define FINGERING_GAITA_ASTURIANA 1  // E5 = ON
 #define FINGERING_GREAT_HIGHLAND_BAGPIPE 2  // E5 = ON
 #define FINGERING_OH_4_C 3  // E5 = ON
 #define FINGERING_OH_4_D 4  // E5 = ON
 #define FINGERING_OHMI_HIGHLAND 5  // E5 = note (finger 4)
+#define FINGERING_SOPRANO_RECORDER_SINGLE_HOLES 6  // E5 = ON
 
 typedef struct {
     char* name;
     unsigned long* table;
 } fingering_t;
 
-#define TOTAL_FINGERINGS 6
+#define TOTAL_FINGERINGS 7
 constexpr bool FINGERING_USES_ON_SENSOR[TOTAL_FINGERINGS] = {
-    true, true, true, true, true, false
+    true, true, true, true, true, false, true
 };
 const fingering_t fingerings[TOTAL_FINGERINGS] = {
     {(char*)fingering_name_0, (unsigned long*)fingering_table_0},
@@ -162,4 +194,5 @@ const fingering_t fingerings[TOTAL_FINGERINGS] = {
     {(char*)fingering_name_3, (unsigned long*)fingering_table_3},
     {(char*)fingering_name_4, (unsigned long*)fingering_table_4},
     {(char*)fingering_name_5, (unsigned long*)fingering_table_5},
+    {(char*)fingering_name_6, (unsigned long*)fingering_table_6},
 };

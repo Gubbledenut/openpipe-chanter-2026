@@ -21,6 +21,7 @@ Install [OPENPIPEV26](libraries/OPENPIPEV26) in your Arduino sketchbook’s `lib
 | OH 4 C | [SVG](fingering%20charts/OH_4_C_fingering.svg) | [PDF](fingering%20charts/OH_4_C_fingering.pdf) |
 | OH 4 D | [SVG](fingering%20charts/OH_4_D_fingering.svg) | [PDF](fingering%20charts/OH_4_D_fingering.pdf) |
 | OHMI Highland | [SVG](fingering%20charts/Ohmi_Highland_fingering.svg) | [PDF](fingering%20charts/Ohmi_Highland_fingering.pdf) |
+| Soprano Recorder (Single Holes) | [SVG](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.svg) | [PDF](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.pdf) |
 
 ## OpenPipe V26 Configurator
 
