@@ -33,7 +33,7 @@ For repository maintainers, the configurator is a static page under [`docs/`](do
 
 ### Firmware update mode
 
-The latest 26.2.0 HEX and UF2 downloads are available in the [configurator](https://gubbledenut.github.io/openpipe-chanter-v26/) under **Firmware downloads**. A connected chanter selects its matching build automatically. For a first flash, choose your board manually. Each board has one firmware download. Audio-capable builds include the Classic eChanter Highland v3.1 bank.
+The latest 26.2.0 HEX and UF2 downloads are available in the [configurator](https://gubbledenut.github.io/openpipe-chanter-v26/) under **Firmware downloads**. A connected chanter selects its matching build automatically. For a first flash, choose your board manually. Each board has one firmware download labelled **MIDI only** or **MIDI and audio**. Audio-capable builds include the Classic eChanter Highland v3.1 bank.
 
 After flashing firmware with USB update support once, connect the chanter in the configurator and select **Enter update mode**. Confirm the prompt to reboot into the board’s bootloader. For XIAO, copy the matching `.uf2` onto **RPI-RP2**. For Teensy, program the matching `.hex` using **Teensy Loader**. Use the file for your exact board model. The physical boot or program button remains available for recovery.
 

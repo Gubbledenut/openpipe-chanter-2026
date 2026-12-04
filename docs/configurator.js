@@ -1,5 +1,5 @@
 // OpenPipe V26 Configurator, firmware support: 26.2.0
-// Revision timestamp: 2026-12-04T14:28:26+10:00 (Australia/Brisbane)
+// Revision timestamp: 2026-12-04T21:11:12+10:00 (Australia/Brisbane)
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
@@ -57,10 +57,11 @@ function renderDownload() {
   instructions.hidden = !downloadChoice.value;
   if (!downloadChoice.value) return;
   const id = Number(downloadChoice.value);
-  const prefix = hasAudio(id) ? "A" : "M";
+  const mode = hasAudio(id) ? "MIDI and audio" : "MIDI only";
+  const filenameMode = hasAudio(id) ? "MIDI-and-audio" : "MIDI-only";
   const extension = isXiao(id) ? "uf2" : "hex";
-  downloadLink.href = `firmware/OpenPipe-${firmwareTargets[id]}-${prefix}${downloadVersion}.${extension}`;
-  downloadLink.textContent = `Download ${boardName(id)} ${prefix}${downloadVersion} (.${extension})`;
+  downloadLink.href = `firmware/OpenPipe-${firmwareTargets[id]}-${filenameMode}-${downloadVersion}.${extension}`;
+  downloadLink.textContent = `Download ${boardName(id)} ${downloadVersion} · ${mode} (.${extension})`;
   instructions.textContent = isXiao(id)
     ? "Copy the downloaded UF2 to RPI-RP2 once the board is in bootloader mode."
     : "Open the downloaded HEX in Teensy Loader and program the board in bootloader mode.";
