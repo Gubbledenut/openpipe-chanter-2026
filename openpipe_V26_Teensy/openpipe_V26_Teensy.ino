@@ -1,5 +1,7 @@
-// openpipe_V26_Teensy: OHMI chanter with USB MIDI output for Teensy.
-// Revision timestamp: 2026-12-01 17:50:00 AEST (Australia/Brisbane).
+// openpipe_V26_Teensy: Teensy 4.0 or 4.1 USB MIDI and standalone headphone audio.
+// Firmware version: 26.2.0
+// Revision timestamp: 2026-12-04T14:14:21+10:00 (Australia/Brisbane)
+// Audio adaptation: David Jacobs with ChatGPT, 1 December 2026.
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //
 // OpenPipe acknowledgements
@@ -43,7 +45,8 @@
 // IRQ                   -> Leave unconnected (the sketch polls over I2C).
 // Leave A2 and A3 free with this wiring.
 //
-// Compatible boards: Teensy LC, 3.5, 3.6, 4.0 and 4.1.
+// USB MIDI: Teensy LC, 3.5, 3.6, 4.0 and 4.1.
+// Optional local audio: Teensy 4.0/4.1 with PJRC Audio Adapter Rev D or D2.
 // Select the exact board and USB Type MIDI in Arduino IDE.
 // Dependencies: Teensy board package with USB Type set to MIDI.
 // Wire and USB MIDI come with the board package.
@@ -89,7 +92,25 @@ E5            11011     E9 E4 E1 E5
 All other patterns are silent.
 */
 
+// Headphone output: Teensy Audio Adapter Rev D or D2, using its 3.5 mm jack.
+// For wired mounting: 7 -> DIN, 20 -> LRCLK, 21 -> BCLK, 23 -> MCLK,
+// 18 -> SDA, 19 -> SCL, plus 3.3 V and GND. SDA/SCL are shared with the MPR121.
+// Keep the headphone jack sleeve isolated from Teensy GND.
+//
+// Optional local-audio pots: two B10K (10 kOhm linear) potentiometers.
+// Pot                 Outer terminal 1    Center wiper       Outer terminal 3
+// Master volume       Teensy 3.3 V        A0 (pin 14)        Teensy GND
+// Drone / attack      Teensy 3.3 V        A1 (pin 15)        Teensy GND
+// Use Teensy GND for both pots. Swap the two outer wires if a knob turns backwards.
+// Master sets headphone level. A1 sets drone level in Smallpipes and Classic eChanter Highland.
+// In Tenor Recoder mode, A1 sets the attack for each new note (3 to 50 ms).
+// With the audio board and no pots, tie A0 to 3.3 V and A1 to GND.
+
 #include <Arduino.h>
+#if defined(ARDUINO_TEENSY40) || defined(ARDUINO_TEENSY41)
+#define OPENPIPE_TEENSY_AUDIO 1
+#include "ChanterAudio.h"
+#endif
 // Shared OPENPIPEV26 files, relative to this sketch folder:
 // MPR121 driver: ../libraries/OPENPIPEV26/src/Mpr121.cpp and Mpr121.h
 // Fingering generator: ../libraries/OPENPIPEV26/fingerings.py
@@ -124,46 +145,151 @@ constexpr uint8_t NO_NOTE = 0xFF;
 //#define FINGERING FINGERING_SOPRANO_RECORDER_SINGLE_HOLES // E5 = ON; partial holes open
 #endif
 
+#if defined(OPENPIPE_TEENSY_AUDIO)
+enum AudioPreset { SMALLPIPES, TENOR_RECODER, CLASSIC_ECHANTER_HIGHLAND };
+
+// Samples: add // to the active AUDIO_SAMPLES line and remove // from your choice.
+// Leave one AUDIO_SAMPLES line active as the startup sound.
+//constexpr AudioPreset AUDIO_SAMPLES = SMALLPIPES;  // Smallpipes with drones
+//constexpr AudioPreset AUDIO_SAMPLES = TENOR_RECODER;  // Tenor Recorder without drones
+constexpr AudioPreset AUDIO_SAMPLES = CLASSIC_ECHANTER_HIGHLAND;  // Default. Original v3.1 waves and drone
+
+// Descriptor indices match the USB sound IDs. Missing generated banks are omitted.
+constexpr AudioBank audioBanks[] = {
+#if __has_include("Samples.cpp")
+    {chanterSamples, sizeof(chanterSamples) / sizeof(AudioSample), droneSamples, false},
+#else
+    {},
+#endif
+#if __has_include("TenorRecoderSamples.cpp")
+    {tenorRecoderSamples, sizeof(tenorRecoderSamples) / sizeof(AudioSample), nullptr, false},
+#else
+    {},
+#endif
+#if __has_include("ClassicHighlandSamples.cpp")
+    {classicHighlandSamples, sizeof(classicHighlandSamples) / sizeof(AudioSample),
+     &classicHighlandDrone, true},
+#else
+    {},
+#endif
+};
+constexpr uint8_t availableSounds = (audioBanks[0].count ? 1 : 0)
+    | (audioBanks[1].count ? 2 : 0) | (audioBanks[2].count ? 4 : 0);
+static_assert(availableSounds == 0 || audioBanks[AUDIO_SAMPLES].count != 0,
+              "Generate the selected startup sample bank before compiling.");
+uint8_t activeSound = AUDIO_SAMPLES;
+bool audioReady = false;
+#endif
+
 static_assert(FINGERING >= 0 && FINGERING < TOTAL_FINGERINGS,
               "Select a fingering listed in Fingerings.h.");
 uint8_t activeFingering = FINGERING;
 
 uint8_t soundingNote = NO_NOTE;
+bool programSent = false;
+#if defined(OPENPIPE_TEENSY_AUDIO)
+uint32_t lastValidNote = 0;
+bool hasPlayed = false;
+constexpr uint8_t MASTER_POT = A0;
+constexpr uint8_t EXPRESSION_POT = A1;
+uint32_t lastPotRead = 0;
+
+void readPots(uint32_t now) {
+  if (now - lastPotRead < 10) {
+    return;
+  }
+  lastPotRead = now;
+  const uint16_t master = analogRead(MASTER_POT);
+  const uint16_t expression = analogRead(EXPRESSION_POT);
+  setChanterControls(master, expression);
+}
+
+#endif
 
 void setup() {
+#if defined(OPENPIPE_TEENSY_AUDIO)
+  analogReadResolution(10);
+#endif
   if (USE_LEGACY_GPIO_POWER) {
     Mpr121.power(A2, A3);
   } else {
     delay(500);  // Give the MPR121 time to power up before configuration.
   }
   Mpr121.config();
-#if defined(ARDUINO_TEENSYLC)
-  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_LC_MIDI);
+#if defined(ARDUINO_TEENSY41)
+  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_41_AUDIO);
+#elif defined(ARDUINO_TEENSY40)
+  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_AUDIO);
 #elif defined(ARDUINO_TEENSY35)
   OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_35_MIDI);
 #elif defined(ARDUINO_TEENSY36)
   OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_36_MIDI);
-#elif defined(ARDUINO_TEENSY41)
-  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_41_MIDI);
-#elif defined(ARDUINO_TEENSY40)
-  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_MIDI);
+#elif defined(ARDUINO_TEENSYLC)
+  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_LC_MIDI);
 #else
-#error "Select Teensy LC, 3.5, 3.6, 4.0 or 4.1 under Tools > Board."
+#error "Select Teensy LC, 3.5, 3.6, 4.0 or 4.1."
 #endif
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
-  usbMIDI.sendProgramChange(MIDI_PROGRAM, MIDI_CHANNEL);
-  usbMIDI.send_now();
+#if defined(OPENPIPE_TEENSY_AUDIO)
+  // A source checkout without generated banks still builds and plays USB MIDI.
+  if (availableSounds) {
+    const auto audioStatus = beginChanterAudio(fingerings[activeFingering].table[1], audioBanks[activeSound]);
+    audioReady = audioStatus == OpenPipeConfig::AUDIO_READY;
+    OpenPipeConfig::setAudioStatus(audioStatus);
+    if (audioReady) OpenPipeConfig::registerSounds(availableSounds, AUDIO_SAMPLES);
+  }
+#endif
 }
 
 void loop() {
   OpenPipeConfig::poll();
-  if (activeFingering != OpenPipeConfig::current()) {
+  const bool fingeringChanged = activeFingering != OpenPipeConfig::current();
+  if (fingeringChanged) {
     activeFingering = OpenPipeConfig::current();
     Mpr121.setFingering(activeFingering);
+#if defined(OPENPIPE_TEENSY_AUDIO)
+    hasPlayed = false;
+#endif
   }
+#if defined(OPENPIPE_TEENSY_AUDIO)
+  if (audioReady) {
+    const uint8_t tonic = fingerings[activeFingering].table[1];
+    if (activeSound != OpenPipeConfig::currentSound()) {
+      activeSound = OpenPipeConfig::currentSound();
+      setChanterBank(tonic, audioBanks[activeSound]);
+    } else if (fingeringChanged) {
+      setChanterDroneTonic(tonic, audioBanks[activeSound]);
+    }
+    readPots(millis());
+  }
+#endif
   Mpr121.readFingers();
-  const uint8_t note = FINGERING_USES_ON_SENSOR[activeFingering] && !Mpr121.isON() ? NO_NOTE : Mpr121.note;
+  const bool on = Mpr121.isON();
+  const bool useOnSensor = FINGERING_USES_ON_SENSOR[activeFingering];
+  const uint8_t note = useOnSensor && !on ? NO_NOTE : Mpr121.note;
+#if defined(OPENPIPE_TEENSY_AUDIO)
+  if (audioReady) {
+    const uint32_t now = millis();
+    if (note != NO_NOTE) {
+      hasPlayed = true;
+      lastValidNote = now;
+    }
+    const bool droneOn = useOnSensor ? on : hasPlayed && now - lastValidNote < 120;
+    serviceChanterAudio(note, droneOn);
+  }
+#endif
+
+  if (!usb_configuration) {
+    programSent = false;
+    soundingNote = NO_NOTE;
+    return;
+  }
+  if (!programSent) {
+    usbMIDI.sendProgramChange(MIDI_PROGRAM, MIDI_CHANNEL);
+    usbMIDI.send_now();
+    programSent = true;
+  }
   if (note == soundingNote) {
     return;
   }

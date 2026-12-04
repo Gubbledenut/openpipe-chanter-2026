@@ -22,7 +22,11 @@
         <label for="port">MIDI device</label>
         <select id="port"><option value="">Choose a device</option></select>
       </div>
-      <p id="firmware" hidden></p>
+      <p id="firmware" hidden>
+        <strong id="board-model"></strong><br>
+        <span id="firmware-version"></span><br>
+        <span id="midi-mode"></span>
+      </p>
       <p id="status" role="status" aria-live="polite">Waiting for a connection.</p>
     </section>
     <section aria-labelledby="fingering-title">

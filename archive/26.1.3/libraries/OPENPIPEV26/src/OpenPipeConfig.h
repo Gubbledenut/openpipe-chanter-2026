@@ -1,0 +1,22 @@
+#pragma once
+
+#include <Arduino.h>
+
+namespace OpenPipeConfig {
+enum Variant : uint8_t { TEENSY_MIDI = 0, XIAO_MIDI, TEENSY_AUDIO, XIAO_AUDIO, TEENSY_LC_MIDI,
+  TEENSY_35_MIDI, TEENSY_36_MIDI, TEENSY_41_MIDI, TEENSY_41_AUDIO
+};
+enum Command : uint8_t { GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7 };
+constexpr uint8_t NONE = 127;
+constexpr uint8_t MAX_FRAME = 64;
+constexpr uint8_t FIRMWARE_VERSION[] = {26, 1, 3};
+
+// MIDI 0x7D is the non-commercial manufacturer ID.
+constexpr uint8_t PREFIX[] = {0xF0, 0x7D, 'O', 'P', 0x26, 1};
+
+void begin(uint8_t defaultPreset, Variant sketch);
+uint8_t current();
+void poll();
+void registerSounds(uint8_t available, uint8_t startup);
+uint8_t currentSound();
+}

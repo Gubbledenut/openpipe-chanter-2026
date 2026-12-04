@@ -1,0 +1,249 @@
+#include "OpenPipeConfig.h"
+
+#if defined(ARDUINO_TEENSY40) || defined(ARDUINO_TEENSY41) || \
+    defined(ARDUINO_TEENSY35) || defined(ARDUINO_TEENSY36) || \
+    defined(ARDUINO_TEENSYLC) || defined(ARDUINO_SEEED_XIAO_RP2040)
+#include <EEPROM.h>
+#include <string.h>
+#include "Fingerings.h"
+
+#if defined(ARDUINO_SEEED_XIAO_RP2040)
+#include <Adafruit_TinyUSB.h>
+#include <pico/bootrom.h>
+extern Adafruit_USBD_MIDI usbMidi;
+#endif
+
+namespace OpenPipeConfig {
+namespace {
+static_assert(TOTAL_FINGERINGS < NONE, "Too many presets for the MIDI protocol");
+
+struct SavedPreset {
+  uint32_t magic;
+  uint32_t nameHash;
+};
+constexpr uint32_t STORAGE_MAGIC = 0x4F503601;
+uint8_t activePreset;
+Variant variant;
+uint8_t soundMask = 0;
+uint8_t activeSound = NONE;
+uint8_t savedPreset = NONE;
+uint8_t reply[MAX_FRAME];
+uint8_t replyLength = 0;
+bool updateRequested = false;
+uint32_t updateRequestedAt = 0;
+
+uint32_t nameHash(const char *name) {
+  // Reuse the startup preset keys written by firmware 26.1.0.
+  if (strcmp(name, "OH 4 C") == 0) {
+    name = "ONE HAND 4 HOLE";
+  } else if (strcmp(name, "OH 4 D") == 0) {
+    name = "ONE HAND 4 HOLE D";
+  }
+  uint32_t hash = 2166136261u;
+  for (; *name; ++name) {
+    hash = (hash ^ uint8_t(*name)) * 16777619u;
+  }
+  return hash;
+}
+
+bool savePreset() {
+  if (savedPreset == activePreset) {
+    return true;
+  }
+  const SavedPreset record{STORAGE_MAGIC, nameHash(fingerings[activePreset].name)};
+  EEPROM.put(0, record);
+#if defined(ARDUINO_SEEED_XIAO_RP2040)
+  if (!EEPROM.commit()) {
+    return false;
+  }
+#endif
+  savedPreset = activePreset;
+  return true;
+}
+
+void receive(const uint8_t *data, size_t length) {
+  if (length != sizeof(PREFIX) + 4 || memcmp(data, PREFIX, sizeof(PREFIX)) != 0 ||
+      data[length - 1] != 0xF7) {
+    return;
+  }
+  const uint8_t command = data[sizeof(PREFIX)];
+  const uint8_t sequence = data[sizeof(PREFIX) + 1];
+  const uint8_t argument = data[sizeof(PREFIX) + 2];
+  if (command < GET || command > ENTER_UPDATE || sequence > 127 || argument > 127) {
+    return;
+  }
+
+  uint8_t status = 0;
+  if (command == ENTER_UPDATE) {
+    // Require the explicit confirmation argument before scheduling a reboot.
+    if (argument != 0x55) {
+      status = 1;
+    } else {
+      updateRequestedAt = millis();
+      updateRequested = true;
+    }
+  }
+  if ((command == APPLY || command == NAME) && argument >= TOTAL_FINGERINGS) {
+    status = 1;
+  } else if (command == APPLY) {
+    activePreset = argument;
+  } else if (command == SAVE && !savePreset()) {
+    status = 2;
+  } else if (command == SOUND_APPLY) {
+    if (argument >= 3 || !(soundMask & (1 << argument))) {
+      status = 1;
+    } else {
+      activeSound = argument;
+    }
+  }
+
+  memcpy(reply, PREFIX, sizeof(PREFIX));
+  replyLength = sizeof(PREFIX);
+  reply[replyLength++] = command | 0x40;
+  reply[replyLength++] = sequence;
+  reply[replyLength++] = status;
+  reply[replyLength++] = activePreset;
+  reply[replyLength++] = savedPreset;
+  reply[replyLength++] = TOTAL_FINGERINGS;
+  if (command == GET) {
+    reply[replyLength++] = variant;
+    for (uint8_t part : FIRMWARE_VERSION) {
+      reply[replyLength++] = part;
+    }
+    // GET 1 adds the firmware prefix. GET 2 also reports USB update support.
+    if (argument == 1 || argument == 2) {
+      reply[replyLength++] = variant == TEENSY_AUDIO || variant == XIAO_AUDIO ||
+                             variant == TEENSY_41_AUDIO ? 'A' : 'M';
+      if (argument == 2) {
+        reply[replyLength++] = 1;
+      }
+    }
+  } else if (command == SOUND_GET || command == SOUND_APPLY) {
+    reply[replyLength++] = activeSound;
+    reply[replyLength++] = soundMask;
+  } else if (command == NAME && status == 0) {
+    for (const char *name = fingerings[argument].name; *name && replyLength < MAX_FRAME - 1; ++name) {
+      const uint8_t byte = *name;
+      reply[replyLength++] = byte >= 32 && byte <= 126 ? byte : '?';
+    }
+  }
+  reply[replyLength++] = 0xF7;
+}
+
+#if defined(ARDUINO_SEEED_XIAO_RP2040)
+uint8_t pending[MAX_FRAME];
+uint8_t pendingLength = 0;
+uint8_t replyOffset = 0;
+
+void receivePacket(const uint8_t (&packet)[4]) {
+  // Accept SysEx on the USB MIDI cable used by the sketches.
+  const uint8_t cin = packet[0];
+  if (cin < 4 || cin > 7) {
+    return;
+  }
+  const uint8_t count = cin == 4 ? 3 : cin - 4;
+  for (uint8_t i = 1; i <= count; ++i) {
+    const uint8_t byte = packet[i];
+    if (byte == 0xF0) {
+      pendingLength = 0;
+    } else if (pendingLength == 0) {
+      continue;
+    }
+    if (pendingLength == MAX_FRAME) {
+      pendingLength = 0;
+      continue;
+    }
+    pending[pendingLength++] = byte;
+    if (byte == 0xF7) {
+      receive(pending, pendingLength);
+      pendingLength = 0;
+    }
+  }
+}
+
+void flushReply() {
+  while (replyOffset < replyLength) {
+    const uint8_t remaining = replyLength - replyOffset;
+    const uint8_t count = remaining > 3 ? 3 : remaining;
+    uint8_t packet[4] = {uint8_t(remaining > 3 ? 4 : 4 + count), 0, 0, 0};
+    memcpy(packet + 1, reply + replyOffset, count);
+    if (!usbMidi.writePacket(packet)) {
+      return;
+    }
+    replyOffset += count;
+  }
+  replyOffset = replyLength = 0;
+}
+#endif
+}
+
+void begin(uint8_t defaultPreset, Variant sketch) {
+  variant = sketch;
+#if defined(ARDUINO_SEEED_XIAO_RP2040)
+  EEPROM.begin(sizeof(SavedPreset));
+#endif
+  activePreset = defaultPreset;
+  savedPreset = NONE;
+  SavedPreset record;
+  EEPROM.get(0, record);
+  if (record.magic == STORAGE_MAGIC) {
+    for (uint8_t i = 0; i < TOTAL_FINGERINGS; ++i) {
+      if (record.nameHash == nameHash(fingerings[i].name)) {
+        activePreset = savedPreset = i;
+        break;
+      }
+    }
+  }
+}
+
+uint8_t current() {
+  return activePreset;
+}
+
+void registerSounds(uint8_t available, uint8_t startup) {
+  soundMask = available;
+  activeSound = startup;
+}
+
+uint8_t currentSound() {
+  return activeSound;
+}
+
+void poll() {
+#if defined(ARDUINO_SEEED_XIAO_RP2040)
+  if (!TinyUSBDevice.mounted()) {
+    pendingLength = replyLength = replyOffset = 0;
+    return;
+  }
+  flushReply();
+  uint8_t packet[4];
+  for (uint8_t i = 0; i < 8 && replyLength == 0 && usbMidi.readPacket(packet); ++i) {
+    receivePacket(packet);
+    flushReply();
+  }
+#elif defined(USB_MIDI) || defined(USB_MIDI4) || defined(USB_MIDI16) || \
+      defined(USB_MIDI_SERIAL) || defined(USB_MIDI4_SERIAL) || defined(USB_MIDI16_SERIAL) || \
+      defined(USB_MIDI_AUDIO_SERIAL) || defined(USB_MIDI16_AUDIO_SERIAL) || defined(USB_EVERYTHING)
+  for (uint8_t i = 0; i < 8 && usbMIDI.read(); ++i) {
+    if (usbMIDI.getType() == 0xF0 && usbMIDI.getCable() == 0) {
+      receive(usbMIDI.getSysExArray(), usbMIDI.getSysExArrayLength());
+      if (replyLength) {
+        usbMIDI.sendSysEx(replyLength, reply, true);
+        usbMIDI.send_now();
+        replyLength = 0;
+      }
+    }
+  }
+#endif
+
+  // Give the host time to receive the acknowledgment before USB disconnects.
+  if (updateRequested && replyLength == 0 && millis() - updateRequestedAt >= 250) {
+#if defined(ARDUINO_SEEED_XIAO_RP2040)
+    reset_usb_boot(0, 0);
+#else
+    _reboot_Teensyduino_();
+#endif
+  }
+}
+}
+#endif

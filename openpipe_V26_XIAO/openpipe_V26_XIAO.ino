@@ -1,5 +1,6 @@
-// openpipe_V26_XIAO: OHMI USB MIDI chanter for Seeed Studio XIAO RP2040.
-// Revision timestamp: 2026-12-01 17:50:00 AEST (Australia/Brisbane).
+// ohmi_V26_XIAO_Audio: OHMI USB MIDI and headphone chanter for Seeed Studio XIAO RP2040.
+// Firmware version: 26.2.0
+// Revision timestamp: 2026-12-04T14:14:21+10:00 (Australia/Brisbane)
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //
 // OpenPipe acknowledgements
@@ -40,6 +41,12 @@
 // 3.3 V power input     -> 3V3          Red
 // GND                   -> GND          Black
 // IRQ                   -> Leave unconnected.
+//
+// TLV320DAC3100: VIN=3V3 GND=GND SDA=D4 SCL=D5
+// BCK=D6 WSEL=D7 DIN=D8 RST=D9. Use the DAC's 3.5 mm jack.
+// Optional local-audio pots (two B10K): outer lugs to 3V3 and GND. D1 sets drone or recorder attack.
+// With the audio board and no pots, tie D0 to 3V3 and D1 to GND.
+// Master wiper to D0, drone/attack wiper to D1. See XIAO-Audio-Pinout.svg.
 //
 // Arduino-Pico board package: Seeed XIAO RP2040, USB Stack: Adafruit TinyUSB.
 
@@ -100,6 +107,7 @@ All other patterns are silent.
 // Generated tables: ../libraries/OPENPIPEV26/src/Fingerings.h
 #include <OPENPIPEV26.h>
 #include <OpenPipeConfig.h>
+#include "Headphones.h"
 
 constexpr uint8_t MIDI_CHANNEL = 1;
 constexpr uint8_t MIDI_PROGRAM = 66;  // Tenor sax, zero-based MIDI program
@@ -118,6 +126,40 @@ constexpr uint8_t NO_NOTE = 0xFF;
 //#define FINGERING FINGERING_SOPRANO_RECORDER_SINGLE_HOLES // E5 = ON; partial holes open
 #endif
 
+enum AudioPreset { SMALLPIPES, TENOR_RECODER, CLASSIC_ECHANTER_HIGHLAND };
+
+// Samples: add // to the active AUDIO_SAMPLES line and remove // from your choice.
+// Leave one AUDIO_SAMPLES line active as the startup sound.
+//constexpr AudioPreset AUDIO_SAMPLES = SMALLPIPES;  // Smallpipes with drones
+//constexpr AudioPreset AUDIO_SAMPLES = TENOR_RECODER;  // Tenor Recorder without drones
+constexpr AudioPreset AUDIO_SAMPLES = CLASSIC_ECHANTER_HIGHLAND;  // Default. Original v3.1 waves and drone
+
+// Descriptor indices match the USB sound IDs. Missing generated banks are omitted.
+constexpr AudioBank audioBanks[] = {
+#if __has_include("Samples.cpp")
+    {chanterSamples, sizeof(chanterSamples) / sizeof(AudioSample), droneSamples, false},
+#else
+    {},
+#endif
+#if __has_include("TenorRecoderSamples.cpp")
+    {tenorRecoderSamples, sizeof(tenorRecoderSamples) / sizeof(AudioSample), nullptr, false},
+#else
+    {},
+#endif
+#if __has_include("ClassicHighlandSamples.cpp")
+    {classicHighlandSamples, sizeof(classicHighlandSamples) / sizeof(AudioSample),
+     &classicHighlandDrone, true},
+#else
+    {},
+#endif
+};
+constexpr uint8_t availableSounds = (audioBanks[0].count ? 1 : 0)
+    | (audioBanks[1].count ? 2 : 0) | (audioBanks[2].count ? 4 : 0);
+static_assert(availableSounds == 0 || audioBanks[AUDIO_SAMPLES].count != 0,
+              "Generate the selected startup sample bank before compiling.");
+uint8_t activeSound = AUDIO_SAMPLES;
+bool audioReady = false;
+
 static_assert(FINGERING >= 0 && FINGERING < TOTAL_FINGERINGS,
               "Select a fingering listed in Fingerings.h.");
 uint8_t activeFingering = FINGERING;
@@ -125,6 +167,11 @@ uint8_t activeFingering = FINGERING;
 Adafruit_USBD_MIDI usbMidi;
 uint8_t soundingNote = NO_NOTE;
 bool programSent = false;
+uint32_t lastValidNote = 0;
+bool hasPlayed = false;
+constexpr uint8_t MASTER_POT = 26;      // XIAO D0
+constexpr uint8_t EXPRESSION_POT = 27;  // XIAO D1
+uint32_t lastPotRead = 0;
 
 bool sendMidi(uint8_t message, uint8_t data1, uint8_t data2) {
   // USB-MIDI event packet on cable 0. For these messages the CIN matches
@@ -135,22 +182,66 @@ bool sendMidi(uint8_t message, uint8_t data1, uint8_t data2) {
   return usbMidi.writePacket(packet);
 }
 
+void readPots(uint32_t now) {
+  if (now - lastPotRead < 10) {
+    return;
+  }
+  lastPotRead = now;
+  const uint16_t master = analogRead(MASTER_POT);
+  const uint16_t expression = analogRead(EXPRESSION_POT);
+  setHeadphoneControls(master, expression);
+}
+
 void setup() {
+  analogReadResolution(10);
+  Serial.begin(115200);  // USB serial allows later auto-reboot for Arduino uploads.
   usbMidi.begin();
   delay(500);
   // Arduino-Pico's XIAO variant uses D4 and D5 for the default Wire bus.
   Mpr121.config();
-  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::XIAO_MIDI);
+  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::XIAO_AUDIO);
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
+  // A source checkout without generated banks still builds and plays USB MIDI.
+  if (availableSounds) {
+    const auto audioStatus = beginHeadphones(fingerings[activeFingering].table[1], audioBanks[activeSound]);
+    audioReady = audioStatus == OpenPipeConfig::AUDIO_READY;
+    OpenPipeConfig::setAudioStatus(audioStatus);
+    if (audioReady) OpenPipeConfig::registerSounds(availableSounds, AUDIO_SAMPLES);
+  }
 }
 
 void loop() {
   OpenPipeConfig::poll();
-  if (activeFingering != OpenPipeConfig::current()) {
+  const bool fingeringChanged = activeFingering != OpenPipeConfig::current();
+  if (fingeringChanged) {
     activeFingering = OpenPipeConfig::current();
     Mpr121.setFingering(activeFingering);
+    hasPlayed = false;
   }
+  if (audioReady) {
+    const uint8_t tonic = fingerings[activeFingering].table[1];
+    if (activeSound != OpenPipeConfig::currentSound()) {
+      activeSound = OpenPipeConfig::currentSound();
+      setHeadphoneBank(tonic, audioBanks[activeSound]);
+    } else if (fingeringChanged) {
+      setHeadphoneDroneTonic(tonic, audioBanks[activeSound]);
+    }
+    readPots(millis());
+  }
+  Mpr121.readFingers();
+  const bool on = Mpr121.isON();
+  const bool useOnSensor = FINGERING_USES_ON_SENSOR[activeFingering];
+  const uint8_t note = useOnSensor && !on ? NO_NOTE : Mpr121.note;
+  if (audioReady) {
+    if (note != NO_NOTE) {
+      hasPlayed = true;
+      lastValidNote = millis();
+    }
+    const bool droneOn = useOnSensor ? on : hasPlayed && millis() - lastValidNote < 120;
+    serviceHeadphones(note, droneOn);
+  }
+
   if (!TinyUSBDevice.mounted()) {
     programSent = false;
     soundingNote = NO_NOTE;
@@ -164,8 +255,6 @@ void loop() {
     }
   }
 
-  Mpr121.readFingers();
-  const uint8_t note = FINGERING_USES_ON_SENSOR[activeFingering] && !Mpr121.isON() ? NO_NOTE : Mpr121.note;
   if (note == soundingNote) {
     return;
   }

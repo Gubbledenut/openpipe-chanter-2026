@@ -1,13 +1,22 @@
 # OpenPipe V26 XIAO changelog
 
-## M26.1.3 · 3 December 2026
+## 26.2.0 · 4 December 2026
+
+- Combined USB MIDI and optional local audio into one sketch.
+- Added audio hardware status reporting over USB MIDI.
+- Restricted the optional pots to local headphone audio controls.
+- Set Classic eChanter Highland v3.1 as the default local audio sample set.
+- Redrew the A4 wiring diagram with shared sensor pinouts above the optional audio wiring.
+- Enabled MIDI-only compilation from a checkout without generated sample banks.
+
+## A26.1.3 · 3 December 2026
 
 - Added USB entry to the firmware bootloader from the configurator.
 
-## M26.1.2 · 3 December 2026
+## A26.1.2 · 3 December 2026
 
-- Added a firmware version prefix for MIDI-only builds.
-- The configurator identifies MIDI-only builds and displays fingering controls.
+- Added a firmware version prefix for MIDI plus local audio builds.
+- Added USB selection of the sample banks built into the firmware.
 
 ## 26.1.1 · 3 December 2026
 
@@ -16,22 +25,26 @@
 
 ## 26.1.0 · 3 December 2026
 
-- Added USB MIDI fingering selection and saved startup presets through the OpenPipe V26 Configurator. Added firmware version and sketch identification.
+- Added USB MIDI fingering selection and saved startup presets through the OpenPipe V26 Configurator. Added firmware version and sketch identification. Changing the active fingering retunes the drone.
 
 ## 2 December 2026
 
 - Simplified preset selection and labelled the defaults.
-- Added README pinout tables for the MPR121 and both touch-pad layouts.
-- Aligned the sketch header and README with the OpenPipe V26 filename.
+- Added README pinout tables for the MPR121 and both touch-pad layouts, plus the audio board and both pots.
+- Formatted the point-to-point wiring diagram for A4 portrait printing.
+- Published the audio sketch source and sample preparation instructions. Recordings, generated sample banks and firmware binaries remain local.
+- Documented optional passive speaker wiring in the pinout. The current sketch enables headphone output.
+- Added Classic eChanter Highland as a third sample option, with the original v3.1 chanter and drone waveforms. The second pot controls the drone level.
 
 ## 1 December 2026
 
-- Renamed the sketch folder and main file to `openpipe_V26_XIAO` and added a Brisbane revision timestamp in the sketch.
-- Moved the MPR121 driver, fingering generator and generated tables into the [shared OPENPIPEV26 library](../libraries/OPENPIPEV26). The sketch documents the shared paths.
-- Verified compilation for Seeed XIAO RP2040 with the Adafruit TinyUSB stack.
+- Added Tenor Recoder as a compile-time sample option alongside Smallpipes, which remains selected. Included 27 recorder sustain loops and a generator. The recorder has no drones. Removed the local exported firmware folder.
+- Added simultaneous headphone and USB MIDI pot control. D0 controls local volume and sends CC7. D1 controls local drone level in Smallpipes or note attack of about 3–50 ms in Tenor Recoder, and sends CC1 by default. The sketch can send CC73 instead or disable MIDI knob messages.
+- Renamed the sketch folder and main file to `openpipe_V26_XIAO_Audio`, added a Brisbane revision timestamp, and switched to the [shared OPENPIPEV26 library](../libraries/OPENPIPEV26).
+- Updated the [wiring diagram](XIAO-Audio-Pinout.svg) to label the second pot's dual role. The SolidCraft cap gained a screw-secured XIAO carrier and audio-board mounting posts, with side access to the headphone jack and BOOT button and a 25 mm tenon socket.
+- Both sample modes compiled with Arduino-Pico and Adafruit TinyUSB. Playback and host MIDI control response still need a hardware check.
 
-## 28 November 2026 · XIAO MIDI baseline
+## 30 November 2026 · XIAO Audio baseline
 
-- Ported the Teensy MPR121 touch and USB MIDI design to the Seeed XIAO RP2040. The MPR121 uses the default I²C pins D4 (SDA) and D5 (SCL).
-- Set OHMI Highland (A tonic) as the default and retained the legacy presets. E5 acts as a note sensor in OHMI Highland and as ON in legacy presets.
-- Added TinyUSB MIDI event handling and documented board selection, wiring and UF2 upload. Carried forward OpenPipe attribution and source notices.
+- Added standalone 3.5 mm headphone playback through the TLV320DAC3100 alongside USB MIDI. Used looped BlueIce Mike Smallpipes samples and tonic-matched drones.
+- Added two 10 kΩ linear pots for master and drone level, kept the MPR121 touch presets, and documented the MIDI-only and audio wiring layouts.

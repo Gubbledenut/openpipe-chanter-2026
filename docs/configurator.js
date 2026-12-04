@@ -1,3 +1,5 @@
+// OpenPipe V26 Configurator, firmware support: 26.2.0
+// Revision timestamp: 2026-12-04T14:11:31+10:00 (Australia/Brisbane)
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
@@ -74,7 +76,19 @@ let names = [], deviceState, soundState, busy = false;
 function render() {
   const connected = Boolean(deviceState && output);
   firmware.hidden = !connected;
-  firmware.textContent = connected ? `${deviceState.variant} · Firmware ${deviceState.versionLabel} · ${firmwareVersionStatus(deviceState.versionParts)}` : "";
+  if (connected) {
+    const id = deviceState.variantId;
+    byId("board-model").textContent = isXiao(id)
+      ? "Seeed Studio XIAO RP2040"
+      : `PJRC ${variants[id].replace(/ (MIDI|Audio)$/, "")}`;
+    byId("firmware-version").textContent =
+      `Firmware ${deviceState.versionLabel} · ${firmwareVersionStatus(deviceState.versionParts)}`;
+    const hardware = deviceState.audioStatus;
+    const mode = (hardware === undefined ? hasAudio(id) : hardware === 2) ? "MIDI + audio" : "MIDI";
+    const detail = hardware === 1 ? "No audio module detected" :
+      hardware === 3 ? "Audio module detected, setup failed" : "";
+    byId("midi-mode").textContent = detail ? `${mode} · ${detail}` : mode;
+  }
   if (connected) downloadChoice.value = String(deviceState.variantId);
   downloadChoice.disabled = connected;
   renderDownload();
@@ -101,7 +115,8 @@ function receive(event) {
   if (data[11] < 1 || data[11] >= NONE || data[9] >= data[11] ||
       (data[10] !== NONE && data[10] >= data[11])) return;
   if (pending.command === GET &&
-      ((data.length !== 17 && data.length !== 18 && data.length !== 19) || data[12] >= variants.length ||
+      ((data.length !== 17 && data.length !== 18 && data.length !== 19 && data.length !== 20) || data[12] >= variants.length ||
+       (data.length === 20 && data[18] > 3) ||
        (data.length >= 18 && data[16] !== (hasAudio(data[12]) ? 65 : 77)))) return;
   const soundReply = pending.command === SOUND_GET || pending.command === SOUND_APPLY;
   if (soundReply && (data.length !== 15 || data[13] > 7 ||
@@ -121,13 +136,13 @@ function receive(event) {
     ...(response.command === GET && {
       variantId: data[12],
       versionParts: [...data.slice(13, 16)],
-      variant: variants[data[12]],
+      audioStatus: data.length === 20 ? data[18] : undefined,
       versionLabel: (data.length >= 18 ? String.fromCharCode(data[16]) : hasAudio(data[12]) ? "A" : "M") +
-        [...data.slice(13, 16)].join("."),
+        [...data.slice(13, data.length === 20 && data[15] === 0 ? 15 : 16)].join("."),
     }),
     ...(response.command === GET && {
-      soundSupported: hasAudio(data[12]) && versionAtLeast(data, 2),
-      updateSupported: data.length === 19 && data[17] === 1,
+      soundSupported: data.length === 20 ? data[18] === 2 : hasAudio(data[12]) && versionAtLeast(data, 2),
+      updateSupported: data.length >= 19 && data[17] === 1,
       updateInstructions: isXiao(data[12])
         ? `Copy the ${variants[data[12]]} .uf2 file to the RPI-RP2 drive.`
         : `Program the ${variants[data[12]]} .hex file with Teensy Loader.`,
@@ -173,7 +188,8 @@ async function selectDevice(id) {
   status.textContent = output ? "Reading fingering presets from the chanter…" : "Choose an OpenPipe MIDI device.";
   if (!output) return;
   try {
-    const state = await request(GET, 2);
+    let state = await request(GET, 3);
+    if (state.audioStatus === undefined) state = await request(GET, 2);
     const labels = [];
     for (let i = 0; i < state.count; i++) {
       labels.push((await request(NAME, i)).name || `Fingering ${i + 1}`);

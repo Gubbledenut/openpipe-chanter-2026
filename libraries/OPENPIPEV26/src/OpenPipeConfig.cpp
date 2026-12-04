@@ -24,6 +24,7 @@ struct SavedPreset {
 constexpr uint32_t STORAGE_MAGIC = 0x4F503601;
 uint8_t activePreset;
 Variant variant;
+AudioStatus audioStatus = AUDIO_UNSUPPORTED;
 uint8_t soundMask = 0;
 uint8_t activeSound = NONE;
 uint8_t savedPreset = NONE;
@@ -110,12 +111,15 @@ void receive(const uint8_t *data, size_t length) {
     for (uint8_t part : FIRMWARE_VERSION) {
       reply[replyLength++] = part;
     }
-    // GET 1 adds the firmware prefix. GET 2 also reports USB update support.
-    if (argument == 1 || argument == 2) {
+    // GET 1 adds the prefix, GET 2 update support, and GET 3 audio hardware status.
+    if (argument >= 1 && argument <= 3) {
       reply[replyLength++] = variant == TEENSY_AUDIO || variant == XIAO_AUDIO ||
                              variant == TEENSY_41_AUDIO ? 'A' : 'M';
-      if (argument == 2) {
+      if (argument >= 2) {
         reply[replyLength++] = 1;
+      }
+      if (argument == 3) {
+        reply[replyLength++] = audioStatus;
       }
     }
   } else if (command == SOUND_GET || command == SOUND_APPLY) {
@@ -198,6 +202,10 @@ void begin(uint8_t defaultPreset, Variant sketch) {
 
 uint8_t current() {
   return activePreset;
+}
+
+void setAudioStatus(AudioStatus status) {
+  audioStatus = status;
 }
 
 void registerSounds(uint8_t available, uint8_t startup) {
