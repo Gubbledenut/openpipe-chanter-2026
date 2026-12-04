@@ -16,9 +16,6 @@ constexpr uint32_t PHASE_ONE = 1U << 16;
 constexpr uint8_t BUFFER_FRAMES = 32;
 constexpr int32_t GAIN_ONE = 32768;
 constexpr int32_t CHANTER_LEVEL = GAIN_ONE * 60 / 100;
-constexpr uint32_t ATTACK_TARGET = uint32_t(CHANTER_LEVEL) << 16;
-constexpr uint32_t MIN_ATTACK_FRAMES = SAMPLE_RATE * 3 / 1000;
-constexpr uint32_t MAX_ATTACK_FRAMES = SAMPLE_RATE * 50 / 1000;
 
 struct Voice {
   const AudioSample *sample = nullptr;
@@ -28,14 +25,9 @@ struct Voice {
 
 I2S audio(OUTPUT);
 Adafruit_TLV320DAC3100 codec;
-Voice chanter, drone, lowDrone;
+Voice chanter, drone;
 bool audioReady = false;
-bool recorderMode = false;
-uint32_t attackStep = ATTACK_TARGET / MIN_ATTACK_FRAMES + 1;
-uint32_t noteAttackStep = attackStep;
-uint32_t attackLevel = 0;
-const AudioSample *instrumentSamples = nullptr;
-size_t instrumentSampleCount = 0;
+const AudioSample *instrumentSample = nullptr;
 uint8_t selectedNote = NO_NOTE;
 int32_t masterTarget = 0, droneTarget = 0;
 int32_t masterGain = 0, droneGain = 0, chanterGain = 0;
@@ -82,57 +74,27 @@ int32_t knobGain(uint16_t adc, int32_t maxGain) {
 }
 
 void selectChanter(uint8_t note) {
-  const float hz = noteHz(note);
-  const AudioSample *best = &instrumentSamples[0];
-  float bestDistance = INFINITY;
-  for (size_t i = 0; i < instrumentSampleCount; ++i) {
-    const AudioSample &candidate = instrumentSamples[i];
-    // The larger ratio is the distance in either direction on a pitch scale.
-    const float ratio = hz / candidate.rootHz;
-    const float distance = ratio >= 1.0f ? ratio : 1.0f / ratio;
-    if (distance < bestDistance) {
-      best = &candidate;
-      bestDistance = distance;
-    }
-  }
-  selectVoice(chanter, *best, hz);
+  selectVoice(chanter, *instrumentSample, noteHz(note));
   chanterGain = 0;
-  attackLevel = 0;
-  noteAttackStep = attackStep;
 }
 }
 
-static void retuneDrones(uint8_t tonic, const AudioBank &bank) {
-  const AudioSample *droneBank = bank.drones;
-  drone = Voice{};
-  lowDrone = Voice{};
+static void retuneDrone(uint8_t tonic, const AudioBank &bank) {
   droneGain = 0;
-  if (droneBank) {
-    const uint8_t pitchClass = tonic % 12;
-    if (bank.classicHighland) {
-      selectVoice(drone, droneBank[0], noteHz(36 + pitchClass));  // One drone in octave 2.
-    } else if (pitchClass == 9) {
-      selectVoice(drone, droneBank[0], noteHz(57));  // A3
-    } else {
-      selectVoice(drone, droneBank[1], noteHz(48 + pitchClass));
-      selectVoice(lowDrone, droneBank[2], noteHz(36 + pitchClass));
-    }
-  }
+  selectVoice(drone, *bank.drone, noteHz(36 + tonic % 12));  // One drone in octave 2.
 }
 
 void setHeadphoneDroneTonic(uint8_t tonic, const AudioBank &bank) {
-  retuneDrones(tonic, bank);
+  retuneDrone(tonic, bank);
 }
 
-void setHeadphoneBank(uint8_t tonic, const AudioBank &bank) {
-  recorderMode = bank.drones == nullptr;
-  instrumentSamples = bank.chanter;
-  instrumentSampleCount = bank.count;
+static void setHeadphoneBank(uint8_t tonic, const AudioBank &bank) {
+  instrumentSample = bank.chanter;
   selectedNote = NO_NOTE;
   chanter = Voice{};
   chanterGain = 0;
   droneTarget = 0;
-  retuneDrones(tonic, bank);
+  retuneDrone(tonic, bank);
 }
 
 OpenPipeConfig::AudioStatus beginHeadphones(uint8_t tonic, const AudioBank &bank) {
@@ -194,17 +156,9 @@ void serviceHeadphones(uint8_t note, bool droneOn) {
   for (int i = 0; i < frames; ++i) {
     masterGain = ramp(masterGain, masterTarget);
     droneGain = ramp(droneGain, droneOn ? droneTarget : 0);
-    if (recorderMode && note != NO_NOTE) {
-      attackLevel = min(attackLevel + noteAttackStep, ATTACK_TARGET);
-      chanterGain = attackLevel >> 16;
-    } else {
-      chanterGain = ramp(chanterGain, note != NO_NOTE ? CHANTER_LEVEL : 0);
-    }
+    chanterGain = ramp(chanterGain, note != NO_NOTE ? CHANTER_LEVEL : 0);
     const int32_t tune = chanterGain ? nextSample(chanter) : 0;
-    int32_t droneTone = droneGain ? nextSample(drone) : 0;
-    if (lowDrone.sample && droneGain) {
-      droneTone = (2 * droneTone + nextSample(lowDrone)) / 3;
-    }
+    const int32_t droneTone = droneGain ? nextSample(drone) : 0;
     const int32_t mix = (tune * chanterGain + droneTone * droneGain) / GAIN_ONE;
     const uint16_t pcm = uint16_t((mix * masterGain) / GAIN_ONE);
     const uint32_t stereo = (uint32_t(pcm) << 16) | pcm;
@@ -214,11 +168,7 @@ void serviceHeadphones(uint8_t note, bool droneOn) {
 
 void setHeadphoneControls(uint16_t master, uint16_t expression) {
   const int32_t nextMaster = knobGain(master, GAIN_ONE);
-  const int32_t nextDrone = recorderMode ? 0 : knobGain(expression, GAIN_ONE * 35 / 100);
-  const uint32_t frames = MIN_ATTACK_FRAMES +
-      uint32_t(expression) * (MAX_ATTACK_FRAMES - MIN_ATTACK_FRAMES) / 1023;
-  const uint32_t nextAttackStep = (ATTACK_TARGET + frames - 1) / frames;
+  const int32_t nextDrone = knobGain(expression, GAIN_ONE * 35 / 100);
   masterTarget = nextMaster;
   droneTarget = nextDrone;
-  attackStep = nextAttackStep;
 }

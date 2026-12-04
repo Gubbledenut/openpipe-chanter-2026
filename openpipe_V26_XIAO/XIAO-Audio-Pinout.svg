@@ -168,7 +168,7 @@
   <path d="M66 196H95" fill="none" stroke="#866107" stroke-width=".45" transform="translate(0 78)" />
   <circle cx="66" cy="196" r=".85" fill="#866107" transform="translate(0 78)" />
   <circle cx="95" cy="196" r=".85" fill="#866107" transform="translate(0 78)" />
-  <text x="100" y="197.15" text-anchor="start" class="" transform="translate(0 78)">Drone level / recorder attack wiper</text>
+  <text x="100" y="197.15" text-anchor="start" class="" transform="translate(0 78)">Drone level wiper</text>
   <text x="14" y="203" text-anchor="start" class="small" transform="translate(0 78)">Audio board fitted, pots omitted: tie D0 (GPIO26) to 3.3 V and D1 (GPIO27) to GND.</text>
   <text x="14" y="210" text-anchor="start" class="small" transform="translate(0 78)">Fit controls only with the audio board.</text>
 </svg>

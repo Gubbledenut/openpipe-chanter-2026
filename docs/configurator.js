@@ -1,5 +1,5 @@
 // OpenPipe V26 Configurator, firmware support: 26.2.0
-// Revision timestamp: 2026-12-04T14:11:31+10:00 (Australia/Brisbane)
+// Revision timestamp: 2026-12-04T14:18:08+10:00 (Australia/Brisbane)
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
@@ -37,7 +37,8 @@ const isXiao = variant => variant === 1 || variant === 3;
 const soundSection = byId("sound-section");
 const soundChoice = byId("sound-choice");
 const applySound = byId("apply-sound");
-const soundNames = ["Smallpipes", "Tenor Recorder", "Classic eChanter Highland"];
+// Archived 26.1.3 firmware can still report its original sample IDs.
+const soundNames = ["Smallpipes", "Tenor Recorder", "Classic eChanter Highland v3.1"];
 
 const downloadChoice = byId("download-choice");
 const downloadLink = byId("download-firmware");
@@ -96,7 +97,10 @@ function render() {
   enterUpdate.disabled = updateSection.hidden || busy;
   updateInstructions.textContent = updateSection.hidden ? "" : deviceState.updateInstructions;
   soundSection.hidden = !connected || !soundState?.mask;
-  soundChoice.disabled = soundSection.hidden || busy;
+  const mask = soundState?.mask || 0;
+  const canChooseSound = Boolean(mask & (mask - 1));
+  byId("sample-controls").hidden = !canChooseSound;
+  soundChoice.disabled = soundSection.hidden || !canChooseSound || busy;
   applySound.disabled = soundChoice.disabled || Number(soundChoice.value) === soundState?.sound;
   byId("sound-current").textContent = soundNames[soundState?.sound] || "—";
   preset.disabled = !connected || busy;

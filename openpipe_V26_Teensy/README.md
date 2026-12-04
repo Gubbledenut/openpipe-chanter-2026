@@ -4,9 +4,9 @@ Local Teensy 4.0 and 4.1 version with simultaneous USB MIDI and standalone headp
 
 USB MIDI runs on Teensy LC, 3.5, 3.6, 4.0 and 4.1. Local audio is optional on Teensy 4.0 and 4.1 with a Rev D or D2 shield. The firmware checks for the audio module at startup. Local playback and its optional volume controls are enabled after successful audio setup.
 
-## Choose a fingering and sound
+## Choose a fingering
 
-Use the [USB configurator](../README.md#openpipe-v26-configurator) to choose a fingering and a sample set over USB. The sample set returns to the firmware default at startup.
+Use the [USB configurator](../README.md#openpipe-v26-configurator) to choose a fingering over USB. With local audio enabled, it shows the installed Highland sound.
 
 **Defaults:** Gaita Galega fingering and Classic eChanter Highland v3.1 samples.
 
@@ -78,7 +78,7 @@ For adjustable headphone audio, fit two 10 kΩ linear potentiometers.
 | Pot | Centre wiper | Outer terminals |
 | --- | --- | --- |
 | Master volume | A0 (pin 14) | 3.3 V and GND |
-| Drone / attack | A1 (pin 15) | 3.3 V and GND |
+| Drone level | A1 (pin 15) | 3.3 V and GND |
 
 ## Headphones with the Teensy Audio Adapter
 
@@ -88,17 +88,17 @@ The adapter and MPR121 share the I²C bus. For a remote headphone socket, use an
 
 ## Using the volume controls
 
-For the B10K master and drone pots, wire the outer terminals to Teensy 3.3 V and GND. Connect the master wiper to A0 (pin 14) and the drone/attack wiper to A1 (pin 15). If you fit the audio shield without pots, tie A0 to 3.3 V and A1 to GND. A1 controls drone level for Smallpipes and Classic eChanter Highland and note attack for Tenor Recoder. In recorder mode, turn the knob up for a slower onset, from about 3 to 50 ms. Each new note takes the current setting. Start the first test with the master volume low.
+For the B10K master and drone pots, wire the outer terminals to Teensy 3.3 V and GND. Connect the master wiper to A0 (pin 14) and the drone level wiper to A1 (pin 15). If you fit the audio shield without pots, tie A0 to 3.3 V and A1 to GND. A1 controls drone level. Start the first test with the master volume low.
 
 ## Build
 
 In Arduino IDE, choose your exact board (**Teensy LC, 3.5, 3.6, 4.0 or 4.1**) and **USB Type → MIDI**. The [PJRC Audio Adapter Rev D and D2](https://www.pjrc.com/store/teensy3_audio.html) use the same wiring on both boards. PJRC pairs the Teensy 3.x series with the Rev C adapter. The Teensy Audio Library comes with Teensyduino. Install the local library from `../libraries/OPENPIPEV26` in the Arduino sketchbook if it is not already linked. Audio comes from the adapter’s headphone socket.
 
-A fresh checkout builds for MIDI-only use. Local audio requires generated sample banks in the sketch folder. The configurator’s compiled downloads are the archived 26.1.3 builds. Smallpipes recordings are credited to BlueIce Mike.
+A fresh checkout builds for MIDI-only use. Local audio uses the Classic eChanter Highland v3.1 chanter and drone loops when the generated bank is present. The configurator’s compiled downloads are the archived 26.1.3 builds.
 
 - [PJRC Teensy 4.0 power and pinout](https://www.pjrc.com/store/teensy40.html)
 
 
 ## Classic eChanter Highland
 
-Choose Classic eChanter Highland in the configurator when that bank is included in the build. It uses the original eChanter v3.1 Highland chanter and drone loops. The single drone follows the chosen fingering preset’s tonic in octave 2. Use the second pot to set its level or turn it fully down to mute it. This option is independent of the selected fingering. The source waveforms are credited in `ClassicHighlandSamples.cpp`.
+Local audio uses the original eChanter v3.1 Highland chanter and drone loops. The single drone follows the chosen fingering preset’s tonic in octave 2. Use the second pot to set its level or turn it fully down to mute it. This option is independent of the selected fingering. The source waveforms are credited in `ClassicHighlandSamples.cpp`.

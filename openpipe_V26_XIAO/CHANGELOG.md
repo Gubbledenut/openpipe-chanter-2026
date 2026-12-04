@@ -5,7 +5,7 @@
 - Combined USB MIDI and optional local audio into one sketch.
 - Added audio hardware status reporting over USB MIDI.
 - Restricted the optional pots to local headphone audio controls.
-- Set Classic eChanter Highland v3.1 as the default local audio sample set.
+- Kept Classic eChanter Highland v3.1 as the sole local audio sample set.
 - Redrew the A4 wiring diagram with shared sensor pinouts above the optional audio wiring.
 - Enabled MIDI-only compilation from a checkout without generated sample banks.
 
@@ -38,7 +38,7 @@
 
 ## 1 December 2026
 
-- Added Tenor Recoder as a compile-time sample option alongside Smallpipes, which remains selected. Included 27 recorder sustain loops and a generator. The recorder has no drones. Removed the local exported firmware folder.
+- Added Tenor Recoder as a compile-time sample option alongside Smallpipes, which was the startup bank for that build. Included 27 recorder sustain loops and a generator. The recorder has no drones. Removed the local exported firmware folder.
 - Added simultaneous headphone and USB MIDI pot control. D0 controls local volume and sends CC7. D1 controls local drone level in Smallpipes or note attack of about 3–50 ms in Tenor Recoder, and sends CC1 by default. The sketch can send CC73 instead or disable MIDI knob messages.
 - Renamed the sketch folder and main file to `openpipe_V26_XIAO_Audio`, added a Brisbane revision timestamp, and switched to the [shared OPENPIPEV26 library](../libraries/OPENPIPEV26).
 - Updated the [wiring diagram](XIAO-Audio-Pinout.svg) to label the second pot's dual role. The SolidCraft cap gained a screw-secured XIAO carrier and audio-board mounting posts, with side access to the headphone jack and BOOT button and a 25 mm tenon socket.

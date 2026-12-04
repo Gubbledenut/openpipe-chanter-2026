@@ -6,9 +6,9 @@ USB MIDI and standalone stereo headphone playback from the same fingering events
 
 USB MIDI runs with an MPR121 on the XIAO RP2040. The TLV320DAC3100 module is optional. The firmware checks for the audio module at startup. Local playback and its optional volume controls are enabled after successful audio setup.
 
-## Choose a fingering and sound
+## Choose a fingering
 
-Use the [USB configurator](../README.md#openpipe-v26-configurator) to choose a fingering and a sample set over USB. The sample set returns to the firmware default at startup.
+Use the [USB configurator](../README.md#openpipe-v26-configurator) to choose a fingering over USB. With local audio enabled, it shows the installed Highland sound.
 
 **Defaults:** OHMI Highland (A tonic) fingering and Classic eChanter Highland v3.1 samples.
 
@@ -81,13 +81,13 @@ For adjustable headphone audio, fit two 10 kΩ linear potentiometers.
 | Pot | Centre wiper | Outer terminals |
 | --- | --- | --- |
 | Master volume | D0 (GPIO26) | 3V3 and GND |
-| Drone / attack | D1 (GPIO27) | 3V3 and GND |
+| Drone level | D1 (GPIO27) | 3V3 and GND |
 
 If you fit the DAC without pots, tie D0 to 3V3 and D1 to GND.
 
 ## Wiring and controls
 
-Open [XIAO Audio pinout](XIAO-Audio-Pinout.svg) for the XIAO, MPR121, TLV320DAC3100 and two B10K linear potentiometers. Use the DAC breakout's 3.5 mm jack. Turn the master knob down before the first test. The mix is mono on both channels. The second knob controls drone level for Smallpipes and Classic eChanter Highland or note attack (about 3–50 ms) for Tenor Recoder.
+Open [XIAO Audio pinout](XIAO-Audio-Pinout.svg) for the XIAO, MPR121, TLV320DAC3100 and two B10K linear potentiometers. Use the DAC breakout's 3.5 mm jack. Turn the master knob down before the first test. The mix is mono on both channels. The second knob controls drone level.
 
 In the legacy presets, the E5 ON pad gates the drone and chanter. In OHMI Highland, a valid fingering starts the drone, which continues for up to 120 ms after the last valid fingering before fading. E5 is finger 4 in that preset.
 
@@ -99,8 +99,8 @@ For the first Arduino upload, hold **BOOT** while connecting USB and select **UF
 
 ## Samples
 
-A fresh checkout builds for MIDI-only use. Local audio requires generated sample banks in the sketch folder. The configurator’s compiled downloads are the archived 26.1.3 builds. Smallpipes recordings are credited to BlueIce Mike.
+A fresh checkout builds for MIDI-only use. Local audio uses the Classic eChanter Highland v3.1 chanter and drone loops when the generated bank is present. The configurator’s compiled downloads are the archived 26.1.3 builds.
 
 ## Classic eChanter Highland
 
-Choose Classic eChanter Highland in the configurator when that bank is included in the build. It uses the original eChanter v3.1 Highland chanter and drone loops. The single drone follows the chosen fingering preset’s tonic in octave 2. Use the second pot to set its level or turn it fully down to mute it. This option is independent of the selected fingering. The source waveforms are credited in `ClassicHighlandSamples.cpp`.
+Local audio uses the original eChanter v3.1 Highland chanter and drone loops. The single drone follows the chosen fingering preset’s tonic in octave 2. Use the second pot to set its level or turn it fully down to mute it. This option is independent of the selected fingering. The source waveforms are credited in `ClassicHighlandSamples.cpp`.

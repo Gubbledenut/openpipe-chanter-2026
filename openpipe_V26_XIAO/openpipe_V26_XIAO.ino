@@ -1,6 +1,6 @@
 // ohmi_V26_XIAO_Audio: OHMI USB MIDI and headphone chanter for Seeed Studio XIAO RP2040.
 // Firmware version: 26.2.0
-// Revision timestamp: 2026-12-04T14:14:21+10:00 (Australia/Brisbane)
+// Revision timestamp: 2026-12-04T14:18:08+10:00 (Australia/Brisbane)
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //
 // OpenPipe acknowledgements
@@ -44,9 +44,9 @@
 //
 // TLV320DAC3100: VIN=3V3 GND=GND SDA=D4 SCL=D5
 // BCK=D6 WSEL=D7 DIN=D8 RST=D9. Use the DAC's 3.5 mm jack.
-// Optional local-audio pots (two B10K): outer lugs to 3V3 and GND. D1 sets drone or recorder attack.
+// Optional local-audio pots (two B10K): outer lugs to 3V3 and GND. D1 sets drone level.
 // With the audio board and no pots, tie D0 to 3V3 and D1 to GND.
-// Master wiper to D0, drone/attack wiper to D1. See XIAO-Audio-Pinout.svg.
+// Master wiper to D0, drone level wiper to D1. See XIAO-Audio-Pinout.svg.
 //
 // Arduino-Pico board package: Seeed XIAO RP2040, USB Stack: Adafruit TinyUSB.
 
@@ -126,38 +126,15 @@ constexpr uint8_t NO_NOTE = 0xFF;
 //#define FINGERING FINGERING_SOPRANO_RECORDER_SINGLE_HOLES // E5 = ON; partial holes open
 #endif
 
-enum AudioPreset { SMALLPIPES, TENOR_RECODER, CLASSIC_ECHANTER_HIGHLAND };
-
-// Samples: add // to the active AUDIO_SAMPLES line and remove // from your choice.
-// Leave one AUDIO_SAMPLES line active as the startup sound.
-//constexpr AudioPreset AUDIO_SAMPLES = SMALLPIPES;  // Smallpipes with drones
-//constexpr AudioPreset AUDIO_SAMPLES = TENOR_RECODER;  // Tenor Recorder without drones
-constexpr AudioPreset AUDIO_SAMPLES = CLASSIC_ECHANTER_HIGHLAND;  // Default. Original v3.1 waves and drone
-
-// Descriptor indices match the USB sound IDs. Missing generated banks are omitted.
-constexpr AudioBank audioBanks[] = {
-#if __has_include("Samples.cpp")
-    {chanterSamples, sizeof(chanterSamples) / sizeof(AudioSample), droneSamples, false},
-#else
-    {},
-#endif
-#if __has_include("TenorRecoderSamples.cpp")
-    {tenorRecoderSamples, sizeof(tenorRecoderSamples) / sizeof(AudioSample), nullptr, false},
-#else
-    {},
-#endif
+// Preserve the Classic Highland ID used by the USB configuration protocol.
+constexpr uint8_t CLASSIC_HIGHLAND_SOUND_ID = 2;
 #if __has_include("ClassicHighlandSamples.cpp")
-    {classicHighlandSamples, sizeof(classicHighlandSamples) / sizeof(AudioSample),
-     &classicHighlandDrone, true},
+constexpr bool hasHighlandSamples = true;
+constexpr AudioBank highlandBank{classicHighlandSamples, &classicHighlandDrone};
 #else
-    {},
+constexpr bool hasHighlandSamples = false;
+constexpr AudioBank highlandBank{};
 #endif
-};
-constexpr uint8_t availableSounds = (audioBanks[0].count ? 1 : 0)
-    | (audioBanks[1].count ? 2 : 0) | (audioBanks[2].count ? 4 : 0);
-static_assert(availableSounds == 0 || audioBanks[AUDIO_SAMPLES].count != 0,
-              "Generate the selected startup sample bank before compiling.");
-uint8_t activeSound = AUDIO_SAMPLES;
 bool audioReady = false;
 
 static_assert(FINGERING >= 0 && FINGERING < TOTAL_FINGERINGS,
@@ -203,11 +180,11 @@ void setup() {
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
   // A source checkout without generated banks still builds and plays USB MIDI.
-  if (availableSounds) {
-    const auto audioStatus = beginHeadphones(fingerings[activeFingering].table[1], audioBanks[activeSound]);
+  if (hasHighlandSamples) {
+    const auto audioStatus = beginHeadphones(fingerings[activeFingering].table[1], highlandBank);
     audioReady = audioStatus == OpenPipeConfig::AUDIO_READY;
     OpenPipeConfig::setAudioStatus(audioStatus);
-    if (audioReady) OpenPipeConfig::registerSounds(availableSounds, AUDIO_SAMPLES);
+    if (audioReady) OpenPipeConfig::registerSounds(1 << CLASSIC_HIGHLAND_SOUND_ID, CLASSIC_HIGHLAND_SOUND_ID);
   }
 }
 
@@ -221,11 +198,8 @@ void loop() {
   }
   if (audioReady) {
     const uint8_t tonic = fingerings[activeFingering].table[1];
-    if (activeSound != OpenPipeConfig::currentSound()) {
-      activeSound = OpenPipeConfig::currentSound();
-      setHeadphoneBank(tonic, audioBanks[activeSound]);
-    } else if (fingeringChanged) {
-      setHeadphoneDroneTonic(tonic, audioBanks[activeSound]);
+    if (fingeringChanged) {
+      setHeadphoneDroneTonic(tonic, highlandBank);
     }
     readPots(millis());
   }
