@@ -43,7 +43,7 @@ function boardName(id) {
 const soundSection = byId("sound-section");
 const soundChoice = byId("sound-choice");
 const applySound = byId("apply-sound");
-// Archived 26.1.3 firmware can still report its original sample IDs.
+// Sound IDs are kept stable across firmware builds.
 const soundNames = ["Smallpipes", "Tenor Recorder", "Classic eChanter Highland v3.1"];
 
 const downloadChoice = byId("download-choice");

@@ -7,8 +7,6 @@ David Jacobs’s continuation of the [original OpenPipe project](https://github.
 | [OpenPipe V26 Teensy](openpipe_V26_Teensy) | USB MIDI on Teensy LC, 3.5, 3.6, 4.0 and 4.1. Optional Rev D/D2 audio on 4.0 and 4.1. |
 | [OpenPipe V26 XIAO](openpipe_V26_XIAO) | USB MIDI on Seeed Studio XIAO RP2040, with optional TLV320DAC3100 audio. |
 
-The four previous sketches and their shared library are in the [26.1.3 archive](archive/26.1.3).
-
 Install [OPENPIPEV26](libraries/OPENPIPEV26) in your Arduino sketchbook’s `libraries` directory. Follow the README for the sketch you’re building.
 
 ## Fingering charts

@@ -9,6 +9,7 @@
 - Redrew the A4 wiring diagram with shared sensor pinouts above the optional audio wiring.
 - Embedded the Highland waveforms in the sketch source for builds from a fresh checkout.
 - Replaced the 26.1.3 firmware downloads with 26.2.0 builds.
+- Moved previous sketches and their library to a local archive.
 
 ## A26.1.3 · 3 December 2026
 
