@@ -101,4 +101,20 @@ All audio banks are embedded in the sketch, with Great Highland Bagpipe as the d
 
 ## Audio banks
 
-Choose the audio bank under Local audio in the Configurator. Great Highland Bagpipe is the startup default. The other choices are Gaita Galega, Gaita Asturiana, Uilleann Pipes, Säckpipa and Sine Wave. Switching banks applies immediately and lasts until restart. The current fingering sets the drone tonic in octave 2. The second pot sets the drone level. The Highland drone uses the OpenPipe low-A waveform transposed to the current drone pitch. See `OpenPipeSamples.cpp`.
+### Bagpipe sound banks
+
+**Great Highland Bagpipe** is the startup sound. Choose a different bank under **Local audio** in the Configurator. The sound bank changes the tone, while the selected fingering determines which notes you can play.
+
+| Sound bank | Instrument | Chanter sample range | Reference tonic | Drone source |
+|---|---|---|---|---|
+| Great Highland Bagpipe | Scottish Highland pipes | G4–A5 | A4, the Highland low A | A4 chanter loop |
+| Gaita Galega | Galician bagpipe from northwestern Spain | C4–F♯6 | C5 | C3 drone loop |
+| Gaita Asturiana | Asturian bagpipe from northern Spain | B4–G6 | C5 | C3 drone loop |
+| Uilleann Pipes | Irish bellows-blown pipes | E4–C6 | D4 | Low D4 loop |
+| Säckpipa | Swedish bagpipe | D4–F5 | A4 | A2 drone loop |
+
+The ranges show the lowest and highest **embedded chanter samples**. The firmware pitch-shifts the nearest available sample to play the requested note. The **sounding drone** follows the selected fingering’s tonic in octave 2, so an A fingering gives A2, a C fingering gives C2, and a D fingering gives D2. Use the drone pot to set its level or turn it off.
+
+Sine Wave is also available as a plain electronic sound.
+
+Switching banks applies immediately and lasts until restart. See the waveform source notice in `OpenPipeSamples.cpp`.

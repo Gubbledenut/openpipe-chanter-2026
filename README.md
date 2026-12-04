@@ -31,6 +31,22 @@ Settings travel directly between the browser and chanter over USB MIDI. Version 
 
 For repository maintainers, the configurator is a static page under [`docs/`](docs). In GitHub **Settings → Pages**, choose **Deploy from a branch**, then select **main** and **/docs**. To run it locally, serve the folder with `python3 -m http.server 8000 --directory docs` and open `http://localhost:8000` in Chrome or Edge.
 
+### Bagpipe sound banks
+
+**Great Highland Bagpipe** is the startup sound. Choose a different bank under **Local audio** in the Configurator. The sound bank changes the tone, while the selected fingering determines which notes you can play.
+
+| Sound bank | Instrument | Chanter sample range | Reference tonic | Drone source |
+|---|---|---|---|---|
+| Great Highland Bagpipe | Scottish Highland pipes | G4–A5 | A4, the Highland low A | A4 chanter loop |
+| Gaita Galega | Galician bagpipe from northwestern Spain | C4–F♯6 | C5 | C3 drone loop |
+| Gaita Asturiana | Asturian bagpipe from northern Spain | B4–G6 | C5 | C3 drone loop |
+| Uilleann Pipes | Irish bellows-blown pipes | E4–C6 | D4 | Low D4 loop |
+| Säckpipa | Swedish bagpipe | D4–F5 | A4 | A2 drone loop |
+
+The ranges show the lowest and highest **embedded chanter samples**. The firmware pitch-shifts the nearest available sample to play the requested note. The **sounding drone** follows the selected fingering’s tonic in octave 2, so an A fingering gives A2, a C fingering gives C2, and a D fingering gives D2. Use the drone pot to set its level or turn it off.
+
+Sine Wave is also available as a plain electronic sound.
+
 ### Firmware update mode
 
 The latest 26.2.1 HEX and UF2 downloads are available in the [configurator](https://gubbledenut.github.io/openpipe-chanter-v26/) under **Firmware downloads**. A connected chanter selects its matching build automatically. For a first flash, choose your board manually. Each board has one firmware download labelled **MIDI only** or **MIDI and audio**. Audio-capable builds start with the Great Highland Bagpipe bank.
