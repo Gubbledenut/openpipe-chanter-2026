@@ -1,6 +1,6 @@
 // ohmi_V26_XIAO_Audio: OHMI USB MIDI and headphone chanter for Seeed Studio XIAO RP2040.
-// Firmware version: 26.2.0
-// Revision timestamp: 2026-12-04T20:59:11+10:00 (Australia/Brisbane)
+// Firmware version: 26.2.1
+// Revision timestamp: 2026-12-05T09:02:28+10:00 (Australia/Brisbane)
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //
 // OpenPipe acknowledgements
@@ -126,9 +126,7 @@ constexpr uint8_t NO_NOTE = 0xFF;
 //#define FINGERING FINGERING_SOPRANO_RECORDER_SINGLE_HOLES // E5 = ON; partial holes open
 #endif
 
-// Preserve the Classic Highland ID used by the USB configuration protocol.
-constexpr uint8_t CLASSIC_HIGHLAND_SOUND_ID = 2;
-constexpr AudioBank highlandBank{classicHighlandSamples, &classicHighlandDrone};
+uint8_t activeSound = DEFAULT_SOUND_BANK;
 bool audioReady = false;
 
 static_assert(FINGERING >= 0 && FINGERING < TOTAL_FINGERINGS,
@@ -173,10 +171,10 @@ void setup() {
   OpenPipeConfig::begin(FINGERING, OpenPipeConfig::XIAO_AUDIO);
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
-  const auto audioStatus = beginHeadphones(fingerings[activeFingering].table[1], highlandBank);
+  const auto audioStatus = beginHeadphones(fingerings[activeFingering].table[1], audioBank(activeSound));
   audioReady = audioStatus == OpenPipeConfig::AUDIO_READY;
   OpenPipeConfig::setAudioStatus(audioStatus);
-  if (audioReady) OpenPipeConfig::registerSounds(1 << CLASSIC_HIGHLAND_SOUND_ID, CLASSIC_HIGHLAND_SOUND_ID);
+  if (audioReady) OpenPipeConfig::registerSounds(AUDIO_BANK_MASK, DEFAULT_SOUND_BANK);
 }
 
 void loop() {
@@ -189,8 +187,12 @@ void loop() {
   }
   if (audioReady) {
     const uint8_t tonic = fingerings[activeFingering].table[1];
-    if (fingeringChanged) {
-      setHeadphoneDroneTonic(tonic, highlandBank);
+    const uint8_t requestedSound = OpenPipeConfig::currentSound();
+    if (activeSound != requestedSound) {
+      activeSound = requestedSound;
+      setHeadphoneBank(tonic, audioBank(activeSound));
+    } else if (fingeringChanged) {
+      setHeadphoneDroneTonic(tonic, audioBank(activeSound));
     }
     readPots(millis());
   }

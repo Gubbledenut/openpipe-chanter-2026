@@ -1,5 +1,5 @@
-// OpenPipe V26 Configurator, firmware support: 26.2.0
-// Revision timestamp: 2026-12-04T21:11:12+10:00 (Australia/Brisbane)
+// OpenPipe V26 Configurator, firmware support: 26.2.1
+// Revision timestamp: 2026-12-05T09:02:28+10:00 (Australia/Brisbane)
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
@@ -21,7 +21,7 @@ const firmwareTargets = [
   "teensy-4.0", "xiao-rp2040", "teensy-4.0", "xiao-rp2040",
   "teensy-lc", "teensy-3.5", "teensy-3.6", "teensy-4.1", "teensy-4.1",
 ];
-const downloadVersion = "26.2.0";
+const downloadVersion = "26.2.1";
 const downloadVersionParts = downloadVersion.split(".").map(Number);
 
 function firmwareVersionStatus(installed) {
@@ -44,7 +44,9 @@ const soundSection = byId("sound-section");
 const soundChoice = byId("sound-choice");
 const applySound = byId("apply-sound");
 // Sound IDs are kept stable across firmware builds.
-const soundNames = ["Smallpipes", "Tenor Recorder", "Classic eChanter Highland v3.1"];
+const soundNames = ["Smallpipes", "Tenor Recorder", "Legacy bank 2",
+  "Great Highland Bagpipe", "Gaita Galega", "Gaita Asturiana", "Uilleann Pipes",
+  "Säckpipa", "Sine Wave"];
 
 const downloadChoice = byId("download-choice");
 const downloadLink = byId("download-firmware");
@@ -131,8 +133,13 @@ function receive(event) {
        (data.length === 20 && data[18] > 3) ||
        (data.length >= 18 && data[16] !== (hasAudio(data[12]) ? 65 : 77)))) return;
   const soundReply = pending.command === SOUND_GET || pending.command === SOUND_APPLY;
-  if (soundReply && (data.length !== 15 || data[13] > 7 ||
-      (data[13] && (data[12] >= soundNames.length || !(data[13] & (1 << data[12])))))) return;
+  let soundMask = 0;
+  if (soundReply) {
+    if (data.length !== 15 && data.length !== 16) return;
+    soundMask = data[13] | (data.length === 16 ? data[14] << 7 : 0);
+    if (soundMask >= 1 << soundNames.length ||
+        (soundMask && (data[12] >= soundNames.length || !(soundMask & (1 << data[12]))))) return;
+  }
   const response = pending;
   pending = undefined;
   clearTimeout(response.timer);
@@ -159,7 +166,7 @@ function receive(event) {
         ? `Copy the ${boardName(data[12])} .uf2 file to the RPI-RP2 drive.`
         : `Program the ${boardName(data[12])} .hex file with Teensy Loader.`,
     }),
-    ...(soundReply && {sound: data[12], mask: data[13]}),
+    ...(soundReply && {sound: data[12], mask: soundMask}),
     name: String.fromCharCode(...data.slice(12, -1)),
   });
 }

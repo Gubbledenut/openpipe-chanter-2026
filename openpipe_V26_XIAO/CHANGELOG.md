@@ -1,5 +1,11 @@
 # OpenPipe V26 XIAO changelog
 
+## 26.2.1 · 5 December 2026
+
+- Replaced the eChanter v3.1 bank with all six original OpenPipe sound banks.
+- Made Great Highland Bagpipe the startup audio bank.
+- Added live sample-bank switching in the USB Configurator.
+
 ## 26.2.0 · 4 December 2026
 
 - Combined USB MIDI and optional local audio into one sketch.
@@ -9,7 +15,6 @@
 - Redrew the A4 wiring diagram with shared sensor pinouts above the optional audio wiring.
 - Embedded the Highland waveforms in the sketch source for builds from a fresh checkout.
 - Replaced the 26.1.3 firmware downloads with 26.2.0 builds.
-- Moved previous sketches and their library to a local archive.
 
 ## A26.1.3 · 3 December 2026
 

@@ -1,6 +1,6 @@
 // openpipe_V26_Teensy: Teensy 4.0 or 4.1 USB MIDI and standalone headphone audio.
-// Firmware version: 26.2.0
-// Revision timestamp: 2026-12-04T20:59:11+10:00 (Australia/Brisbane)
+// Firmware version: 26.2.1
+// Revision timestamp: 2026-12-05T09:02:28+10:00 (Australia/Brisbane)
 // Audio adaptation: David Jacobs with ChatGPT, 1 December 2026.
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //
@@ -145,9 +145,7 @@ constexpr uint8_t NO_NOTE = 0xFF;
 #endif
 
 #if defined(OPENPIPE_TEENSY_AUDIO)
-// Preserve the Classic Highland ID used by the USB configuration protocol.
-constexpr uint8_t CLASSIC_HIGHLAND_SOUND_ID = 2;
-constexpr AudioBank highlandBank{classicHighlandSamples, &classicHighlandDrone};
+uint8_t activeSound = DEFAULT_SOUND_BANK;
 bool audioReady = false;
 #endif
 
@@ -202,10 +200,10 @@ void setup() {
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
 #if defined(OPENPIPE_TEENSY_AUDIO)
-  const auto audioStatus = beginChanterAudio(fingerings[activeFingering].table[1], highlandBank);
+  const auto audioStatus = beginChanterAudio(fingerings[activeFingering].table[1], audioBank(activeSound));
   audioReady = audioStatus == OpenPipeConfig::AUDIO_READY;
   OpenPipeConfig::setAudioStatus(audioStatus);
-  if (audioReady) OpenPipeConfig::registerSounds(1 << CLASSIC_HIGHLAND_SOUND_ID, CLASSIC_HIGHLAND_SOUND_ID);
+  if (audioReady) OpenPipeConfig::registerSounds(AUDIO_BANK_MASK, DEFAULT_SOUND_BANK);
 #endif
 }
 
@@ -222,8 +220,12 @@ void loop() {
 #if defined(OPENPIPE_TEENSY_AUDIO)
   if (audioReady) {
     const uint8_t tonic = fingerings[activeFingering].table[1];
-    if (fingeringChanged) {
-      setChanterDroneTonic(tonic, highlandBank);
+    const uint8_t requestedSound = OpenPipeConfig::currentSound();
+    if (activeSound != requestedSound) {
+      activeSound = requestedSound;
+      setChanterBank(tonic, audioBank(activeSound));
+    } else if (fingeringChanged) {
+      setChanterDroneTonic(tonic, audioBank(activeSound));
     }
     readPots(millis());
   }

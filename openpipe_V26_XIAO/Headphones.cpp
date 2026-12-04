@@ -27,7 +27,7 @@ I2S audio(OUTPUT);
 Adafruit_TLV320DAC3100 codec;
 Voice chanter, drone;
 bool audioReady = false;
-const AudioSample *instrumentSample = nullptr;
+const AudioBank *instrumentBank = nullptr;
 uint8_t selectedNote = NO_NOTE;
 int32_t masterTarget = 0, droneTarget = 0;
 int32_t masterGain = 0, droneGain = 0, chanterGain = 0;
@@ -74,7 +74,7 @@ int32_t knobGain(uint16_t adc, int32_t maxGain) {
 }
 
 void selectChanter(uint8_t note) {
-  selectVoice(chanter, *instrumentSample, noteHz(note));
+  selectVoice(chanter, nearestChanterSample(*instrumentBank, note), noteHz(note));
   chanterGain = 0;
 }
 }
@@ -88,12 +88,11 @@ void setHeadphoneDroneTonic(uint8_t tonic, const AudioBank &bank) {
   retuneDrone(tonic, bank);
 }
 
-static void setHeadphoneBank(uint8_t tonic, const AudioBank &bank) {
-  instrumentSample = bank.chanter;
+void setHeadphoneBank(uint8_t tonic, const AudioBank &bank) {
+  instrumentBank = &bank;
   selectedNote = NO_NOTE;
   chanter = Voice{};
   chanterGain = 0;
-  droneTarget = 0;
   retuneDrone(tonic, bank);
 }
 

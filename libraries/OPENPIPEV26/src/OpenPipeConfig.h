@@ -10,7 +10,7 @@ enum Command : uint8_t { GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, 
 enum AudioStatus : uint8_t { AUDIO_UNSUPPORTED, AUDIO_NOT_DETECTED, AUDIO_READY, AUDIO_SETUP_FAILED };
 constexpr uint8_t NONE = 127;
 constexpr uint8_t MAX_FRAME = 64;
-constexpr uint8_t FIRMWARE_VERSION[] = {26, 2, 0};
+constexpr uint8_t FIRMWARE_VERSION[] = {26, 2, 1};
 
 // MIDI 0x7D is the non-commercial manufacturer ID.
 constexpr uint8_t PREFIX[] = {0xF0, 0x7D, 'O', 'P', 0x26, 1};
@@ -19,6 +19,6 @@ void begin(uint8_t defaultPreset, Variant sketch);
 uint8_t current();
 void poll();
 void setAudioStatus(AudioStatus status);
-void registerSounds(uint8_t available, uint8_t startup);
+void registerSounds(uint16_t available, uint8_t startup);
 uint8_t currentSound();
 }

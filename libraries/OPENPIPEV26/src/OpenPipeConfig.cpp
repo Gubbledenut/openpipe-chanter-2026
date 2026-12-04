@@ -25,7 +25,7 @@ constexpr uint32_t STORAGE_MAGIC = 0x4F503601;
 uint8_t activePreset;
 Variant variant;
 AudioStatus audioStatus = AUDIO_UNSUPPORTED;
-uint8_t soundMask = 0;
+uint16_t soundMask = 0;
 uint8_t activeSound = NONE;
 uint8_t savedPreset = NONE;
 uint8_t reply[MAX_FRAME];
@@ -91,7 +91,7 @@ void receive(const uint8_t *data, size_t length) {
   } else if (command == SAVE && !savePreset()) {
     status = 2;
   } else if (command == SOUND_APPLY) {
-    if (argument >= 3 || !(soundMask & (1 << argument))) {
+    if (argument >= 14 || !(soundMask & (uint16_t(1) << argument))) {
       status = 1;
     } else {
       activeSound = argument;
@@ -124,7 +124,11 @@ void receive(const uint8_t *data, size_t length) {
     }
   } else if (command == SOUND_GET || command == SOUND_APPLY) {
     reply[replyLength++] = activeSound;
-    reply[replyLength++] = soundMask;
+    // SysEx data uses seven bits per byte. Small masks retain the old reply.
+    reply[replyLength++] = soundMask & 0x7F;
+    if (soundMask > 0x7F) {
+      reply[replyLength++] = (soundMask >> 7) & 0x7F;
+    }
   } else if (command == NAME && status == 0) {
     for (const char *name = fingerings[argument].name; *name && replyLength < MAX_FRAME - 1; ++name) {
       const uint8_t byte = *name;
@@ -208,7 +212,7 @@ void setAudioStatus(AudioStatus status) {
   audioStatus = status;
 }
 
-void registerSounds(uint8_t available, uint8_t startup) {
+void registerSounds(uint16_t available, uint8_t startup) {
   soundMask = available;
   activeSound = startup;
 }

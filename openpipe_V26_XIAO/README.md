@@ -10,9 +10,9 @@ USB MIDI runs with an MPR121 on the XIAO RP2040. The TLV320DAC3100 module is opt
 
 Use the [USB configurator](../README.md#openpipe-v26-configurator) to choose a fingering over USB. With local audio enabled, it shows the installed Highland sound.
 
-**Defaults:** OHMI Highland (A tonic) fingering and Classic eChanter Highland v3.1 samples.
+**Defaults:** OHMI Highland (A tonic) fingering and Great Highland Bagpipe samples.
 
-Firmware **26.2.0** supports USB MIDI with just the controller, MPR121 and touch pads. Local audio and its pots are optional. See the [A4 wiring SVG](XIAO-Audio-Pinout.svg) for the required and optional connections.
+Firmware **26.2.1** supports USB MIDI with just the controller, MPR121 and touch pads. Local audio and its pots are optional. See the [A4 wiring SVG](XIAO-Audio-Pinout.svg) for the required and optional connections.
 
 ## Wiring pinout
 
@@ -99,8 +99,8 @@ For the first Arduino upload, hold **BOOT** while connecting USB and select **UF
 
 ## Samples
 
-The Classic eChanter Highland v3.1 chanter and drone loops are embedded in `ClassicHighlandSamples.cpp`. The sketch builds with those samples from a fresh checkout and runs in MIDI mode if the audio hardware is absent. The [configurator](https://gubbledenut.github.io/openpipe-chanter-v26/) offers the latest 26.2.0 firmware for this board.
+All audio banks are embedded in the sketch, with Great Highland Bagpipe as the default. The sketch builds with those samples from a fresh checkout and runs in MIDI mode if the audio hardware is absent. The [configurator](https://gubbledenut.github.io/openpipe-chanter-v26/) offers the published firmware for this board.
 
-## Classic eChanter Highland
+## Audio banks
 
-Local audio uses the original eChanter v3.1 Highland chanter and drone loops. The single drone follows the chosen fingering preset’s tonic in octave 2. Use the second pot to set its level or turn it fully down to mute it. This option is independent of the selected fingering. The waveform source and its separate licence notice are recorded in `ClassicHighlandSamples.cpp`.
+Choose the audio bank under Local audio in the Configurator. Great Highland Bagpipe is the startup default. The other choices are Gaita Galega, Gaita Asturiana, Uilleann Pipes, Säckpipa and Sine Wave. Switching banks applies immediately and lasts until restart. The current fingering sets the drone tonic in octave 2. The second pot sets the drone level. The Highland drone uses the OpenPipe low-A waveform transposed to the current drone pitch. See `OpenPipeSamples.cpp`.
