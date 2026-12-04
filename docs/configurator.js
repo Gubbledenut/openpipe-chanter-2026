@@ -1,5 +1,5 @@
 // OpenPipe V26 Configurator, firmware support: 26.2.0
-// Revision timestamp: 2026-12-04T14:18:08+10:00 (Australia/Brisbane)
+// Revision timestamp: 2026-12-04T14:28:26+10:00 (Australia/Brisbane)
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
@@ -21,7 +21,7 @@ const firmwareTargets = [
   "teensy-4.0", "xiao-rp2040", "teensy-4.0", "xiao-rp2040",
   "teensy-lc", "teensy-3.5", "teensy-3.6", "teensy-4.1", "teensy-4.1",
 ];
-const downloadVersion = "26.1.3";
+const downloadVersion = "26.2.0";
 const downloadVersionParts = downloadVersion.split(".").map(Number);
 
 function firmwareVersionStatus(installed) {
@@ -33,6 +33,12 @@ function firmwareVersionStatus(installed) {
 }
 const hasAudio = variant => variant === 2 || variant === 3 || variant === 8;
 const isXiao = variant => variant === 1 || variant === 3;
+const downloadVariants = [4, 5, 6, 2, 8, 3];
+
+function boardName(id) {
+  return isXiao(id) ? "Seeed Studio XIAO RP2040" :
+    `PJRC ${variants[id].replace(/ (MIDI|Audio)$/, "")}`;
+}
 
 const soundSection = byId("sound-section");
 const soundChoice = byId("sound-choice");
@@ -42,8 +48,8 @@ const soundNames = ["Smallpipes", "Tenor Recorder", "Classic eChanter Highland v
 
 const downloadChoice = byId("download-choice");
 const downloadLink = byId("download-firmware");
-downloadChoice.replaceChildren(new Option("Choose your board and firmware type", ""),
-  ...variants.map((label, id) => new Option(label, String(id))));
+downloadChoice.replaceChildren(new Option("Choose your board", ""),
+  ...downloadVariants.map(id => new Option(boardName(id), String(id))));
 
 function renderDownload() {
   const instructions = byId("download-instructions");
@@ -54,7 +60,7 @@ function renderDownload() {
   const prefix = hasAudio(id) ? "A" : "M";
   const extension = isXiao(id) ? "uf2" : "hex";
   downloadLink.href = `firmware/OpenPipe-${firmwareTargets[id]}-${prefix}${downloadVersion}.${extension}`;
-  downloadLink.textContent = `Download ${variants[id]} ${prefix}${downloadVersion} (.${extension})`;
+  downloadLink.textContent = `Download ${boardName(id)} ${prefix}${downloadVersion} (.${extension})`;
   instructions.textContent = isXiao(id)
     ? "Copy the downloaded UF2 to RPI-RP2 once the board is in bootloader mode."
     : "Open the downloaded HEX in Teensy Loader and program the board in bootloader mode.";
@@ -79,9 +85,7 @@ function render() {
   firmware.hidden = !connected;
   if (connected) {
     const id = deviceState.variantId;
-    byId("board-model").textContent = isXiao(id)
-      ? "Seeed Studio XIAO RP2040"
-      : `PJRC ${variants[id].replace(/ (MIDI|Audio)$/, "")}`;
+    byId("board-model").textContent = boardName(id);
     byId("firmware-version").textContent =
       `Firmware ${deviceState.versionLabel} · ${firmwareVersionStatus(deviceState.versionParts)}`;
     const hardware = deviceState.audioStatus;
@@ -90,7 +94,10 @@ function render() {
       hardware === 3 ? "Audio module detected, setup failed" : "";
     byId("midi-mode").textContent = detail ? `${mode} · ${detail}` : mode;
   }
-  if (connected) downloadChoice.value = String(deviceState.variantId);
+  if (connected) {
+    const target = firmwareTargets[deviceState.variantId];
+    downloadChoice.value = String(downloadVariants.find(id => firmwareTargets[id] === target));
+  }
   downloadChoice.disabled = connected;
   renderDownload();
   updateSection.hidden = !connected || !deviceState.updateSupported;
@@ -148,8 +155,8 @@ function receive(event) {
       soundSupported: data.length === 20 ? data[18] === 2 : hasAudio(data[12]) && versionAtLeast(data, 2),
       updateSupported: data.length >= 19 && data[17] === 1,
       updateInstructions: isXiao(data[12])
-        ? `Copy the ${variants[data[12]]} .uf2 file to the RPI-RP2 drive.`
-        : `Program the ${variants[data[12]]} .hex file with Teensy Loader.`,
+        ? `Copy the ${boardName(data[12])} .uf2 file to the RPI-RP2 drive.`
+        : `Program the ${boardName(data[12])} .hex file with Teensy Loader.`,
     }),
     ...(soundReply && {sound: data[12], mask: data[13]}),
     name: String.fromCharCode(...data.slice(12, -1)),

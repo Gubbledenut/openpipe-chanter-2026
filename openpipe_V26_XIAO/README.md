@@ -99,7 +99,7 @@ For the first Arduino upload, hold **BOOT** while connecting USB and select **UF
 
 ## Samples
 
-A fresh checkout builds for MIDI-only use. Local audio uses the Classic eChanter Highland v3.1 chanter and drone loops when the generated bank is present. The configurator’s compiled downloads are the archived 26.1.3 builds.
+A fresh checkout builds for MIDI-only use. Local audio uses the Classic eChanter Highland v3.1 chanter and drone loops when the generated bank is present. The [configurator](https://gubbledenut.github.io/openpipe-chanter-v26/) offers the latest 26.2.0 firmware for this board.
 
 ## Classic eChanter Highland
 

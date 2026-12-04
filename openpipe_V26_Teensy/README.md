@@ -94,7 +94,7 @@ For the B10K master and drone pots, wire the outer terminals to Teensy 3.3 V and
 
 In Arduino IDE, choose your exact board (**Teensy LC, 3.5, 3.6, 4.0 or 4.1**) and **USB Type → MIDI**. The [PJRC Audio Adapter Rev D and D2](https://www.pjrc.com/store/teensy3_audio.html) use the same wiring on both boards. PJRC pairs the Teensy 3.x series with the Rev C adapter. The Teensy Audio Library comes with Teensyduino. Install the local library from `../libraries/OPENPIPEV26` in the Arduino sketchbook if it is not already linked. Audio comes from the adapter’s headphone socket.
 
-A fresh checkout builds for MIDI-only use. Local audio uses the Classic eChanter Highland v3.1 chanter and drone loops when the generated bank is present. The configurator’s compiled downloads are the archived 26.1.3 builds.
+A fresh checkout builds for MIDI-only use. Local audio uses the Classic eChanter Highland v3.1 chanter and drone loops when the generated bank is present. The [configurator](https://gubbledenut.github.io/openpipe-chanter-v26/) offers the latest 26.2.0 firmware for this board.
 
 - [PJRC Teensy 4.0 power and pinout](https://www.pjrc.com/store/teensy40.html)
 

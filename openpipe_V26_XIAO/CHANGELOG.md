@@ -8,6 +8,7 @@
 - Kept Classic eChanter Highland v3.1 as the sole local audio sample set.
 - Redrew the A4 wiring diagram with shared sensor pinouts above the optional audio wiring.
 - Enabled MIDI-only compilation from a checkout without generated sample banks.
+- Replaced the 26.1.3 firmware downloads with 26.2.0 builds.
 
 ## A26.1.3 · 3 December 2026
 

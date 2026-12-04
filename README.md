@@ -35,10 +35,10 @@ For repository maintainers, the configurator is a static page under [`docs/`](do
 
 ### Firmware update mode
 
-The published 26.1.3 HEX and UF2 downloads are available in the [configurator](https://gubbledenut.github.io/openpipe-chanter-v26/) under **Firmware downloads**. A connected chanter selects its matching build automatically. For a first flash, choose the board and firmware type manually. Archived audio downloads retain their original sample sets.
+The latest 26.2.0 HEX and UF2 downloads are available in the [configurator](https://gubbledenut.github.io/openpipe-chanter-v26/) under **Firmware downloads**. A connected chanter selects its matching build automatically. For a first flash, choose your board manually. Each board has one firmware download. Audio-capable builds include the Classic eChanter Highland v3.1 bank.
 
-After flashing firmware with USB update support once, connect the chanter in the configurator and select **Enter update mode**. Confirm the prompt to reboot into the board’s bootloader. For XIAO, copy the matching `.uf2` onto **RPI-RP2**. For Teensy, program the matching `.hex` using **Teensy Loader**. Use the file for your board and MIDI or audio build. The physical boot or program button remains available for recovery.
+After flashing firmware with USB update support once, connect the chanter in the configurator and select **Enter update mode**. Confirm the prompt to reboot into the board’s bootloader. For XIAO, copy the matching `.uf2` onto **RPI-RP2**. For Teensy, program the matching `.hex` using **Teensy Loader**. Use the file for your exact board model. The physical boot or program button remains available for recovery.
 
 ### Firmware numbering
 
-Both sketches use firmware version **26.2**, declared as 26.2.0 in [OpenPipeConfig.h](libraries/OPENPIPEV26/src/OpenPipeConfig.h). The A or M label identifies the firmware’s audio capability. The mode on the next line reports what is active on the connected chanter. This source release supports MIDI-only builds from a fresh checkout. Local headphone audio requires the generated Highland sample bank, which is kept locally. The configurator’s compiled downloads are the archived 26.1.3 builds.
+Both sketches use firmware version **26.2**, declared as 26.2.0 in [OpenPipeConfig.h](libraries/OPENPIPEV26/src/OpenPipeConfig.h). The A or M label identifies the firmware’s audio capability. The mode on the next line reports what is active on the connected chanter. This source release supports MIDI-only builds from a fresh checkout. Local headphone audio requires the generated Highland sample bank, which is kept locally. The configurator provides the current 26.2.0 build for each supported board.
