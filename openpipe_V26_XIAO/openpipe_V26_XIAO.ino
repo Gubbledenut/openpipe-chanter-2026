@@ -1,6 +1,6 @@
 // ohmi_V26_XIAO_Audio: OHMI USB MIDI and headphone chanter for Seeed Studio XIAO RP2040.
 // Firmware version: 26.2.0
-// Revision timestamp: 2026-12-04T14:18:08+10:00 (Australia/Brisbane)
+// Revision timestamp: 2026-12-04T20:59:11+10:00 (Australia/Brisbane)
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //
 // OpenPipe acknowledgements
@@ -128,13 +128,7 @@ constexpr uint8_t NO_NOTE = 0xFF;
 
 // Preserve the Classic Highland ID used by the USB configuration protocol.
 constexpr uint8_t CLASSIC_HIGHLAND_SOUND_ID = 2;
-#if __has_include("ClassicHighlandSamples.cpp")
-constexpr bool hasHighlandSamples = true;
 constexpr AudioBank highlandBank{classicHighlandSamples, &classicHighlandDrone};
-#else
-constexpr bool hasHighlandSamples = false;
-constexpr AudioBank highlandBank{};
-#endif
 bool audioReady = false;
 
 static_assert(FINGERING >= 0 && FINGERING < TOTAL_FINGERINGS,
@@ -179,13 +173,10 @@ void setup() {
   OpenPipeConfig::begin(FINGERING, OpenPipeConfig::XIAO_AUDIO);
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
-  // A source checkout without generated banks still builds and plays USB MIDI.
-  if (hasHighlandSamples) {
-    const auto audioStatus = beginHeadphones(fingerings[activeFingering].table[1], highlandBank);
-    audioReady = audioStatus == OpenPipeConfig::AUDIO_READY;
-    OpenPipeConfig::setAudioStatus(audioStatus);
-    if (audioReady) OpenPipeConfig::registerSounds(1 << CLASSIC_HIGHLAND_SOUND_ID, CLASSIC_HIGHLAND_SOUND_ID);
-  }
+  const auto audioStatus = beginHeadphones(fingerings[activeFingering].table[1], highlandBank);
+  audioReady = audioStatus == OpenPipeConfig::AUDIO_READY;
+  OpenPipeConfig::setAudioStatus(audioStatus);
+  if (audioReady) OpenPipeConfig::registerSounds(1 << CLASSIC_HIGHLAND_SOUND_ID, CLASSIC_HIGHLAND_SOUND_ID);
 }
 
 void loop() {

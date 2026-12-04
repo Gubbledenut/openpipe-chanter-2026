@@ -1,6 +1,6 @@
 // openpipe_V26_Teensy: Teensy 4.0 or 4.1 USB MIDI and standalone headphone audio.
 // Firmware version: 26.2.0
-// Revision timestamp: 2026-12-04T14:18:08+10:00 (Australia/Brisbane)
+// Revision timestamp: 2026-12-04T20:59:11+10:00 (Australia/Brisbane)
 // Audio adaptation: David Jacobs with ChatGPT, 1 December 2026.
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //
@@ -147,13 +147,7 @@ constexpr uint8_t NO_NOTE = 0xFF;
 #if defined(OPENPIPE_TEENSY_AUDIO)
 // Preserve the Classic Highland ID used by the USB configuration protocol.
 constexpr uint8_t CLASSIC_HIGHLAND_SOUND_ID = 2;
-#if __has_include("ClassicHighlandSamples.cpp")
-constexpr bool hasHighlandSamples = true;
 constexpr AudioBank highlandBank{classicHighlandSamples, &classicHighlandDrone};
-#else
-constexpr bool hasHighlandSamples = false;
-constexpr AudioBank highlandBank{};
-#endif
 bool audioReady = false;
 #endif
 
@@ -208,13 +202,10 @@ void setup() {
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
 #if defined(OPENPIPE_TEENSY_AUDIO)
-  // A source checkout without generated banks still builds and plays USB MIDI.
-  if (hasHighlandSamples) {
-    const auto audioStatus = beginChanterAudio(fingerings[activeFingering].table[1], highlandBank);
-    audioReady = audioStatus == OpenPipeConfig::AUDIO_READY;
-    OpenPipeConfig::setAudioStatus(audioStatus);
-    if (audioReady) OpenPipeConfig::registerSounds(1 << CLASSIC_HIGHLAND_SOUND_ID, CLASSIC_HIGHLAND_SOUND_ID);
-  }
+  const auto audioStatus = beginChanterAudio(fingerings[activeFingering].table[1], highlandBank);
+  audioReady = audioStatus == OpenPipeConfig::AUDIO_READY;
+  OpenPipeConfig::setAudioStatus(audioStatus);
+  if (audioReady) OpenPipeConfig::registerSounds(1 << CLASSIC_HIGHLAND_SOUND_ID, CLASSIC_HIGHLAND_SOUND_ID);
 #endif
 }
 

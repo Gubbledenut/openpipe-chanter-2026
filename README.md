@@ -41,4 +41,4 @@ After flashing firmware with USB update support once, connect the chanter in the
 
 ### Firmware numbering
 
-Both sketches use firmware version **26.2**, declared as 26.2.0 in [OpenPipeConfig.h](libraries/OPENPIPEV26/src/OpenPipeConfig.h). The A or M label identifies the firmware’s audio capability. The mode on the next line reports what is active on the connected chanter. This source release supports MIDI-only builds from a fresh checkout. Local headphone audio requires the generated Highland sample bank, which is kept locally. The configurator provides the current 26.2.0 build for each supported board.
+Both sketches use firmware version **26.2**, declared as 26.2.0 in [OpenPipeConfig.h](libraries/OPENPIPEV26/src/OpenPipeConfig.h). The A or M label identifies the firmware’s audio capability. The mode on the next line reports what is active on the connected chanter. The audio-capable builds include the Classic eChanter Highland v3.1 waveforms in the sketch source. The waveform files retain their original licence notices. The configurator provides the current 26.2.0 build for each supported board.

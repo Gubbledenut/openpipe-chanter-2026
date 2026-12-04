@@ -99,8 +99,8 @@ For the first Arduino upload, hold **BOOT** while connecting USB and select **UF
 
 ## Samples
 
-A fresh checkout builds for MIDI-only use. Local audio uses the Classic eChanter Highland v3.1 chanter and drone loops when the generated bank is present. The [configurator](https://gubbledenut.github.io/openpipe-chanter-v26/) offers the latest 26.2.0 firmware for this board.
+The Classic eChanter Highland v3.1 chanter and drone loops are embedded in `ClassicHighlandSamples.cpp`. The sketch builds with those samples from a fresh checkout and runs in MIDI mode if the audio hardware is absent. The [configurator](https://gubbledenut.github.io/openpipe-chanter-v26/) offers the latest 26.2.0 firmware for this board.
 
 ## Classic eChanter Highland
 
-Local audio uses the original eChanter v3.1 Highland chanter and drone loops. The single drone follows the chosen fingering preset’s tonic in octave 2. Use the second pot to set its level or turn it fully down to mute it. This option is independent of the selected fingering. The source waveforms are credited in `ClassicHighlandSamples.cpp`.
+Local audio uses the original eChanter v3.1 Highland chanter and drone loops. The single drone follows the chosen fingering preset’s tonic in octave 2. Use the second pot to set its level or turn it fully down to mute it. This option is independent of the selected fingering. The waveform source and its separate licence notice are recorded in `ClassicHighlandSamples.cpp`.
