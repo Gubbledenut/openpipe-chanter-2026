@@ -347,13 +347,66 @@ low_g_chanter = (
     "Low G Chanter (Seven-Finger Tonic)",
     67, 67, 43,
     (0, ("CCCCCCCC",)),  # G4
+    (1, ("CCCCCCOC",)),  # A♭4
     (2, ("CCCCCCCO",)),  # A4
+    (3, ("CCCCCOCO",)),  # B♭4
     (4, ("CCCCCCOO",)),  # B4
     (5, ("CCCCCOOO",)),  # C5
+    (6, ("CCCCOCOO",)),  # C♯5
     (7, ("CCCCOOOO",)),  # D5
+    (8, ("CCCOCOOO",)),  # E♭5
     (9, ("CCCOOOOO",)),  # E5
+    (10, ("CCOCOOOO",)),  # F5
     (11, ("CCOOOOOO",)),  # F♯5
     (12, ("COOOOOOO",)),  # G5
+    (14, ("OCCCCCCO",)),  # A5
+    (16, ("OCCCCCOO",)),  # B5
+    (17, ("OCCCCOOO",)),  # C6
+    (19, ("OCCCOOOO",)),  # D6
+    (21, ("OCCOOOOO",)),  # E6
+    (23, ("OCOOOOOO",)),  # F♯6
+    (24, ("OOOOOOOO",)),  # G6
+)
+
+# Single-open-hole fingering. Fully closed is silent.
+northumbrian_high_g = (
+    "Northumbrian Smallpipes (High G)",
+    79, 79, 43,
+    (0, ("CCCCCCCO",)),  # G5
+    (2, ("CCCCCCOC",)),  # A5
+    (4, ("CCCCCOCC",)),  # B5
+    (5, ("CCCCOCCC",)),  # C6
+    (7, ("CCCOCCCC",)),  # D6
+    (9, ("CCOCCCCC",)),  # E6
+    (11, ("COCCCCCC",)),  # F♯6
+    (12, ("OCCCCCCC",)),  # G6
+    (14, ("OCCCCCOC",)),  # A6
+    (16, ("OCCCCOCC",)),  # B6
+    (17, ("OCCCOCCC",)),  # C7
+    (19, ("OCCOCCCC",)),  # D7
+    (21, ("OCOCCCCC",)),  # E7
+    (23, ("OOCCCCCC",)),  # F♯7
+)
+
+# Single-open-hole fingering. Fully closed plays F4.
+musette_de_cour = (
+    "Musette de Cour (Six-Finger Tonic)",
+    65, 67, 43,
+    (0, ("CCCCCCCC",)),  # F4
+    (2, ("CCCCCCCO",)),  # G4
+    (4, ("CCCCCCOC",)),  # A4
+    (6, ("CCCCCOCC",)),  # B4
+    (7, ("CCCCOCCC",)),  # C5
+    (9, ("CCCOCCCC",)),  # D5
+    (11, ("CCOCCCCC",)),  # E5
+    (13, ("COCCCCCC",)),  # F♯5
+    (14, ("OCCCCCCC",)),  # G5
+    (16, ("OCCCCCOC",)),  # A5
+    (18, ("OCCCCOCC",)),  # B5
+    (19, ("OCCCOCCC",)),  # C6
+    (21, ("OCCOCCCC",)),  # D6
+    (23, ("OCOCCCCC",)),  # E6
+    (25, ("OOCCCCCC",)),  # F♯6
 )
 
 # Register new presets here. The second value says whether E5 is the ON switch.
@@ -370,6 +423,8 @@ PRESETS = (
     (cornemuse_du_centre, False),
     (grande_cornemuse, False),
     (low_g_chanter, True),
+    (northumbrian_high_g, True),
+    (musette_de_cour, True),
 )
 
 

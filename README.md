@@ -21,7 +21,15 @@ Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `l
 | Säckpipa | [PNG](fingering%20charts/Sackpipa_fingering.png) | [PDF](fingering%20charts/Sackpipa_fingering.pdf) |
 | Grande Cornemuse (20 pouces) | [PNG](fingering%20charts/Grande_Cornemuse_20_pouces.png) | [PDF](fingering%20charts/Grande_Cornemuse_20_pouces.pdf) |
 | Low G Chanter (Seven-Finger Tonic) | [PNG](fingering%20charts/Low_G_Chanter_Seven_Finger_Tonic_fingering.png) | [PDF](fingering%20charts/Low_G_Chanter_Seven_Finger_Tonic_fingering.pdf) |
+| Northumbrian Smallpipes (High G) | [PNG](fingering%20charts/Northumbrian_Smallpipes_High_G_fingering.png) | [PDF](fingering%20charts/Northumbrian_Smallpipes_High_G_fingering.pdf) |
+| Musette de Cour (Six-Finger Tonic) | [PNG](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.png) | [PDF](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.pdf) |
 | Soprano Recorder (Single Holes) | [PNG](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.png) | [PDF](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.pdf) |
+
+**Low G Chanter (Seven-Finger Tonic)** spans G4–G6. Hold T2 (ON), cover T1 for the lower register, and lift T1 for A5–G6. The lower register includes forked accidentals.
+
+**Northumbrian Smallpipes (High G)** has a sounding G5 tonic. Fully closed silences the chanter while T2 is held. The chart staff is written an octave below sounding pitch.
+
+**Musette de Cour (Six-Finger Tonic)** has a G4 tonic and sounds F4 when fully closed with T2 held. Both presets use T1 plus one open front hole above the octave.
 
 ## OpenPipe 2026 Configurator
 

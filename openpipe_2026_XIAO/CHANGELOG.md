@@ -2,6 +2,10 @@
 
 ## 26.2.1 · 5 December 2026
 
+- Added Northumbrian Smallpipes (High G) and Musette de Cour (Six-Finger Tonic) presets and fingering charts.
+
+- Extended Low G Chanter to G6 and added forked lower-register accidentals.
+
 - Added the Low G Chanter seven-finger tonic preset and its fingering chart.
 - Added the Chanter tonic control for local audio and drone tuning.
 - Standardised Configurator dropdown styling and preset names.

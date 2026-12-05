@@ -55,7 +55,7 @@ const fingeringLabels = [
   "OHMI Highland", "Great Highland Bagpipe", "Uilleann Pipes",
   "Gaita Galega", "Gaita Asturiana", "Säckpipa",
   "Grande Cornemuse (20 pouces)",
-  "Low G Chanter (Seven-Finger Tonic)", "Soprano Recorder (Single Holes)",
+  "Low G Chanter (Seven-Finger Tonic)", "Northumbrian Smallpipes (High G)", "Musette de Cour (Six-Finger Tonic)", "Soprano Recorder (Single Holes)",
 ];
 const fingeringKey = label => label.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
 const fingeringOrder = fingeringLabels.map(fingeringKey);
@@ -147,6 +147,7 @@ function render() {
   byId("sound-current").textContent = soundNames[soundState?.sound] || "—";
   const tonicAvailable = !soundSection.hidden && soundState?.tonic !== undefined;
   byId("tonic-controls").hidden = !tonicAvailable;
+  byId("tonic-unavailable").hidden = soundSection.hidden || tonicAvailable;
   byId("tonic-readouts").hidden = !tonicAvailable;
   tonicChoice.disabled = !tonicAvailable || busy;
   applyTonic.disabled = tonicChoice.disabled || Number(tonicChoice.value) === soundState?.selectedTonic;

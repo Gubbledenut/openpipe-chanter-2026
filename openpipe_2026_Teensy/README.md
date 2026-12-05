@@ -26,7 +26,7 @@ Set the MPR121 I²C address to `0x5A`. Connect the controller to the computer wi
 | GND | GND |
 | IRQ | Leave unconnected |
 
-See the [fingering charts](../README.md#fingering-charts) for note patterns.
+See the [fingering charts](../README.md#fingering-charts) for note patterns. **Low G Chanter (Seven-Finger Tonic)** covers G4–G6 with forked lower-register accidentals. Hold T2 (ON) and lift T1 for A5–G6.
 
 ### One-hand touch pads
 
