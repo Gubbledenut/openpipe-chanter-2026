@@ -99,7 +99,7 @@ For the first Arduino upload, hold **BOOT** while connecting USB and select **UF
 
 ## Samples
 
-All audio banks are embedded in the sketch, with Great Highland Bagpipe as the default. The sketch builds with those samples from a fresh checkout and runs in MIDI mode if the audio hardware is absent. The [configurator](https://gubbledenut.github.io/openpipe-chanter-v26/) offers the published firmware for this board.
+All audio banks are embedded in the sketch, with Great Highland Bagpipe as the default. The sketch builds with those samples from a fresh checkout and runs in MIDI mode if the audio hardware is absent. The [configurator](https://gubbledenut.github.io/openpipe-chanter-2026/) offers the published firmware for this board.
 
 ## Säckpipa and Uilleann fingerings
 

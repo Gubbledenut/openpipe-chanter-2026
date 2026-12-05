@@ -25,7 +25,7 @@ Install [OPENPIPEV26](libraries/OPENPIPEV26) in your Arduino sketchbook’s `lib
 
 ## OpenPipe V26 Configurator
 
-[Open Configurator](https://gubbledenut.github.io/openpipe-chanter-v26/)
+[Open Configurator](https://gubbledenut.github.io/openpipe-chanter-2026/)
 
 Flash the configuration-enabled sketch once. Then open the configurator in desktop Chrome or Edge, connect the chanter by USB and allow MIDI access. Select its MIDI port. The page shows the connected sketch and its firmware version. Choose a fingering. **Apply** changes the active fingering. **Save as startup preset** stores the applied fingering on the board. Until you save a preset, the active line in the sketch is the startup default.
 
@@ -51,7 +51,7 @@ Sine Wave is also available as a plain electronic sound.
 
 ### Firmware update mode
 
-The latest 26.2.1 HEX and UF2 downloads are available in the [configurator](https://gubbledenut.github.io/openpipe-chanter-v26/) under **Firmware downloads**. A connected chanter selects its matching build automatically. For a first flash, choose your board manually. Each board has one firmware download labelled **MIDI only** or **MIDI and audio**. Audio-capable builds start with the Great Highland Bagpipe bank.
+The latest 26.2.1 HEX and UF2 downloads are available in the [configurator](https://gubbledenut.github.io/openpipe-chanter-2026/) under **Firmware downloads**. A connected chanter selects its matching build automatically. For a first flash, choose your board manually. Each board has one firmware download labelled **MIDI only** or **MIDI and audio**. Audio-capable builds start with the Great Highland Bagpipe bank.
 
 After flashing firmware with USB update support once, connect the chanter in the configurator and select **Enter update mode**. Confirm the prompt to reboot into the board’s bootloader. For XIAO, copy the matching `.uf2` onto **RPI-RP2**. For Teensy, program the matching `.hex` using **Teensy Loader**. Use the file for your exact board model. The physical boot or program button remains available for recovery.
 
