@@ -342,6 +342,20 @@ grande_cornemuse = (
     (23, ("011000000",)),  # B5
 )
 
+# Open G scale with the tonic under all seven front fingers.
+low_g_chanter = (
+    "Low G Chanter (Seven-Finger Tonic)",
+    67, 67, 43,
+    (0, ("CCCCCCCC",)),  # G4
+    (2, ("CCCCCCCO",)),  # A4
+    (4, ("CCCCCCOO",)),  # B4
+    (5, ("CCCCCOOO",)),  # C5
+    (7, ("CCCCOOOO",)),  # D5
+    (9, ("CCCOOOOO",)),  # E5
+    (11, ("CCOOOOOO",)),  # F♯5
+    (12, ("COOOOOOO",)),  # G5
+)
+
 # Register new presets here. The second value says whether E5 is the ON switch.
 PRESETS = (
     (galician_mastergaita, True),
@@ -355,6 +369,7 @@ PRESETS = (
     (uilleann_pipes, True),
     (cornemuse_du_centre, False),
     (grande_cornemuse, False),
+    (low_g_chanter, True),
 )
 
 
@@ -404,7 +419,7 @@ def generate_header():
     definitions = {}
     for index, (preset, e5_is_on) in enumerate(PRESETS):
         name, base, tonic, drone, *rows = preset
-        symbol = "FINGERING_" + "_".join(name.upper().replace("(", "").replace(")", "").split())
+        symbol = "FINGERING_" + "_".join(name.upper().replace("(", "").replace(")", "").replace("-", " ").split())
         if not symbol.isascii() or not symbol.isidentifier() or symbol in definitions:
             raise ValueError(f"Choose a unique preset name using letters, numbers and spaces: {name!r}")
         if not all(0 <= note <= 127 for note in (base, tonic, drone)):

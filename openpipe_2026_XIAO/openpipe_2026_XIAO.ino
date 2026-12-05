@@ -1,6 +1,6 @@
 // ohmi_2026_XIAO_Audio: OHMI USB MIDI and headphone chanter for Seeed Studio XIAO RP2040.
 // Firmware version: 26.2.1
-// Revision timestamp: 2026-12-05T12:21:49+10:00 (Australia/Brisbane)
+// Revision timestamp: 2026-12-05T13:59:30+10:00 (Australia/Brisbane)
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //
 // OpenPipe acknowledgements
@@ -123,6 +123,7 @@ constexpr uint8_t NO_NOTE = 0xFF;
 //#define FINGERING FINGERING_GAITA_GALEGA               // E5 = ON
 //#define FINGERING FINGERING_GAITA_ASTURIANA            // E5 = ON
 //#define FINGERING FINGERING_SACKPIPA                   // E5 = ON, A tonic
+//#define FINGERING FINGERING_LOW_G_CHANTER_SEVEN_FINGER_TONIC // E5 = ON, G4 tonic
 //#define FINGERING FINGERING_CORNEMUSE_DU_CENTRE_16_POUCES // E5 = T2, G tonic
 //#define FINGERING FINGERING_GRANDE_CORNEMUSE_20_POUCES     // E5 = T2, D tonic
 //#define FINGERING FINGERING_SOPRANO_RECORDER_SINGLE_HOLES // E5 = ON; partial holes open
@@ -131,6 +132,7 @@ constexpr uint8_t NO_NOTE = 0xFF;
 #endif
 
 uint8_t activeSound = DEFAULT_SOUND_BANK;
+uint8_t activeAudioTonic;
 bool audioReady = false;
 
 static_assert(FINGERING >= 0 && FINGERING < TOTAL_FINGERINGS,
@@ -175,7 +177,8 @@ void setup() {
   OpenPipeConfig::begin(FINGERING, OpenPipeConfig::XIAO_AUDIO);
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
-  const auto audioStatus = beginHeadphones(fingerings[activeFingering].table[1], audioBank(activeSound));
+  activeAudioTonic = OpenPipeConfig::audioTonic();
+  const auto audioStatus = beginHeadphones(activeAudioTonic, audioBank(activeSound));
   audioReady = audioStatus == OpenPipeConfig::AUDIO_READY;
   OpenPipeConfig::setAudioStatus(audioStatus);
   if (audioReady) OpenPipeConfig::registerSounds(AUDIO_BANK_MASK, DEFAULT_SOUND_BANK);
@@ -190,13 +193,14 @@ void loop() {
     hasPlayed = false;
   }
   if (audioReady) {
-    const uint8_t tonic = fingerings[activeFingering].table[1];
+    const uint8_t requestedTonic = OpenPipeConfig::audioTonic();
     const uint8_t requestedSound = OpenPipeConfig::currentSound();
-    if (activeSound != requestedSound) {
+    if (fingeringChanged || activeSound != requestedSound || activeAudioTonic != requestedTonic) {
       activeSound = requestedSound;
-      setHeadphoneBank(tonic, audioBank(activeSound));
-    } else if (fingeringChanged) {
-      setHeadphoneDroneTonic(tonic, audioBank(activeSound));
+      activeAudioTonic = requestedTonic;
+      const int16_t fingeringTonic = fingerings[activeFingering].table[1];
+      const int8_t transpose = int16_t(activeAudioTonic) - fingeringTonic;
+      setHeadphoneBank(activeAudioTonic, audioBank(activeSound), transpose);
     }
     readPots(millis());
   }

@@ -1,6 +1,6 @@
 // openpipe_2026_Teensy: Teensy 4.0 or 4.1 USB MIDI and standalone headphone audio.
 // Firmware version: 26.2.1
-// Revision timestamp: 2026-12-05T12:21:49+10:00 (Australia/Brisbane)
+// Revision timestamp: 2026-12-05T13:59:30+10:00 (Australia/Brisbane)
 // Audio adaptation: David Jacobs with ChatGPT, 1 December 2026.
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //
@@ -141,6 +141,7 @@ constexpr uint8_t NO_NOTE = 0xFF;
 #define FINGERING FINGERING_GAITA_GALEGA               // Default. E5 = ON
 //#define FINGERING FINGERING_GAITA_ASTURIANA            // E5 = ON
 //#define FINGERING FINGERING_SACKPIPA                   // E5 = ON, A tonic
+//#define FINGERING FINGERING_LOW_G_CHANTER_SEVEN_FINGER_TONIC // E5 = ON, G4 tonic
 //#define FINGERING FINGERING_CORNEMUSE_DU_CENTRE_16_POUCES // E5 = T2, G tonic
 //#define FINGERING FINGERING_GRANDE_CORNEMUSE_20_POUCES     // E5 = T2, D tonic
 //#define FINGERING FINGERING_SOPRANO_RECORDER_SINGLE_HOLES // E5 = ON; partial holes open
@@ -150,6 +151,7 @@ constexpr uint8_t NO_NOTE = 0xFF;
 
 #if defined(OPENPIPE_TEENSY_AUDIO)
 uint8_t activeSound = DEFAULT_SOUND_BANK;
+uint8_t activeAudioTonic;
 bool audioReady = false;
 #endif
 
@@ -204,7 +206,8 @@ void setup() {
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
 #if defined(OPENPIPE_TEENSY_AUDIO)
-  const auto audioStatus = beginChanterAudio(fingerings[activeFingering].table[1], audioBank(activeSound));
+  activeAudioTonic = OpenPipeConfig::audioTonic();
+  const auto audioStatus = beginChanterAudio(activeAudioTonic, audioBank(activeSound));
   audioReady = audioStatus == OpenPipeConfig::AUDIO_READY;
   OpenPipeConfig::setAudioStatus(audioStatus);
   if (audioReady) OpenPipeConfig::registerSounds(AUDIO_BANK_MASK, DEFAULT_SOUND_BANK);
@@ -223,13 +226,14 @@ void loop() {
   }
 #if defined(OPENPIPE_TEENSY_AUDIO)
   if (audioReady) {
-    const uint8_t tonic = fingerings[activeFingering].table[1];
+    const uint8_t requestedTonic = OpenPipeConfig::audioTonic();
     const uint8_t requestedSound = OpenPipeConfig::currentSound();
-    if (activeSound != requestedSound) {
+    if (fingeringChanged || activeSound != requestedSound || activeAudioTonic != requestedTonic) {
       activeSound = requestedSound;
-      setChanterBank(tonic, audioBank(activeSound));
-    } else if (fingeringChanged) {
-      setChanterDroneTonic(tonic, audioBank(activeSound));
+      activeAudioTonic = requestedTonic;
+      const int16_t fingeringTonic = fingerings[activeFingering].table[1];
+      const int8_t transpose = int16_t(activeAudioTonic) - fingeringTonic;
+      setChanterBank(activeAudioTonic, audioBank(activeSound), transpose);
     }
     readPots(millis());
   }

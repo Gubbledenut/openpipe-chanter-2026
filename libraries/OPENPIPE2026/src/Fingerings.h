@@ -274,6 +274,21 @@ const unsigned long fingering_table_10[] = {
     0xFFFFFFFF
 };
 
+// Low G Chanter (Seven-Finger Tonic)
+const char fingering_name_11[] = {"Low G Chanter (Seven-Finger Tonic)"};
+const unsigned long fingering_table_11[] = {
+    67, 67, 43,
+    0x80FF00FF, 0x00000000,
+    0x80FE00FF, 0x02000000,
+    0x80FC00FF, 0x04000000,
+    0x80F800FF, 0x05000000,
+    0x80F000FF, 0x07000000,
+    0x80E000FF, 0x09000000,
+    0x80C000FF, 0x0B000000,
+    0x808000FF, 0x0C000000,
+    0xFFFFFFFF
+};
+
 #define FINGERING_GAITA_GALEGA 0  // E5 = ON
 #define FINGERING_GAITA_ASTURIANA 1  // E5 = ON
 #define FINGERING_GREAT_HIGHLAND_BAGPIPE 2  // E5 = ON
@@ -285,15 +300,16 @@ const unsigned long fingering_table_10[] = {
 #define FINGERING_UILLEANN_PIPES 8  // E5 = ON
 #define FINGERING_CORNEMUSE_DU_CENTRE_16_POUCES 9  // E5 = note (lower thumb T2)
 #define FINGERING_GRANDE_CORNEMUSE_20_POUCES 10  // E5 = note (lower thumb T2)
+#define FINGERING_LOW_G_CHANTER_SEVEN_FINGER_TONIC 11  // E5 = ON
 
 typedef struct {
     char* name;
     unsigned long* table;
 } fingering_t;
 
-#define TOTAL_FINGERINGS 11
+#define TOTAL_FINGERINGS 12
 constexpr bool FINGERING_USES_ON_SENSOR[TOTAL_FINGERINGS] = {
-    true, true, true, true, true, false, true, true, true, false, false
+    true, true, true, true, true, false, true, true, true, false, false, true
 };
 const fingering_t fingerings[TOTAL_FINGERINGS] = {
     {(char*)fingering_name_0, (unsigned long*)fingering_table_0},
@@ -307,4 +323,5 @@ const fingering_t fingerings[TOTAL_FINGERINGS] = {
     {(char*)fingering_name_8, (unsigned long*)fingering_table_8},
     {(char*)fingering_name_9, (unsigned long*)fingering_table_9},
     {(char*)fingering_name_10, (unsigned long*)fingering_table_10},
+    {(char*)fingering_name_11, (unsigned long*)fingering_table_11},
 };

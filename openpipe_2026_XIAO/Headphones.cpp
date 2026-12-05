@@ -28,6 +28,7 @@ Adafruit_TLV320DAC3100 codec;
 Voice chanter, drone;
 bool audioReady = false;
 const AudioBank *instrumentBank = nullptr;
+int8_t chanterTranspose = 0;
 uint8_t selectedNote = NO_NOTE;
 int32_t masterTarget = 0, droneTarget = 0;
 int32_t masterGain = 0, droneGain = 0, chanterGain = 0;
@@ -74,7 +75,8 @@ int32_t knobGain(uint16_t adc, int32_t maxGain) {
 }
 
 void selectChanter(uint8_t note) {
-  selectVoice(chanter, nearestChanterSample(*instrumentBank, note), noteHz(note));
+  const uint8_t localNote = constrain(int(note) + chanterTranspose, 0, 127);
+  selectVoice(chanter, nearestChanterSample(*instrumentBank, localNote), noteHz(localNote));
   chanterGain = 0;
 }
 }
@@ -84,12 +86,9 @@ static void retuneDrone(uint8_t tonic, const AudioBank &bank) {
   selectVoice(drone, *bank.drone, noteHz(36 + tonic % 12));  // One drone in octave 2.
 }
 
-void setHeadphoneDroneTonic(uint8_t tonic, const AudioBank &bank) {
-  retuneDrone(tonic, bank);
-}
-
-void setHeadphoneBank(uint8_t tonic, const AudioBank &bank) {
+void setHeadphoneBank(uint8_t tonic, const AudioBank &bank, int8_t transpose) {
   instrumentBank = &bank;
+  chanterTranspose = transpose;
   selectedNote = NO_NOTE;
   chanter = Voice{};
   chanterGain = 0;

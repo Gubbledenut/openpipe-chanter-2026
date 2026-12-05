@@ -1,6 +1,6 @@
 # OpenPipe 2026 Teensy
 
-Local Teensy 4.0 and 4.1 version with simultaneous USB MIDI and standalone headphone playback. It uses the shared OPENPIPE2026 MPR121 driver and fingering tables. The recorder preset plays without drones.
+Local Teensy 4.0 and 4.1 version with simultaneous USB MIDI and standalone headphone playback. It uses the shared OPENPIPE2026 MPR121 driver and fingering tables.
 
 USB MIDI runs on Teensy LC, 3.5, 3.6, 4.0 and 4.1. Local audio is optional on Teensy 4.0 and 4.1 with a Rev D or D2 shield. The firmware checks for the audio module at startup. Local playback and its optional volume controls are enabled after successful audio setup.
 
@@ -109,22 +109,6 @@ The top D6 uses the separate pattern shown in the chart.
 - [Säckpipa PNG](../fingering%20charts/Sackpipa_fingering.png) and [PDF](../fingering%20charts/Sackpipa_fingering.pdf)
 - [Uilleann Pipes PNG](../fingering%20charts/Uilleann_Pipes_fingering.png) and [PDF](../fingering%20charts/Uilleann_Pipes_fingering.pdf)
 
-## French cornemuse fingerings
-
-| Fingering | Range | Tonic | Local drone |
-|---|---|---|---|
-| Cornemuse du Centre (16 pouces) · [PNG](../fingering%20charts/Cornemuse_du_Centre_16_pouces.png) · [PDF](../fingering%20charts/Cornemuse_du_Centre_16_pouces.pdf) | F4–E6 | G4 | G2 |
-| Grande Cornemuse (20 pouces) · [PNG](../fingering%20charts/Grande_Cornemuse_20_pouces.png) · [PDF](../fingering%20charts/Grande_Cornemuse_20_pouces.pdf) | C4–B5 | D4 | D2 |
-
-For both presets, E9 is the upper thumb T1. E5 is the lower thumb T2 and
-selects the flattened third. Releasing T1 selects the upper register.
-The firmware plays the listed patterns as you touch them, so these
-presets use all nine pads for notes. Unlisted patterns are silent.
-For local audio, try the **Gaita Galega** sound bank. The player
-pitch-shifts its loops to the MIDI notes from either French fingering and
-retunes the drone to that fingering’s tonic in octave 2. Select the sound
-bank separately under **Local audio** in the Configurator.
-
 ## Audio banks
 
 ### Bagpipe sound banks
@@ -144,3 +128,8 @@ The ranges show the lowest and highest **embedded chanter samples**. The firmwar
 Sine Wave is also available as a plain electronic sound.
 
 Switching banks applies immediately and lasts until restart. See the waveform source notice in `OpenPipeSamples.cpp`.
+
+**Audio tonic** is next to the sample set in the web Configurator. Choose a
+MIDI note from C4 through B5. The local chanter transposes to that tonic
+and the drone uses the same note name in octave 2. USB MIDI pitches stay
+the same. The audio tonic resets to the fingering’s tonic on restart.

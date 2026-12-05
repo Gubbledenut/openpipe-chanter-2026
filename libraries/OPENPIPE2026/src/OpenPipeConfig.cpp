@@ -27,6 +27,9 @@ Variant variant;
 AudioStatus audioStatus = AUDIO_UNSUPPORTED;
 uint16_t soundMask = 0;
 uint8_t activeSound = NONE;
+uint8_t selectedTonic = NONE;
+constexpr uint8_t MIN_AUDIO_TONIC = 60;  // C4
+constexpr uint8_t MAX_AUDIO_TONIC = 83;  // B5
 uint8_t savedPreset = NONE;
 uint8_t reply[MAX_FRAME];
 uint8_t replyLength = 0;
@@ -70,7 +73,7 @@ void receive(const uint8_t *data, size_t length) {
   const uint8_t command = data[sizeof(PREFIX)];
   const uint8_t sequence = data[sizeof(PREFIX) + 1];
   const uint8_t argument = data[sizeof(PREFIX) + 2];
-  if (command < GET || command > ENTER_UPDATE || sequence > 127 || argument > 127) {
+  if (command < GET || command > TONIC_APPLY || sequence > 127 || argument > 127) {
     return;
   }
 
@@ -90,6 +93,12 @@ void receive(const uint8_t *data, size_t length) {
     activePreset = argument;
   } else if (command == SAVE && !savePreset()) {
     status = 2;
+  } else if (command == TONIC_APPLY) {
+    if (audioStatus != AUDIO_READY || argument < MIN_AUDIO_TONIC || argument > MAX_AUDIO_TONIC) {
+      status = 1;
+    } else {
+      selectedTonic = argument;
+    }
   } else if (command == SOUND_APPLY) {
     if (argument >= 14 || !(soundMask & (uint16_t(1) << argument))) {
       status = 1;
@@ -122,12 +131,17 @@ void receive(const uint8_t *data, size_t length) {
         reply[replyLength++] = audioStatus;
       }
     }
-  } else if (command == SOUND_GET || command == SOUND_APPLY) {
+  } else if (command == SOUND_GET || command == SOUND_APPLY || command == TONIC_APPLY) {
+    const bool extended = command == TONIC_APPLY || (command == SOUND_GET && argument == 1);
     reply[replyLength++] = activeSound;
-    // SysEx data uses seven bits per byte. Small masks retain the old reply.
+    // New hosts explicitly request the tonic fields. Existing hosts keep the old reply.
     reply[replyLength++] = soundMask & 0x7F;
-    if (soundMask > 0x7F) {
+    if (extended || soundMask > 0x7F) {
       reply[replyLength++] = (soundMask >> 7) & 0x7F;
+    }
+    if (extended) {
+      reply[replyLength++] = selectedTonic;
+      reply[replyLength++] = audioTonic();
     }
   } else if (command == NAME && status == 0) {
     for (const char *name = fingerings[argument].name; *name && replyLength < MAX_FRAME - 1; ++name) {
@@ -219,6 +233,10 @@ void registerSounds(uint16_t available, uint8_t startup) {
 
 uint8_t currentSound() {
   return activeSound;
+}
+
+uint8_t audioTonic() {
+  return selectedTonic == NONE ? uint8_t(fingerings[activePreset].table[1]) : selectedTonic;
 }
 
 void poll() {

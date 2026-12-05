@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OpenPipe 2026 Configurator</title>
   <meta name="description" content="Select and save your OpenPipe chanter fingering over USB MIDI.">
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="configurator.js?v=26.2.1-2026"></script>
+  <link rel="stylesheet" href="styles.css?v=26.2.1-tonic">
+  <script defer src="configurator.js?v=26.2.1-tonic"></script>
 </head>
 <body>
   <main>
@@ -45,12 +45,25 @@
     </section>
     <section id="sound-section" aria-labelledby="sound-title" hidden>
       <h2 id="sound-title">Local audio</h2>
-      <dl><div><dt>Sample set in use</dt><dd id="sound-current">—</dd></div></dl>
-      <div id="sample-controls" hidden>
-        <label for="sound-choice">Choose a sample set</label>
-        <select id="sound-choice"></select>
-        <div class="actions"><button type="button" id="apply-sound">Apply sample set</button></div>
-        <p class="hint">The firmware’s default sample set returns when the chanter restarts.</p>
+      <dl class="audio-readout">
+        <div><dt>Sample set in use</dt><dd id="sound-current">—</dd></div>
+        <div id="tonic-readouts" class="tonic-readouts" hidden>
+          <div><dt>Chanter tonic</dt><dd id="tonic-current">—</dd></div>
+          <div><dt>Drone note</dt><dd id="drone-current">—</dd></div>
+        </div>
+      </dl>
+      <div class="audio-options">
+        <div id="sample-controls" hidden>
+          <label for="sound-choice">Sample set</label>
+          <select id="sound-choice"></select>
+          <div class="actions"><button type="button" id="apply-sound">Apply sample set</button></div>
+        </div>
+        <div id="tonic-controls" hidden>
+          <label for="tonic-choice">Chanter tonic</label>
+          <select id="tonic-choice"></select>
+          <div class="actions"><button type="button" id="apply-tonic">Apply tonic</button></div>
+          <p class="hint">Local audio only. USB MIDI pitches stay the same.</p>
+        </div>
       </div>
     </section>
     <section aria-labelledby="download-title">

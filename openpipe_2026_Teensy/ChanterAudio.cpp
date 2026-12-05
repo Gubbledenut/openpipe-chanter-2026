@@ -22,6 +22,7 @@ struct Voice {
 
 Voice chanter, drone;
 const AudioBank *instrumentBank = nullptr;
+int8_t chanterTranspose = 0;
 uint8_t selectedNote = NO_NOTE;
 bool noteOn = false;
 bool dronesOn = false;
@@ -70,7 +71,8 @@ int32_t knobGain(uint16_t adc, int32_t maxGain) {
 }
 
 void selectChanter(uint8_t note) {
-  selectVoice(chanter, nearestChanterSample(*instrumentBank, note), noteHz(note));
+  const uint8_t localNote = constrain(int(note) + chanterTranspose, 0, 127);
+  selectVoice(chanter, nearestChanterSample(*instrumentBank, localNote), noteHz(localNote));
   chanterGain = 0;
 }
 
@@ -105,15 +107,10 @@ static void retuneDrone(uint8_t tonic, const AudioBank &bank) {
   selectVoice(drone, *bank.drone, noteHz(36 + tonic % 12));  // One drone in octave 2.
 }
 
-void setChanterDroneTonic(uint8_t tonic, const AudioBank &bank) {
-  AudioNoInterrupts();
-  retuneDrone(tonic, bank);
-  AudioInterrupts();
-}
-
-void setChanterBank(uint8_t tonic, const AudioBank &bank) {
+void setChanterBank(uint8_t tonic, const AudioBank &bank, int8_t transpose) {
   AudioNoInterrupts();
   instrumentBank = &bank;
+  chanterTranspose = transpose;
   selectedNote = NO_NOTE;
   noteOn = false;
   chanter = Voice{};

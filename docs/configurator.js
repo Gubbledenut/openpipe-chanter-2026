@@ -1,9 +1,9 @@
 // OpenPipe 2026 Configurator, firmware support: 26.2.1
-// Revision timestamp: 2026-12-05T12:21:49+10:00 (Australia/Brisbane)
+// Revision timestamp: 2026-12-05T13:59:30+10:00 (Australia/Brisbane)
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
-const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, NONE = 127;
+const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, NONE = 127;
 const byId = id => document.getElementById(id);
 const connect = byId("connect");
 const ports = byId("ports");
@@ -43,21 +43,36 @@ function boardName(id) {
 const soundSection = byId("sound-section");
 const soundChoice = byId("sound-choice");
 const applySound = byId("apply-sound");
+const tonicChoice = byId("tonic-choice");
+const applyTonic = byId("apply-tonic");
+const noteNames = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
+const midiName = note => noteNames[note % 12] + (Math.floor(note / 12) - 1);
+tonicChoice.replaceChildren(...Array.from({length: 24}, (_, i) =>
+  new Option(midiName(i + 60), String(i + 60))));
 // Sound IDs are kept stable across firmware builds.
 // Display order is independent of the firmware IDs used by Apply and Save.
-const fingeringOrder = [
-  "OHMI HIGHLAND", "GREAT HIGHLAND BAGPIPE", "UILLEANN PIPES",
-  "GAITA GALEGA", "GAITA ASTURIANA", "SACKPIPA",
-  "CORNEMUSE DU CENTRE (16 POUCES)", "GRANDE CORNEMUSE (20 POUCES)", "SOPRANO RECORDER (SINGLE HOLES)",
+const fingeringLabels = [
+  "OHMI Highland", "Great Highland Bagpipe", "Uilleann Pipes",
+  "Gaita Galega", "Gaita Asturiana", "Säckpipa",
+  "Grande Cornemuse (20 pouces)",
+  "Low G Chanter (Seven-Finger Tonic)", "Soprano Recorder (Single Holes)",
 ];
-const hiddenFingerings = new Set(["OH 4 C", "OH 4 D", "ONE HAND 4 HOLE", "ONE HAND 4 HOLE D"]);
+const fingeringKey = label => label.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
+const fingeringOrder = fingeringLabels.map(fingeringKey);
+function fingeringLabel(label) {
+  return fingeringLabels[fingeringOrder.indexOf(fingeringKey(label))] ?? label;
+}
+
+const hiddenFingerings = new Set([
+  "OH C", "OH D", "OH 4 C", "OH 4 D", "ONE HAND 4 HOLE", "ONE HAND 4 HOLE D", "CORNEMUSE DU CENTRE (16 POUCES)",
+]);
 function orderedFingerings(labels) {
   const rank = name => {
-    const i = fingeringOrder.indexOf(name.toUpperCase());
+    const i = fingeringOrder.indexOf(fingeringKey(name));
     return i < 0 ? fingeringOrder.length : i;
   };
   return labels.map((label, id) => ({label, id}))
-    .filter(({label}) => !hiddenFingerings.has(label.toUpperCase()))
+    .filter(({label}) => !hiddenFingerings.has(fingeringKey(label)))
     .sort((a, b) => rank(a.label) - rank(b.label));
 }
 
@@ -130,6 +145,15 @@ function render() {
   soundChoice.disabled = soundSection.hidden || !canChooseSound || busy;
   applySound.disabled = soundChoice.disabled || Number(soundChoice.value) === soundState?.sound;
   byId("sound-current").textContent = soundNames[soundState?.sound] || "—";
+  const tonicAvailable = !soundSection.hidden && soundState?.tonic !== undefined;
+  byId("tonic-controls").hidden = !tonicAvailable;
+  byId("tonic-readouts").hidden = !tonicAvailable;
+  tonicChoice.disabled = !tonicAvailable || busy;
+  applyTonic.disabled = tonicChoice.disabled || Number(tonicChoice.value) === soundState?.selectedTonic;
+  if (tonicAvailable) {
+    byId("tonic-current").textContent = midiName(soundState.tonic);
+    byId("drone-current").textContent = midiName(36 + soundState.tonic % 12);
+  }
   preset.disabled = !connected || busy;
   apply.disabled = !connected || busy || preset.value === "" || Number(preset.value) === deviceState?.active;
   save.disabled = !connected || busy || deviceState?.active === deviceState?.saved;
@@ -149,11 +173,14 @@ function receive(event) {
       ((data.length !== 17 && data.length !== 18 && data.length !== 19 && data.length !== 20) || data[12] >= variants.length ||
        (data.length === 20 && data[18] > 3) ||
        (data.length >= 18 && data[16] !== (hasAudio(data[12]) ? 65 : 77)))) return;
-  const soundReply = pending.command === SOUND_GET || pending.command === SOUND_APPLY;
+  const tonicReply = pending.command === TONIC_APPLY;
+  const soundReply = pending.command === SOUND_GET || pending.command === SOUND_APPLY || tonicReply;
+  const extendedSound = soundReply && data.length === 18;
   let soundMask = 0;
   if (soundReply) {
-    if (data.length !== 15 && data.length !== 16) return;
-    soundMask = data[13] | (data.length === 16 ? data[14] << 7 : 0);
+    if (tonicReply ? !extendedSound : (!extendedSound && data.length !== 15 && data.length !== 16)) return;
+    if (extendedSound && ((data[15] !== NONE && (data[15] < 60 || data[15] > 83)) || data[16] > 127)) return;
+    soundMask = data[13] | (data.length >= 16 ? data[14] << 7 : 0);
     if (soundMask >= 1 << soundNames.length ||
         (soundMask && (data[12] >= soundNames.length || !(soundMask & (1 << data[12]))))) return;
   }
@@ -162,6 +189,7 @@ function receive(event) {
   clearTimeout(response.timer);
   if (data[8]) {
     response.reject(new Error(data[8] === 2 ? "The chanter could not save the preset." :
+      tonicReply ? "The chanter rejected that audio tonic." :
       soundReply ? "The chanter rejected that sample set." :
       response.command === ENTER_UPDATE ? "The chanter rejected update mode." : "The chanter rejected that fingering."));
     return;
@@ -184,6 +212,7 @@ function receive(event) {
         : `Program the ${boardName(data[12])} .hex file with Teensy Loader.`,
     }),
     ...(soundReply && {sound: data[12], mask: soundMask}),
+    ...(extendedSound && {selectedTonic: data[15], tonic: data[16]}),
     name: String.fromCharCode(...data.slice(12, -1)),
   });
 }
@@ -231,21 +260,22 @@ async function selectDevice(id) {
       labels.push((await request(NAME, i)).name || `Fingering ${i + 1}`);
     }
     if (attempt !== generation) return;
-    names = labels;
+    names = labels.map(fingeringLabel);
     deviceState = state;
     const choices = orderedFingerings(labels);
     preset.replaceChildren(...choices.map(({label, id}) =>
-      new Option(label.toUpperCase() === "SACKPIPA" ? "Säckpipa" : label, String(id))));
+      new Option(fingeringLabel(label), String(id))));
     preset.value = String(choices.some(({id}) => id === state.active) ? state.active : (choices[0]?.id ?? ""));
     status.textContent = "Chanter connected.";
     if (state.soundSupported) {
-      const sounds = await request(SOUND_GET);
+      const sounds = await request(SOUND_GET, 1);
       if (attempt !== generation) return;
       soundState = sounds;
       const soundOrder = [3, 4, 5, 6, 7, 0, 1, 2, 8];
       soundChoice.replaceChildren(...soundOrder.flatMap(id =>
         sounds.mask & (1 << id) ? [new Option(soundNames[id], String(id))] : []));
       soundChoice.value = String(sounds.sound);
+      if (sounds.tonic !== undefined) updateTonicChoice(sounds.tonic);
     }
   } catch (error) {
     if (attempt === generation) status.textContent = error.message;
@@ -271,21 +301,35 @@ function refreshPorts() {
   }
 }
 
+function updateTonicChoice(tonic) {
+  const displayedNote = tonic >= 60 && tonic <= 83 ? tonic : 60 + tonic % 12;
+  tonicChoice.value = String(displayedNote);
+}
+
 async function change(command) {
   const attempt = generation;
   busy = true;
   render();
   try {
-    const state = await request(command, command === SOUND_APPLY ? Number(soundChoice.value) :
-      command === APPLY ? Number(preset.value) : 0);
+    const argument = command === SOUND_APPLY ? Number(soundChoice.value) :
+      command === TONIC_APPLY ? Number(tonicChoice.value) :
+      command === APPLY ? Number(preset.value) : 0;
+    const state = await request(command, argument);
     if (attempt !== generation) return;
-    if (command === SOUND_APPLY) {
-      soundState = state;
+    if (command === SOUND_APPLY || command === TONIC_APPLY) {
+      soundState = {...soundState, ...state};
       soundChoice.value = String(state.sound);
-      status.textContent = "Sample set applied.";
+      if (command === TONIC_APPLY) updateTonicChoice(state.tonic);
+      status.textContent = command === TONIC_APPLY ? "Chanter tonic applied." : "Sample set applied.";
       return;
     }
     deviceState = {...deviceState, ...state};
+    if (command === APPLY && soundState?.tonic !== undefined) {
+      const sounds = await request(SOUND_GET, 1);
+      if (attempt !== generation) return;
+      soundState = sounds;
+      updateTonicChoice(sounds.tonic);
+    }
     status.textContent = command === APPLY ? "Fingering applied." : "Startup fingering saved.";
   } catch (error) {
     if (attempt === generation) status.textContent = error.message;
@@ -319,6 +363,8 @@ soundChoice.addEventListener("change", render);
 downloadChoice.addEventListener("change", renderDownload);
 renderDownload();
 applySound.addEventListener("click", () => change(SOUND_APPLY));
+tonicChoice.addEventListener("change", render);
+applyTonic.addEventListener("click", () => change(TONIC_APPLY));
 
 enterUpdate.addEventListener("click", async () => {
   if (enterUpdate.disabled || !window.confirm("Enter firmware update mode? The chanter will stop playing and disconnect from USB MIDI.")) return;
