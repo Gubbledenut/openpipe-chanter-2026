@@ -3,7 +3,7 @@
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
-const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, NONE = 127;
+const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9, NONE = 127;
 const byId = id => document.getElementById(id);
 const connect = byId("connect");
 const ports = byId("ports");
@@ -114,6 +114,99 @@ function versionAtLeast(data, patch) {
 let midi, output, inputId, pending;
 let sequence = 0, generation = 0;
 let names = [], deviceState, soundState, busy = false;
+let liveNote = null, speakerOn = false, speakerStarting = false;
+const preview = new ChanterPreview();
+const speaker = byId("speaker");
+const touchDetails = byId("touch-details");
+const touchMarkers = byId("touch-markers");
+let lastTouchReply = 0, touchSequence = 0, latestTouchOn = null;
+let displayedTouches;
+const legacySensors = [["T1", 7], ["1", 6], ["2", 5], ["3", 4], ["4", 3], ["5", 2],
+  ["T2", 10], ["6", 1], ["7", 0]];
+const ohmiSensors = [["T1", 7], ["1", 3], ["2", 2], ["3", 1], ["4", 10]];
+
+function presetTonic() {
+  return preview.samples?.tonics[names[deviceState?.active]] ??
+    preview.samples?.tonics[Object.keys(preview.samples.tonics).find(name =>
+      fingeringKey(name) === fingeringKey(names[deviceState?.active] ?? ""))] ?? 69;
+}
+
+function renderLive() {
+  const tonic = soundState?.tonic ?? presetTonic();
+  const played = liveNote === null ? null :
+    Math.max(0, Math.min(127, liveNote + (preview.samples ? tonic - presetTonic() : 0)));
+  byId("live-note").textContent = played === null ? "—" : midiName(played);
+  speaker.disabled = !soundState?.mask || speakerStarting;
+  speaker.setAttribute("aria-pressed", String(speakerOn));
+  speaker.textContent = speakerOn ? "🔊 Speaker on" : "🔇 Speaker muted";
+  preview.update(speakerOn, soundState?.sound, played, 36 + tonic % 12, latestTouchOn);
+}
+
+function showTouches(mask) {
+  const sensors = fingeringKey(names[deviceState.active] ?? "") === "OHMI HIGHLAND" ? ohmiSensors : legacySensors;
+  const display = deviceState.active + ":" + mask;
+  if (display !== displayedTouches && touchDetails.open) {
+    touchMarkers.replaceChildren(...sensors.map(([name, bit]) => {
+      const marker = document.createElement("li");
+      const touched = Boolean(mask & (1 << bit));
+      marker.textContent = name;
+      marker.classList.toggle("thumb", name.startsWith("T"));
+      marker.classList.toggle("touched", touched);
+      marker.setAttribute("aria-label", name + (touched ? " touched" : " open"));
+      return marker;
+    }));
+    displayedTouches = display;
+  }
+  latestTouchOn = sensors === legacySensors && !["Cornemuse du Centre (16 pouces)", "Grande Cornemuse (20 pouces)"].some(name =>
+    fingeringKey(name) === fingeringKey(names[deviceState.active])) ? Boolean(mask & (1 << 10)) : null;
+  touchMarkers.hidden = !touchDetails.open;
+  byId("touch-status").textContent = "";
+  renderLive();
+}
+
+function pollTouches() {
+  if ((!touchDetails.open && !speakerOn) || !deviceState || !output || busy || document.hidden) return;
+  touchSequence = (touchSequence + 1) % 128;
+  try {
+    output.send([...prefix, TOUCH_GET, touchSequence, 0, 0xf7]);
+  } catch {
+    return;
+  }
+  if (Date.now() - lastTouchReply > 900) {
+    latestTouchOn = null;
+    renderLive();
+    touchMarkers.hidden = true;
+    byId("touch-status").textContent = "Sensor display requires the current firmware.";
+  }
+}
+touchDetails.addEventListener("toggle", () => {
+  if (!touchDetails.open) return;
+  lastTouchReply = Date.now();
+  byId("touch-status").textContent = deviceState ? "Reading sensors…" : "Connect your chanter first.";
+  pollTouches();
+});
+setInterval(pollTouches, 100);
+speaker.addEventListener("click", async () => {
+  if (speakerOn) {
+    speakerOn = false;
+    latestTouchOn = null;
+    renderLive();
+    return;
+  }
+  const attempt = generation;
+  speakerStarting = true;
+  renderLive();
+  try {
+    await preview.start();
+    if (attempt === generation) speakerOn = true;
+    byId("speaker-status").textContent = "";
+  } catch (error) {
+    byId("speaker-status").textContent = error.message;
+  } finally {
+    speakerStarting = false;
+    render();
+  }
+});
 
 function render() {
   const connected = Boolean(deviceState && output);
@@ -155,6 +248,7 @@ function render() {
     byId("tonic-current").textContent = midiName(soundState.tonic);
     byId("drone-current").textContent = midiName(36 + soundState.tonic % 12);
   }
+  renderLive();
   preset.disabled = !connected || busy;
   apply.disabled = !connected || busy || preset.value === "" || Number(preset.value) === deviceState?.active;
   save.disabled = !connected || busy || deviceState?.active === deviceState?.saved;
@@ -165,7 +259,21 @@ function render() {
 
 function receive(event) {
   const data = event.data;
-  if (!pending || (inputId && event.target.id !== inputId) || data.length < 13 ||
+  if (inputId && event.target.id !== inputId) return;
+  if (inputId && deviceState && data.length === 3 && ((data[0] & 0xf0) === 0x90 || (data[0] & 0xf0) === 0x80)) {
+    if ((data[0] & 0xf0) === 0x90 && data[2]) liveNote = data[1];
+    else if (liveNote === data[1]) liveNote = null;
+    renderLive();
+    return;
+  }
+  if (inputId && deviceState && !busy && (touchDetails.open || speakerOn) && data.length === 15 &&
+      prefix.every((byte, i) => data[i] === byte) && data[6] === (TOUCH_GET | 0x40) &&
+      data[7] === touchSequence && data[8] === 0 && data[14] === 0xf7) {
+    lastTouchReply = Date.now();
+    showTouches(data[12] | (data[13] << 7));
+    return;
+  }
+  if (!pending || data.length < 13 ||
       !prefix.every((byte, i) => data[i] === byte) || data[data.length - 1] !== 0xf7 ||
       data[6] !== (pending.command | 0x40) || data[7] !== pending.id) return;
   if (data[11] < 1 || data[11] >= NONE || data[9] >= data[11] ||
@@ -247,6 +355,13 @@ async function selectDevice(id) {
   inputId = undefined;
   deviceState = undefined;
   soundState = undefined;
+  liveNote = null;
+  latestTouchOn = null;
+  speakerOn = false;
+  touchMarkers.hidden = true;
+  displayedTouches = undefined;
+  lastTouchReply = Date.now();
+  byId("touch-status").textContent = output ? "Reading sensors…" : "Connect your chanter first.";
   names = [];
   busy = Boolean(output);
   preset.replaceChildren(new Option(output ? "Reading presets…" : "Connect your chanter first", ""));
@@ -268,16 +383,19 @@ async function selectDevice(id) {
       new Option(fingeringLabel(label), String(id))));
     preset.value = String(choices.some(({id}) => id === state.active) ? state.active : (choices[0]?.id ?? ""));
     status.textContent = "Chanter connected.";
-    if (state.soundSupported) {
-      const sounds = await request(SOUND_GET, 1);
-      if (attempt !== generation) return;
-      soundState = sounds;
-      const soundOrder = [3, 4, 5, 6, 7, 0, 1, 2, 8];
-      soundChoice.replaceChildren(...soundOrder.flatMap(id =>
-        sounds.mask & (1 << id) ? [new Option(soundNames[id], String(id))] : []));
-      soundChoice.value = String(sounds.sound);
-      if (sounds.tonic !== undefined) updateTonicChoice(sounds.tonic);
-    }
+    const sounds = state.soundSupported ? await request(SOUND_GET, 1) : null;
+    if (attempt !== generation) return;
+    soundState = sounds ?? {mask: 0x1f8, sound: 3, browserOnly: true};
+    await preview.loadSamples().catch(error => {
+      if (attempt === generation) byId("speaker-status").textContent = error.message;
+    });
+    if (attempt !== generation) return;
+    if (soundState.browserOnly) soundState.tonic = presetTonic();
+    const soundOrder = [3, 4, 5, 6, 7, 0, 1, 2, 8];
+    soundChoice.replaceChildren(...soundOrder.flatMap(id =>
+      soundState.mask & (1 << id) ? [new Option(soundNames[id], String(id))] : []));
+    soundChoice.value = String(soundState.sound);
+    if (soundState.tonic !== undefined) updateTonicChoice(soundState.tonic);
   } catch (error) {
     if (attempt === generation) status.textContent = error.message;
   } finally {
@@ -315,6 +433,12 @@ async function change(command) {
     const argument = command === SOUND_APPLY ? Number(soundChoice.value) :
       command === TONIC_APPLY ? Number(tonicChoice.value) :
       command === APPLY ? Number(preset.value) : 0;
+    if (soundState?.browserOnly && (command === SOUND_APPLY || command === TONIC_APPLY)) {
+      if (command === SOUND_APPLY) soundState.sound = argument;
+      else soundState.selectedTonic = soundState.tonic = argument;
+      status.textContent = "Computer playback settings applied.";
+      return;
+    }
     const state = await request(command, argument);
     if (attempt !== generation) return;
     if (command === SOUND_APPLY || command === TONIC_APPLY) {
@@ -325,7 +449,11 @@ async function change(command) {
       return;
     }
     deviceState = {...deviceState, ...state};
-    if (command === APPLY && soundState?.tonic !== undefined) {
+    if (command === APPLY) latestTouchOn = null;
+    if (command === APPLY && soundState?.browserOnly) {
+      soundState.tonic = soundState.selectedTonic ?? presetTonic();
+      updateTonicChoice(soundState.tonic);
+    } else if (command === APPLY && soundState?.tonic !== undefined) {
       const sounds = await request(SOUND_GET, 1);
       if (attempt !== generation) return;
       soundState = sounds;

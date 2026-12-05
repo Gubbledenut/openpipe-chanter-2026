@@ -23,6 +23,7 @@ struct SavedPreset {
 };
 constexpr uint32_t STORAGE_MAGIC = 0x4F503601;
 uint8_t activePreset;
+uint16_t touchMask = 0;
 Variant variant;
 AudioStatus audioStatus = AUDIO_UNSUPPORTED;
 uint16_t soundMask = 0;
@@ -73,7 +74,7 @@ void receive(const uint8_t *data, size_t length) {
   const uint8_t command = data[sizeof(PREFIX)];
   const uint8_t sequence = data[sizeof(PREFIX) + 1];
   const uint8_t argument = data[sizeof(PREFIX) + 2];
-  if (command < GET || command > TONIC_APPLY || sequence > 127 || argument > 127) {
+  if (command < GET || command > TOUCH_GET || sequence > 127 || argument > 127) {
     return;
   }
 
@@ -143,6 +144,9 @@ void receive(const uint8_t *data, size_t length) {
       reply[replyLength++] = selectedTonic;
       reply[replyLength++] = audioTonic();
     }
+  } else if (command == TOUCH_GET) {
+    reply[replyLength++] = touchMask & 0x7F;
+    reply[replyLength++] = (touchMask >> 7) & 0x7F;
   } else if (command == NAME && status == 0) {
     for (const char *name = fingerings[argument].name; *name && replyLength < MAX_FRAME - 1; ++name) {
       const uint8_t byte = *name;
@@ -237,6 +241,10 @@ uint8_t currentSound() {
 
 uint8_t audioTonic() {
   return selectedTonic == NONE ? uint8_t(fingerings[activePreset].table[1]) : selectedTonic;
+}
+
+void setTouchMask(uint16_t mask) {
+  touchMask = mask;
 }
 
 void poll() {

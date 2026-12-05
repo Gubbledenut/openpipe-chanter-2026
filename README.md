@@ -63,6 +63,12 @@ Choose an **Chanter tonic** from C4 through B5 beside the sample-bank selector.
 This transposes the local chanter and retunes the drone to the same note name in octave 2.
 The chosen value lasts until restart. USB MIDI pitch follows the fingering.
 
+### Live note and speaker preview
+
+With your chanter connected by USB, **Playing now** shows the sounding note. The speaker toggle plays the selected sample bank through your computer. It starts muted. A MIDI-only board can use browser audio and its sample and tonic settings are local to the page. With working onboard audio, the preview follows the board’s current sample set and tonic.
+
+Expand **Show touched sensors** for raw touch indicators, including touches that produce silence. This display needs the current firmware.
+
 ### Firmware update mode
 
 The latest 26.2.1 HEX and UF2 downloads are available in the [configurator](https://gubbledenut.github.io/openpipe-chanter-2026/) under **Firmware downloads**. A connected chanter selects its matching build automatically. For a first flash, choose your board manually. Each board has one firmware download labelled **MIDI only** or **MIDI and audio**. Audio-capable builds start with the Great Highland Bagpipe bank.

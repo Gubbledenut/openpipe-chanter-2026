@@ -240,7 +240,7 @@ void loop() {
     readPots(millis());
   }
 #endif
-  Mpr121.readFingers();
+  OpenPipeConfig::setTouchMask(Mpr121.readFingers());
   const bool on = Mpr121.isON();
   const bool useOnSensor = FINGERING_USES_ON_SENSOR[activeFingering];
   const uint8_t note = useOnSensor && !on ? NO_NOTE : Mpr121.note;

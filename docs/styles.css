@@ -33,3 +33,32 @@ a{color:#a3efc4}
 .audio-readout>.tonic-readouts[hidden]{display:none}
 .audio-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 @media(max-width:31rem){.audio-readout,.audio-options{grid-template-columns:1fr}}
+
+[hidden]{display:none!important}
+main{max-width:66rem;margin:clamp(.65rem,2vw,1.4rem) auto}
+header{padding:.45rem 0}
+h1{font-size:clamp(1.35rem,3.5vw,2rem)}
+h2{font-size:1.06rem;margin:0 0 .35rem}
+section{padding:clamp(.55rem,1.6vw,.85rem);margin-bottom:.55rem}
+p{margin:.3rem 0}
+label{margin:.3rem 0 .18rem}
+select,button{min-height:2rem;padding-top:.25rem;padding-bottom:.25rem}
+dl,.actions{gap:.4rem}
+dl{margin:.3rem 0 .45rem}
+dd{margin:.12rem 0}
+.actions{margin-top:.4rem}
+.playing-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+.live-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem}
+#live-note{display:block;color:#a3efc4;font-weight:700;font-size:clamp(2.1rem,6vw,3.55rem);line-height:1.04}
+#tonic-readouts div{flex:0 1 auto}
+.settings-panel{font-size:.9rem}
+#sound-section{border-top:1px solid #364743;margin-top:.65rem;padding-top:.55rem}
+#touch-details{border-top:1px solid #364743;margin-top:.45rem;padding-top:.45rem}
+#touch-markers{display:flex;flex-wrap:wrap;gap:.22rem;list-style:none;padding:0 0 .25rem;margin:.45rem 0 0}
+#touch-markers li{display:grid;place-items:center;border:1px solid #67817a;border-radius:50%;width:1.6rem;height:1.6rem;font-size:.8rem}
+#touch-markers .thumb{transform:translateY(.23rem)}
+#touch-markers .touched{background:#86e4b4;color:#102019;font-weight:700}
+.firmware-tools{margin:.2rem 0 .65rem}
+.firmware-tools section{margin-top:.4rem}
+@media(max-width:41rem){.playing-layout{grid-template-columns:minmax(0,1fr)}}
+@media(pointer:coarse){select,button{min-height:2.75rem;font-size:1rem}}

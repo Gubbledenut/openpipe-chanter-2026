@@ -2,6 +2,8 @@
 
 ## 26.2.1 · 5 December 2026
 
+- Added a compact web Configurator with live MIDI notes, browser playback, and optional sensor monitoring.
+
 - Added Northumbrian Smallpipes (High G) and Musette de Cour (Six-Finger Tonic) presets and fingering charts.
 
 - Extended Low G Chanter to G6 and added forked lower-register accidentals.

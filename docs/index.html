@@ -5,14 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OpenPipe 2026 Configurator</title>
   <meta name="description" content="Select and save your OpenPipe chanter fingering over USB MIDI.">
-  <link rel="stylesheet" href="styles.css?v=26.2.1-tonic">
-  <script defer src="configurator.js?v=26.2.1-tonic"></script>
+  <link rel="stylesheet" href="styles.css?v=26.2.1-live">
+  <script defer src="live-audio.js?v=26.2.1-live"></script>
+  <script defer src="configurator.js?v=26.2.1-live"></script>
 </head>
 <body>
   <main>
     <header>
       <h1>OpenPipe 2026 Configurator</h1>
-      <p>Choose a fingering for your chanter over USB MIDI.</p>
+
     </header>
     <section aria-labelledby="connection-title">
       <h2 id="connection-title">Connection</h2>
@@ -29,10 +30,27 @@
       </p>
       <p id="status" role="status" aria-live="polite">Waiting for a connection.</p>
     </section>
-    <section aria-labelledby="fingering-title">
+    <div class="playing-layout">
+    <section class="live-panel" aria-labelledby="live-title">
+      <div class="live-header">
+        <div><h2 id="live-title">Playing now</h2><output id="live-note" aria-live="off">—</output></div>
+        <button type="button" id="speaker" class="secondary" aria-label="Computer speaker" aria-pressed="false" disabled>🔇 Speaker muted</button>
+      </div>
+      <dl id="tonic-readouts" hidden>
+        <div><dt>Chanter tuning</dt><dd id="tonic-current">—</dd></div>
+        <div><dt>Drone note</dt><dd id="drone-current">—</dd></div>
+      </dl>
+      <details id="touch-details">
+        <summary>Show touched sensors</summary>
+        <p class="hint" id="touch-status">Connect your chanter first.</p>
+        <ul id="touch-markers" aria-label="Touch sensors" hidden></ul>
+      </details>
+      <p id="speaker-status" class="hint" role="status"></p>
+    </section>
+    <section class="settings-panel" aria-labelledby="fingering-title">
       <h2 id="fingering-title">Fingering</h2>
       <dl>
-        <div><dt>Playing now</dt><dd id="current">—</dd></div>
+        <div><dt>Active fingering</dt><dd id="current">—</dd></div>
         <div><dt>Startup preset</dt><dd id="startup">—</dd></div>
       </dl>
       <label for="preset">Choose a fingering</label>
@@ -42,16 +60,9 @@
         <button type="button" id="save" class="secondary" disabled>Save as startup preset</button>
       </div>
       <p class="hint">Apply changes the playing preset immediately. Save remembers the applied preset after power-off.</p>
-    </section>
-    <section id="sound-section" aria-labelledby="sound-title" hidden>
-      <h2 id="sound-title">Local audio</h2>
-      <dl class="audio-readout">
-        <div><dt>Sample set in use</dt><dd id="sound-current">—</dd></div>
-        <div id="tonic-readouts" class="tonic-readouts" hidden>
-          <div><dt>Chanter tonic</dt><dd id="tonic-current">—</dd></div>
-          <div><dt>Drone note</dt><dd id="drone-current">—</dd></div>
-        </div>
-      </dl>
+    <div id="sound-section" aria-labelledby="sound-title" hidden>
+      <h2 id="sound-title">Audio</h2>
+      <p class="hint">Sample set in use: <strong id="sound-current">—</strong></p>
       <div class="audio-options">
         <div id="sample-controls" hidden>
           <label for="sound-choice">Sample set</label>
@@ -66,7 +77,11 @@
         </div>
       </div>
       <p id="tonic-unavailable" class="hint" hidden>Chanter tonic requires the current firmware for this board. Use the matching file under Firmware downloads, even if the board already reports 26.2.1.</p>
+    </div>
     </section>
+    </div>
+    <details class="firmware-tools" id="firmware-tools">
+      <summary>Firmware downloads and update</summary>
     <section aria-labelledby="download-title">
       <h2 id="download-title">Firmware downloads</h2>
       <label for="download-choice">Board model</label>
@@ -80,6 +95,7 @@
       <button type="button" id="enter-update" disabled>Enter update mode</button>
     </section>
     <p id="update-result" role="status" hidden></p>
+    </details>
     <footer><a href="https://github.com/Gubbledenut/openpipe-chanter-2026">Firmware and wiring on GitHub</a></footer>
   </main>
 </body>
