@@ -106,15 +106,15 @@ Säckpipa plays D4–E5 with an A tonic. Uilleann Pipes plays D4–D6 with a D t
 For Uilleann Pipes, cover the rear thumb for the first octave and lift it for the second.
 The top D6 uses the separate pattern shown in the chart.
 
-- [Säckpipa SVG](../fingering%20charts/Sackpipa_fingering.svg) and [A4 PDF](../fingering%20charts/Sackpipa_fingering.pdf)
-- [Uilleann Pipes SVG](../fingering%20charts/Uilleann_Pipes_fingering.svg) and [A4 PDF](../fingering%20charts/Uilleann_Pipes_fingering.pdf)
+- [Säckpipa PNG](../fingering%20charts/Sackpipa_fingering.png) and [A4 PDF](../fingering%20charts/Sackpipa_fingering.pdf)
+- [Uilleann Pipes PNG](../fingering%20charts/Uilleann_Pipes_fingering.png) and [A4 PDF](../fingering%20charts/Uilleann_Pipes_fingering.pdf)
 
 ## French cornemuse fingerings
 
 | Fingering | Range | Tonic | Local drone |
 |---|---|---|---|
-| [Cornemuse du Centre (16 pouces)](../fingering%20charts/Cornemuse_du_Centre_16_pouces.png) | F4–E6 | G4 | G2 |
-| [Grande Cornemuse (20 pouces)](../fingering%20charts/Grande_Cornemuse_20_pouces.png) | C4–B5 | D4 | D2 |
+| [Cornemuse du Centre (16 pouces)](../fingering%20charts/Cornemuse_du_Centre_16_pouces.png) · [A4 PDF](../fingering%20charts/Cornemuse_du_Centre_16_pouces.pdf) | F4–E6 | G4 | G2 |
+| [Grande Cornemuse (20 pouces)](../fingering%20charts/Grande_Cornemuse_20_pouces.png) · [A4 PDF](../fingering%20charts/Grande_Cornemuse_20_pouces.pdf) | C4–B5 | D4 | D2 |
 
 For both presets, E9 is the upper thumb T1. E5 is the lower thumb T2 and
 selects the flattened third. Releasing T1 selects the upper register.
