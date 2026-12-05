@@ -5,6 +5,10 @@
 - Replaced the eChanter v3.1 bank with all six original OpenPipe sound banks.
 - Made Great Highland Bagpipe the startup audio bank.
 - Added live sample-bank switching in the USB Configurator.
+- Added Säckpipa, Uilleann Pipes, and both French cornemuse presets and fingering charts.
+- Reordered the fingering and sound menus and hid OH 4 C and OH 4 D from the Configurator.
+- Level-matched the Gaita Asturiana chanter samples to Gaita Galega.
+- Rebuilt the six 26.2.1 HEX and UF2 downloads.
 
 ## 26.2.0 · 4 December 2026
 

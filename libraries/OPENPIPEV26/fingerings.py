@@ -37,8 +37,11 @@ front holes, four lower front holes. Use C for touched, O for released,
 and - for either. E5 is separate from this legacy pattern. Rows match in
 order, so put more specific patterns before any overlapping wildcards.
 
-Recorder patterns use eight positions (rear thumb, front holes 1–7).
+Single-hole patterns use eight positions (rear thumb, front holes 1–7).
 Use C for covered, O for open and ? for either. Partial holes are open.
+
+Two-thumb patterns use nine positions (T1, T2, front holes 1–7).
+Use 1 for touched and 0 for released. E5 is T2 and selects notes.
 """
 
 # For board selection and firmware upload, see the README in each sketch folder.
@@ -236,6 +239,109 @@ soprano_recorder = (
 )
 
 
+# Digital adaptation of Alban Faust’s E/A Säckpipa chart.
+# https://www.albanfaust.se/en/svensk-sackpipa-fingersattningar-tonomfang-e-a-2/
+# G and C sharp use substitute patterns for a single rear thumb and front pads.
+sackpipa = (
+    "Sackpipa",
+    62, 69, 45,  # D4 base, A4 tonic, A2 drone
+    (0, ("CCCCCCCC",)),
+    (2, ("CCCCCCCO",)),
+    (4, ("CCCCCCOO",)),
+    (5, ("CCCCCOCO",)),
+    (6, ("CCCCCOOO",)),
+    (7, ("CCCCOOCO",)),
+    (9, ("CCCOCCCO",)),
+    (10, ("CCOOCCCO",)),
+    (11, ("CCOCCCCO",)),
+    (12, ("COCCCCCO",)),
+    (14, ("OCCCCCCO",)),
+)
+
+# D uilleann closed fingering, adapted for touch sensors.
+# https://uilleannpipesbelgium.be/learn-more
+# Rear thumb covered selects the first octave and open selects the second.
+# E5 is the separate ON pad. The top D pattern is an electronic extension.
+uilleann_lower = (
+    (0, "CCCCCCC"),  # D
+    (1, "CCCCCCO"),  # E flat
+    (2, "CCCCCOO"),  # E
+    (4, "CCCCOCC"),  # F sharp
+    (5, "CCCOOCC"),  # G
+    (7, "CCOCCCC"),  # A
+    (9, "COOCCCC"),  # B
+    (10, "OCCCOCC"),  # C
+    (11, "OCCCCCC"),  # C sharp
+)
+uilleann_pipes = (
+    "Uilleann Pipes",
+    62, 62, 38,  # D4 base and tonic, D2 drone
+    *((offset, ("C" + positions,)) for offset, positions in uilleann_lower),
+    *((12 + offset, ("O" + positions,)) for offset, positions in uilleann_lower),
+    (24, ("OOOCCCCC",)),  # D6
+)
+
+
+# Half-closed G fingering based on Rémi Decker’s 16-pouces chart.
+# https://www.remi-decker.be/SOSCornemuse/SOSCornemuse_fingering.pdf
+cornemuse_du_centre = (
+    "Cornemuse du Centre (16 pouces)",
+    65, 67, 43,
+    (0, ("111111111",)),  # F4
+    (2, ("111111110",)),  # G4
+    (3, ("111111101",)),  # A♭4
+    (4, ("111111100",)),  # A4
+    (5, ("101111100",)),  # B♭4
+    (6, ("111111000",)),  # B4
+    (7, ("111110000",)),  # C5
+    (8, ("111101000",)),  # C♯5
+    (9, ("111101110",)),  # D5
+    (10, ("111010010",)),  # E♭5
+    (11, ("111001110",)),  # E5
+    (12, ("110101110",)),  # F5
+    (13, ("110001110",)),  # F♯5
+    (14, ("011111110",)),  # G5
+    (15, ("010111110",)),  # A♭5
+    (16, ("011111100",)),  # A5
+    (17, ("001111100",)),  # B♭5
+    (18, ("011111000",)),  # B5
+    (19, ("011110000",)),  # C6
+    (20, ("011101000",)),  # C♯6
+    (21, ("011100000",)),  # D6
+    (22, ("011010000",)),  # E♭6
+    (23, ("011000000",)),  # E6
+)
+
+# Open Galleazzi-style 20-pouces instrument in D, with electronic fork fingerings.
+# https://www.cornemuses-galleazzi.com/collections/cornemuses-20-26-pouces
+grande_cornemuse = (
+    "Grande Cornemuse (20 pouces)",
+    60, 62, 38,
+    (0, ("111111111",)),  # C4
+    (2, ("111111110",)),  # D4
+    (3, ("111111101",)),  # E♭4
+    (4, ("111111100",)),  # E4
+    (5, ("101111000",)),  # F4
+    (6, ("111111000",)),  # F♯4
+    (7, ("111110000",)),  # G4
+    (8, ("111110100",)),  # G♯4
+    (9, ("111100000",)),  # A4
+    (10, ("111101000",)),  # B♭4
+    (11, ("111000000",)),  # B4
+    (12, ("110000000",)),  # C5
+    (13, ("110010000",)),  # C♯5
+    (14, ("011111110",)),  # D5
+    (15, ("011111101",)),  # E♭5
+    (16, ("011111100",)),  # E5
+    (17, ("001111000",)),  # F5
+    (18, ("011111000",)),  # F♯5
+    (19, ("011110000",)),  # G5
+    (20, ("011110100",)),  # G♯5
+    (21, ("011100000",)),  # A5
+    (22, ("011101000",)),  # B♭5
+    (23, ("011000000",)),  # B5
+)
+
 # Register new presets here. The second value says whether E5 is the ON switch.
 PRESETS = (
     (galician_mastergaita, True),
@@ -245,6 +351,10 @@ PRESETS = (
     (one_handed_D, True),
     (ohmi_highland, False),
     (soprano_recorder, True),
+    (sackpipa, True),
+    (uilleann_pipes, True),
+    (cornemuse_du_centre, False),
+    (grande_cornemuse, False),
 )
 
 
@@ -253,6 +363,10 @@ def encode_pattern(pattern, e5_is_on):
         if e5_is_on and pattern[-1] != "-":
             raise ValueError(f"E5 is ON, so the last position must be '-': {pattern!r}")
         positions = zip((7, 3, 2, 1, 10), pattern)
+        closed = "1"
+    elif len(pattern) == 9 and set(pattern) <= set("01") and not e5_is_on:
+        # T1 uses E9. T2 uses E5. Front holes keep the standard pad order.
+        positions = zip((7, 10, 6, 5, 4, 3, 2, 1, 0), pattern)
         closed = "1"
     elif len(pattern) == 8 and set(pattern) <= set("CO?") and e5_is_on:
         # E9, E10, E6, E7, E4, E2, E1, E0. E5 is the separate ON pad.
@@ -295,7 +409,10 @@ def generate_header():
             raise ValueError(f"Choose a unique preset name using letters, numbers and spaces: {name!r}")
         if not all(0 <= note <= 127 for note in (base, tonic, drone)):
             raise ValueError(f"{name}: MIDI notes must be between 0 and 127.")
-        definitions[symbol] = "ON" if e5_is_on else "note (finger 4)"
+        if e5_is_on:
+            definitions[symbol] = "ON"
+        else:
+            definitions[symbol] = "note (lower thumb T2)" if len(rows[0][1][0]) == 9 else "note (finger 4)"
         lines += [
             f"// {name}",
             f'const char fingering_name_{index}[] = {{"{name}"}};',

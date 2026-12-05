@@ -32,7 +32,7 @@ See the [fingering charts](../README.md#fingering-charts) for note patterns.
 
 ### One-hand touch pads
 
-For OHMI Highland and legacy OH 4 C and OH 4 D. E5 selects notes in OHMI Highland and acts as ON in legacy OH 4 C and OH 4 D.
+For OHMI Highland, E5 selects notes.
 
 | Touch pad | MPR121 electrode | Wire colour |
 | --- | --- | --- |
@@ -100,6 +100,32 @@ For the first Arduino upload, hold **BOOT** while connecting USB and select **UF
 ## Samples
 
 All audio banks are embedded in the sketch, with Great Highland Bagpipe as the default. The sketch builds with those samples from a fresh checkout and runs in MIDI mode if the audio hardware is absent. The [configurator](https://gubbledenut.github.io/openpipe-chanter-v26/) offers the published firmware for this board.
+
+## Säckpipa and Uilleann fingerings
+
+Both use the eight standard pads and the separate right-thumb ON pad.
+Säckpipa plays D4–E5 with an A tonic. Uilleann Pipes plays D4–D6 with a D tonic.
+For Uilleann Pipes, cover the rear thumb for the first octave and lift it for the second.
+The top D6 uses the separate pattern shown in the chart.
+
+- [Säckpipa SVG](../fingering%20charts/Sackpipa_fingering.svg) and [A4 PDF](../fingering%20charts/Sackpipa_fingering.pdf)
+- [Uilleann Pipes SVG](../fingering%20charts/Uilleann_Pipes_fingering.svg) and [A4 PDF](../fingering%20charts/Uilleann_Pipes_fingering.pdf)
+
+## French cornemuse fingerings
+
+| Fingering | Range | Tonic | Local drone |
+|---|---|---|---|
+| [Cornemuse du Centre (16 pouces)](../fingering%20charts/Cornemuse_du_Centre_16_pouces.png) | F4–E6 | G4 | G2 |
+| [Grande Cornemuse (20 pouces)](../fingering%20charts/Grande_Cornemuse_20_pouces.png) | C4–B5 | D4 | D2 |
+
+For both presets, E9 is the upper thumb T1. E5 is the lower thumb T2 and
+selects the flattened third. Releasing T1 selects the upper register.
+The firmware plays the listed patterns as you touch them, so these
+presets use all nine pads for notes. Unlisted patterns are silent.
+For local audio, try the **Gaita Galega** sound bank. The player
+pitch-shifts its loops to the MIDI notes from either French fingering and
+retunes the drone to that fingering’s tonic in octave 2. Select the sound
+bank separately under **Local audio** in the Configurator.
 
 ## Audio banks
 

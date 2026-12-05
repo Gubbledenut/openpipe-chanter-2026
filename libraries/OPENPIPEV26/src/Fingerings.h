@@ -170,6 +170,110 @@ const unsigned long fingering_table_6[] = {
     0xFFFFFFFF
 };
 
+// Sackpipa
+const char fingering_name_7[] = {"Sackpipa"};
+const unsigned long fingering_table_7[] = {
+    62, 69, 45,
+    0x80FF00FF, 0x00000000,
+    0x80FE00FF, 0x02000000,
+    0x80FC00FF, 0x04000000,
+    0x80FA00FF, 0x05000000,
+    0x80F800FF, 0x06000000,
+    0x80F200FF, 0x07000000,
+    0x80EE00FF, 0x09000000,
+    0x80CE00FF, 0x0A000000,
+    0x80DE00FF, 0x0B000000,
+    0x80BE00FF, 0x0C000000,
+    0x807E00FF, 0x0E000000,
+    0xFFFFFFFF
+};
+
+// Uilleann Pipes
+const char fingering_name_8[] = {"Uilleann Pipes"};
+const unsigned long fingering_table_8[] = {
+    62, 62, 38,
+    0x80FF00FF, 0x00000000,
+    0x80FE00FF, 0x01000000,
+    0x80FC00FF, 0x02000000,
+    0x80FB00FF, 0x04000000,
+    0x80F300FF, 0x05000000,
+    0x80EF00FF, 0x07000000,
+    0x80CF00FF, 0x09000000,
+    0x80BB00FF, 0x0A000000,
+    0x80BF00FF, 0x0B000000,
+    0x807F00FF, 0x0C000000,
+    0x807E00FF, 0x0D000000,
+    0x807C00FF, 0x0E000000,
+    0x807B00FF, 0x10000000,
+    0x807300FF, 0x11000000,
+    0x806F00FF, 0x13000000,
+    0x804F00FF, 0x15000000,
+    0x803B00FF, 0x16000000,
+    0x803F00FF, 0x17000000,
+    0x801F00FF, 0x18000000,
+    0xFFFFFFFF
+};
+
+// Cornemuse du Centre (16 pouces)
+const char fingering_name_9[] = {"Cornemuse du Centre (16 pouces)"};
+const unsigned long fingering_table_9[] = {
+    65, 67, 43,
+    0x84FF04FF, 0x00000000,
+    0x84FE04FF, 0x02000000,
+    0x84FD04FF, 0x03000000,
+    0x84FC04FF, 0x04000000,
+    0x80FC04FF, 0x05000000,
+    0x84F804FF, 0x06000000,
+    0x84F004FF, 0x07000000,
+    0x84E804FF, 0x08000000,
+    0x84EE04FF, 0x09000000,
+    0x84D204FF, 0x0A000000,
+    0x84CE04FF, 0x0B000000,
+    0x84AE04FF, 0x0C000000,
+    0x848E04FF, 0x0D000000,
+    0x847E04FF, 0x0E000000,
+    0x843E04FF, 0x0F000000,
+    0x847C04FF, 0x10000000,
+    0x807C04FF, 0x11000000,
+    0x847804FF, 0x12000000,
+    0x847004FF, 0x13000000,
+    0x846804FF, 0x14000000,
+    0x846004FF, 0x15000000,
+    0x845004FF, 0x16000000,
+    0x844004FF, 0x17000000,
+    0xFFFFFFFF
+};
+
+// Grande Cornemuse (20 pouces)
+const char fingering_name_10[] = {"Grande Cornemuse (20 pouces)"};
+const unsigned long fingering_table_10[] = {
+    60, 62, 38,
+    0x84FF04FF, 0x00000000,
+    0x84FE04FF, 0x02000000,
+    0x84FD04FF, 0x03000000,
+    0x84FC04FF, 0x04000000,
+    0x80F804FF, 0x05000000,
+    0x84F804FF, 0x06000000,
+    0x84F004FF, 0x07000000,
+    0x84F404FF, 0x08000000,
+    0x84E004FF, 0x09000000,
+    0x84E804FF, 0x0A000000,
+    0x84C004FF, 0x0B000000,
+    0x848004FF, 0x0C000000,
+    0x849004FF, 0x0D000000,
+    0x847E04FF, 0x0E000000,
+    0x847D04FF, 0x0F000000,
+    0x847C04FF, 0x10000000,
+    0x807804FF, 0x11000000,
+    0x847804FF, 0x12000000,
+    0x847004FF, 0x13000000,
+    0x847404FF, 0x14000000,
+    0x846004FF, 0x15000000,
+    0x846804FF, 0x16000000,
+    0x844004FF, 0x17000000,
+    0xFFFFFFFF
+};
+
 #define FINGERING_GAITA_GALEGA 0  // E5 = ON
 #define FINGERING_GAITA_ASTURIANA 1  // E5 = ON
 #define FINGERING_GREAT_HIGHLAND_BAGPIPE 2  // E5 = ON
@@ -177,15 +281,19 @@ const unsigned long fingering_table_6[] = {
 #define FINGERING_OH_4_D 4  // E5 = ON
 #define FINGERING_OHMI_HIGHLAND 5  // E5 = note (finger 4)
 #define FINGERING_SOPRANO_RECORDER_SINGLE_HOLES 6  // E5 = ON
+#define FINGERING_SACKPIPA 7  // E5 = ON
+#define FINGERING_UILLEANN_PIPES 8  // E5 = ON
+#define FINGERING_CORNEMUSE_DU_CENTRE_16_POUCES 9  // E5 = note (lower thumb T2)
+#define FINGERING_GRANDE_CORNEMUSE_20_POUCES 10  // E5 = note (lower thumb T2)
 
 typedef struct {
     char* name;
     unsigned long* table;
 } fingering_t;
 
-#define TOTAL_FINGERINGS 7
+#define TOTAL_FINGERINGS 11
 constexpr bool FINGERING_USES_ON_SENSOR[TOTAL_FINGERINGS] = {
-    true, true, true, true, true, false, true
+    true, true, true, true, true, false, true, true, true, false, false
 };
 const fingering_t fingerings[TOTAL_FINGERINGS] = {
     {(char*)fingering_name_0, (unsigned long*)fingering_table_0},
@@ -195,4 +303,8 @@ const fingering_t fingerings[TOTAL_FINGERINGS] = {
     {(char*)fingering_name_4, (unsigned long*)fingering_table_4},
     {(char*)fingering_name_5, (unsigned long*)fingering_table_5},
     {(char*)fingering_name_6, (unsigned long*)fingering_table_6},
+    {(char*)fingering_name_7, (unsigned long*)fingering_table_7},
+    {(char*)fingering_name_8, (unsigned long*)fingering_table_8},
+    {(char*)fingering_name_9, (unsigned long*)fingering_table_9},
+    {(char*)fingering_name_10, (unsigned long*)fingering_table_10},
 };

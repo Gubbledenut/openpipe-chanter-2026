@@ -1,5 +1,5 @@
 // OpenPipe V26 Configurator, firmware support: 26.2.1
-// Revision timestamp: 2026-12-05T09:02:28+10:00 (Australia/Brisbane)
+// Revision timestamp: 2026-12-05T12:02:02+10:00 (Australia/Brisbane)
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
@@ -44,6 +44,23 @@ const soundSection = byId("sound-section");
 const soundChoice = byId("sound-choice");
 const applySound = byId("apply-sound");
 // Sound IDs are kept stable across firmware builds.
+// Display order is independent of the firmware IDs used by Apply and Save.
+const fingeringOrder = [
+  "OHMI HIGHLAND", "GREAT HIGHLAND BAGPIPE", "UILLEANN PIPES",
+  "GAITA GALEGA", "GAITA ASTURIANA", "SACKPIPA",
+  "CORNEMUSE DU CENTRE (16 POUCES)", "GRANDE CORNEMUSE (20 POUCES)", "SOPRANO RECORDER (SINGLE HOLES)",
+];
+const hiddenFingerings = new Set(["OH 4 C", "OH 4 D", "ONE HAND 4 HOLE", "ONE HAND 4 HOLE D"]);
+function orderedFingerings(labels) {
+  const rank = name => {
+    const i = fingeringOrder.indexOf(name.toUpperCase());
+    return i < 0 ? fingeringOrder.length : i;
+  };
+  return labels.map((label, id) => ({label, id}))
+    .filter(({label}) => !hiddenFingerings.has(label.toUpperCase()))
+    .sort((a, b) => rank(a.label) - rank(b.label));
+}
+
 const soundNames = ["Smallpipes", "Tenor Recorder", "Legacy bank 2",
   "Great Highland Bagpipe", "Gaita Galega", "Gaita Asturiana", "Uilleann Pipes",
   "Säckpipa", "Sine Wave"];
@@ -114,7 +131,7 @@ function render() {
   applySound.disabled = soundChoice.disabled || Number(soundChoice.value) === soundState?.sound;
   byId("sound-current").textContent = soundNames[soundState?.sound] || "—";
   preset.disabled = !connected || busy;
-  apply.disabled = !connected || busy || Number(preset.value) === deviceState?.active;
+  apply.disabled = !connected || busy || preset.value === "" || Number(preset.value) === deviceState?.active;
   save.disabled = !connected || busy || deviceState?.active === deviceState?.saved;
   byId("current").textContent = connected ? names[deviceState.active] : "—";
   byId("startup").textContent = !connected ? "—" :
@@ -216,15 +233,18 @@ async function selectDevice(id) {
     if (attempt !== generation) return;
     names = labels;
     deviceState = state;
-    preset.replaceChildren(...labels.map((label, i) => new Option(label, String(i))));
-    preset.value = String(state.active);
+    const choices = orderedFingerings(labels);
+    preset.replaceChildren(...choices.map(({label, id}) =>
+      new Option(label.toUpperCase() === "SACKPIPA" ? "Säckpipa" : label, String(id))));
+    preset.value = String(choices.some(({id}) => id === state.active) ? state.active : (choices[0]?.id ?? ""));
     status.textContent = "Chanter connected.";
     if (state.soundSupported) {
       const sounds = await request(SOUND_GET);
       if (attempt !== generation) return;
       soundState = sounds;
-      soundChoice.replaceChildren(...soundNames.flatMap((label, i) =>
-        sounds.mask & (1 << i) ? [new Option(label, String(i))] : []));
+      const soundOrder = [3, 4, 5, 6, 7, 0, 1, 2, 8];
+      soundChoice.replaceChildren(...soundOrder.flatMap(id =>
+        sounds.mask & (1 << id) ? [new Option(soundNames[id], String(id))] : []));
       soundChoice.value = String(sounds.sound);
     }
   } catch (error) {

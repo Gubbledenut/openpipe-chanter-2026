@@ -1,6 +1,6 @@
 // ohmi_V26_XIAO_Audio: OHMI USB MIDI and headphone chanter for Seeed Studio XIAO RP2040.
 // Firmware version: 26.2.1
-// Revision timestamp: 2026-12-05T09:02:28+10:00 (Australia/Brisbane)
+// Revision timestamp: 2026-12-05T12:02:02+10:00 (Australia/Brisbane)
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //
 // OpenPipe acknowledgements
@@ -117,13 +117,17 @@ constexpr uint8_t NO_NOTE = 0xFF;
 // Leave one active as the firmware default. The USB Configurator can override it.
 // To edit custom fingerings, use ../libraries/OPENPIPEV26/fingerings.py.
 #ifndef FINGERING
+#define FINGERING FINGERING_OHMI_HIGHLAND                // Default. E5 = note (finger 4), A tonic
+//#define FINGERING FINGERING_GREAT_HIGHLAND_BAGPIPE     // E5 = ON
+//#define FINGERING FINGERING_UILLEANN_PIPES             // E5 = ON
 //#define FINGERING FINGERING_GAITA_GALEGA               // E5 = ON
 //#define FINGERING FINGERING_GAITA_ASTURIANA            // E5 = ON
-//#define FINGERING FINGERING_GREAT_HIGHLAND_BAGPIPE     // E5 = ON
+//#define FINGERING FINGERING_SACKPIPA                   // E5 = ON, A tonic
+//#define FINGERING FINGERING_CORNEMUSE_DU_CENTRE_16_POUCES // E5 = T2, G tonic
+//#define FINGERING FINGERING_GRANDE_CORNEMUSE_20_POUCES     // E5 = T2, D tonic
+//#define FINGERING FINGERING_SOPRANO_RECORDER_SINGLE_HOLES // E5 = ON; partial holes open
 //#define FINGERING FINGERING_OH_4_C            // E5 = ON, C tonic
 //#define FINGERING FINGERING_OH_4_D          // E5 = ON, D tonic
-#define FINGERING FINGERING_OHMI_HIGHLAND                // Default. E5 = note (finger 4), A tonic
-//#define FINGERING FINGERING_SOPRANO_RECORDER_SINGLE_HOLES // E5 = ON; partial holes open
 #endif
 
 uint8_t activeSound = DEFAULT_SOUND_BANK;

@@ -13,12 +13,14 @@ Install [OPENPIPEV26](libraries/OPENPIPEV26) in your Arduino sketchbook’s `lib
 
 | Preset | SVG | A4 PDF |
 | --- | --- | --- |
+| OHMI Highland | [SVG](fingering%20charts/Ohmi_Highland_fingering.svg) | [PDF](fingering%20charts/Ohmi_Highland_fingering.pdf) |
+| Great Highland Bagpipe | [SVG](fingering%20charts/Great_Highland_Bagpipe_fingering.svg) | [PDF](fingering%20charts/Great_Highland_Bagpipe_fingering.pdf) |
+| Uilleann Pipes | [SVG](fingering%20charts/Uilleann_Pipes_fingering.svg) | [PDF](fingering%20charts/Uilleann_Pipes_fingering.pdf) |
 | Gaita Galega | [SVG](fingering%20charts/Gaita_Galega_fingering.svg) | [PDF](fingering%20charts/Gaita_Galega_fingering.pdf) |
 | Gaita Asturiana | [SVG](fingering%20charts/Gaita_Asturiana_fingering.svg) | [PDF](fingering%20charts/Gaita_Asturiana_fingering.pdf) |
-| Great Highland Bagpipe | [SVG](fingering%20charts/Great_Highland_Bagpipe_fingering.svg) | [PDF](fingering%20charts/Great_Highland_Bagpipe_fingering.pdf) |
-| OH 4 C | [SVG](fingering%20charts/OH_4_C_fingering.svg) | [PDF](fingering%20charts/OH_4_C_fingering.pdf) |
-| OH 4 D | [SVG](fingering%20charts/OH_4_D_fingering.svg) | [PDF](fingering%20charts/OH_4_D_fingering.pdf) |
-| OHMI Highland | [SVG](fingering%20charts/Ohmi_Highland_fingering.svg) | [PDF](fingering%20charts/Ohmi_Highland_fingering.pdf) |
+| Säckpipa | [SVG](fingering%20charts/Sackpipa_fingering.svg) | [PDF](fingering%20charts/Sackpipa_fingering.pdf) |
+| Cornemuse du Centre (16 pouces) | [PNG chart](fingering%20charts/Cornemuse_du_Centre_16_pouces.png) | |
+| Grande Cornemuse (20 pouces) | [PNG chart](fingering%20charts/Grande_Cornemuse_20_pouces.png) | |
 | Soprano Recorder (Single Holes) | [SVG](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.svg) | [PDF](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.pdf) |
 
 ## OpenPipe V26 Configurator
