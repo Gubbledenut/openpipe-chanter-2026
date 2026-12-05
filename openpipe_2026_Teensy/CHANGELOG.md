@@ -1,7 +1,8 @@
-# OpenPipe V26 XIAO changelog
+# OpenPipe 2026 Teensy changelog
 
 ## 26.2.1 · 5 December 2026
 
+- Renamed the active sketches, library, and Configurator to OpenPipe 2026.
 - Replaced the eChanter v3.1 bank with all six original OpenPipe sound banks.
 - Made Great Highland Bagpipe the startup audio bank.
 - Added live sample-bank switching in the USB Configurator.
@@ -22,6 +23,7 @@
 
 ## A26.1.3 · 3 December 2026
 
+- Added Teensy 4.1 support with PJRC Audio Adapter Rev D and D2.
 - Added USB entry to the firmware bootloader from the configurator.
 
 ## A26.1.2 · 3 December 2026
@@ -36,7 +38,7 @@
 
 ## 26.1.0 · 3 December 2026
 
-- Added USB MIDI fingering selection and saved startup presets through the OpenPipe V26 Configurator. Added firmware version and sketch identification. Changing the active fingering retunes the drone.
+- Added USB MIDI fingering selection and saved startup presets through the OpenPipe 2026 Configurator. Added firmware version and sketch identification. Changing the active fingering retunes the drone.
 
 ## 2 December 2026
 
@@ -44,18 +46,14 @@
 - Added README pinout tables for the MPR121 and both touch-pad layouts, plus the audio board and both pots.
 - Formatted the point-to-point wiring diagram for A4 portrait printing.
 - Published the audio sketch source and sample preparation instructions. Recordings, generated sample banks and firmware binaries remain local.
-- Documented optional passive speaker wiring in the pinout. The current sketch enables headphone output.
+- Renamed the folder and main Arduino file to `openpipe_2026_Teensy_Audio`. Verified compilation with the matching names.
 - Added Classic eChanter Highland as a third sample option, with the original v3.1 chanter and drone waveforms. The second pot controls the drone level.
 
 ## 1 December 2026
 
-- Added Tenor Recoder as a compile-time sample option alongside Smallpipes, which was the startup bank for that build. Included 27 recorder sustain loops and a generator. The recorder has no drones. Removed the local exported firmware folder.
-- Added simultaneous headphone and USB MIDI pot control. D0 controls local volume and sends CC7. D1 controls local drone level in Smallpipes or note attack of about 3–50 ms in Tenor Recoder, and sends CC1 by default. The sketch can send CC73 instead or disable MIDI knob messages.
-- Renamed the sketch folder and main file to `openpipe_V26_XIAO_Audio`, added a Brisbane revision timestamp, and switched to the [shared OPENPIPEV26 library](../libraries/OPENPIPEV26).
-- Updated the [wiring diagram](XIAO-Audio-Pinout.svg) to label the second pot's dual role. The SolidCraft cap gained a screw-secured XIAO carrier and audio-board mounting posts, with side access to the headphone jack and BOOT button and a 25 mm tenon socket.
-- Both sample modes compiled with Arduino-Pico and Adafruit TinyUSB. Playback and host MIDI control response still need a hardware check.
-
-## 30 November 2026 · XIAO Audio baseline
-
-- Added standalone 3.5 mm headphone playback through the TLV320DAC3100 alongside USB MIDI. Used looped BlueIce Mike Smallpipes samples and tonic-matched drones.
-- Added two 10 kΩ linear pots for master and drone level, kept the MPR121 touch presets, and documented the MIDI-only and audio wiring layouts.
+- Created the local Teensy 4.0 audio sketch using the Teensy MIDI fingering logic and the [shared OPENPIPE2026 library](../libraries/OPENPIPE2026). It sends USB MIDI and plays local audio simultaneously.
+- Moved from a proposed PCM5102 and Duinotech speaker arrangement to a socketed Teensy Audio Adapter Rev D or D2. The sketch initialises the SGTL5000 codec for 3.5 mm headphone playback.
+- Added compile-time Smallpipes and Tenor Recoder banks, with PCM stored in flash. Tenor Recorder was the startup bank for that build. The default fingering is Gaita Galega.
+- Added local volume on A0 and drone level on A1 for Smallpipes. In Tenor Recoder, A1 adjusts each new note's attack from about 3 to 50 ms. The same pots send CC7 and CC1 over USB MIDI by default. The sketch can send CC73 on the second pot or disable MIDI knob messages.
+- Added the [stacked Audio Adapter pinout](Teensy-Audio-Pinout.svg) and documented both B10K pots in the sketch and README.
+- Both sample modes compiled for Teensy 4.0 with USB Type set to MIDI. Playback and host MIDI control response still need a hardware check.

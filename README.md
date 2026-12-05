@@ -1,13 +1,13 @@
-# OpenPipe Chanter V26
+# OpenPipe Chanter 2026
 
 David Jacobs’s continuation of the [original OpenPipe project](https://github.com/openpipelabs/OpenPipeLibrary). The shared MPR121 driver and fingering generator build on the work of OpenPipe Labs and Xulio Coira. See the source notices and GPL license for attribution and terms.
 
 | Sketch | Hardware and output |
 | --- | --- |
-| [OpenPipe V26 Teensy](openpipe_V26_Teensy) | USB MIDI on Teensy LC, 3.5, 3.6, 4.0 and 4.1. Optional Rev D/D2 audio on 4.0 and 4.1. |
-| [OpenPipe V26 XIAO](openpipe_V26_XIAO) | USB MIDI on Seeed Studio XIAO RP2040, with optional TLV320DAC3100 audio. |
+| [OpenPipe 2026 Teensy](openpipe_2026_Teensy) | USB MIDI on Teensy LC, 3.5, 3.6, 4.0 and 4.1. Optional Rev D/D2 audio on 4.0 and 4.1. |
+| [OpenPipe 2026 XIAO](openpipe_2026_XIAO) | USB MIDI on Seeed Studio XIAO RP2040, with optional TLV320DAC3100 audio. |
 
-Install [OPENPIPEV26](libraries/OPENPIPEV26) in your Arduino sketchbook’s `libraries` directory. Follow the README for the sketch you’re building.
+Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `libraries` directory. Follow the README for the sketch you’re building.
 
 ## Fingering charts
 
@@ -23,7 +23,7 @@ Install [OPENPIPEV26](libraries/OPENPIPEV26) in your Arduino sketchbook’s `lib
 | Grande Cornemuse (20 pouces) | [PNG](fingering%20charts/Grande_Cornemuse_20_pouces.png) | [PDF](fingering%20charts/Grande_Cornemuse_20_pouces.pdf) |
 | Soprano Recorder (Single Holes) | [PNG](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.png) | [PDF](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.pdf) |
 
-## OpenPipe V26 Configurator
+## OpenPipe 2026 Configurator
 
 [Open Configurator](https://gubbledenut.github.io/openpipe-chanter-2026/)
 
@@ -57,4 +57,4 @@ After flashing firmware with USB update support once, connect the chanter in the
 
 ### Firmware numbering
 
-Both sketches use firmware version **26.2.1**, declared as 26.2.1 in [OpenPipeConfig.h](libraries/OPENPIPEV26/src/OpenPipeConfig.h). The A or M label identifies the firmware’s audio capability. The mode on the next line reports what is active on the connected chanter. Both audio-capable sketches embed the six OpenPipe waveform banks. The original headers, generator and licence are in [samples](samples). The configurator provides the current 26.2.1 build for each supported board.
+Both sketches use firmware version **26.2.1**, declared as 26.2.1 in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The A or M label identifies the firmware’s audio capability. The mode on the next line reports what is active on the connected chanter. Both audio-capable sketches embed the six OpenPipe waveform banks. The original headers, generator and licence are in [samples](samples). The configurator provides the current 26.2.1 build for each supported board.

@@ -1,11 +1,11 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg aria-labelledby="title description" xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" role="img">
-  <title id="title">OpenPipe V26 Teensy wiring pinout</title>
+  <title id="title">OpenPipe 2026 Teensy wiring pinout</title>
   <desc id="description">Required USB MIDI and MPR121 wiring, optional audio module and volume pots, and touch sensor mappings.</desc>
   <style>text{font-family:Arial,sans-serif;fill:#192638;font-size:3.4px}.title{font-size:7px;font-weight:700}.sub{font-size:3.5px;fill:#405365}.heading{font-size:4.25px;font-weight:700}.small{font-size:3px;fill:#405365}.pin{font-size:3.35px;font-weight:600}</style>
   <rect width="210" height="297" fill="#fff" />
   <path d="M9 10H201" stroke="#246175" stroke-width="1.2" />
-  <text x="9" y="21" text-anchor="start" class="title">OpenPipe V26 Teensy</text>
+  <text x="9" y="21" text-anchor="start" class="title">OpenPipe 2026 Teensy</text>
   <text x="9" y="28" text-anchor="start" class="sub">Wiring pinout  |  Firmware 26.2  |  4 December 2026</text>
   <text x="9" y="34" text-anchor="start" class="sub">USB MIDI boards: LC, 3.5, 3.6, 4.0 and 4.1</text>
   <rect x="9" y="40" width="192" height="45" rx="2.5" fill="#f2f5f8" stroke="#aabac8" stroke-width=".3" />

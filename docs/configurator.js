@@ -1,5 +1,5 @@
-// OpenPipe V26 Configurator, firmware support: 26.2.1
-// Revision timestamp: 2026-12-05T12:02:02+10:00 (Australia/Brisbane)
+// OpenPipe 2026 Configurator, firmware support: 26.2.1
+// Revision timestamp: 2026-12-05T12:21:49+10:00 (Australia/Brisbane)
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];

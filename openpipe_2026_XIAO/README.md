@@ -1,6 +1,6 @@
-# OpenPipe V26 XIAO
+# OpenPipe 2026 XIAO
 
-The sketches share the local [OPENPIPEV26 Arduino library](../libraries/OPENPIPEV26). Arduino IDE loads it via the OPENPIPEV26 link in the sketchbook libraries folder. On another computer, install that library folder in the Arduino sketchbook’s `libraries` directory. For CLI builds, pass `--libraries ../libraries` from this sketch folder. To edit the fingering tables, update the shared `fingerings.py` and run `python3 ../libraries/OPENPIPEV26/fingerings.py` before compiling.
+The sketches share the local [OPENPIPE2026 Arduino library](../libraries/OPENPIPE2026). Arduino IDE loads it via the OPENPIPE2026 link in the sketchbook libraries folder. On another computer, install that library folder in the Arduino sketchbook’s `libraries` directory. For CLI builds, pass `--libraries ../libraries` from this sketch folder. To edit the fingering tables, update the shared `fingerings.py` and run `python3 ../libraries/OPENPIPE2026/fingerings.py` before compiling.
 
 USB MIDI and standalone stereo headphone playback from the same fingering events. USB-C powers the XIAO from a computer or a power bank. The local headphone mix does not require a connected MIDI host.
 
@@ -8,7 +8,7 @@ USB MIDI runs with an MPR121 on the XIAO RP2040. The TLV320DAC3100 module is opt
 
 ## Choose a fingering
 
-Use the [USB configurator](../README.md#openpipe-v26-configurator) to choose a fingering over USB. With local audio enabled, it shows the installed Highland sound.
+Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a fingering over USB. With local audio enabled, it shows the installed Highland sound.
 
 **Defaults:** OHMI Highland (A tonic) fingering and Great Highland Bagpipe samples.
 

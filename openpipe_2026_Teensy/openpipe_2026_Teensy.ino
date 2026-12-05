@@ -1,6 +1,7 @@
-// ohmi_V26_XIAO_Audio: OHMI USB MIDI and headphone chanter for Seeed Studio XIAO RP2040.
+// openpipe_2026_Teensy: Teensy 4.0 or 4.1 USB MIDI and standalone headphone audio.
 // Firmware version: 26.2.1
-// Revision timestamp: 2026-12-05T12:02:02+10:00 (Australia/Brisbane)
+// Revision timestamp: 2026-12-05T12:21:49+10:00 (Australia/Brisbane)
+// Audio adaptation: David Jacobs with ChatGPT, 1 December 2026.
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //
 // OpenPipe acknowledgements
@@ -8,7 +9,7 @@
 // MPR121 driver adapted from OpenPipe Labs (copyright 2017).
 // Fingering generator adapted from Xulio Coira (copyright 2017).
 // Upstream: https://github.com/openpipelabs/OpenPipeLibrary
-// Adapted for ohmi_V26_XIAO, 2026-11-28. The reused code is GPL-3.0-or-later.
+// Adapted for ohmi_2026_Teensy, 2026-11-28. The reused code is GPL-3.0-or-later.
 // See the original notices in Mpr121.h and fingerings.py and the LICENSE file.
 //
 // One-hand OHMI chanter: touch pads to MPR121
@@ -35,21 +36,20 @@
 // Right finger 3        -> E1         Red
 // Right finger 4        -> E0         Brown
 //
-// MPR121 to XIAO RP2040 (I2C address 0x5A)
-// SDA                   -> D4 (GPIO6)   Yellow
-// SCL                   -> D5 (GPIO7)   Blue
-// 3.3 V power input     -> 3V3          Red
-// GND                   -> GND          Black
-// IRQ                   -> Leave unconnected.
+// MPR121 to Teensy, all presets (I2C address 0x5A)
+// MPR121 pin             Teensy pin   Wire colour
+// SDA                   -> 18 (A4)    Yellow
+// SCL                   -> 19 (A5)    Blue
+// 3.3 V power input     -> 3.3V       Red
+// GND                   -> GND        Black
+// IRQ                   -> Leave unconnected (the sketch polls over I2C).
+// Leave A2 and A3 free with this wiring.
 //
-// TLV320DAC3100: VIN=3V3 GND=GND SDA=D4 SCL=D5
-// BCK=D6 WSEL=D7 DIN=D8 RST=D9. Use the DAC's 3.5 mm jack.
-// Optional local-audio pots (two B10K): outer lugs to 3V3 and GND. D1 sets drone level.
-// With the audio board and no pots, tie D0 to 3V3 and D1 to GND.
-// Master wiper to D0, drone level wiper to D1. See XIAO-Audio-Pinout.svg.
-//
-// Arduino-Pico board package: Seeed XIAO RP2040, USB Stack: Adafruit TinyUSB.
-
+// USB MIDI: Teensy LC, 3.5, 3.6, 4.0 and 4.1.
+// Optional local audio: Teensy 4.0/4.1 with PJRC Audio Adapter Rev D or D2.
+// Select the exact board and USB Type MIDI in Arduino IDE.
+// Dependencies: Teensy board package with USB Type set to MIDI.
+// Wire and USB MIDI come with the board package.
 /*
 OHMI Highland (A tonic)
 
@@ -92,22 +92,40 @@ E5            11011     E9 E4 E1 E5
 All other patterns are silent.
 */
 
-#include <Arduino.h>
+// Headphone output: Teensy Audio Adapter Rev D or D2, using its 3.5 mm jack.
+// For wired mounting: 7 -> DIN, 20 -> LRCLK, 21 -> BCLK, 23 -> MCLK,
+// 18 -> SDA, 19 -> SCL, plus 3.3 V and GND. SDA/SCL are shared with the MPR121.
+// Keep the headphone jack sleeve isolated from Teensy GND.
+//
+// Optional local-audio pots: two B10K (10 kOhm linear) potentiometers.
+// Pot                 Outer terminal 1    Center wiper       Outer terminal 3
+// Master volume       Teensy 3.3 V        A0 (pin 14)        Teensy GND
+// Drone level      Teensy 3.3 V        A1 (pin 15)        Teensy GND
+// Use Teensy GND for both pots. Swap the two outer wires if a knob turns backwards.
+// Master sets headphone level. A1 sets drone level.
+// With the audio board and no pots, tie A0 to 3.3 V and A1 to GND.
 
-#if !defined(ARDUINO_SEEED_XIAO_RP2040)
-#error "Select Seeed XIAO RP2040 under Tools > Board."
-#elif !defined(USE_TINYUSB)
-#error "Select Adafruit TinyUSB under Tools > USB Stack."
+#include <Arduino.h>
+#if defined(ARDUINO_TEENSY40) || defined(ARDUINO_TEENSY41)
+#define OPENPIPE_TEENSY_AUDIO 1
+#include "ChanterAudio.h"
+#endif
+// Shared OPENPIPE2026 files, relative to this sketch folder:
+// MPR121 driver: ../libraries/OPENPIPE2026/src/Mpr121.cpp and Mpr121.h
+// Fingering generator: ../libraries/OPENPIPE2026/fingerings.py
+// Generated tables: ../libraries/OPENPIPE2026/src/Fingerings.h
+#include <OPENPIPE2026.h>
+#include <OpenPipeConfig.h>
+
+#if !defined(MIDI_INTERFACE) && !defined(USB_MIDI) && !defined(USB_MIDI4) && \
+    !defined(USB_MIDI16) && !defined(USB_MIDI_SERIAL) && !defined(USB_MIDI4_SERIAL) && \
+    !defined(USB_MIDI16_SERIAL) && !defined(USB_MIDI_AUDIO_SERIAL) && \
+    !defined(USB_MIDI16_AUDIO_SERIAL) && !defined(USB_EVERYTHING)
+#error "Enable MIDI under Tools > USB Type."
 #else
 
-#include <Adafruit_TinyUSB.h>
-// Shared OPENPIPEV26 files, relative to this sketch folder:
-// MPR121 driver: ../libraries/OPENPIPEV26/src/Mpr121.cpp and Mpr121.h
-// Fingering generator: ../libraries/OPENPIPEV26/fingerings.py
-// Generated tables: ../libraries/OPENPIPEV26/src/Fingerings.h
-#include <OPENPIPEV26.h>
-#include <OpenPipeConfig.h>
-#include "Headphones.h"
+// The current wiring uses the Teensy's dedicated 3.3V and GND pins.
+constexpr bool USE_LEGACY_GPIO_POWER = false;
 
 constexpr uint8_t MIDI_CHANNEL = 1;
 constexpr uint8_t MIDI_PROGRAM = 66;  // Tenor sax, zero-based MIDI program
@@ -115,12 +133,12 @@ constexpr uint8_t NO_NOTE = 0xFF;
 
 // Fingering: add // to the active #define and remove // from your choice.
 // Leave one active as the firmware default. The USB Configurator can override it.
-// To edit custom fingerings, use ../libraries/OPENPIPEV26/fingerings.py.
+// To edit custom fingerings, use ../libraries/OPENPIPE2026/fingerings.py.
 #ifndef FINGERING
-#define FINGERING FINGERING_OHMI_HIGHLAND                // Default. E5 = note (finger 4), A tonic
+//#define FINGERING FINGERING_OHMI_HIGHLAND                // E5 = note (finger 4), A tonic
 //#define FINGERING FINGERING_GREAT_HIGHLAND_BAGPIPE     // E5 = ON
 //#define FINGERING FINGERING_UILLEANN_PIPES             // E5 = ON
-//#define FINGERING FINGERING_GAITA_GALEGA               // E5 = ON
+#define FINGERING FINGERING_GAITA_GALEGA               // Default. E5 = ON
 //#define FINGERING FINGERING_GAITA_ASTURIANA            // E5 = ON
 //#define FINGERING FINGERING_SACKPIPA                   // E5 = ON, A tonic
 //#define FINGERING FINGERING_CORNEMUSE_DU_CENTRE_16_POUCES // E5 = T2, G tonic
@@ -130,30 +148,23 @@ constexpr uint8_t NO_NOTE = 0xFF;
 //#define FINGERING FINGERING_OH_4_D          // E5 = ON, D tonic
 #endif
 
+#if defined(OPENPIPE_TEENSY_AUDIO)
 uint8_t activeSound = DEFAULT_SOUND_BANK;
 bool audioReady = false;
+#endif
 
 static_assert(FINGERING >= 0 && FINGERING < TOTAL_FINGERINGS,
               "Select a fingering listed in Fingerings.h.");
 uint8_t activeFingering = FINGERING;
 
-Adafruit_USBD_MIDI usbMidi;
 uint8_t soundingNote = NO_NOTE;
 bool programSent = false;
+#if defined(OPENPIPE_TEENSY_AUDIO)
 uint32_t lastValidNote = 0;
 bool hasPlayed = false;
-constexpr uint8_t MASTER_POT = 26;      // XIAO D0
-constexpr uint8_t EXPRESSION_POT = 27;  // XIAO D1
+constexpr uint8_t MASTER_POT = A0;
+constexpr uint8_t EXPRESSION_POT = A1;
 uint32_t lastPotRead = 0;
-
-bool sendMidi(uint8_t message, uint8_t data1, uint8_t data2) {
-  // USB-MIDI event packet on cable 0. For these messages the CIN matches
-  // the high nibble of the MIDI status byte.
-  const uint8_t packet[] = {
-    uint8_t(message >> 4), uint8_t(message | (MIDI_CHANNEL - 1)), data1, data2
-  };
-  return usbMidi.writePacket(packet);
-}
 
 void readPots(uint32_t now) {
   if (now - lastPotRead < 10) {
@@ -162,23 +173,42 @@ void readPots(uint32_t now) {
   lastPotRead = now;
   const uint16_t master = analogRead(MASTER_POT);
   const uint16_t expression = analogRead(EXPRESSION_POT);
-  setHeadphoneControls(master, expression);
+  setChanterControls(master, expression);
 }
 
+#endif
+
 void setup() {
+#if defined(OPENPIPE_TEENSY_AUDIO)
   analogReadResolution(10);
-  Serial.begin(115200);  // USB serial allows later auto-reboot for Arduino uploads.
-  usbMidi.begin();
-  delay(500);
-  // Arduino-Pico's XIAO variant uses D4 and D5 for the default Wire bus.
+#endif
+  if (USE_LEGACY_GPIO_POWER) {
+    Mpr121.power(A2, A3);
+  } else {
+    delay(500);  // Give the MPR121 time to power up before configuration.
+  }
   Mpr121.config();
-  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::XIAO_AUDIO);
+#if defined(ARDUINO_TEENSY41)
+  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_41_AUDIO);
+#elif defined(ARDUINO_TEENSY40)
+  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_AUDIO);
+#elif defined(ARDUINO_TEENSY35)
+  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_35_MIDI);
+#elif defined(ARDUINO_TEENSY36)
+  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_36_MIDI);
+#elif defined(ARDUINO_TEENSYLC)
+  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_LC_MIDI);
+#else
+#error "Select Teensy LC, 3.5, 3.6, 4.0 or 4.1."
+#endif
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
-  const auto audioStatus = beginHeadphones(fingerings[activeFingering].table[1], audioBank(activeSound));
+#if defined(OPENPIPE_TEENSY_AUDIO)
+  const auto audioStatus = beginChanterAudio(fingerings[activeFingering].table[1], audioBank(activeSound));
   audioReady = audioStatus == OpenPipeConfig::AUDIO_READY;
   OpenPipeConfig::setAudioStatus(audioStatus);
   if (audioReady) OpenPipeConfig::registerSounds(AUDIO_BANK_MASK, DEFAULT_SOUND_BANK);
+#endif
 }
 
 void loop() {
@@ -187,59 +217,62 @@ void loop() {
   if (fingeringChanged) {
     activeFingering = OpenPipeConfig::current();
     Mpr121.setFingering(activeFingering);
+#if defined(OPENPIPE_TEENSY_AUDIO)
     hasPlayed = false;
+#endif
   }
+#if defined(OPENPIPE_TEENSY_AUDIO)
   if (audioReady) {
     const uint8_t tonic = fingerings[activeFingering].table[1];
     const uint8_t requestedSound = OpenPipeConfig::currentSound();
     if (activeSound != requestedSound) {
       activeSound = requestedSound;
-      setHeadphoneBank(tonic, audioBank(activeSound));
+      setChanterBank(tonic, audioBank(activeSound));
     } else if (fingeringChanged) {
-      setHeadphoneDroneTonic(tonic, audioBank(activeSound));
+      setChanterDroneTonic(tonic, audioBank(activeSound));
     }
     readPots(millis());
   }
+#endif
   Mpr121.readFingers();
   const bool on = Mpr121.isON();
   const bool useOnSensor = FINGERING_USES_ON_SENSOR[activeFingering];
   const uint8_t note = useOnSensor && !on ? NO_NOTE : Mpr121.note;
+#if defined(OPENPIPE_TEENSY_AUDIO)
   if (audioReady) {
+    const uint32_t now = millis();
     if (note != NO_NOTE) {
       hasPlayed = true;
-      lastValidNote = millis();
+      lastValidNote = now;
     }
-    const bool droneOn = useOnSensor ? on : hasPlayed && millis() - lastValidNote < 120;
-    serviceHeadphones(note, droneOn);
+    const bool droneOn = useOnSensor ? on : hasPlayed && now - lastValidNote < 120;
+    serviceChanterAudio(note, droneOn);
   }
+#endif
 
-  if (!TinyUSBDevice.mounted()) {
+  if (!usb_configuration) {
     programSent = false;
     soundingNote = NO_NOTE;
     return;
   }
-
   if (!programSent) {
-    programSent = sendMidi(0xC0, MIDI_PROGRAM, 0);
-    if (!programSent) {
-      return;
-    }
+    usbMIDI.sendProgramChange(MIDI_PROGRAM, MIDI_CHANNEL);
+    usbMIDI.send_now();
+    programSent = true;
   }
-
   if (note == soundingNote) {
     return;
   }
 
   if (soundingNote != NO_NOTE) {
-    if (!sendMidi(0x80, soundingNote, 0)) {
-      return;
-    }
-    soundingNote = NO_NOTE;
+    usbMIDI.sendNoteOff(soundingNote, 0, MIDI_CHANNEL);
   }
-
-  if (note != NO_NOTE && sendMidi(0x90, note, 127)) {
-    soundingNote = note;
+  if (note != NO_NOTE) {
+    usbMIDI.sendNoteOn(note, 127, MIDI_CHANNEL);
   }
+  // Send the old Note Off and new Note On together when both are queued.
+  usbMIDI.send_now();
+  soundingNote = note;
 }
 
 #endif

@@ -8,7 +8,7 @@ __pycache__/
 *.sf2
 
 # Local audio inputs and generated banks
-**/openpipe_V26_*/sample_sources/
-**/openpipe_V26_*/Samples.cpp
-**/openpipe_V26_*/TenorRecoderSamples.cpp
+**/openpipe_2026_*/sample_sources/
+**/openpipe_2026_*/Samples.cpp
+**/openpipe_2026_*/TenorRecoderSamples.cpp
 /archive/

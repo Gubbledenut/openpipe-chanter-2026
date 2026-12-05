@@ -4,7 +4,7 @@
 // Fingering data and generator adapted from OpenPipe and its contributors.
 // Designed & Developed by OpenPipe (www.openpipe.cc).
 // Upstream: https://github.com/openpipelabs/OpenPipeLibrary
-// Modified for OPENPIPEV26 Teensy and XIAO, 2026-11-28. See LICENSE.
+// Modified for OPENPIPE2026 Teensy and XIAO, 2026-11-28. See LICENSE.
 
 // GAITA GALEGA
 const char fingering_name_0[] = {"GAITA GALEGA"};
