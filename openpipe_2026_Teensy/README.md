@@ -129,7 +129,7 @@ Sine Wave is also available as a plain electronic sound.
 
 Switching banks applies immediately and lasts until restart. See the waveform source notice in `OpenPipeSamples.cpp`.
 
-**Audio tonic** is next to the sample set in the web Configurator. Choose a
+**Chanter tonic** is next to the sample set in the web Configurator. Choose a
 MIDI note from C4 through B5. The local chanter transposes to that tonic
 and the drone uses the same note name in octave 2. USB MIDI pitches stay
 the same. The audio tonic resets to the fingering’s tonic on restart.

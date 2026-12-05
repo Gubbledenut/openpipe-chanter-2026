@@ -1,13 +1,13 @@
 # OpenPipe 2026 Teensy changelog
 
-## Unreleased
-
-- Added an octave-specific local audio tonic control beside the sample bank.
-- Hid the two French presets from the Configurator menu.
-
 ## 26.2.1 · 5 December 2026
 
-- Matched embedded chanter and drone loop levels to Gaita Galega with shared peak headroom.
+- Added the Low G Chanter seven-finger tonic preset and its fingering chart.
+- Added the Chanter tonic control for local audio and drone tuning.
+- Standardised Configurator dropdown styling and preset names.
+- Listed Grande Cornemuse (20 pouces) below Säckpipa and hid the 16-pouces preset from the Configurator and README chart list.
+- Moved OH 4 C and OH 4 D chart exports out of the active chart folder.
+- Matched the embedded chanter and drone loop levels to Gaita Galega with shared peak headroom.
 
 - Renamed the active sketches, library, and Configurator to OpenPipe 2026.
 - Replaced the eChanter v3.1 bank with all six original OpenPipe sound banks.

@@ -19,6 +19,7 @@ Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `l
 | Gaita Galega | [PNG](fingering%20charts/Gaita_Galega_fingering.png) | [PDF](fingering%20charts/Gaita_Galega_fingering.pdf) |
 | Gaita Asturiana | [PNG](fingering%20charts/Gaita_Asturiana_fingering.png) | [PDF](fingering%20charts/Gaita_Asturiana_fingering.pdf) |
 | Säckpipa | [PNG](fingering%20charts/Sackpipa_fingering.png) | [PDF](fingering%20charts/Sackpipa_fingering.pdf) |
+| Grande Cornemuse (20 pouces) | [PNG](fingering%20charts/Grande_Cornemuse_20_pouces.png) | [PDF](fingering%20charts/Grande_Cornemuse_20_pouces.pdf) |
 | Low G Chanter (Seven-Finger Tonic) | [PNG](fingering%20charts/Low_G_Chanter_Seven_Finger_Tonic_fingering.png) | [PDF](fingering%20charts/Low_G_Chanter_Seven_Finger_Tonic_fingering.pdf) |
 | Soprano Recorder (Single Holes) | [PNG](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.png) | [PDF](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.pdf) |
 
@@ -46,11 +47,11 @@ For repository maintainers, the configurator is a static page under [`docs/`](do
 
 The ranges show the lowest and highest **embedded chanter samples**. The firmware pitch-shifts the nearest available sample to play the requested note. The **sounding drone** follows the selected fingering’s tonic in octave 2, so an A fingering gives A2, a C fingering gives C2, and a D fingering gives D2. Use the drone pot to set its level or turn it off.
 
-Sine Wave is also available as a plain electronic sound.
+Sine Wave is also available as a plain electronic sound. Chanter loops match the RMS level of the nearest Gaita Galega note, and drone loops match the Gaita Galega drone. All banks share peak headroom to avoid clipping.
 
-### Local audio tonic
+### Local chanter tonic
 
-Choose an **Audio tonic** from C4 through B5 beside the sample-bank selector.
+Choose an **Chanter tonic** from C4 through B5 beside the sample-bank selector.
 This transposes the local chanter and retunes the drone to the same note name in octave 2.
 The chosen value lasts until restart. USB MIDI pitch follows the fingering.
 
