@@ -11,17 +11,17 @@ Install [OPENPIPEV26](libraries/OPENPIPEV26) in your Arduino sketchbook’s `lib
 
 ## Fingering charts
 
-| Preset | PNG | A4 PDF |
+| Preset | PNG | PDF |
 | --- | --- | --- |
-| OHMI Highland | [PNG](fingering%20charts/Ohmi_Highland_fingering.png) | [A4 PDF](fingering%20charts/Ohmi_Highland_fingering.pdf) |
-| Great Highland Bagpipe | [PNG](fingering%20charts/Great_Highland_Bagpipe_fingering.png) | [A4 PDF](fingering%20charts/Great_Highland_Bagpipe_fingering.pdf) |
-| Uilleann Pipes | [PNG](fingering%20charts/Uilleann_Pipes_fingering.png) | [A4 PDF](fingering%20charts/Uilleann_Pipes_fingering.pdf) |
-| Gaita Galega | [PNG](fingering%20charts/Gaita_Galega_fingering.png) | [A4 PDF](fingering%20charts/Gaita_Galega_fingering.pdf) |
-| Gaita Asturiana | [PNG](fingering%20charts/Gaita_Asturiana_fingering.png) | [A4 PDF](fingering%20charts/Gaita_Asturiana_fingering.pdf) |
-| Säckpipa | [PNG](fingering%20charts/Sackpipa_fingering.png) | [A4 PDF](fingering%20charts/Sackpipa_fingering.pdf) |
-| Cornemuse du Centre (16 pouces) | [PNG chart](fingering%20charts/Cornemuse_du_Centre_16_pouces.png) | [A4 PDF](fingering%20charts/Cornemuse_du_Centre_16_pouces.pdf) |
-| Grande Cornemuse (20 pouces) | [PNG chart](fingering%20charts/Grande_Cornemuse_20_pouces.png) | [A4 PDF](fingering%20charts/Grande_Cornemuse_20_pouces.pdf) |
-| Soprano Recorder (Single Holes) | [PNG](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.png) | [A4 PDF](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.pdf) |
+| OHMI Highland | [PNG](fingering%20charts/Ohmi_Highland_fingering.png) | [PDF](fingering%20charts/Ohmi_Highland_fingering.pdf) |
+| Great Highland Bagpipe | [PNG](fingering%20charts/Great_Highland_Bagpipe_fingering.png) | [PDF](fingering%20charts/Great_Highland_Bagpipe_fingering.pdf) |
+| Uilleann Pipes | [PNG](fingering%20charts/Uilleann_Pipes_fingering.png) | [PDF](fingering%20charts/Uilleann_Pipes_fingering.pdf) |
+| Gaita Galega | [PNG](fingering%20charts/Gaita_Galega_fingering.png) | [PDF](fingering%20charts/Gaita_Galega_fingering.pdf) |
+| Gaita Asturiana | [PNG](fingering%20charts/Gaita_Asturiana_fingering.png) | [PDF](fingering%20charts/Gaita_Asturiana_fingering.pdf) |
+| Säckpipa | [PNG](fingering%20charts/Sackpipa_fingering.png) | [PDF](fingering%20charts/Sackpipa_fingering.pdf) |
+| Cornemuse du Centre (16 pouces) | [PNG](fingering%20charts/Cornemuse_du_Centre_16_pouces.png) | [PDF](fingering%20charts/Cornemuse_du_Centre_16_pouces.pdf) |
+| Grande Cornemuse (20 pouces) | [PNG](fingering%20charts/Grande_Cornemuse_20_pouces.png) | [PDF](fingering%20charts/Grande_Cornemuse_20_pouces.pdf) |
+| Soprano Recorder (Single Holes) | [PNG](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.png) | [PDF](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.pdf) |
 
 ## OpenPipe V26 Configurator
 
