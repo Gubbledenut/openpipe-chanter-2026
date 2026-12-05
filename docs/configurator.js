@@ -1,4 +1,4 @@
-// OpenPipe 2026 Configurator, firmware support: 26.2.1
+// OpenPipe 2026 Configurator, firmware support: 26.2.2
 // Revision timestamp: 2026-12-05T13:59:30+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -21,7 +21,7 @@ const firmwareTargets = [
   "teensy-4.0", "xiao-rp2040", "teensy-4.0", "xiao-rp2040",
   "teensy-lc", "teensy-3.5", "teensy-3.6", "teensy-4.1", "teensy-4.1",
 ];
-const downloadVersion = "26.2.1";
+const downloadVersion = "26.2.2";
 const downloadVersionParts = downloadVersion.split(".").map(Number);
 
 function firmwareVersionStatus(installed) {
@@ -131,7 +131,7 @@ function presetTonic() {
       fingeringKey(name) === fingeringKey(names[deviceState?.active] ?? ""))] ?? 69;
 }
 
-const droneFor = tonic => 36 + tonic % 12;
+const droneFor = tonic => tonic >= 24 ? tonic - 24 : tonic % 12;
 
 function renderLive() {
   const tonic = soundState?.tonic ?? presetTonic();

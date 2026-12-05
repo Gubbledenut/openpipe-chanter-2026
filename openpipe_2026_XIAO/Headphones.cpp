@@ -83,7 +83,7 @@ void selectChanter(uint8_t note) {
 
 static void retuneDrone(uint8_t tonic, const AudioBank &bank) {
   droneGain = 0;
-  selectVoice(drone, *bank.drone, noteHz(36 + tonic % 12));  // One drone in octave 2.
+  selectVoice(drone, *bank.drone, noteHz(tonic >= 24 ? tonic - 24 : tonic % 12));
 }
 
 void setHeadphoneBank(uint8_t tonic, const AudioBank &bank, int8_t transpose) {

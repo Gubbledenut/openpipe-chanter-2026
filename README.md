@@ -53,14 +53,14 @@ For repository maintainers, the configurator is a static page under [`docs/`](do
 | Uilleann Pipes | Irish bellows-blown pipes | E4–C6 | D4 | Low D4 loop |
 | Säckpipa | Swedish bagpipe | D4–F5 | A4 | A2 drone loop |
 
-The ranges show the lowest and highest **embedded chanter samples**. The firmware pitch-shifts the nearest available sample to play the requested note. The **sounding drone** follows the selected fingering’s tonic in octave 2, so an A fingering gives A2, a C fingering gives C2, and a D fingering gives D2. Use the drone pot to set its level or turn it off.
+The ranges show the lowest and highest **embedded chanter samples**. The firmware pitch-shifts the nearest available sample to play the requested note. The **sounding drone** sounds two octaves below the active tonic, so A4 gives A2, C5 gives C3, and G5 gives G3. Use the drone pot to set its level or turn it off.
 
 Sine Wave is also available as a plain electronic sound. Chanter loops match the RMS level of the nearest Gaita Galega note, and drone loops match the Gaita Galega drone. All banks share peak headroom to avoid clipping.
 
 ### Local chanter tonic
 
 Choose an **Chanter tonic** from C4 through B5 beside the sample-bank selector.
-This transposes the local chanter and retunes the drone to the same note name in octave 2.
+This transposes the local chanter and retunes the drone to two octaves below it.
 Choose **Reset to default tuning** to clear the override and restore the active fingering’s tonic and its matching drone. The chosen value also resets on restart. USB MIDI pitch follows the fingering.
 
 ### Live note and speaker preview
@@ -71,10 +71,10 @@ Expand **Show touched sensors** for raw touch indicators, including touches that
 
 ### Firmware update mode
 
-The latest 26.2.1 HEX and UF2 downloads are available in the [configurator](https://gubbledenut.github.io/openpipe-chanter-2026/) under **Firmware downloads**. A connected chanter selects its matching build automatically. For a first flash, choose your board manually. Each board has one firmware download labelled **MIDI only** or **MIDI and audio**. Audio-capable builds start with the Great Highland Bagpipe bank.
+The latest 26.2.2 HEX and UF2 downloads are available in the [configurator](https://gubbledenut.github.io/openpipe-chanter-2026/) under **Firmware downloads**. A connected chanter selects its matching build automatically. For a first flash, choose your board manually. Each board has one firmware download labelled **MIDI only** or **MIDI and audio**. Audio-capable builds start with the Great Highland Bagpipe bank.
 
 After flashing firmware with USB update support once, connect the chanter in the configurator and select **Enter update mode**. Confirm the prompt to reboot into the board’s bootloader. For XIAO, copy the matching `.uf2` onto **RPI-RP2**. For Teensy, program the matching `.hex` using **Teensy Loader**. Use the file for your exact board model. The physical boot or program button remains available for recovery.
 
 ### Firmware numbering
 
-Both sketches use firmware version **26.2.1**, declared as 26.2.1 in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The A or M label identifies the firmware’s audio capability. The mode on the next line reports what is active on the connected chanter. Both audio-capable sketches embed the six OpenPipe waveform banks. The original headers, generator and licence are in [samples](samples). The configurator provides the current 26.2.1 build for each supported board.
+Both sketches use firmware version **26.2.2**, declared as 26.2.2 in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The A or M label identifies the firmware’s audio capability. The mode on the next line reports what is active on the connected chanter. Both audio-capable sketches embed the six OpenPipe waveform banks. The original headers, generator and licence are in [samples](samples). The configurator provides the current 26.2.2 build for each supported board.

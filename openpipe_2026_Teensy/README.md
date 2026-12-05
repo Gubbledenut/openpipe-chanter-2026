@@ -10,7 +10,7 @@ Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a 
 
 **Defaults:** Gaita Galega fingering and Great Highland Bagpipe samples.
 
-Firmware **26.2.1** supports USB MIDI with just the controller, MPR121 and touch pads. Local audio and its pots are optional. See the [A4 wiring SVG](Teensy-Audio-Pinout.svg) for the required and optional connections.
+Firmware **26.2.2** supports USB MIDI with just the controller, MPR121 and touch pads. Local audio and its pots are optional. See the [A4 wiring SVG](Teensy-Audio-Pinout.svg) for the required and optional connections.
 
 ## Wiring pinout
 
@@ -123,7 +123,7 @@ The top D6 uses the separate pattern shown in the chart.
 | Uilleann Pipes | Irish bellows-blown pipes | E4–C6 | D4 | Low D4 loop |
 | Säckpipa | Swedish bagpipe | D4–F5 | A4 | A2 drone loop |
 
-The ranges show the lowest and highest **embedded chanter samples**. The firmware pitch-shifts the nearest available sample to play the requested note. The **sounding drone** follows the selected fingering’s tonic in octave 2, so an A fingering gives A2, a C fingering gives C2, and a D fingering gives D2. Use the drone pot to set its level or turn it off.
+The ranges show the lowest and highest **embedded chanter samples**. The firmware pitch-shifts the nearest available sample to play the requested note. The **sounding drone** sounds two octaves below the active tonic, so A4 gives A2, C5 gives C3, and G5 gives G3. Use the drone pot to set its level or turn it off.
 
 Sine Wave is also available as a plain electronic sound.
 
@@ -131,5 +131,5 @@ Switching banks applies immediately and lasts until restart. See the waveform so
 
 **Chanter tonic** is next to the sample set in the web Configurator. Choose a
 MIDI note from C4 through B5. The local chanter transposes to that tonic
-and the drone uses the same note name in octave 2. USB MIDI pitches stay
+and the drone sounds two octaves below the selected tonic. USB MIDI pitches stay
 the same. The audio tonic resets to the fingering’s tonic on restart.

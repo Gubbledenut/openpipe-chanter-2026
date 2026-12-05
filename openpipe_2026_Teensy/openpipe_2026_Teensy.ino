@@ -1,6 +1,6 @@
 // openpipe_2026_Teensy: Teensy 4.0 or 4.1 USB MIDI and standalone headphone audio.
-// Firmware version: 26.2.1
-// Revision timestamp: 2026-12-05T13:59:30+10:00 (Australia/Brisbane)
+// Firmware version: 26.2.2
+// Revision timestamp: 2026-12-05T20:09:17+10:00 (Australia/Brisbane)
 // Audio adaptation: David Jacobs with ChatGPT, 1 December 2026.
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //

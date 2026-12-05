@@ -1,5 +1,11 @@
 # OpenPipe 2026 XIAO changelog
 
+## 26.2.2 · 5 December 2026
+
+- Set the drone two octaves below the active tonic in onboard and browser audio.
+- Updated the Configurator drone readout and four fingering charts to match the new tuning.
+- Rebuilt the firmware downloads for all six supported boards.
+
 ## 26.2.1 · 5 December 2026
 
 - Added Reset to default tuning to restore the active fingering’s default and retune the drone.
