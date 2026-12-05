@@ -6,8 +6,8 @@
   <title>OpenPipe 2026 Configurator</title>
   <meta name="description" content="Select and save your OpenPipe chanter fingering over USB MIDI.">
   <link rel="stylesheet" href="styles.css?v=26.2.1-live">
-  <script defer src="live-audio.js?v=26.2.1-live"></script>
-  <script defer src="configurator.js?v=26.2.1-live"></script>
+  <script defer src="live-audio.js?v=26.2.1-drone"></script>
+  <script defer src="configurator.js?v=26.2.1-reset"></script>
 </head>
 <body>
   <main>
@@ -72,7 +72,9 @@
         <div id="tonic-controls" hidden>
           <label for="tonic-choice">Chanter tonic</label>
           <select id="tonic-choice"></select>
-          <div class="actions"><button type="button" id="apply-tonic">Apply tonic</button></div>
+          <div class="actions"><button type="button" id="apply-tonic">Apply tonic</button> </div>
+          <div class="actions"><button type="button" id="reset-tonic" class="secondary" aria-describedby="reset-tuning-help">Reset to default tuning</button></div>
+          <p id="reset-tuning-help" class="hint">Restores the active fingering’s default tuning and retunes the drone.</p>
           <p class="hint">Local audio only. USB MIDI pitches stay the same.</p>
         </div>
       </div>

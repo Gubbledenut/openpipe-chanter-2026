@@ -20,9 +20,13 @@ class ChanterPreview {
   stopVoice(voice) {
     if (!voice) return;
     const time = this.context.currentTime;
-    voice.gain.gain.cancelAndHoldAtTime(time);
-    voice.gain.gain.linearRampToValueAtTime(0, time + 0.012);
-    voice.source.stop(time + 0.013);
+    voice.gain.gain.setTargetAtTime(0, time, 0.003);
+    voice.source.stop(time + 0.018);
+  }
+
+  tuneVoice(source, note) {
+    const frequency = 440 * 2 ** ((note - 69) / 12);
+    source.playbackRate.setValueAtTime(frequency * source.buffer.duration, this.context.currentTime);
   }
 
   playVoice(pcm, note, gain) {
@@ -32,8 +36,7 @@ class ChanterPreview {
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
-    const frequency = 440 * 2 ** ((note - 69) / 12);
-    source.playbackRate.value = frequency * pcm.length / this.samples.sampleRate;
+    this.tuneVoice(source, note);
     const volume = context.createGain();
     volume.gain.setValueAtTime(0, context.currentTime);
     volume.gain.linearRampToValueAtTime(gain, context.currentTime + 0.008);
@@ -47,7 +50,7 @@ class ChanterPreview {
     const playing = enabled && bank && note !== null;
     const noteKey = playing ? bankId + ":" + note : "";
     const dronePlaying = enabled && bank && (touchOn ?? playing);
-    const droneKey = dronePlaying ? bankId + ":" + droneNote : "";
+    const droneBank = dronePlaying ? bankId : null;
     if (noteKey !== this.noteKey) {
       this.stopVoice(this.chanter);
       this.chanter = null;
@@ -58,10 +61,13 @@ class ChanterPreview {
       }
       this.noteKey = noteKey;
     }
-    if (droneKey !== this.droneKey) {
+    if (droneBank !== this.droneBank) {
       this.stopVoice(this.drone);
       this.drone = dronePlaying ? this.playVoice(bank.drone, droneNote, 0.085) : null;
-      this.droneKey = droneKey;
+      this.droneBank = droneBank;
+    } else if (this.drone && droneNote !== this.droneNote) {
+      this.tuneVoice(this.drone.source, droneNote);
     }
+    this.droneNote = droneNote;
   }
 }

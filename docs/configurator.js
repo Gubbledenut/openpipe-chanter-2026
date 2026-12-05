@@ -131,6 +131,8 @@ function presetTonic() {
       fingeringKey(name) === fingeringKey(names[deviceState?.active] ?? ""))] ?? 69;
 }
 
+const droneFor = tonic => 36 + tonic % 12;
+
 function renderLive() {
   const tonic = soundState?.tonic ?? presetTonic();
   const played = liveNote === null ? null :
@@ -139,7 +141,7 @@ function renderLive() {
   speaker.disabled = !soundState?.mask || speakerStarting;
   speaker.setAttribute("aria-pressed", String(speakerOn));
   speaker.textContent = speakerOn ? "🔊 Speaker on" : "🔇 Speaker muted";
-  preview.update(speakerOn, soundState?.sound, played, 36 + tonic % 12, latestTouchOn);
+  preview.update(speakerOn, soundState?.sound, played, droneFor(tonic), latestTouchOn);
 }
 
 function showTouches(mask) {
@@ -244,9 +246,10 @@ function render() {
   byId("tonic-readouts").hidden = !tonicAvailable;
   tonicChoice.disabled = !tonicAvailable || busy;
   applyTonic.disabled = tonicChoice.disabled || Number(tonicChoice.value) === soundState?.selectedTonic;
+  byId("reset-tonic").disabled = tonicChoice.disabled;
   if (tonicAvailable) {
     byId("tonic-current").textContent = midiName(soundState.tonic);
-    byId("drone-current").textContent = midiName(36 + soundState.tonic % 12);
+    byId("drone-current").textContent = midiName(droneFor(soundState.tonic));
   }
   renderLive();
   preset.disabled = !connected || busy;
@@ -425,18 +428,23 @@ function updateTonicChoice(tonic) {
   tonicChoice.value = String(displayedNote);
 }
 
-async function change(command) {
+async function change(command, override) {
   const attempt = generation;
   busy = true;
   render();
   try {
-    const argument = command === SOUND_APPLY ? Number(soundChoice.value) :
+    const argument = override ?? (command === SOUND_APPLY ? Number(soundChoice.value) :
       command === TONIC_APPLY ? Number(tonicChoice.value) :
-      command === APPLY ? Number(preset.value) : 0;
+      command === APPLY ? Number(preset.value) : 0);
+    const resetTonic = command === TONIC_APPLY && argument === NONE;
     if (soundState?.browserOnly && (command === SOUND_APPLY || command === TONIC_APPLY)) {
       if (command === SOUND_APPLY) soundState.sound = argument;
-      else soundState.selectedTonic = soundState.tonic = argument;
-      status.textContent = "Computer playback settings applied.";
+      else {
+        soundState.selectedTonic = resetTonic ? undefined : argument;
+        soundState.tonic = resetTonic ? presetTonic() : argument;
+        updateTonicChoice(soundState.tonic);
+      }
+      status.textContent = resetTonic ? "Default chanter tonic restored." : "Computer playback settings applied.";
       return;
     }
     const state = await request(command, argument);
@@ -445,7 +453,8 @@ async function change(command) {
       soundState = {...soundState, ...state};
       soundChoice.value = String(state.sound);
       if (command === TONIC_APPLY) updateTonicChoice(state.tonic);
-      status.textContent = command === TONIC_APPLY ? "Chanter tonic applied." : "Sample set applied.";
+      status.textContent = resetTonic ? "Default chanter tonic restored." :
+        command === TONIC_APPLY ? "Chanter tonic applied." : "Sample set applied.";
       return;
     }
     deviceState = {...deviceState, ...state};
@@ -494,6 +503,7 @@ renderDownload();
 applySound.addEventListener("click", () => change(SOUND_APPLY));
 tonicChoice.addEventListener("change", render);
 applyTonic.addEventListener("click", () => change(TONIC_APPLY));
+byId("reset-tonic").addEventListener("click", () => change(TONIC_APPLY, NONE));
 
 enterUpdate.addEventListener("click", async () => {
   if (enterUpdate.disabled || !window.confirm("Enter firmware update mode? The chanter will stop playing and disconnect from USB MIDI.")) return;

@@ -95,7 +95,7 @@ void receive(const uint8_t *data, size_t length) {
   } else if (command == SAVE && !savePreset()) {
     status = 2;
   } else if (command == TONIC_APPLY) {
-    if (audioStatus != AUDIO_READY || argument < MIN_AUDIO_TONIC || argument > MAX_AUDIO_TONIC) {
+    if (audioStatus != AUDIO_READY || (argument != NONE && (argument < MIN_AUDIO_TONIC || argument > MAX_AUDIO_TONIC))) {
       status = 1;
     } else {
       selectedTonic = argument;

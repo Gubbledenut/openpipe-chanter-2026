@@ -61,7 +61,7 @@ Sine Wave is also available as a plain electronic sound. Chanter loops match the
 
 Choose an **Chanter tonic** from C4 through B5 beside the sample-bank selector.
 This transposes the local chanter and retunes the drone to the same note name in octave 2.
-The chosen value lasts until restart. USB MIDI pitch follows the fingering.
+Choose **Reset to default tuning** to clear the override and restore the active fingering’s tonic and its matching drone. The chosen value also resets on restart. USB MIDI pitch follows the fingering.
 
 ### Live note and speaker preview
 
