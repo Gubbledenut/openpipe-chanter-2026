@@ -245,6 +245,7 @@ speaker.addEventListener("click", async () => {
 
 function render() {
   const connected = Boolean(deviceState && output);
+  connect.textContent = connected ? "Chanter connected" : "Connect USB MIDI";
   firmware.hidden = !connected;
   if (connected) {
     const id = deviceState.variantId;
