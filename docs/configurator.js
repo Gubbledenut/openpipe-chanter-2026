@@ -420,7 +420,7 @@ async function selectDevice(id) {
     preset.replaceChildren(...choices.map(({label, id}) =>
       new Option(fingeringLabel(label), String(id))));
     preset.value = String(choices.some(({id}) => id === state.active) ? state.active : (choices[0]?.id ?? ""));
-    status.textContent = "Chanter connected.";
+    status.textContent = "";
     const sounds = state.soundSupported ? await request(SOUND_GET, 1) : null;
     if (attempt !== generation) return;
     soundState = sounds ?? {mask: 0x1f8, sound: 3, browserOnly: true};

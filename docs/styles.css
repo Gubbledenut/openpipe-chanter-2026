@@ -25,6 +25,7 @@ dt,.hint{color:#c2d2cc}
 dd{margin:.3rem 0;font-weight:650}
 .actions{margin-top:.85rem}
 #status{margin-bottom:0}
+#status:empty{display:none}
 .hint{margin-bottom:0}
 a{color:#a3efc4}
 
