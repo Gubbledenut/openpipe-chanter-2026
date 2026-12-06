@@ -45,12 +45,13 @@ class ChanterPreview {
     return {source, gain: volume};
   }
 
-  update(enabled, bankId, note, droneNote, touchOn) {
+  update(enabled, bankId, note, droneNote, touchOn, droneLevel = 35) {
     const bank = this.samples?.banks[bankId - 3];
     const playing = enabled && bank && note !== null;
     const noteKey = playing ? bankId + ":" + note : "";
     const dronePlaying = enabled && bank && (touchOn ?? playing);
     const droneBank = dronePlaying ? bankId : null;
+    const droneGain = 0.085 * droneLevel / 35;
     if (noteKey !== this.noteKey) {
       this.stopVoice(this.chanter);
       this.chanter = null;
@@ -63,11 +64,15 @@ class ChanterPreview {
     }
     if (droneBank !== this.droneBank) {
       this.stopVoice(this.drone);
-      this.drone = dronePlaying ? this.playVoice(bank.drone, droneNote, 0.085) : null;
+      this.drone = dronePlaying ? this.playVoice(bank.drone, droneNote, droneGain) : null;
       this.droneBank = droneBank;
-    } else if (this.drone && droneNote !== this.droneNote) {
-      this.tuneVoice(this.drone.source, droneNote);
+    } else if (this.drone) {
+      if (droneNote !== this.droneNote) this.tuneVoice(this.drone.source, droneNote);
+      if (droneGain !== this.droneGain) {
+        this.drone.gain.gain.setTargetAtTime(droneGain, this.context.currentTime, 0.008);
+      }
     }
     this.droneNote = droneNote;
+    this.droneGain = droneGain;
   }
 }

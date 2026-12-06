@@ -2,6 +2,8 @@
 
 ## 26.2.2 · 5 December 2026
 
+- Added a browser drone level slider and a fingering-specific Sensors used diagram with an OHMI Highland compatibility message.
+
 - Set the drone two octaves below the active tonic in onboard and browser audio.
 - Updated the Configurator drone readout and four fingering charts to match the new tuning.
 - Rebuilt the firmware downloads for all six supported boards.

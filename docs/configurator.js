@@ -117,6 +117,15 @@ let names = [], deviceState, soundState, busy = false;
 let liveNote = null, speakerOn = false, speakerStarting = false;
 const preview = new ChanterPreview();
 const speaker = byId("speaker");
+const droneLevel = byId("drone-level");
+const droneLevelValue = byId("drone-level-value");
+const sensorLayout = byId("sensor-layout");
+const sensorsUsed = byId("sensors-used");
+let displayedSensorLayout;
+droneLevel.addEventListener("input", () => {
+  droneLevelValue.textContent = `${droneLevel.value}%`;
+  renderLive();
+});
 const touchDetails = byId("touch-details");
 const touchMarkers = byId("touch-markers");
 let lastTouchReply = 0, touchSequence = 0, latestTouchOn = null;
@@ -124,6 +133,30 @@ let displayedTouches;
 const legacySensors = [["T1", 7], ["1", 6], ["2", 5], ["3", 4], ["4", 3], ["5", 2],
   ["T2", 10], ["6", 1], ["7", 0]];
 const ohmiSensors = [["T1", 7], ["1", 3], ["2", 2], ["3", 1], ["4", 10]];
+const sensorPositions = {T1: 1, 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, T2: 7, 6: 8, 7: 9};
+const twoThumbNotePresets = new Set(["CORNEMUSE DU CENTRE (16 POUCES)", "GRANDE CORNEMUSE (20 POUCES)"]);
+
+function renderSensorsUsed(connected) {
+  const name = connected && preset.value !== "" ? names[Number(preset.value)] : "";
+  sensorsUsed.hidden = !name;
+  if (!name || name === displayedSensorLayout) return;
+  displayedSensorLayout = name;
+  const key = fingeringKey(name);
+  const ohmi = key === "OHMI HIGHLAND";
+  const sensors = ohmi ? ohmiSensors : legacySensors;
+  sensorLayout.setAttribute("aria-label", `Sensors used by ${name}`);
+  sensorLayout.replaceChildren(...sensors.map(([label]) => {
+    const sensor = document.createElement("li");
+    const thumb = label.startsWith("T");
+    const onSwitch = label === "T2" && !twoThumbNotePresets.has(key);
+    sensor.style.gridColumn = sensorPositions[label];
+    sensor.style.gridRow = thumb ? 2 : 1;
+    sensor.textContent = onSwitch ? "T2 · ON" : label;
+    sensor.setAttribute("aria-label", thumb ? label + (onSwitch ? " on switch" : " thumb") : `Front hole ${label}`);
+    return sensor;
+  }));
+  byId("ohmi-warning").hidden = !ohmi;
+}
 
 function presetTonic() {
   return preview.samples?.tonics[names[deviceState?.active]] ??
@@ -141,7 +174,7 @@ function renderLive() {
   speaker.disabled = !soundState?.mask || speakerStarting;
   speaker.setAttribute("aria-pressed", String(speakerOn));
   speaker.textContent = speakerOn ? "🔊 Speaker on" : "🔇 Speaker muted";
-  preview.update(speakerOn, soundState?.sound, played, droneFor(tonic), latestTouchOn);
+  preview.update(speakerOn, soundState?.sound, played, droneFor(tonic), latestTouchOn, Number(droneLevel.value));
 }
 
 function showTouches(mask) {
@@ -252,6 +285,7 @@ function render() {
     byId("drone-current").textContent = midiName(droneFor(soundState.tonic));
   }
   renderLive();
+  renderSensorsUsed(connected);
   preset.disabled = !connected || busy;
   apply.disabled = !connected || busy || preset.value === "" || Number(preset.value) === deviceState?.active;
   save.disabled = !connected || busy || deviceState?.active === deviceState?.saved;
