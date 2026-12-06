@@ -1,4 +1,4 @@
-// OpenPipe 2026 Configurator, firmware support: 26.2.2
+// OpenPipe 2026 Configurator 26.2.3, firmware support: 26.2.2
 // Revision timestamp: 2026-12-05T13:59:30+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -26,10 +26,10 @@ const downloadVersionParts = downloadVersion.split(".").map(Number);
 
 function firmwareVersionStatus(installed) {
   for (const [index, available] of downloadVersionParts.entries()) {
-    if (installed[index] < available) return `Update available (${downloadVersion})`;
-    if (installed[index] > available) return "Newer than the available download";
+    if (installed[index] < available) return tr("Update available ({version})", {version: downloadVersion});
+    if (installed[index] > available) return tr("Newer than the available download");
   }
-  return "Up to date";
+  return tr("Up to date");
 }
 const hasAudio = variant => variant === 2 || variant === 3 || variant === 8;
 const isXiao = variant => variant === 1 || variant === 3;
@@ -82,7 +82,7 @@ const soundNames = ["Smallpipes", "Tenor Recorder", "Legacy bank 2",
 
 const downloadChoice = byId("download-choice");
 const downloadLink = byId("download-firmware");
-downloadChoice.replaceChildren(new Option("Choose your board", ""),
+downloadChoice.replaceChildren(new Option(tr("Choose your board"), ""),
   ...downloadVariants.map(id => new Option(boardName(id), String(id))));
 
 function renderDownload() {
@@ -91,14 +91,14 @@ function renderDownload() {
   instructions.hidden = !downloadChoice.value;
   if (!downloadChoice.value) return;
   const id = Number(downloadChoice.value);
-  const mode = hasAudio(id) ? "MIDI and audio" : "MIDI only";
+  const mode = hasAudio(id) ? tr("MIDI and audio") : tr("MIDI only");
   const filenameMode = hasAudio(id) ? "MIDI-and-audio" : "MIDI-only";
   const extension = isXiao(id) ? "uf2" : "hex";
   downloadLink.href = `firmware/OpenPipe-${firmwareTargets[id]}-${filenameMode}-${downloadVersion}.${extension}`;
-  downloadLink.textContent = `Download ${boardName(id)} ${downloadVersion} · ${mode} (.${extension})`;
+  downloadLink.textContent = tr("Download {board} {version} · {mode} (.{ext})", {board: boardName(id), version: downloadVersion, mode, ext: extension});
   instructions.textContent = isXiao(id)
-    ? "Copy the downloaded UF2 to RPI-RP2 once the board is in bootloader mode."
-    : "Open the downloaded HEX in Teensy Loader and program the board in bootloader mode.";
+    ? tr("Copy the downloaded UF2 to RPI-RP2 once the board is in bootloader mode.")
+    : tr("Open the downloaded HEX in Teensy Loader and program the board in bootloader mode.");
 }
 
 const updateSection = byId("update-section");
@@ -144,15 +144,15 @@ function renderSensorsUsed(connected) {
   const key = fingeringKey(name);
   const ohmi = key === "OHMI HIGHLAND";
   const sensors = ohmi ? ohmiSensors : legacySensors;
-  sensorLayout.setAttribute("aria-label", `Sensors used by ${name}`);
+  sensorLayout.setAttribute("aria-label", tr("Sensors used by {name}", {name}));
   sensorLayout.replaceChildren(...sensors.map(([label]) => {
     const sensor = document.createElement("li");
     const thumb = label.startsWith("T");
     const onSwitch = label === "T2" && !twoThumbNotePresets.has(key);
     sensor.style.gridColumn = sensorPositions[label];
     sensor.style.gridRow = thumb ? 2 : 1;
-    sensor.textContent = onSwitch ? "T2 · ON" : label;
-    sensor.setAttribute("aria-label", thumb ? label + (onSwitch ? " on switch" : " thumb") : `Front hole ${label}`);
+    sensor.textContent = onSwitch ? tr("T2 · ON") : label;
+    sensor.setAttribute("aria-label", thumb ? tr(onSwitch ? "{label} on switch" : "{label} thumb", {label}) : tr("Front hole {label}", {label}));
     return sensor;
   }));
   byId("ohmi-warning").hidden = !ohmi;
@@ -173,7 +173,7 @@ function renderLive() {
   byId("live-note").textContent = played === null ? "—" : midiName(played);
   speaker.disabled = !soundState?.mask || speakerStarting;
   speaker.setAttribute("aria-pressed", String(speakerOn));
-  speaker.textContent = speakerOn ? "🔊 Speaker on" : "🔇 Speaker muted";
+  speaker.textContent = speakerOn ? tr("🔊 Speaker on") : tr("🔇 Speaker muted");
   preview.update(speakerOn, soundState?.sound, played, droneFor(tonic), latestTouchOn, Number(droneLevel.value));
 }
 
@@ -187,7 +187,7 @@ function showTouches(mask) {
       marker.textContent = name;
       marker.classList.toggle("thumb", name.startsWith("T"));
       marker.classList.toggle("touched", touched);
-      marker.setAttribute("aria-label", name + (touched ? " touched" : " open"));
+      marker.setAttribute("aria-label", tr(touched ? "{label} touched" : "{label} open", {label: name}));
       return marker;
     }));
     displayedTouches = display;
@@ -211,13 +211,13 @@ function pollTouches() {
     latestTouchOn = null;
     renderLive();
     touchMarkers.hidden = true;
-    byId("touch-status").textContent = "Sensor display requires the current firmware.";
+    byId("touch-status").textContent = tr("Sensor display requires the current firmware.");
   }
 }
 touchDetails.addEventListener("toggle", () => {
   if (!touchDetails.open) return;
   lastTouchReply = Date.now();
-  byId("touch-status").textContent = deviceState ? "Reading sensors…" : "Connect your chanter first.";
+  byId("touch-status").textContent = deviceState ? tr("Reading sensors…") : tr("Connect your chanter first.");
   pollTouches();
 });
 setInterval(pollTouches, 100);
@@ -245,17 +245,17 @@ speaker.addEventListener("click", async () => {
 
 function render() {
   const connected = Boolean(deviceState && output);
-  connect.textContent = connected ? "Chanter connected" : "Connect USB MIDI";
+  connect.textContent = connected ? tr("Chanter connected") : tr("Connect USB MIDI");
   firmware.hidden = !connected;
   if (connected) {
     const id = deviceState.variantId;
     byId("board-model").textContent = boardName(id);
     byId("firmware-version").textContent =
-      `Firmware ${deviceState.versionLabel} · ${firmwareVersionStatus(deviceState.versionParts)}`;
+      tr("Firmware {version} · {status}", {version: deviceState.versionLabel, status: firmwareVersionStatus(deviceState.versionParts)});
     const hardware = deviceState.audioStatus;
-    const mode = (hardware === undefined ? hasAudio(id) : hardware === 2) ? "MIDI + audio" : "MIDI";
-    const detail = hardware === 1 ? "No audio module detected" :
-      hardware === 3 ? "Audio module detected, setup failed" : "";
+    const mode = (hardware === undefined ? hasAudio(id) : hardware === 2) ? tr("MIDI + audio") : "MIDI";
+    const detail = hardware === 1 ? tr("No audio module detected") :
+      hardware === 3 ? tr("Audio module detected, setup failed") : "";
     byId("midi-mode").textContent = detail ? `${mode} · ${detail}` : mode;
   }
   if (connected) {
@@ -292,7 +292,7 @@ function render() {
   save.disabled = !connected || busy || deviceState?.active === deviceState?.saved;
   byId("current").textContent = connected ? names[deviceState.active] : "—";
   byId("startup").textContent = !connected ? "—" :
-    deviceState.saved === NONE ? "Firmware default" : names[deviceState.saved];
+    deviceState.saved === NONE ? tr("Firmware default") : names[deviceState.saved];
 }
 
 function receive(event) {
@@ -335,10 +335,10 @@ function receive(event) {
   pending = undefined;
   clearTimeout(response.timer);
   if (data[8]) {
-    response.reject(new Error(data[8] === 2 ? "The chanter could not save the preset." :
-      tonicReply ? "The chanter rejected that audio tonic." :
-      soundReply ? "The chanter rejected that sample set." :
-      response.command === ENTER_UPDATE ? "The chanter rejected update mode." : "The chanter rejected that fingering."));
+    response.reject(new Error(data[8] === 2 ? tr("The chanter could not save the preset.") :
+      tonicReply ? tr("The chanter rejected that audio tonic.") :
+      soundReply ? tr("The chanter rejected that sample set.") :
+      response.command === ENTER_UPDATE ? tr("The chanter rejected update mode.") : tr("The chanter rejected that fingering.")));
     return;
   }
   inputId = event.target.id;
@@ -355,8 +355,8 @@ function receive(event) {
       soundSupported: data.length === 20 ? data[18] === 2 : hasAudio(data[12]) && versionAtLeast(data, 2),
       updateSupported: data.length >= 19 && data[17] === 1,
       updateInstructions: isXiao(data[12])
-        ? `Copy the ${boardName(data[12])} .uf2 file to the RPI-RP2 drive.`
-        : `Program the ${boardName(data[12])} .hex file with Teensy Loader.`,
+        ? tr("Copy the {board} .uf2 file to the RPI-RP2 drive.", {board: boardName(data[12])})
+        : tr("Program the {board} .hex file with Teensy Loader.", {board: boardName(data[12])}),
     }),
     ...(soundReply && {sound: data[12], mask: soundMask}),
     ...(extendedSound && {selectedTonic: data[15], tonic: data[16]}),
@@ -369,7 +369,7 @@ function request(command, value = 0) {
     const id = sequence = (sequence + 1) % 128;
     const timer = setTimeout(() => {
       pending = undefined;
-      reject(new Error("No reply. Select the OpenPipe MIDI port and check that the updated firmware is installed."));
+      reject(new Error(tr("No reply. Select the OpenPipe MIDI port and check that the updated firmware is installed.")));
     }, 2000);
     pending = {command, id, resolve, reject, timer};
     try {
@@ -386,7 +386,7 @@ async function selectDevice(id) {
   const attempt = ++generation;
   if (pending) {
     clearTimeout(pending.timer);
-    pending.reject(new Error("MIDI device changed."));
+    pending.reject(new Error(tr("MIDI device changed.")));
     pending = undefined;
   }
   output = midi.outputs.get(id);
@@ -399,19 +399,19 @@ async function selectDevice(id) {
   touchMarkers.hidden = true;
   displayedTouches = undefined;
   lastTouchReply = Date.now();
-  byId("touch-status").textContent = output ? "Reading sensors…" : "Connect your chanter first.";
+  byId("touch-status").textContent = output ? tr("Reading sensors…") : tr("Connect your chanter first.");
   names = [];
   busy = Boolean(output);
-  preset.replaceChildren(new Option(output ? "Reading presets…" : "Connect your chanter first", ""));
+  preset.replaceChildren(new Option(output ? tr("Reading presets…") : tr("Connect your chanter first"), ""));
   render();
-  status.textContent = output ? "Reading fingering presets from the chanter…" : "Choose an OpenPipe MIDI device.";
+  status.textContent = output ? tr("Reading fingering presets from the chanter…") : tr("Choose an OpenPipe MIDI device.");
   if (!output) return;
   try {
     let state = await request(GET, 3);
     if (state.audioStatus === undefined) state = await request(GET, 2);
     const labels = [];
     for (let i = 0; i < state.count; i++) {
-      labels.push((await request(NAME, i)).name || `Fingering ${i + 1}`);
+      labels.push((await request(NAME, i)).name || tr("Fingering {number}", {number: i + 1}));
     }
     if (attempt !== generation) return;
     names = labels.map(fingeringLabel);
@@ -445,8 +445,8 @@ function refreshPorts() {
   const selected = port.value;
   for (const input of midi.inputs.values()) input.onmidimessage = receive;
   const outputs = [...midi.outputs.values()].filter(item => item.state === "connected");
-  port.replaceChildren(new Option("Choose a device", ""),
-    ...outputs.map(item => new Option(item.name || "MIDI output", item.id)));
+  port.replaceChildren(new Option(tr("Choose a device"), ""),
+    ...outputs.map(item => new Option(item.name || tr("MIDI output"), item.id)));
   if (outputs.some(item => item.id === selected)) {
     port.value = selected;
   } else if (!selected && outputs.length === 1) {
@@ -454,7 +454,7 @@ function refreshPorts() {
     selectDevice(port.value);
   } else {
     if (selected) selectDevice("");
-    status.textContent = outputs.length ? "Choose an OpenPipe MIDI device." : "Plug in the chanter over USB.";
+    status.textContent = outputs.length ? tr("Choose an OpenPipe MIDI device.") : tr("Plug in the chanter over USB.");
   }
 }
 
@@ -479,7 +479,7 @@ async function change(command, override) {
         soundState.tonic = resetTonic ? presetTonic() : argument;
         updateTonicChoice(soundState.tonic);
       }
-      status.textContent = resetTonic ? "Default chanter tonic restored." : "Computer playback settings applied.";
+      status.textContent = resetTonic ? tr("Default chanter tonic restored.") : tr("Computer playback settings applied.");
       return;
     }
     const state = await request(command, argument);
@@ -488,8 +488,8 @@ async function change(command, override) {
       soundState = {...soundState, ...state};
       soundChoice.value = String(state.sound);
       if (command === TONIC_APPLY) updateTonicChoice(state.tonic);
-      status.textContent = resetTonic ? "Default chanter tonic restored." :
-        command === TONIC_APPLY ? "Chanter tonic applied." : "Sample set applied.";
+      status.textContent = resetTonic ? tr("Default chanter tonic restored.") :
+        command === TONIC_APPLY ? tr("Chanter tonic applied.") : tr("Sample set applied.");
       return;
     }
     deviceState = {...deviceState, ...state};
@@ -503,7 +503,7 @@ async function change(command, override) {
       soundState = sounds;
       updateTonicChoice(sounds.tonic);
     }
-    status.textContent = command === APPLY ? "Fingering applied." : "Startup fingering saved.";
+    status.textContent = command === APPLY ? tr("Fingering applied.") : tr("Startup fingering saved.");
   } catch (error) {
     if (attempt === generation) status.textContent = error.message;
   } finally {
@@ -513,18 +513,18 @@ async function change(command, override) {
 
 connect.addEventListener("click", async () => {
   if (!navigator.requestMIDIAccess) {
-    status.textContent = "Web MIDI is unavailable here. Open the HTTPS page in desktop Chrome or Edge.";
+    status.textContent = tr("Web MIDI is unavailable here. Open the HTTPS page in desktop Chrome or Edge.");
     return;
   }
   connect.disabled = true;
   try {
     midi = await navigator.requestMIDIAccess({sysex: true});
-    if (!midi.sysexEnabled) throw new Error("Allow SysEx MIDI access in the browser and try again.");
+    if (!midi.sysexEnabled) throw new Error(tr("Allow SysEx MIDI access in the browser and try again."));
     midi.onstatechange = refreshPorts;
     ports.hidden = false;
     refreshPorts();
   } catch (error) {
-    status.textContent = `Could not open USB MIDI. ${error.message}`;
+    status.textContent = tr("Could not open USB MIDI. {detail}", {detail: error.message});
     connect.disabled = false;
   }
 });
@@ -541,7 +541,7 @@ applyTonic.addEventListener("click", () => change(TONIC_APPLY));
 byId("reset-tonic").addEventListener("click", () => change(TONIC_APPLY, NONE));
 
 enterUpdate.addEventListener("click", async () => {
-  if (enterUpdate.disabled || !window.confirm("Enter firmware update mode? The chanter will stop playing and disconnect from USB MIDI.")) return;
+  if (enterUpdate.disabled || !window.confirm(tr("Enter firmware update mode? The chanter will stop playing and disconnect from USB MIDI."))) return;
   const attempt = generation;
   const instructions = deviceState.updateInstructions;
   busy = true;
@@ -549,7 +549,7 @@ enterUpdate.addEventListener("click", async () => {
   render();
   try {
     await request(ENTER_UPDATE, 0x55);
-    updateResult.textContent = `Update mode requested. ${instructions}`;
+    updateResult.textContent = tr("Update mode requested. {instructions}", {instructions});
     updateResult.hidden = false;
   } catch (error) {
     if (attempt === generation) status.textContent = error.message;

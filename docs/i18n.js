@@ -1,0 +1,130 @@
+"use strict";
+
+const translations = {
+  "Language": ["Idioma", "Langue", "Sprache"],
+  "Automatic": ["Automático", "Automatique", "Automatisch"],
+  "Connection": ["Conexión", "Connexion", "Verbindung"],
+  "Plug in a chanter running configuration-enabled firmware. Open this page in Chrome or Edge and allow MIDI access.": ["Conecta un puntero con firmware compatible. Abre esta página en Chrome o Edge y permite el acceso MIDI.", "Branchez un chanter doté d’un micrologiciel compatible. Ouvrez cette page dans Chrome ou Edge et autorisez l’accès MIDI.", "Schließe eine Spielpfeife mit kompatibler Firmware an. Öffne diese Seite in Chrome oder Edge und erlaube den MIDI-Zugriff."],
+  "Connect USB MIDI": ["Conectar USB MIDI", "Connecter USB MIDI", "USB-MIDI verbinden"],
+  "Chanter connected": ["Puntero conectado", "Chanter connecté", "Spielpfeife verbunden"],
+  "MIDI device": ["Dispositivo MIDI", "Périphérique MIDI", "MIDI-Gerät"],
+  "Choose a device": ["Selecciona un dispositivo", "Choisissez un périphérique", "Gerät auswählen"],
+  "Waiting for a connection.": ["Esperando conexión.", "En attente de connexion.", "Warte auf Verbindung."],
+  "Playing now": ["Nota actual", "Note jouée", "Gespielter Ton"],
+  "Computer speaker": ["Altavoz del ordenador", "Haut-parleur de l’ordinateur", "Computerlautsprecher"],
+  "🔇 Speaker muted": ["🔇 Altavoz silenciado", "🔇 Son coupé", "🔇 Lautsprecher stumm"],
+  "🔊 Speaker on": ["🔊 Altavoz activado", "🔊 Son activé", "🔊 Lautsprecher an"],
+  "Chanter tuning": ["Afinación del puntero", "Accord du chanter", "Stimmung der Spielpfeife"],
+  "Drone note": ["Nota del bordón", "Note du bourdon", "Bordunton"],
+  "Drone level": ["Volumen del bordón", "Volume du bourdon", "Bordunlautstärke"],
+  "Show touched sensors": ["Mostrar sensores tocados", "Afficher les capteurs touchés", "Berührte Sensoren anzeigen"],
+  "Touch sensors": ["Sensores táctiles", "Capteurs tactiles", "Berührungssensoren"],
+  "Connect your chanter first.": ["Conecta primero el puntero.", "Branchez d’abord le chanter.", "Schließe zuerst die Spielpfeife an."],
+  "Connect your chanter first": ["Conecta primero el puntero", "Branchez d’abord le chanter", "Zuerst die Spielpfeife anschließen"],
+  "Audio": ["Audio", "Audio", "Audio"],
+  "Sample set in use:": ["Banco de sonidos en uso:", "Banque de sons active :", "Aktive Klangbank:"],
+  "Sample set": ["Banco de sonidos", "Banque de sons", "Klangbank"],
+  "Apply sample set": ["Aplicar banco de sonidos", "Appliquer la banque de sons", "Klangbank anwenden"],
+  "Chanter tonic": ["Tónica del puntero", "Tonique du chanter", "Grundton der Spielpfeife"],
+  "Apply tonic": ["Aplicar tónica", "Appliquer la tonique", "Grundton anwenden"],
+  "Reset to default tuning": ["Restablecer afinación", "Rétablir l’accord par défaut", "Standardstimmung wiederherstellen"],
+  "Restores the active fingering’s default tuning and retunes the drone.": ["Restablece la afinación de la digitación activa y reajusta el bordón.", "Rétablit l’accord du doigté actif et réaccorde le bourdon.", "Stellt die Stimmung der aktiven Griffweise wieder her und stimmt den Bordun neu."],
+  "Local audio only. USB MIDI pitches stay the same.": ["Solo afecta al audio local. Las notas USB MIDI no cambian.", "Audio local uniquement. Les notes USB MIDI restent identiques.", "Nur lokales Audio. Die USB-MIDI-Noten bleiben unverändert."],
+  "Chanter tonic requires the current firmware for this board. Use the matching file under Firmware downloads.": ["La tónica requiere el firmware actual de la placa. Usa el archivo correspondiente de la sección de descargas.", "La tonique nécessite le micrologiciel actuel de cette carte. Utilisez le fichier correspondant dans la section des téléchargements.", "Der Grundton benötigt die aktuelle Firmware für diese Platine. Verwende die passende Datei unter Firmware-Downloads."],
+  "Fingering": ["Digitación", "Doigté", "Griffweise"],
+  "Active fingering": ["Digitación activa", "Doigté actif", "Aktive Griffweise"],
+  "Startup preset": ["Ajuste de inicio", "Réglage au démarrage", "Startvorgabe"],
+  "Choose a fingering": ["Selecciona una digitación", "Choisissez un doigté", "Griffweise auswählen"],
+  "Apply": ["Aplicar", "Appliquer", "Anwenden"],
+  "Save as startup preset": ["Guardar como ajuste de inicio", "Enregistrer pour le démarrage", "Als Startvorgabe speichern"],
+  "Apply changes the playing preset immediately. Save remembers the applied preset after power-off.": ["Aplica el cambio inmediatamente. Guarda el ajuste para conservarlo al apagar.", "Le changement s’applique immédiatement. Enregistrez le réglage pour le conserver après extinction.", "Die Änderung gilt sofort. Speichere die Vorgabe, damit sie nach dem Ausschalten erhalten bleibt."],
+  "Sensors used": ["Sensores utilizados", "Capteurs utilisés", "Verwendete Sensoren"],
+  "OHMI Highland requires the five-pad OHMI chanter. For a standard nine-sensor chanter, select another fingering.": ["OHMI Highland requiere el puntero OHMI de cinco sensores. Para el puntero estándar de nueve sensores, selecciona otra digitación.", "OHMI Highland nécessite le chanter OHMI à cinq capteurs. Pour un chanter standard à neuf capteurs, choisissez un autre doigté.", "OHMI Highland benötigt die OHMI-Spielpfeife mit fünf Sensoren. Wähle für die Standardspielpfeife mit neun Sensoren eine andere Griffweise."],
+  "Firmware downloads and update": ["Descargas y actualización del firmware", "Téléchargements et mise à jour du micrologiciel", "Firmware-Downloads und Aktualisierung"],
+  "Firmware downloads": ["Descargas de firmware", "Téléchargements du micrologiciel", "Firmware-Downloads"],
+  "Board model": ["Modelo de placa", "Modèle de carte", "Platinenmodell"],
+  "Download firmware": ["Descargar firmware", "Télécharger le micrologiciel", "Firmware herunterladen"],
+  "Firmware update": ["Actualización del firmware", "Mise à jour du micrologiciel", "Firmware-Aktualisierung"],
+  "Enter update mode": ["Activar modo de actualización", "Activer le mode de mise à jour", "Aktualisierungsmodus starten"],
+  "Firmware and wiring on GitHub": ["Firmware y cableado en GitHub", "Micrologiciel et câblage sur GitHub", "Firmware und Verdrahtung auf GitHub"],
+  "Choose your board": ["Selecciona la placa", "Choisissez votre carte", "Platine auswählen"],
+  "MIDI and audio": ["MIDI y audio", "MIDI et audio", "MIDI und Audio"],
+  "MIDI only": ["Solo MIDI", "MIDI uniquement", "Nur MIDI"],
+  "MIDI + audio": ["MIDI + audio", "MIDI + audio", "MIDI + Audio"],
+  "No audio module detected": ["No se detectó un módulo de audio", "Aucun module audio détecté", "Kein Audiomodul erkannt"],
+  "Audio module detected, setup failed": ["Módulo de audio detectado, error de configuración", "Module audio détecté, échec de l’initialisation", "Audiomodul erkannt, Initialisierung fehlgeschlagen"],
+  "Up to date": ["Actualizado", "À jour", "Aktuell"],
+  "Newer than the available download": ["Más reciente que la descarga disponible", "Plus récent que le téléchargement disponible", "Neuer als der verfügbare Download"],
+  "Update available ({version})": ["Actualización disponible ({version})", "Mise à jour disponible ({version})", "Aktualisierung verfügbar ({version})"],
+  "Firmware {version} · {status}": ["Firmware {version} · {status}", "Micrologiciel {version} · {status}", "Firmware {version} · {status}"],
+  "Download {board} {version} · {mode} (.{ext})": ["Descargar {board} {version} · {mode} (.{ext})", "Télécharger {board} {version} · {mode} (.{ext})", "{board} {version} herunterladen · {mode} (.{ext})"],
+  "Copy the downloaded UF2 to RPI-RP2 once the board is in bootloader mode.": ["Copia el UF2 descargado a RPI-RP2 cuando la placa esté en modo de arranque.", "Copiez le fichier UF2 téléchargé sur RPI-RP2 lorsque la carte est en mode chargeur d’amorçage.", "Kopiere die heruntergeladene UF2-Datei im Bootloader-Modus auf RPI-RP2."],
+  "Open the downloaded HEX in Teensy Loader and program the board in bootloader mode.": ["Abre el HEX descargado en Teensy Loader y programa la placa en modo de arranque.", "Ouvrez le fichier HEX dans Teensy Loader et programmez la carte en mode chargeur d’amorçage.", "Öffne die HEX-Datei in Teensy Loader und programmiere die Platine im Bootloader-Modus."],
+  "Copy the {board} .uf2 file to the RPI-RP2 drive.": ["Copia el archivo .uf2 de {board} en la unidad RPI-RP2.", "Copiez le fichier .uf2 de {board} sur le volume RPI-RP2.", "Kopiere die .uf2-Datei für {board} auf das Laufwerk RPI-RP2."],
+  "Program the {board} .hex file with Teensy Loader.": ["Programa el archivo .hex de {board} con Teensy Loader.", "Programmez le fichier .hex de {board} avec Teensy Loader.", "Programmiere die .hex-Datei für {board} mit Teensy Loader."],
+  "Firmware default": ["Predeterminado del firmware", "Valeur par défaut du micrologiciel", "Firmware-Standard"],
+  "Sensor display requires the current firmware.": ["La visualización de sensores requiere el firmware actual.", "L’affichage des capteurs nécessite le micrologiciel actuel.", "Die Sensoranzeige benötigt die aktuelle Firmware."],
+  "Reading sensors…": ["Leyendo sensores…", "Lecture des capteurs…", "Sensoren werden gelesen…"],
+  "Reading presets…": ["Leyendo ajustes…", "Lecture des réglages…", "Vorgaben werden gelesen…"],
+  "Reading fingering presets from the chanter…": ["Leyendo las digitaciones del puntero…", "Lecture des doigtés du chanter…", "Griffweisen werden von der Spielpfeife gelesen…"],
+  "Choose an OpenPipe MIDI device.": ["Selecciona un dispositivo MIDI OpenPipe.", "Choisissez un périphérique MIDI OpenPipe.", "Wähle ein OpenPipe-MIDI-Gerät."],
+  "Plug in the chanter over USB.": ["Conecta el puntero por USB.", "Branchez le chanter en USB.", "Schließe die Spielpfeife per USB an."],
+  "MIDI output": ["Salida MIDI", "Sortie MIDI", "MIDI-Ausgang"],
+  "Fingering {number}": ["Digitación {number}", "Doigté {number}", "Griffweise {number}"],
+  "Sensors used by {name}": ["Sensores utilizados por {name}", "Capteurs utilisés par {name}", "Von {name} verwendete Sensoren"],
+  "{label} on switch": ["{label} interruptor de activación", "{label} interrupteur de jeu", "{label} Spielschalter"],
+  "{label} thumb": ["{label} pulgar", "{label} pouce", "{label} Daumen"],
+  "Front hole {label}": ["Orificio delantero {label}", "Trou avant {label}", "Vorderes Griffloch {label}"],
+  "{label} touched": ["{label} tocado", "{label} touché", "{label} berührt"],
+  "{label} open": ["{label} abierto", "{label} ouvert", "{label} offen"],
+  "T2 · ON": ["T2 · ACTIVAR", "T2 · MARCHE", "T2 · EIN"],
+  "Default chanter tonic restored.": ["Se ha restablecido la tónica predeterminada.", "Tonique par défaut rétablie.", "Standardgrundton wiederhergestellt."],
+  "Computer playback settings applied.": ["Se han aplicado los ajustes de reproducción del ordenador.", "Réglages de lecture sur l’ordinateur appliqués.", "Einstellungen für die Computerwiedergabe übernommen."],
+  "Chanter tonic applied.": ["Tónica aplicada.", "Tonique appliquée.", "Grundton übernommen."],
+  "Sample set applied.": ["Banco de sonidos aplicado.", "Banque de sons appliquée.", "Klangbank übernommen."],
+  "Fingering applied.": ["Digitación aplicada.", "Doigté appliqué.", "Griffweise übernommen."],
+  "Startup fingering saved.": ["Digitación de inicio guardada.", "Doigté de démarrage enregistré.", "Startgriffweise gespeichert."],
+  "The chanter could not save the preset.": ["El puntero no pudo guardar el ajuste.", "Le chanter n’a pas pu enregistrer le réglage.", "Die Spielpfeife konnte die Vorgabe nicht speichern."],
+  "The chanter rejected that audio tonic.": ["El puntero rechazó esa tónica.", "Le chanter a refusé cette tonique.", "Die Spielpfeife hat den Grundton abgelehnt."],
+  "The chanter rejected that sample set.": ["El puntero rechazó ese banco de sonidos.", "Le chanter a refusé cette banque de sons.", "Die Spielpfeife hat die Klangbank abgelehnt."],
+  "The chanter rejected update mode.": ["El puntero rechazó el modo de actualización.", "Le chanter a refusé le mode de mise à jour.", "Die Spielpfeife hat den Aktualisierungsmodus abgelehnt."],
+  "The chanter rejected that fingering.": ["El puntero rechazó esa digitación.", "Le chanter a refusé ce doigté.", "Die Spielpfeife hat die Griffweise abgelehnt."],
+  "No reply. Select the OpenPipe MIDI port and check that the updated firmware is installed.": ["Sin respuesta. Selecciona el puerto MIDI OpenPipe y comprueba el firmware.", "Aucune réponse. Sélectionnez le port MIDI OpenPipe et vérifiez le micrologiciel.", "Keine Antwort. Wähle den OpenPipe-MIDI-Port und prüfe die Firmware."],
+  "MIDI device changed.": ["Ha cambiado el dispositivo MIDI.", "Le périphérique MIDI a changé.", "Das MIDI-Gerät wurde gewechselt."],
+  "Web MIDI is unavailable here. Open the HTTPS page in desktop Chrome or Edge.": ["Web MIDI no está disponible aquí. Abre la página HTTPS en Chrome o Edge de escritorio.", "Web MIDI est indisponible ici. Ouvrez la page HTTPS dans Chrome ou Edge sur ordinateur.", "Web MIDI ist hier nicht verfügbar. Öffne die HTTPS-Seite in Chrome oder Edge am Computer."],
+  "Allow SysEx MIDI access in the browser and try again.": ["Permite el acceso MIDI SysEx en el navegador y vuelve a intentarlo.", "Autorisez l’accès MIDI SysEx dans le navigateur et réessayez.", "Erlaube den MIDI-SysEx-Zugriff im Browser und versuche es erneut."],
+  "Could not open USB MIDI. {detail}": ["No se pudo abrir USB MIDI. {detail}", "Impossible d’ouvrir USB MIDI. {detail}", "USB-MIDI konnte nicht geöffnet werden. {detail}"],
+  "Enter firmware update mode? The chanter will stop playing and disconnect from USB MIDI.": ["¿Activar el modo de actualización? El puntero dejará de sonar y se desconectará de USB MIDI.", "Activer le mode de mise à jour ? Le chanter cessera de jouer et se déconnectera d’USB MIDI.", "Aktualisierungsmodus starten? Die Spielpfeife verstummt und trennt die USB-MIDI-Verbindung."],
+  "Update mode requested. {instructions}": ["Modo de actualización solicitado. {instructions}", "Mode de mise à jour demandé. {instructions}", "Aktualisierungsmodus angefordert. {instructions}"],
+  "Could not load the sample banks.": ["No se pudieron cargar los bancos de sonidos.", "Impossible de charger les banques de sons.", "Die Klangbanken konnten nicht geladen werden."],
+};
+const supportedLanguages = ["en", "es", "fr", "de"];
+const languageKey = "openpipe-configurator-language";
+let languageChoice = new URLSearchParams(location.search).get("language");
+if (!supportedLanguages.includes(languageChoice) && languageChoice !== "auto") {
+  try { languageChoice = localStorage.getItem(languageKey); } catch {}
+}
+const language = supportedLanguages.includes(languageChoice) ? languageChoice :
+  (navigator.languages || [navigator.language]).map(tag => (tag || "").toLowerCase().split("-")[0])
+    .find(code => supportedLanguages.includes(code)) || "en";
+
+function tr(message, values = {}) {
+  const translated = translations[message]?.[supportedLanguages.indexOf(language) - 1] ?? message;
+  return translated.replace(/\{(\w+)\}/g, (placeholder, key) => values[key] ?? placeholder);
+}
+
+document.documentElement.lang = language;
+for (const element of document.querySelectorAll("[data-i18n]")) {
+  element.textContent = tr(element.textContent);
+}
+for (const element of document.querySelectorAll("[aria-label]")) {
+  element.setAttribute("aria-label", tr(element.getAttribute("aria-label")));
+}
+const languageSelect = document.getElementById("language-choice");
+languageSelect.value = supportedLanguages.includes(languageChoice) ? languageChoice : "auto";
+languageSelect.addEventListener("change", () => {
+  try { localStorage.setItem(languageKey, languageSelect.value); } catch {}
+  const url = new URL(location.href);
+  url.searchParams.set("language", languageSelect.value);
+  location.replace(url);
+});

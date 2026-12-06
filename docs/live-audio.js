@@ -3,7 +3,7 @@ class ChanterPreview {
   async loadSamples() {
     this.loading ??= fetch(new URL("preview-samples.json", document.baseURI))
       .then(response => {
-        if (!response.ok) throw new Error("Could not load the sample banks.");
+        if (!response.ok) throw new Error(tr("Could not load the sample banks."));
         return response.json();
       }).then(samples => { this.samples = samples; }).catch(error => {
         this.loading = undefined;

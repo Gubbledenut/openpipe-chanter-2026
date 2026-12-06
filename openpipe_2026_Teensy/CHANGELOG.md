@@ -1,5 +1,9 @@
 # OpenPipe 2026 Teensy changelog
 
+## Configurator 26.2.3 · 7 December 2026
+
+- Added Spanish, French and German with automatic browser-language selection and a manual override. Firmware remains at 26.2.2.
+
 ## 26.2.2 · 5 December 2026
 
 - Added a browser drone level slider and a fingering-specific Sensors used diagram with an OHMI Highland compatibility message.
