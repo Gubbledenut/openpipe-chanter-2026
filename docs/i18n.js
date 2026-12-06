@@ -1,6 +1,7 @@
 "use strict";
 
 const translations = {
+  "Changing language reloads the page. Reconnect your chanter with Connect USB MIDI after the reload. Continue?": ["Al cambiar el idioma, se recargará la página. Después, vuelve a conectar el puntero con Conectar USB MIDI. ¿Continuar?", "Le changement de langue recharge la page. Reconnectez ensuite le chanter avec Connecter USB MIDI. Continuer ?", "Beim Sprachwechsel wird die Seite neu geladen. Verbinde die Spielpfeife danach erneut über USB-MIDI verbinden. Fortfahren?"],
   "Language": ["Idioma", "Langue", "Sprache"],
   "Automatic": ["Automático", "Automatique", "Automatisch"],
   "Connection": ["Conexión", "Connexion", "Verbindung"],
@@ -121,8 +122,13 @@ for (const element of document.querySelectorAll("[aria-label]")) {
   element.setAttribute("aria-label", tr(element.getAttribute("aria-label")));
 }
 const languageSelect = document.getElementById("language-choice");
-languageSelect.value = supportedLanguages.includes(languageChoice) ? languageChoice : "auto";
+const initialLanguageChoice = supportedLanguages.includes(languageChoice) ? languageChoice : "auto";
+languageSelect.value = initialLanguageChoice;
 languageSelect.addEventListener("change", () => {
+  if (!document.getElementById("firmware").hidden && !window.confirm(tr("Changing language reloads the page. Reconnect your chanter with Connect USB MIDI after the reload. Continue?"))) {
+    languageSelect.value = initialLanguageChoice;
+    return;
+  }
   try { localStorage.setItem(languageKey, languageSelect.value); } catch {}
   const url = new URL(location.href);
   url.searchParams.set("language", languageSelect.value);

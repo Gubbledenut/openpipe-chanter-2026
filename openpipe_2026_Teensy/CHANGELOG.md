@@ -3,6 +3,8 @@
 ## Configurator 26.2.3 · 7 December 2026
 
 - Added Spanish, French and German with automatic browser-language selection and a manual override. Firmware remains at 26.2.2.
+- Placed the Language selector in the top-right of the Configurator header, with the web version below the title.
+- Added a reconnect prompt when changing language with a chanter connected.
 
 ## 26.2.2 · 5 December 2026
 

@@ -76,8 +76,9 @@ dd{margin:.12rem 0}
 #sensor-layout li{display:grid;place-items:center;min-height:1.65rem;background:#263f35;border-radius:.3rem;color:#a3efc4;text-align:center;font-size:.72rem;font-weight:650;line-height:1.12}
 #ohmi-warning{color:#f8cd85}
 
-header{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .7rem}
-header h1{flex:1 1 19rem}
+header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.45rem .7rem}
+.header-title{flex:1 1 17rem;min-width:0}
+.language-picker{margin-top:.35rem}
 .language-picker{display:flex;align-items:center;gap:.35rem}
 .language-picker label{margin:0}
 .language-picker select{width:auto}
