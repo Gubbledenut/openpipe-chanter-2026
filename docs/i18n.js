@@ -132,5 +132,7 @@ languageSelect.addEventListener("change", () => {
   try { localStorage.setItem(languageKey, languageSelect.value); } catch {}
   const url = new URL(location.href);
   url.searchParams.set("language", languageSelect.value);
+  // Use a fresh page URL when changing language rather than reusing a cached language page.
+  url.searchParams.set("ui", "26.2.3-note-labels");
   location.replace(url);
 });
