@@ -47,8 +47,13 @@ const tonicChoice = byId("tonic-choice");
 const applyTonic = byId("apply-tonic");
 const noteNames = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
 const midiName = note => noteNames[note % 12] + (Math.floor(note / 12) - 1);
+const solfege = {C: "Do", D: "Re", E: "Mi", F: "Fa", G: "Sol", A: "La", B: "Si"};
+function noteLabel(note) {
+  const pitch = midiName(note);
+  return `${pitch} · ${solfege[pitch[0]]}${pitch.slice(1)}`;
+}
 tonicChoice.replaceChildren(...Array.from({length: 24}, (_, i) =>
-  new Option(midiName(i + 60), String(i + 60))));
+  new Option(noteLabel(i + 60), String(i + 60))));
 // Sound IDs are kept stable across firmware builds.
 // Display order is independent of the firmware IDs used by Apply and Save.
 const fingeringLabels = [
@@ -170,7 +175,7 @@ function renderLive() {
   const tonic = soundState?.tonic ?? presetTonic();
   const played = liveNote === null ? null :
     Math.max(0, Math.min(127, liveNote + (preview.samples ? tonic - presetTonic() : 0)));
-  byId("live-note").textContent = played === null ? "—" : midiName(played);
+  byId("live-note").textContent = played === null ? "—" : noteLabel(played);
   speaker.disabled = !soundState?.mask || speakerStarting;
   speaker.setAttribute("aria-pressed", String(speakerOn));
   speaker.textContent = speakerOn ? tr("🔊 Speaker on") : tr("🔇 Speaker muted");
@@ -282,8 +287,8 @@ function render() {
   applyTonic.disabled = tonicChoice.disabled || Number(tonicChoice.value) === soundState?.selectedTonic;
   byId("reset-tonic").disabled = tonicChoice.disabled;
   if (tonicAvailable) {
-    byId("tonic-current").textContent = midiName(soundState.tonic);
-    byId("drone-current").textContent = midiName(droneFor(soundState.tonic));
+    byId("tonic-current").textContent = noteLabel(soundState.tonic);
+    byId("drone-current").textContent = noteLabel(droneFor(soundState.tonic));
   }
   renderLive();
   renderSensorsUsed(connected);
