@@ -52,6 +52,26 @@
         <ul id="touch-markers" aria-label="Touch sensors" hidden></ul>
       </details>
       <p id="speaker-status" class="hint" role="status"></p>
+      <div id="sound-section" aria-labelledby="sound-title" hidden>
+        <h2 id="sound-title">Audio</h2>
+        <p class="hint">Sample set in use: <strong id="sound-current">—</strong></p>
+        <div class="audio-options">
+          <div id="sample-controls" hidden>
+            <label for="sound-choice">Sample set</label>
+            <select id="sound-choice"></select>
+            <div class="actions"><button type="button" id="apply-sound">Apply sample set</button></div>
+          </div>
+          <div id="tonic-controls" hidden>
+            <label for="tonic-choice">Chanter tonic</label>
+            <select id="tonic-choice"></select>
+            <div class="actions"><button type="button" id="apply-tonic">Apply tonic</button> </div>
+            <div class="actions"><button type="button" id="reset-tonic" class="secondary" aria-describedby="reset-tuning-help">Reset to default tuning</button></div>
+            <p id="reset-tuning-help" class="hint">Restores the active fingering’s default tuning and retunes the drone.</p>
+            <p class="hint">Local audio only. USB MIDI pitches stay the same.</p>
+          </div>
+        </div>
+        <p id="tonic-unavailable" class="hint" hidden>Chanter tonic requires the current firmware for this board. Use the matching file under Firmware downloads.</p>
+      </div>
     </section>
     <section class="settings-panel" aria-labelledby="fingering-title">
       <h2 id="fingering-title">Fingering</h2>
@@ -71,26 +91,6 @@
         <ul id="sensor-layout" aria-labelledby="sensors-used-title"></ul>
         <p id="ohmi-warning" class="hint" hidden>OHMI Highland requires the five-pad OHMI chanter. For a standard nine-sensor chanter, select another fingering.</p>
       </div>
-    <div id="sound-section" aria-labelledby="sound-title" hidden>
-      <h2 id="sound-title">Audio</h2>
-      <p class="hint">Sample set in use: <strong id="sound-current">—</strong></p>
-      <div class="audio-options">
-        <div id="sample-controls" hidden>
-          <label for="sound-choice">Sample set</label>
-          <select id="sound-choice"></select>
-          <div class="actions"><button type="button" id="apply-sound">Apply sample set</button></div>
-        </div>
-        <div id="tonic-controls" hidden>
-          <label for="tonic-choice">Chanter tonic</label>
-          <select id="tonic-choice"></select>
-          <div class="actions"><button type="button" id="apply-tonic">Apply tonic</button> </div>
-          <div class="actions"><button type="button" id="reset-tonic" class="secondary" aria-describedby="reset-tuning-help">Reset to default tuning</button></div>
-          <p id="reset-tuning-help" class="hint">Restores the active fingering’s default tuning and retunes the drone.</p>
-          <p class="hint">Local audio only. USB MIDI pitches stay the same.</p>
-        </div>
-      </div>
-      <p id="tonic-unavailable" class="hint" hidden>Chanter tonic requires the current firmware for this board. Use the matching file under Firmware downloads.</p>
-    </div>
     </section>
     </div>
     <details class="firmware-tools" id="firmware-tools">
