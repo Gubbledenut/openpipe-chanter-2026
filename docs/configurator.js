@@ -16,6 +16,7 @@ const firmware = byId("firmware");
 const variants = [
   "Teensy 4.0 MIDI", "XIAO MIDI", "Teensy 4.0 Audio", "XIAO Audio",
   "Teensy LC MIDI", "Teensy 3.5 MIDI", "Teensy 3.6 MIDI", "Teensy 4.1 MIDI", "Teensy 4.1 Audio",
+  "ESP32-S3-Zero Audio",
 ];
 const firmwareTargets = [
   "teensy-4.0", "xiao-rp2040", "teensy-4.0", "xiao-rp2040",
@@ -31,11 +32,13 @@ function firmwareVersionStatus(installed) {
   }
   return tr("Up to date");
 }
-const hasAudio = variant => variant === 2 || variant === 3 || variant === 8;
+const hasAudio = variant => variant === 2 || variant === 3 || variant === 8 || variant === 9;
+const isEsp32 = variant => variant === 9;
 const isXiao = variant => variant === 1 || variant === 3;
 const downloadVariants = [4, 5, 6, 2, 8, 3];
 
 function boardName(id) {
+  if (isEsp32(id)) return "Waveshare ESP32-S3-Zero";
   return isXiao(id) ? "Seeed Studio XIAO RP2040" :
     `PJRC ${variants[id].replace(/ (MIDI|Audio)$/, "")}`;
 }
@@ -256,7 +259,8 @@ function render() {
     const id = deviceState.variantId;
     byId("board-model").textContent = boardName(id);
     byId("firmware-version").textContent =
-      tr("Firmware {version} · {status}", {version: deviceState.versionLabel, status: firmwareVersionStatus(deviceState.versionParts)});
+      isEsp32(id) ? tr("Firmware {version}", {version: deviceState.versionLabel}) :
+        tr("Firmware {version} · {status}", {version: deviceState.versionLabel, status: firmwareVersionStatus(deviceState.versionParts)});
     const hardware = deviceState.audioStatus;
     const mode = (hardware === undefined ? hasAudio(id) : hardware === 2) ? tr("MIDI + audio") : "MIDI";
     const detail = hardware === 1 ? tr("No audio module detected") :
@@ -265,7 +269,8 @@ function render() {
   }
   if (connected) {
     const target = firmwareTargets[deviceState.variantId];
-    downloadChoice.value = String(downloadVariants.find(id => firmwareTargets[id] === target));
+    downloadChoice.value = isEsp32(deviceState.variantId) ? "" :
+      String(downloadVariants.find(id => firmwareTargets[id] === target));
   }
   downloadChoice.disabled = connected;
   renderDownload();

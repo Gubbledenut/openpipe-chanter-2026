@@ -6,6 +6,7 @@ David Jacobs’s continuation of the [original OpenPipe project](https://github.
 | --- | --- |
 | [OpenPipe 2026 Teensy](openpipe_2026_Teensy) | USB MIDI on Teensy LC, 3.5, 3.6, 4.0 and 4.1. Optional Rev D/D2 audio on 4.0 and 4.1. |
 | [OpenPipe 2026 XIAO](openpipe_2026_XIAO) | USB MIDI on Seeed Studio XIAO RP2040, with optional TLV320DAC3100 audio. |
+| [OpenPipe 2026 ESP32 S3 Mini](openpipe_2026_ESP32_S3_Mini) | USB MIDI on Waveshare ESP32-S3-Zero (WS-25081), with direct touch and optional TLV320DAC3100 headphone audio. |
 
 Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `libraries` directory. Follow the README for the sketch you’re building.
 
@@ -55,7 +56,7 @@ For repository maintainers, the configurator is a static page under [`docs/`](do
 | Uilleann Pipes | Irish bellows-blown pipes | E4–C6 | D4 | Low D4 loop |
 | Säckpipa | Swedish bagpipe | D4–F5 | A4 | A2 drone loop |
 
-The ranges show the lowest and highest **embedded chanter samples**. The firmware pitch-shifts the nearest available sample to play the requested note. The **sounding drone** sounds two octaves below the active tonic, so A4 gives A2, C5 gives C3, and G5 gives G3. Use the drone pot to set its level or turn it off.
+The ranges show the lowest and highest **embedded chanter samples**. The firmware pitch-shifts the nearest available sample to play the requested note. The **sounding drone** sounds two octaves below the active tonic, so A4 gives A2, C5 gives C3, and G5 gives G3. On builds with a drone pot, use it to set the drone level or turn it off.
 
 Sine Wave is also available as a plain electronic sound. Chanter loops match the RMS level of the nearest Gaita Galega note, and drone loops match the Gaita Galega drone. All banks share peak headroom to avoid clipping.
 
@@ -79,4 +80,4 @@ After flashing firmware with USB update support once, connect the chanter in the
 
 ### Firmware numbering
 
-Both sketches use firmware version **26.2.2**, declared as 26.2.2 in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The A or M label identifies the firmware’s audio capability. The mode on the next line reports what is active on the connected chanter. Both audio-capable sketches embed the six OpenPipe waveform banks. The original headers, generator and licence are in [samples](samples). The configurator provides the current 26.2.2 build for each supported board.
+The sketches use firmware version **26.2.2**, declared as 26.2.2 in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The A or M label identifies the firmware’s audio capability. The mode on the next line reports what is active on the connected chanter. The audio-capable builds embed the six OpenPipe waveform banks. The original headers, generator and licence are in [samples](samples). The configurator provides HEX and UF2 downloads for Teensy and XIAO. Use Arduino IDE to upload the ESP32-S3 sketch.

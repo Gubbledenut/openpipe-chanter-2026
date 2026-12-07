@@ -1,8 +1,12 @@
 #include "OpenPipeConfig.h"
 
+#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO)
+#define OPENPIPE_ESP32S3
+#endif
+
 #if defined(ARDUINO_TEENSY40) || defined(ARDUINO_TEENSY41) || \
     defined(ARDUINO_TEENSY35) || defined(ARDUINO_TEENSY36) || \
-    defined(ARDUINO_TEENSYLC) || defined(ARDUINO_SEEED_XIAO_RP2040)
+    defined(ARDUINO_TEENSYLC) || defined(ARDUINO_SEEED_XIAO_RP2040) || defined(OPENPIPE_ESP32S3)
 #include <EEPROM.h>
 #include <string.h>
 #include "Fingerings.h"
@@ -11,6 +15,10 @@
 #include <Adafruit_TinyUSB.h>
 #include <pico/bootrom.h>
 extern Adafruit_USBD_MIDI usbMidi;
+#elif defined(OPENPIPE_ESP32S3)
+#include <USBMIDI.h>
+#include <tusb.h>
+extern USBMIDI usbMidi;
 #endif
 
 namespace OpenPipeConfig {
@@ -57,7 +65,7 @@ bool savePreset() {
   }
   const SavedPreset record{STORAGE_MAGIC, nameHash(fingerings[activePreset].name)};
   EEPROM.put(0, record);
-#if defined(ARDUINO_SEEED_XIAO_RP2040)
+#if defined(ARDUINO_SEEED_XIAO_RP2040) || defined(OPENPIPE_ESP32S3)
   if (!EEPROM.commit()) {
     return false;
   }
@@ -81,7 +89,7 @@ void receive(const uint8_t *data, size_t length) {
   uint8_t status = 0;
   if (command == ENTER_UPDATE) {
     // Require the explicit confirmation argument before scheduling a reboot.
-    if (argument != 0x55) {
+    if (argument != 0x55 || variant == ESP32S3_AUDIO) {
       status = 1;
     } else {
       updateRequestedAt = millis();
@@ -124,9 +132,9 @@ void receive(const uint8_t *data, size_t length) {
     // GET 1 adds the prefix, GET 2 update support, and GET 3 audio hardware status.
     if (argument >= 1 && argument <= 3) {
       reply[replyLength++] = variant == TEENSY_AUDIO || variant == XIAO_AUDIO ||
-                             variant == TEENSY_41_AUDIO ? 'A' : 'M';
+                             variant == TEENSY_41_AUDIO || variant == ESP32S3_AUDIO ? 'A' : 'M';
       if (argument >= 2) {
-        reply[replyLength++] = 1;
+        reply[replyLength++] = variant != ESP32S3_AUDIO;
       }
       if (argument == 3) {
         reply[replyLength++] = audioStatus;
@@ -156,7 +164,38 @@ void receive(const uint8_t *data, size_t length) {
   reply[replyLength++] = 0xF7;
 }
 
-#if defined(ARDUINO_SEEED_XIAO_RP2040)
+#if defined(ARDUINO_SEEED_XIAO_RP2040) || defined(OPENPIPE_ESP32S3)
+bool midiPacketWrite(uint8_t (&packet)[4]) {
+#if defined(OPENPIPE_ESP32S3)
+  midiEventPacket_t event{packet[0], packet[1], packet[2], packet[3]};
+  return usbMidi.writePacket(&event);
+#else
+  return usbMidi.writePacket(packet);
+#endif
+}
+
+bool midiPacketRead(uint8_t (&packet)[4]) {
+#if defined(OPENPIPE_ESP32S3)
+  midiEventPacket_t event;
+  if (!usbMidi.readPacket(&event)) return false;
+  packet[0] = event.header;
+  packet[1] = event.byte1;
+  packet[2] = event.byte2;
+  packet[3] = event.byte3;
+  return true;
+#else
+  return usbMidi.readPacket(packet);
+#endif
+}
+
+bool midiMounted() {
+#if defined(OPENPIPE_ESP32S3)
+  return tud_mounted();
+#else
+  return TinyUSBDevice.mounted();
+#endif
+}
+
 uint8_t pending[MAX_FRAME];
 uint8_t pendingLength = 0;
 uint8_t replyOffset = 0;
@@ -193,7 +232,7 @@ void flushReply() {
     const uint8_t count = remaining > 3 ? 3 : remaining;
     uint8_t packet[4] = {uint8_t(remaining > 3 ? 4 : 4 + count), 0, 0, 0};
     memcpy(packet + 1, reply + replyOffset, count);
-    if (!usbMidi.writePacket(packet)) {
+    if (!midiPacketWrite(packet)) {
       return;
     }
     replyOffset += count;
@@ -205,7 +244,7 @@ void flushReply() {
 
 void begin(uint8_t defaultPreset, Variant sketch) {
   variant = sketch;
-#if defined(ARDUINO_SEEED_XIAO_RP2040)
+#if defined(ARDUINO_SEEED_XIAO_RP2040) || defined(OPENPIPE_ESP32S3)
   EEPROM.begin(sizeof(SavedPreset));
 #endif
   activePreset = defaultPreset;
@@ -248,14 +287,14 @@ void setTouchMask(uint16_t mask) {
 }
 
 void poll() {
-#if defined(ARDUINO_SEEED_XIAO_RP2040)
-  if (!TinyUSBDevice.mounted()) {
+#if defined(ARDUINO_SEEED_XIAO_RP2040) || defined(OPENPIPE_ESP32S3)
+  if (!midiMounted()) {
     pendingLength = replyLength = replyOffset = 0;
     return;
   }
   flushReply();
   uint8_t packet[4];
-  for (uint8_t i = 0; i < 8 && replyLength == 0 && usbMidi.readPacket(packet); ++i) {
+  for (uint8_t i = 0; i < 8 && replyLength == 0 && midiPacketRead(packet); ++i) {
     receivePacket(packet);
     flushReply();
   }
@@ -278,7 +317,7 @@ void poll() {
   if (updateRequested && replyLength == 0 && millis() - updateRequestedAt >= 250) {
 #if defined(ARDUINO_SEEED_XIAO_RP2040)
     reset_usb_boot(0, 0);
-#else
+#elif !defined(OPENPIPE_ESP32S3)
     _reboot_Teensyduino_();
 #endif
   }

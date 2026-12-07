@@ -57,6 +57,7 @@ const translations = {
   "Up to date": ["Actualizado", "À jour", "Aktuell"],
   "Newer than the available download": ["Más reciente que la descarga disponible", "Plus récent que le téléchargement disponible", "Neuer als der verfügbare Download"],
   "Update available ({version})": ["Actualización disponible ({version})", "Mise à jour disponible ({version})", "Aktualisierung verfügbar ({version})"],
+  "Firmware {version}": ["Firmware {version}", "Micrologiciel {version}", "Firmware {version}"],
   "Firmware {version} · {status}": ["Firmware {version} · {status}", "Micrologiciel {version} · {status}", "Firmware {version} · {status}"],
   "Download {board} {version} · {mode} (.{ext})": ["Descargar {board} {version} · {mode} (.{ext})", "Télécharger {board} {version} · {mode} (.{ext})", "{board} {version} herunterladen · {mode} (.{ext})"],
   "Copy the downloaded UF2 to RPI-RP2 once the board is in bootloader mode.": ["Copia el UF2 descargado a RPI-RP2 cuando la placa esté en modo de arranque.", "Copiez le fichier UF2 téléchargé sur RPI-RP2 lorsque la carte est en mode chargeur d’amorçage.", "Kopiere die heruntergeladene UF2-Datei im Bootloader-Modus auf RPI-RP2."],

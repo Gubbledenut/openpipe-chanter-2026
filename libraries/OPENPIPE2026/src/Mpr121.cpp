@@ -1,3 +1,4 @@
+#include "FingeringMatch.h"
 // Adapted from the OpenPipe Arduino Library, copyright 2017 OpenPipe Labs.
 // Designed & Developed by OpenPipe (www.openpipe.cc).
 // Modified for OPENPIPE2026 Teensy and XIAO, 2026-11-28. GPL-3.0-or-later.
@@ -146,42 +147,8 @@ char Mpr121Class::isON(void){
 
 }
 
-// Search note in fingering table based on fingers position
-// Returns MIDI note if found, 0xFF otherwise
-unsigned char Mpr121Class::fingersToNote(unsigned int touch){
-
-  int i;
-  int note=0;
-  unsigned long tmp;
-  int base;
-
-  base=fingering_table[0];
-  i=3;
-  while(fingering_table[i]!=0xFFFFFFFF){
-    tmp=fingering_table[i];
-    // Seach fingering word (1 on MSB)
-    if (tmp&(0x80000000)){
-      // Clean MSB
-      tmp&=~(0x80000000);
-      // Fingering and mask matches?
-      if ( (touch&(tmp&0xFFFF))==(tmp>>16)){
-        //Serial.print("POSITION FOUND");
-        // Jump over following fingering positions (if they exist)
-        while (fingering_table[i]&(0x80000000)){
-          //Serial.print(".");
-          i++;
-        }
-        // Read note
-        note=(fingering_table[i]>>24) & 0xFF;
-        //Serial.print("NOTE");
-        //Serial.println(note, DEC);
-        return base+note;
-      }
-    }
-    i++;
-  }
-  // FINGERING NOT FOUND
-  return 0xFF;
+unsigned char Mpr121Class::fingersToNote(unsigned int touch) {
+  return openPipeNoteForTouch(fingering_table, touch);
 }
 
 void Mpr121Class::printFingers(void){
