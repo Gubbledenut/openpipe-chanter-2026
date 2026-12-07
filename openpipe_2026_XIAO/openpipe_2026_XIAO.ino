@@ -42,7 +42,10 @@
 // GND                   -> GND          Black
 // IRQ                   -> Leave unconnected.
 //
-// TLV320DAC3100: VIN=3V3 GND=GND SDA=D4 SCL=D5
+// TLV320DAC3100 breakout: VIN=XIAO 5V (USB VBUS), GND=common GND.
+// XIAO D4 (SDA) goes to both DAC SDA and MPR121 SDA.
+// XIAO D5 (SCL) goes to both DAC SCL and MPR121 SCL.
+// Power the MPR121 and pot outer lugs from 3V3. All signals use 3.3 V logic.
 // BCK=D6 WSEL=D7 DIN=D8 RST=D9. Use the DAC's 3.5 mm jack.
 // Optional local-audio pots (two B10K): outer lugs to 3V3 and GND. D1 sets drone level.
 // With the audio board and no pots, tie D0 to 3V3 and D1 to GND.

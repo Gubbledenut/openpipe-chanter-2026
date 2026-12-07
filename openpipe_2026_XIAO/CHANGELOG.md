@@ -1,5 +1,9 @@
 # OpenPipe 2026 XIAO changelog
 
+## Wiring · 7 December 2026
+
+- Updated the XIAO pinout to use USB 5 V for DAC VIN, 3.3 V for the MPR121 and pots, and parallel I²C wiring with common ground.
+
 ## Configurator 26.2.3 · 7 December 2026
 
 - Added Spanish, French and German with automatic browser-language selection and a manual override. Firmware remains at 26.2.2.

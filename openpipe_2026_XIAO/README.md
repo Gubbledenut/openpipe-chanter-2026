@@ -60,11 +60,11 @@ For Gaita Galega, Gaita Asturiana and Great Highland Bagpipe.
 
 ### Headphone audio board
 
-The DAC shares SDA and SCL with the MPR121. Plug headphones into the DAC’s 3.5 mm jack. The current firmware disables the speaker output. [A4 wiring diagram](XIAO-Audio-Pinout.svg)
+Power the Adafruit DAC breakout’s VIN from the XIAO **5V (USB VBUS)** pin. Keep the **MPR121 and both pots on 3V3** and join all grounds. Wire D4 (SDA) to both boards’ SDA pins and D5 (SCL) to both boards’ SCL pins in parallel. All signal lines use 3.3 V logic. Plug headphones into the DAC’s 3.5 mm jack. The current firmware disables the speaker output. [A4 wiring diagram](XIAO-Audio-Pinout.svg)
 
 | TLV320DAC3100 pin | XIAO RP2040 |
 | --- | --- |
-| VIN | 3V3 |
+| VIN | 5V (USB VBUS) |
 | GND | GND |
 | SDA | D4 (GPIO6) |
 | SCL | D5 (GPIO7) |

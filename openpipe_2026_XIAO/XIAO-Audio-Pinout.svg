@@ -6,7 +6,7 @@
   <rect width="210" height="297" fill="#fff" />
   <path d="M9 10H201" stroke="#246175" stroke-width="1.2" />
   <text x="9" y="21" text-anchor="start" class="title">OpenPipe 2026 XIAO RP2040</text>
-  <text x="9" y="28" text-anchor="start" class="sub">Wiring pinout  |  Firmware 26.2  |  4 December 2026</text>
+  <text x="9" y="28" text-anchor="start" class="sub">Wiring pinout  |  Firmware 26.2.2  |  7 December 2026</text>
   <text x="9" y="34" text-anchor="start" class="sub">USB MIDI board: Seeed Studio XIAO RP2040</text>
   <rect x="9" y="40" width="192" height="45" rx="2.5" fill="#f2f5f8" stroke="#aabac8" stroke-width=".3" />
   <text x="14" y="47" text-anchor="start" class="heading">Required  |  USB MIDI and touch sensing</text>
@@ -114,8 +114,8 @@
   <rect x="9" y="90" width="192" height="76" rx="2.5" fill="#eef5fa" stroke="#aabac8" stroke-width=".3" transform="translate(0 78)" />
   <text x="14" y="97" text-anchor="start" class="heading" transform="translate(0 78)">Optional  |  Local headphone audio</text>
   <text x="14" y="103" text-anchor="start" class="sub" transform="translate(0 78)">Adafruit TLV320DAC3100 · headphones plug into the onboard 3.5 mm jack</text>
-  <text x="14" y="109" text-anchor="start" class="small" transform="translate(0 78)">SDA and SCL share the same bus as the MPR121.</text>
-  <text x="14" y="115.15" text-anchor="start" class="pin" transform="translate(0 78)">3V3</text>
+  <text x="14" y="109" text-anchor="start" class="small" transform="translate(0 78)">Wire D4 (SDA) and D5 (SCL) to both boards in parallel. Use common GND.</text>
+  <text x="14" y="115.15" text-anchor="start" class="pin" transform="translate(0 78)">5V (USB VBUS)</text>
   <path d="M66 114H95" fill="none" stroke="#a62f42" stroke-width=".45" transform="translate(0 78)" />
   <circle cx="66" cy="114" r=".85" fill="#a62f42" transform="translate(0 78)" />
   <circle cx="95" cy="114" r=".85" fill="#a62f42" transform="translate(0 78)" />
@@ -158,7 +158,7 @@
   <text x="14" y="162" text-anchor="start" class="small" transform="translate(0 78)">Leave DAC MCK and speaker output unconnected. Firmware 26.2 disables the speaker.</text>
   <rect x="9" y="171" width="192" height="45" rx="2.5" fill="#faf6e9" stroke="#aabac8" stroke-width=".3" transform="translate(0 78)" />
   <text x="14" y="178" text-anchor="start" class="heading" transform="translate(0 78)">Optional  |  Local audio pots (two 10 kΩ linear)</text>
-  <text x="14" y="184" text-anchor="start" class="small" transform="translate(0 78)">Wire one outer lug of each pot to 3.3 V and the other to GND. Connect the centre wipers below.</text>
+  <text x="14" y="184" text-anchor="start" class="small" transform="translate(0 78)">Wire each pot’s outer lugs to XIAO 3V3 and GND. Connect the centre wipers below.</text>
   <text x="14" y="191.15" text-anchor="start" class="pin" transform="translate(0 78)">D0 (GPIO26)</text>
   <path d="M66 190H95" fill="none" stroke="#866107" stroke-width=".45" transform="translate(0 78)" />
   <circle cx="66" cy="190" r=".85" fill="#866107" transform="translate(0 78)" />
