@@ -257,10 +257,11 @@ function render() {
   firmware.hidden = !connected;
   if (connected) {
     const id = deviceState.variantId;
+    const version = deviceState.versionLabel.replace(/^[AM]/, "");
     byId("board-model").textContent = boardName(id);
     byId("firmware-version").textContent =
-      isEsp32(id) ? tr("Firmware {version}", {version: deviceState.versionLabel}) :
-        tr("Firmware {version} · {status}", {version: deviceState.versionLabel, status: firmwareVersionStatus(deviceState.versionParts)});
+      isEsp32(id) ? tr("Firmware {version}", {version}) :
+        tr("Firmware {version} · {status}", {version, status: firmwareVersionStatus(deviceState.versionParts)});
     const hardware = deviceState.audioStatus;
     const mode = (hardware === undefined ? hasAudio(id) : hardware === 2) ? tr("MIDI + audio") : "MIDI";
     const detail = hardware === 1 ? tr("No audio module detected") :
