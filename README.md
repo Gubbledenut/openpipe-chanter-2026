@@ -26,9 +26,9 @@ Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `l
 | Musette de Cour (Six-Finger Tonic) | [PNG](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.png) | [PDF](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.pdf) |
 | Soprano Recorder (Single Holes) | [PNG](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.png) | [PDF](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.pdf) |
 
-**Grande Cornemuse (20 pouces)** uses half-closed fingering across C4–B5 with a D4 tonic. Re-cover the lower fingers at G4 and G5. Lift T2 to flatten F♯ to F in either register.
+**Grande Cornemuse (20 pouces)** uses half-closed fingering across C4–B5 with a D4 tonic. Cover hole 7 only for C4 and E♭4. Lift T2 to flatten F♯ to F in either register.
 
-**Low G Chanter (Seven-Finger Tonic)** uses half-open fingering across G4–C7. Hold T2 (ON). Keep holes 5–7 covered for most notes from D5 to G5, and open T1 for A5–C7. The chart’s upper staff is written one octave below the sounding note names.
+**Low G Chanter (Seven-Finger Tonic)** uses half-open fingering across G4–C7. Hold T2 (ON). Cover hole 7 only for G4 and A♭4. Open T1 for A5–C7. The chart’s upper staff is written one octave below the sounding note names.
 
 **Northumbrian Smallpipes (High G)** has a sounding G5 tonic. Fully closed silences the chanter while T2 is held. The chart staff is written an octave below sounding pitch.
 

@@ -315,7 +315,7 @@ cornemuse_du_centre = (
 )
 
 # Half-closed digital fingering for a 20-pouces instrument in D.
-# T2 selects the flattened third. Re-cover the lower fingers at G4 and G5.
+# T2 selects the flattened third. Cover hole 7 only for C4 and Eb4.
 # https://www.cornemuses-galleazzi.com/collections/cornemuses-20-26-pouces
 grande_cornemuse = (
     "Grande Cornemuse (20 pouces)",
@@ -326,26 +326,26 @@ grande_cornemuse = (
     (4, ("111111100",)),  # E4
     (5, ("101111000",)),  # F4
     (6, ("111111000",)),  # F♯4
-    (7, ("111110111",)),  # G4
-    (8, ("111110011",)),  # G♯4
-    (9, ("111100111",)),  # A4
-    (10, ("111101011",)),  # B♭4
-    (11, ("111000111",)),  # B4
-    (12, ("110000111",)),  # C5
-    (13, ("110010111",)),  # C♯5
+    (7, ("111110110",)),  # G4
+    (8, ("111110010",)),  # G♯4
+    (9, ("111100110",)),  # A4
+    (10, ("111101010",)),  # B♭4
+    (11, ("111000110",)),  # B4
+    (12, ("110000110",)),  # C5
+    (13, ("110010110",)),  # C♯5
     (14, ("011111110",)),  # D5
-    (15, ("011111101",)),  # E♭5
+    (15, ("011111010",)),  # E♭5
     (16, ("011111100",)),  # E5
     (17, ("001111000",)),  # F5
     (18, ("011111000",)),  # F♯5
-    (19, ("011110111",)),  # G5
-    (20, ("011110011",)),  # G♯5
-    (21, ("011100111",)),  # A5
-    (22, ("011101011",)),  # B♭5
-    (23, ("011000111",)),  # B5
+    (19, ("011110110",)),  # G5
+    (20, ("011110010",)),  # G♯5
+    (21, ("011100110",)),  # A5
+    (22, ("011101010",)),  # B♭5
+    (23, ("011000110",)),  # B5
 )
 
-# Half-open G fingering with the tonic under all seven front fingers.
+# Half-open G fingering. Cover hole 7 only for G4 and Ab4.
 low_g_chanter = (
     "Low G Chanter (Seven-Finger Tonic)",
     67, 67, 43,
@@ -356,21 +356,21 @@ low_g_chanter = (
     (4, ("CCCCCCOO",)),  # B4
     (5, ("CCCCCOOO",)),  # C5
     (6, ("CCCCOCOO",)),  # C♯5
-    (7, ("CCCCOCCC",)),  # D5
-    (8, ("CCCOCOCC",)),  # E♭5
-    (9, ("CCCOOCCC",)),  # E5
-    (10, ("CCOCOCCC",)),  # F5
-    (11, ("CCOOOCCC",)),  # F♯5
-    (12, ("COOOOCCC",)),  # G5
+    (7, ("CCCCOCCO",)),  # D5
+    (8, ("CCCOCOCO",)),  # E♭5
+    (9, ("CCCOOCCO",)),  # E5
+    (10, ("CCOCOCCO",)),  # F5
+    (11, ("CCOOOCCO",)),  # F♯5
+    (12, ("COOOOCCO",)),  # G5
     (14, ("OCCCCCCO",)),  # A5
     (16, ("OCCCCCOO",)),  # B5
     (17, ("OCCCCOOO",)),  # C6
-    (19, ("OCCCOCCC",)),  # D6
-    (21, ("OCCOOCCC",)),  # E6
-    (23, ("OCOOOCCC",)),  # F♯6
-    (24, ("OOOOOCCC",)),  # G6
-    (26, ("OOOOOOCC",)),  # A6
-    (28, ("OOOOOOOC",)),  # B6
+    (19, ("OCCCOCCO",)),  # D6
+    (21, ("OCCOOCCO",)),  # E6
+    (23, ("OCOOOCCO",)),  # F♯6
+    (24, ("OOOOOCCO",)),  # G6
+    (26, ("OOOOOOCO",)),  # A6
+    (28, ("OOOOOCOO",)),  # B6
     (29, ("OOOOOOOO",)),  # C7
 )
 
