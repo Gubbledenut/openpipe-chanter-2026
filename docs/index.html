@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OpenPipe 2026 Configurator</title>
   <meta name="description" content="Select and save your OpenPipe chanter fingering over USB MIDI.">
-  <link rel="stylesheet" href="styles.css?v=26.2.3-language-header-solfege">
-  <script defer src="i18n.js?v=26.2.3-firmware"></script>
-  <script defer src="live-audio.js?v=26.2.3"></script>
-  <script defer src="configurator.js?v=26.2.3-firmware"></script>
+  <link rel="stylesheet" href="styles.css?v=26.2.4-language-header-solfege">
+  <script defer src="i18n.js?v=26.2.4-arduino-upload"></script>
+  <script defer src="live-audio.js?v=26.2.4"></script>
+  <script defer src="configurator.js?v=26.2.4-arduino-upload"></script>
 </head>
 <body>
   <main>
     <header>
       <div class="header-title">
         <h1>OpenPipe 2026 Configurator</h1>
-        <small class="configurator-version">26.2.3</small>
+        <small class="configurator-version">26.2.4</small>
       </div>
       <div class="language-picker">
         <label for="language-choice"><span data-i18n>Language</span></label>
@@ -81,7 +81,7 @@
             <p class="hint"><span data-i18n>Local audio only. USB MIDI pitches stay the same.</span></p>
           </div>
         </div>
-        <p id="tonic-unavailable" class="hint" hidden><span data-i18n>Chanter tonic requires the current firmware for this board. Use the matching file under Firmware downloads.</span></p>
+        <p id="tonic-unavailable" class="hint" hidden><span data-i18n>Chanter tonic requires the current firmware for this board.</span></p>
       </div>
     </section>
     <section class="settings-panel" aria-labelledby="fingering-title">
@@ -104,9 +104,9 @@
       </div>
     </section>
     </div>
-    <details class="firmware-tools" id="firmware-tools">
-      <summary><span data-i18n>Firmware downloads and update</span></summary>
-    <section aria-labelledby="download-title">
+    <details class="firmware-tools" id="firmware-tools" hidden>
+      <summary><span data-i18n>Firmware update</span></summary>
+    <section id="download-section" aria-labelledby="download-title" hidden>
       <h2 id="download-title"><span data-i18n>Firmware downloads</span></h2>
       <label for="download-choice"><span data-i18n>Board model</span></label>
       <select id="download-choice"></select>

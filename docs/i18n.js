@@ -31,7 +31,7 @@ const translations = {
   "Reset to default tuning": ["Restablecer afinación", "Rétablir l’accord par défaut", "Standardstimmung wiederherstellen"],
   "Restores the active fingering’s default tuning and retunes the drone.": ["Restablece la afinación de la digitación activa y reajusta el bordón.", "Rétablit l’accord du doigté actif et réaccorde le bourdon.", "Stellt die Stimmung der aktiven Griffweise wieder her und stimmt den Bordun neu."],
   "Local audio only. USB MIDI pitches stay the same.": ["Solo afecta al audio local. Las notas USB MIDI no cambian.", "Audio local uniquement. Les notes USB MIDI restent identiques.", "Nur lokales Audio. Die USB-MIDI-Noten bleiben unverändert."],
-  "Chanter tonic requires the current firmware for this board. Use the matching file under Firmware downloads.": ["La tónica requiere el firmware actual de la placa. Usa el archivo correspondiente de la sección de descargas.", "La tonique nécessite le micrologiciel actuel de cette carte. Utilisez le fichier correspondant dans la section des téléchargements.", "Der Grundton benötigt die aktuelle Firmware für diese Platine. Verwende die passende Datei unter Firmware-Downloads."],
+  "Chanter tonic requires the current firmware for this board.": ["La tónica requiere el firmware actual de la placa.", "La tonique nécessite le micrologiciel actuel de cette carte.", "Der Grundton benötigt die aktuelle Firmware für diese Platine."],
   "Fingering": ["Digitación", "Doigté", "Griffweise"],
   "Active fingering": ["Digitación activa", "Doigté actif", "Aktive Griffweise"],
   "Startup preset": ["Ajuste de inicio", "Réglage au démarrage", "Startvorgabe"],
@@ -135,6 +135,6 @@ languageSelect.addEventListener("change", () => {
   const url = new URL(location.href);
   url.searchParams.set("language", languageSelect.value);
   // Use a fresh page URL when changing language rather than reusing a cached language page.
-  url.searchParams.set("ui", "26.2.3-note-labels");
+  url.searchParams.set("ui", "26.2.4-note-labels");
   location.replace(url);
 });

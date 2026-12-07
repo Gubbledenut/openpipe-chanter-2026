@@ -128,7 +128,7 @@ great_highland_bagpipe=(
     (9,("-C CCO CCCO", "-C CCO ----")), # E (E5)
     (10,("-C COO CCCO", "-C COO ----")), # F (F5)
     (12,("-C OOO CCCO", "-C OOO ----")), # HIGH G (G5)
-    (14,("-O OOO CCCO", "-O OOO ----")), # HIGH A (A5)
+    (14,("-O OOO CCCO", "-O OOO ----", "OCCCCCCO")), # HIGH A (A5)
 )
 
 # ADD YOUR FINGERING TABLE HERE

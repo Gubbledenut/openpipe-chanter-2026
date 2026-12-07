@@ -1,4 +1,4 @@
-// OpenPipe 2026 Configurator 26.2.3, firmware support: 26.2.3
+// OpenPipe 2026 Configurator 26.2.4, firmware support: 26.2.4
 // Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -22,7 +22,8 @@ const firmwareTargets = [
   "teensy-4.0", "xiao-rp2040", "teensy-4.0", "xiao-rp2040",
   "teensy-lc", "teensy-3.5", "teensy-3.6", "teensy-4.1", "teensy-4.1", "esp32-s3-zero",
 ];
-const downloadVersion = "26.2.3";
+const firmwareDownloadsEnabled = false;
+const downloadVersion = "26.2.4";
 const downloadVersionParts = downloadVersion.split(".").map(Number);
 
 function firmwareVersionStatus(installed) {
@@ -90,10 +91,14 @@ const soundNames = ["Smallpipes", "Tenor Recorder", "Legacy bank 2",
 
 const downloadChoice = byId("download-choice");
 const downloadLink = byId("download-firmware");
-downloadChoice.replaceChildren(new Option(tr("Choose your board"), ""),
-  ...downloadVariants.map(id => new Option(boardName(id), String(id))));
+if (firmwareDownloadsEnabled) {
+  downloadChoice.replaceChildren(new Option(tr("Choose your board"), ""),
+    ...downloadVariants.map(id => new Option(boardName(id), String(id))));
+}
 
 function renderDownload() {
+  byId("download-section").hidden = !firmwareDownloadsEnabled;
+  if (!firmwareDownloadsEnabled) return;
   const instructions = byId("download-instructions");
   downloadLink.parentElement.hidden = !downloadChoice.value;
   instructions.hidden = !downloadChoice.value;
@@ -262,20 +267,23 @@ function render() {
     const version = deviceState.versionLabel.replace(/^[AM]/, "");
     byId("board-model").textContent = boardName(id);
     byId("firmware-version").textContent =
-      tr("Firmware {version} · {status}", {version, status: firmwareVersionStatus(deviceState.versionParts)});
+      firmwareDownloadsEnabled
+        ? tr("Firmware {version} · {status}", {version, status: firmwareVersionStatus(deviceState.versionParts)})
+        : tr("Firmware {version}", {version});
     const hardware = deviceState.audioStatus;
     const mode = (hardware === undefined ? hasAudio(id) : hardware === 2) ? tr("MIDI + audio") : "MIDI";
     const detail = hardware === 1 ? tr("No audio module detected") :
       hardware === 3 ? tr("Audio module detected, setup failed") : "";
     byId("midi-mode").textContent = detail ? `${mode} · ${detail}` : mode;
   }
-  if (connected) {
+  if (connected && firmwareDownloadsEnabled) {
     const target = firmwareTargets[deviceState.variantId];
     downloadChoice.value = String(downloadVariants.find(id => firmwareTargets[id] === target));
   }
   downloadChoice.disabled = connected;
   renderDownload();
-  updateSection.hidden = !connected || !deviceState.updateSupported;
+  byId("firmware-tools").hidden = !firmwareDownloadsEnabled;
+  updateSection.hidden = !firmwareDownloadsEnabled || !connected || !deviceState.updateSupported;
   enterUpdate.disabled = updateSection.hidden || busy;
   updateInstructions.textContent = updateSection.hidden ? "" : deviceState.updateInstructions;
   soundSection.hidden = !connected || !soundState?.mask;

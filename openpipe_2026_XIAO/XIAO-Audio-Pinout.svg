@@ -6,7 +6,7 @@
   <rect width="210" height="297" fill="#fff" />
   <path d="M9 10H201" stroke="#246175" stroke-width="1.2" />
   <text x="9" y="21" text-anchor="start" class="title">OpenPipe 2026 XIAO RP2040</text>
-  <text x="9" y="28" text-anchor="start" class="sub">Wiring pinout  |  Firmware 26.2.3  |  7 December 2026</text>
+  <text x="9" y="28" text-anchor="start" class="sub">Wiring pinout  |  Firmware 26.2.4  |  7 December 2026</text>
   <text x="9" y="34" text-anchor="start" class="sub">USB MIDI board: Seeed Studio XIAO RP2040</text>
   <rect x="9" y="40" width="192" height="45" rx="2.5" fill="#f2f5f8" stroke="#aabac8" stroke-width=".3" />
   <text x="14" y="47" text-anchor="start" class="heading">Required  |  USB MIDI and touch sensing</text>

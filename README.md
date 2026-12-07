@@ -36,11 +36,11 @@ Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `l
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.3** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**. Firmware downloads are at **26.2.3**.
+Web Configurator **26.2.4** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
 [Open Configurator](https://gubbledenut.github.io/openpipe-chanter-2026/)
 
-Flash the configuration-enabled sketch once. Then open the configurator in desktop Chrome or Edge, connect the chanter by USB and allow MIDI access. Select its MIDI port. The page shows the connected sketch and its firmware version. Choose a fingering. **Apply** changes the active fingering. **Save as startup preset** stores the applied fingering on the board. Until you save a preset, the active line in the sketch is the startup default.
+Flash the configuration-enabled sketch once. Then open the configurator in desktop Chrome or Edge, connect the chanter by USB and allow MIDI access. Select its **OpenPipe2026** MIDI port. The page shows the connected sketch and its firmware version. Choose a fingering. **Apply** changes the active fingering. **Save as startup preset** stores the applied fingering on the board. Until you save a preset, the active line in the sketch is the startup default.
 
 Settings travel directly between the browser and chanter over USB MIDI. Version 26.2 detects the audio module at startup. The configurator reports the board, firmware version, and either **MIDI** or **MIDI + audio**. When audio is ready, **Local audio** lets you select one of the six embedded OpenPipe audio banks. MIDI-only firmware offers fingering controls. Changing fingering also updates the drone tonic for audio banks with drones.
 
@@ -74,12 +74,10 @@ With your chanter connected by USB, **Playing now** shows the sounding note. The
 
 Expand **Show touched sensors** for raw touch indicators, including touches that produce silence. This display needs the current firmware.
 
-### Firmware update mode
+### Compile and upload firmware
 
-The latest 26.2.3 HEX, UF2 and BIN downloads are available in the [configurator](https://gubbledenut.github.io/openpipe-chanter-2026/) under **Firmware downloads**. A connected chanter selects its matching build automatically. For a first flash, choose your board manually. Each board has one firmware download labelled **MIDI only** or **MIDI and audio**. Audio-capable builds start with the Great Highland Bagpipe bank.
-
-After flashing firmware with USB update support once, connect the chanter in the configurator and select **Enter update mode**. Confirm the prompt to reboot into the board’s bootloader. For XIAO, copy the matching `.uf2` onto **RPI-RP2**. For Teensy, program the matching `.hex` using **Teensy Loader**. Use the file for your exact board model. The physical boot or program button remains available for recovery.
+Open the sketch for your board in Arduino IDE and follow its build and upload instructions. Audio-capable builds start with the Great Highland Bagpipe bank.
 
 ### Firmware numbering
 
-The sketches use firmware version **26.2.3**, declared as 26.2.3 in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The Configurator shows the version number and the active MIDI or audio mode. The audio-capable builds embed the six OpenPipe waveform banks. The original headers, generator and licence are in [samples](samples). For ESP32-S3, upload the sketch in Arduino IDE or flash the merged BIN with Espressif’s flasher at address 0x0.
+The sketches use firmware version **26.2.4**, declared as 26.2.4 in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The Configurator shows the version number and the active MIDI or audio mode. The audio-capable builds embed the six OpenPipe waveform banks. The original headers, generator and licence are in [samples](samples).

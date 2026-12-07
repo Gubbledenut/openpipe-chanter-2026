@@ -1,6 +1,6 @@
 // OpenPipe 2026 ESP32 S3 Mini for Waveshare ESP32-S3-Zero (WS-25081).
-// Firmware version: 26.2.3
-// Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
+// Firmware version: 26.2.4
+// Revision timestamp: 2026-12-07T17:32:18+10:00 (Australia/Brisbane)
 // Developed by David Jacobs with ChatGPT, 7 December 2026.
 // Uses OpenPipe fingering tables and sample loops. See LICENSE and OpenPipeSamples.cpp.
 //
@@ -19,6 +19,7 @@
 
 #include <USB.h>
 #include <USBMIDI.h>
+#include <USBCDC.h>
 #include <tusb.h>
 #include <OPENPIPE2026.h>
 #include <OpenPipeConfig.h>
@@ -30,7 +31,11 @@
 #define FINGERING FINGERING_OHMI_HIGHLAND
 #endif
 
-USBMIDI usbMidi("OpenPipe ESP32-S3");
+constexpr char USB_MIDI_NAME[] = "OpenPipe2026";
+USBMIDI usbMidi(USB_MIDI_NAME);
+#if !ARDUINO_USB_CDC_ON_BOOT
+USBCDC usbSerial;
+#endif
 constexpr uint8_t NO_NOTE = 0xFF;
 constexpr uint8_t MIDI_PROGRAM = 66;
 constexpr uint32_t TOUCH_POLL_US = 1000;
@@ -107,7 +112,11 @@ void serviceMidi(uint8_t note) {
 }
 
 void setup() {
+  USB.productName(USB_MIDI_NAME);
   usbMidi.begin();
+#if !ARDUINO_USB_CDC_ON_BOOT
+  usbSerial.begin(115200);
+#endif
   USB.begin();
   OpenPipeConfig::begin(FINGERING, OpenPipeConfig::ESP32S3_AUDIO);
   Wire.begin(11, 12, 100000);

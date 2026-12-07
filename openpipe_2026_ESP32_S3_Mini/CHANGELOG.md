@@ -1,5 +1,10 @@
 # ESP32-S3 changelog
 
+## 26.2.4 · 7 December 2026
+
+- Standardised the USB MIDI device name to OpenPipe2026.
+- Added a Great Highland Bagpipe A5 fingering with holes 1–6 covered and condensed its chart to one row.
+
 ## 26.2.3 · 7 December 2026
 
 - Updated Low G to half-open fingering and extended the range to C7 with T1 open.

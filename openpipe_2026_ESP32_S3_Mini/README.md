@@ -6,8 +6,8 @@ For the Waveshare ESP32-S3-Zero development board (Core Electronics WS-25081). T
 
 1. Install the **esp32 by Espressif Systems** Arduino board package and the repository's [OPENPIPE2026 library](../libraries/OPENPIPE2026). This sketch targets Arduino-ESP32 4.0.0.
 2. Install **Adafruit TLV320 I2S** and its **Adafruit BusIO** dependency. The same firmware works with either hardware setup. The DAC is optional and is detected when the chanter powers up.
-3. Select **Waveshare ESP32-S3-Zero** and **USB Mode → USB-OTG (TinyUSB)**. Open [openpipe_2026_ESP32_S3_Mini.ino](openpipe_2026_ESP32_S3_Mini.ino) and upload over USB. If needed, hold **BOOT**, tap **RESET**, release **BOOT**, then select the programming port and retry.
-4. Power up with all touch contacts released so the firmware can measure their baselines. In the Configurator, choose **OpenPipe ESP32-S3**. Firmware uploads use Arduino IDE and the board's bootloader.
+3. Select **Waveshare ESP32-S3-Zero** and **USB Mode → USB-OTG (TinyUSB)** and **USB CDC On Boot → Disabled**, so the sketch sets the product name before USB starts. Open [openpipe_2026_ESP32_S3_Mini.ino](openpipe_2026_ESP32_S3_Mini.ino) and upload over USB. If needed, hold **BOOT**, tap **RESET**, release **BOOT**, then select the programming port and retry.
+4. Power up with all touch contacts released so the firmware can measure their baselines. In the Configurator, choose **OpenPipe2026**. Firmware uploads use Arduino IDE and the board's bootloader.
 
 ## Direct touch wiring
 
