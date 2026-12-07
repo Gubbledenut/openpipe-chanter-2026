@@ -5,6 +5,7 @@
 
 #include <stddef.h>
 
+void holdHeadphonesInReset();
 OpenPipeConfig::AudioStatus beginHeadphones(uint8_t tonic, const AudioBank &bank);
 void serviceHeadphones(uint8_t note, bool droneOn);
 void setHeadphoneControls(uint16_t master, uint16_t expression);

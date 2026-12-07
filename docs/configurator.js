@@ -424,6 +424,13 @@ async function selectDevice(id) {
       labels.push((await request(NAME, i)).name || tr("Fingering {number}", {number: i + 1}));
     }
     if (attempt !== generation) return;
+    if (state.variantId === 3 && state.audioStatus === 1) {
+      // XIAO can answer over MIDI while its DAC is still held in reset.
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      if (attempt !== generation) return;
+      state = await request(GET, 3);
+      if (attempt !== generation) return;
+    }
     names = labels.map(fingeringLabel);
     deviceState = state;
     const choices = orderedFingerings(labels);

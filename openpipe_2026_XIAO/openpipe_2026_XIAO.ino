@@ -1,6 +1,6 @@
 // ohmi_2026_XIAO_Audio: OHMI USB MIDI and headphone chanter for Seeed Studio XIAO RP2040.
 // Firmware version: 26.2.2
-// Revision timestamp: 2026-12-05T20:09:17+10:00 (Australia/Brisbane)
+// Revision timestamp: 2026-12-07T13:15:43+10:00 (Australia/Brisbane)
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //
 // OpenPipe acknowledgements
@@ -104,6 +104,7 @@ All other patterns are silent.
 #else
 
 #include <Adafruit_TinyUSB.h>
+#include <Wire.h>
 // Shared OPENPIPE2026 files, relative to this sketch folder:
 // MPR121 driver: ../libraries/OPENPIPE2026/src/Mpr121.cpp and Mpr121.h
 // Fingering generator: ../libraries/OPENPIPE2026/fingerings.py
@@ -139,6 +140,9 @@ constexpr uint8_t NO_NOTE = 0xFF;
 uint8_t activeSound = DEFAULT_SOUND_BANK;
 uint8_t activeAudioTonic;
 bool audioReady = false;
+bool audioStartupPending = true;
+uint32_t touchStartedAt = 0;
+constexpr uint32_t DAC_START_DELAY_MS = 1200;
 
 static_assert(FINGERING >= 0 && FINGERING < TOTAL_FINGERINGS,
               "Select a fingering listed in Fingerings.h.");
@@ -173,6 +177,9 @@ void readPots(uint32_t now) {
 }
 
 void setup() {
+  // Hold the powered DAC in reset before starting the shared I²C bus.
+  holdHeadphonesInReset();
+  Wire.setTimeout(20, true);
   analogReadResolution(10);
   Serial.begin(115200);  // USB serial allows later auto-reboot for Arduino uploads.
   usbMidi.begin();
@@ -182,11 +189,22 @@ void setup() {
   OpenPipeConfig::begin(FINGERING, OpenPipeConfig::XIAO_AUDIO);
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
+  OpenPipeConfig::setAudioStatus(OpenPipeConfig::AUDIO_NOT_DETECTED);
+  touchStartedAt = millis();
+}
+
+void startHeadphonesWhenReady() {
+  if (!audioStartupPending || millis() - touchStartedAt < DAC_START_DELAY_MS) return;
+  audioStartupPending = false;
   activeAudioTonic = OpenPipeConfig::audioTonic();
   const auto audioStatus = beginHeadphones(activeAudioTonic, audioBank(activeSound));
   audioReady = audioStatus == OpenPipeConfig::AUDIO_READY;
   OpenPipeConfig::setAudioStatus(audioStatus);
-  if (audioReady) OpenPipeConfig::registerSounds(AUDIO_BANK_MASK, DEFAULT_SOUND_BANK);
+  if (audioReady) {
+    OpenPipeConfig::registerSounds(AUDIO_BANK_MASK, DEFAULT_SOUND_BANK);
+  } else {
+    holdHeadphonesInReset();
+  }
 }
 
 void loop() {
@@ -213,6 +231,7 @@ void loop() {
   const bool on = Mpr121.isON();
   const bool useOnSensor = FINGERING_USES_ON_SENSOR[activeFingering];
   const uint8_t note = useOnSensor && !on ? NO_NOTE : Mpr121.note;
+  startHeadphonesWhenReady();
   if (audioReady) {
     if (note != NO_NOTE) {
       hasPlayed = true;

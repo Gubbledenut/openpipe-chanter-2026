@@ -74,6 +74,8 @@ Power the Adafruit DAC breakout’s VIN from the XIAO **5V (USB VBUS)** pin. Kee
 | RST | D9 (GPIO4) |
 | MCK | Leave unconnected |
 
+After plugging in USB, allow about two seconds for the DAC to start before connecting in the Configurator. If you connect during startup, reconnect once to refresh the audio-module status.
+
 ### Optional local-audio controls
 
 For adjustable headphone audio, fit two 10 kΩ linear potentiometers.

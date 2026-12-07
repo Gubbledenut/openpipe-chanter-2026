@@ -95,10 +95,12 @@ void setHeadphoneBank(uint8_t tonic, const AudioBank &bank, int8_t transpose) {
   retuneDrone(tonic, bank);
 }
 
-OpenPipeConfig::AudioStatus beginHeadphones(uint8_t tonic, const AudioBank &bank) {
+void holdHeadphonesInReset() {
   pinMode(RESET_PIN, OUTPUT);
   digitalWrite(RESET_PIN, LOW);
-  delay(2);
+}
+
+OpenPipeConfig::AudioStatus beginHeadphones(uint8_t tonic, const AudioBank &bank) {
   digitalWrite(RESET_PIN, HIGH);
   delay(10);
 

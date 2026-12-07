@@ -1,5 +1,10 @@
 # OpenPipe 2026 XIAO changelog
 
+## XIAO cold startup · 7 December 2026
+
+- Hold the DAC in reset during startup and initialise it automatically after USB MIDI and touch sensing are running.
+- Bound I²C transaction waits and return the DAC to reset if detection or setup fails.
+
 ## Wiring · 7 December 2026
 
 - Updated the XIAO pinout to use USB 5 V for DAC VIN, 3.3 V for the MPR121 and pots, and parallel I²C wiring with common ground.
