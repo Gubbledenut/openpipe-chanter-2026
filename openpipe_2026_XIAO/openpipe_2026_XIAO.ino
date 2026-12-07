@@ -121,10 +121,10 @@ constexpr uint8_t NO_NOTE = 0xFF;
 // Leave one active as the firmware default. The USB Configurator can override it.
 // To edit custom fingerings, use ../libraries/OPENPIPE2026/fingerings.py.
 #ifndef FINGERING
-#define FINGERING FINGERING_OHMI_HIGHLAND                // Default. E5 = note (finger 4), A tonic
+//#define FINGERING FINGERING_OHMI_HIGHLAND                // E5 = note (finger 4), A tonic
 //#define FINGERING FINGERING_GREAT_HIGHLAND_BAGPIPE     // E5 = ON
 //#define FINGERING FINGERING_UILLEANN_PIPES             // E5 = ON
-//#define FINGERING FINGERING_GAITA_GALEGA               // E5 = ON
+#define FINGERING FINGERING_GAITA_GALEGA               // Default. E5 = ON
 //#define FINGERING FINGERING_GAITA_ASTURIANA            // E5 = ON
 //#define FINGERING FINGERING_SACKPIPA                   // E5 = ON, A tonic
 //#define FINGERING FINGERING_LOW_G_CHANTER_SEVEN_FINGER_TONIC // E5 = ON, G4 tonic

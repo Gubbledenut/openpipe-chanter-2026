@@ -1,6 +1,6 @@
 # OpenPipe 2026 ESP32 S3 Mini
 
-For the Waveshare ESP32-S3-Zero development board (Core Electronics WS-25081). The onboard USB-C port supplies power and carries USB MIDI. The default fingering is OHMI Highland. The Configurator can apply and save a different fingering and adjust the sample bank and local tonic when the DAC is fitted.
+For the Waveshare ESP32-S3-Zero development board (Core Electronics WS-25081). The onboard USB-C port supplies power and carries USB MIDI. The default fingering is Gaita Galega. To choose a different compile-time default, comment out that line in the sketch’s fingering selector and uncomment one of the listed presets. The Configurator can apply and save a different fingering and adjust the sample bank and local tonic when the DAC is fitted.
 
 ## Build and upload
 

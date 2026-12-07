@@ -27,8 +27,24 @@
 #include <Wire.h>
 #include "Headphones.h"
 
+// Fingering: comment out the active #define and uncomment your choice.
+// Keep one active as the startup default. The USB Configurator can override it.
+// Edit custom fingerings in ../libraries/OPENPIPE2026/fingerings.py.
 #ifndef FINGERING
-#define FINGERING FINGERING_OHMI_HIGHLAND
+//#define FINGERING FINGERING_OHMI_HIGHLAND                        // Five-pad layout; T2 selects notes.
+//#define FINGERING FINGERING_GREAT_HIGHLAND_BAGPIPE              // T2 = ON
+//#define FINGERING FINGERING_UILLEANN_PIPES                     // T2 = ON
+#define FINGERING FINGERING_GAITA_GALEGA                       // Default. T2 = ON
+//#define FINGERING FINGERING_GAITA_ASTURIANA                    // T2 = ON
+//#define FINGERING FINGERING_SACKPIPA                           // T2 = ON
+//#define FINGERING FINGERING_LOW_G_CHANTER_SEVEN_FINGER_TONIC   // T2 = ON
+//#define FINGERING FINGERING_NORTHUMBRIAN_SMALLPIPES_HIGH_G      // T2 = ON
+//#define FINGERING FINGERING_MUSETTE_DE_COUR_SIX_FINGER_TONIC    // T2 = ON
+//#define FINGERING FINGERING_CORNEMUSE_DU_CENTRE_16_POUCES       // T2 selects notes
+//#define FINGERING FINGERING_GRANDE_CORNEMUSE_20_POUCES         // T2 selects notes
+//#define FINGERING FINGERING_SOPRANO_RECORDER_SINGLE_HOLES      // T2 = ON
+//#define FINGERING FINGERING_OH_4_C                             // Legacy; T2 = ON
+//#define FINGERING FINGERING_OH_4_D                             // Legacy; T2 = ON
 #endif
 
 constexpr char USB_MIDI_NAME[] = "OpenPipe2026";
