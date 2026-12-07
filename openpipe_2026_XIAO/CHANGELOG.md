@@ -1,5 +1,13 @@
 # OpenPipe 2026 XIAO changelog
 
+## 26.2.3 · 7 December 2026
+
+- Updated Low G to half-open fingering and extended the range to C7 with T1 open.
+- Revised Musette to F4–G6 with hole 7 covered only for low F4.
+- Changed Soprano Recorder C♯6 to T1 only and added A6 on holes 1 and 2.
+- Changed Grande Cornemuse to half-closed fingering and retained T2 for the flattened third.
+- Built the XIAO release at 133 MHz with deferred DAC startup.
+
 ## XIAO cold startup · 7 December 2026
 
 - Hold the DAC in reset during startup and initialise it automatically after USB MIDI and touch sensing are running.

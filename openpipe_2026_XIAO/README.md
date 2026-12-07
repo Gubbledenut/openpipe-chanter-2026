@@ -12,7 +12,7 @@ Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a 
 
 **Defaults:** OHMI Highland (A tonic) fingering and Great Highland Bagpipe samples.
 
-Firmware **26.2.2** supports USB MIDI with just the controller, MPR121 and touch pads. Local audio and its pots are optional. See the [A4 wiring SVG](XIAO-Audio-Pinout.svg) for the required and optional connections.
+Firmware **26.2.3** supports USB MIDI with just the controller, MPR121 and touch pads. Local audio and its pots are optional. See the [A4 wiring SVG](XIAO-Audio-Pinout.svg) for the required and optional connections.
 
 ## Wiring pinout
 
@@ -95,7 +95,7 @@ In the legacy presets, the E5 ON pad gates the drone and chanter. In OHMI Highla
 
 ## Build and upload
 
-Use Arduino-Pico, select **Seeed XIAO RP2040**, and set **Tools → USB Stack → Adafruit TinyUSB**. Install **Adafruit TLV320 I2S** and **Adafruit BusIO** through Arduino Library Manager. Arduino-Pico supplies I²S, Wire and TinyUSB. This build uses Arduino-Pico 5.5.0 and Adafruit TLV320 I2S 1.0.1.
+Use Arduino-Pico, select **Seeed XIAO RP2040**, set **Tools → USB Stack → Adafruit TinyUSB**, and set **Tools → CPU Speed → 133 MHz**. Install **Adafruit TLV320 I2S** and **Adafruit BusIO** through Arduino Library Manager. Arduino-Pico supplies I²S, Wire and TinyUSB. This build uses Arduino-Pico 6.4.0 and Adafruit TLV320 I2S 1.0.1.
 
 For the first Arduino upload, hold **BOOT** while connecting USB and select **UF2 Board** under **Tools → Port**. Subsequent Arduino uploads can use the board's USB serial port. To use the compiled UF2, hold BOOT while connecting USB and copy the file onto **RPI-RP2** in Finder. The board restarts automatically.
 

@@ -208,7 +208,8 @@ ohmi_highland = (
 
 # Mollenhauer Kynseker soprano in C, fingering chart (2012).
 # Sounding pitches follow the chart's octave-up treble clef.
-# C#5, Eb5 and A6 duplicate D5, E5 and C#6 when partial holes are open.
+# C#5 and Eb5 duplicate D5 and E5 when partial holes are open.
+# Digital alternatives: C#6 uses T1 alone, A6 uses front holes 1 and 2.
 soprano_recorder = (
     "Soprano Recorder (Single Holes)",
     72, 72, 48,
@@ -223,7 +224,7 @@ soprano_recorder = (
     (10, ("CCOCCO?O",)),
     (11, ("CCOOOOOO",)),
     (12, ("COCOOOOO",)),
-    (13, ("OCCOOOOO",)),
+    (13, ("COOOOOOO",)),
     (14, ("OOCOOOOO",)),
     (15, ("OOCCCCCO",)),
     (16, ("OCCCCCOO",)),
@@ -231,6 +232,7 @@ soprano_recorder = (
     (18, ("OCCCOCOO",)),
     (19, ("OCCCOOOO",)),
     (20, ("OCCOCOOO",)),
+    (21, ("OCCOOOOO",)),
     (22, ("OCCOCCCO",)),
     (23, ("OCCOCCOO",)),
     (24, ("OCOOCCOO",)),
@@ -312,7 +314,8 @@ cornemuse_du_centre = (
     (23, ("011000000",)),  # E6
 )
 
-# Open Galleazzi-style 20-pouces instrument in D, with electronic fork fingerings.
+# Half-closed digital fingering for a 20-pouces instrument in D.
+# T2 selects the flattened third. Re-cover the lower fingers at G4 and G5.
 # https://www.cornemuses-galleazzi.com/collections/cornemuses-20-26-pouces
 grande_cornemuse = (
     "Grande Cornemuse (20 pouces)",
@@ -323,26 +326,26 @@ grande_cornemuse = (
     (4, ("111111100",)),  # E4
     (5, ("101111000",)),  # F4
     (6, ("111111000",)),  # F♯4
-    (7, ("111110000",)),  # G4
-    (8, ("111110100",)),  # G♯4
-    (9, ("111100000",)),  # A4
-    (10, ("111101000",)),  # B♭4
-    (11, ("111000000",)),  # B4
-    (12, ("110000000",)),  # C5
-    (13, ("110010000",)),  # C♯5
+    (7, ("111110111",)),  # G4
+    (8, ("111110011",)),  # G♯4
+    (9, ("111100111",)),  # A4
+    (10, ("111101011",)),  # B♭4
+    (11, ("111000111",)),  # B4
+    (12, ("110000111",)),  # C5
+    (13, ("110010111",)),  # C♯5
     (14, ("011111110",)),  # D5
     (15, ("011111101",)),  # E♭5
     (16, ("011111100",)),  # E5
     (17, ("001111000",)),  # F5
     (18, ("011111000",)),  # F♯5
-    (19, ("011110000",)),  # G5
-    (20, ("011110100",)),  # G♯5
-    (21, ("011100000",)),  # A5
-    (22, ("011101000",)),  # B♭5
-    (23, ("011000000",)),  # B5
+    (19, ("011110111",)),  # G5
+    (20, ("011110011",)),  # G♯5
+    (21, ("011100111",)),  # A5
+    (22, ("011101011",)),  # B♭5
+    (23, ("011000111",)),  # B5
 )
 
-# Open G scale with the tonic under all seven front fingers.
+# Half-open G fingering with the tonic under all seven front fingers.
 low_g_chanter = (
     "Low G Chanter (Seven-Finger Tonic)",
     67, 67, 43,
@@ -353,19 +356,22 @@ low_g_chanter = (
     (4, ("CCCCCCOO",)),  # B4
     (5, ("CCCCCOOO",)),  # C5
     (6, ("CCCCOCOO",)),  # C♯5
-    (7, ("CCCCOOOO",)),  # D5
-    (8, ("CCCOCOOO",)),  # E♭5
-    (9, ("CCCOOOOO",)),  # E5
-    (10, ("CCOCOOOO",)),  # F5
-    (11, ("CCOOOOOO",)),  # F♯5
-    (12, ("COOOOOOO",)),  # G5
+    (7, ("CCCCOCCC",)),  # D5
+    (8, ("CCCOCOCC",)),  # E♭5
+    (9, ("CCCOOCCC",)),  # E5
+    (10, ("CCOCOCCC",)),  # F5
+    (11, ("CCOOOCCC",)),  # F♯5
+    (12, ("COOOOCCC",)),  # G5
     (14, ("OCCCCCCO",)),  # A5
     (16, ("OCCCCCOO",)),  # B5
     (17, ("OCCCCOOO",)),  # C6
-    (19, ("OCCCOOOO",)),  # D6
-    (21, ("OCCOOOOO",)),  # E6
-    (23, ("OCOOOOOO",)),  # F♯6
-    (24, ("OOOOOOOO",)),  # G6
+    (19, ("OCCCOCCC",)),  # D6
+    (21, ("OCCOOCCC",)),  # E6
+    (23, ("OCOOOCCC",)),  # F♯6
+    (24, ("OOOOOCCC",)),  # G6
+    (26, ("OOOOOOCC",)),  # A6
+    (28, ("OOOOOOOC",)),  # B6
+    (29, ("OOOOOOOO",)),  # C7
 )
 
 # Single-open-hole fingering. Fully closed is silent.
@@ -389,24 +395,27 @@ northumbrian_high_g = (
 )
 
 # Single-open-hole fingering. Fully closed plays F4.
+# Traditional closed fingering through A5, with a digital extension to G6.
+# T2 gates the chanter. Hole 7 is covered only for low F4.
 musette_de_cour = (
     "Musette de Cour (Six-Finger Tonic)",
     65, 67, 43,
     (0, ("CCCCCCCC",)),  # F4
     (2, ("CCCCCCCO",)),  # G4
-    (4, ("CCCCCCOC",)),  # A4
-    (6, ("CCCCCOCC",)),  # B4
-    (7, ("CCCCOCCC",)),  # C5
-    (9, ("CCCOCCCC",)),  # D5
-    (11, ("CCOCCCCC",)),  # E5
-    (13, ("COCCCCCC",)),  # F♯5
-    (14, ("OCCCCCCC",)),  # G5
-    (16, ("OCCCCCOC",)),  # A5
-    (18, ("OCCCCOCC",)),  # B5
-    (19, ("OCCCOCCC",)),  # C6
-    (21, ("OCCOCCCC",)),  # D6
-    (23, ("OCOCCCCC",)),  # E6
-    (25, ("OOCCCCCC",)),  # F♯6
+    (4, ("CCCCCCOO",)),  # A4
+    (6, ("CCCCCOCO",)),  # B4
+    (7, ("CCCCOCCO",)),  # C5
+    (9, ("CCCOCCCO",)),  # D5
+    (11, ("CCOCCCCO",)),  # E5
+    (12, ("COCCCCCO",)),  # F5
+    (14, ("OCCCCCCO",)),  # G5
+    (16, ("OOCCCCCO",)),  # A5
+    (18, ("OCCCCOCO",)),  # B5
+    (19, ("OCCCOCCO",)),  # C6
+    (21, ("OCCOCCCO",)),  # D6
+    (23, ("OCOCCCCO",)),  # E6
+    (24, ("OOOCCCCO",)),  # F6
+    (26, ("OOCOCCCO",)),  # G6
 )
 
 # Register new presets here. The second value says whether E5 is the ON switch.

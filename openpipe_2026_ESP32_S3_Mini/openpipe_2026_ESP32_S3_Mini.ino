@@ -1,6 +1,6 @@
 // OpenPipe 2026 ESP32 S3 Mini for Waveshare ESP32-S3-Zero (WS-25081).
-// Firmware version: 26.2.2
-// Revision timestamp: 2026-12-07T10:04:35+10:00 (Australia/Brisbane)
+// Firmware version: 26.2.3
+// Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
 // Developed by David Jacobs with ChatGPT, 7 December 2026.
 // Uses OpenPipe fingering tables and sample loops. See LICENSE and OpenPipeSamples.cpp.
 //

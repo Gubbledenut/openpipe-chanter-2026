@@ -1,5 +1,5 @@
-// OpenPipe 2026 Configurator 26.2.3, firmware support: 26.2.2
-// Revision timestamp: 2026-12-05T13:59:30+10:00 (Australia/Brisbane)
+// OpenPipe 2026 Configurator 26.2.3, firmware support: 26.2.3
+// Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
@@ -20,9 +20,9 @@ const variants = [
 ];
 const firmwareTargets = [
   "teensy-4.0", "xiao-rp2040", "teensy-4.0", "xiao-rp2040",
-  "teensy-lc", "teensy-3.5", "teensy-3.6", "teensy-4.1", "teensy-4.1",
+  "teensy-lc", "teensy-3.5", "teensy-3.6", "teensy-4.1", "teensy-4.1", "esp32-s3-zero",
 ];
-const downloadVersion = "26.2.2";
+const downloadVersion = "26.2.3";
 const downloadVersionParts = downloadVersion.split(".").map(Number);
 
 function firmwareVersionStatus(installed) {
@@ -35,7 +35,7 @@ function firmwareVersionStatus(installed) {
 const hasAudio = variant => variant === 2 || variant === 3 || variant === 8 || variant === 9;
 const isEsp32 = variant => variant === 9;
 const isXiao = variant => variant === 1 || variant === 3;
-const downloadVariants = [4, 5, 6, 2, 8, 3];
+const downloadVariants = [4, 5, 6, 2, 8, 3, 9];
 
 function boardName(id) {
   if (isEsp32(id)) return "Waveshare ESP32-S3-Zero";
@@ -101,10 +101,12 @@ function renderDownload() {
   const id = Number(downloadChoice.value);
   const mode = hasAudio(id) ? tr("MIDI and audio") : tr("MIDI only");
   const filenameMode = hasAudio(id) ? "MIDI-and-audio" : "MIDI-only";
-  const extension = isXiao(id) ? "uf2" : "hex";
+  const extension = isEsp32(id) ? "bin" : isXiao(id) ? "uf2" : "hex";
   downloadLink.href = `firmware/OpenPipe-${firmwareTargets[id]}-${filenameMode}-${downloadVersion}.${extension}`;
   downloadLink.textContent = tr("Download {board} {version} · {mode} (.{ext})", {board: boardName(id), version: downloadVersion, mode, ext: extension});
-  instructions.textContent = isXiao(id)
+  instructions.textContent = isEsp32(id)
+    ? tr("Flash the merged BIN at address 0x0 using Espressif’s flasher.")
+    : isXiao(id)
     ? tr("Copy the downloaded UF2 to RPI-RP2 once the board is in bootloader mode.")
     : tr("Open the downloaded HEX in Teensy Loader and program the board in bootloader mode.");
 }
@@ -260,8 +262,7 @@ function render() {
     const version = deviceState.versionLabel.replace(/^[AM]/, "");
     byId("board-model").textContent = boardName(id);
     byId("firmware-version").textContent =
-      isEsp32(id) ? tr("Firmware {version}", {version}) :
-        tr("Firmware {version} · {status}", {version, status: firmwareVersionStatus(deviceState.versionParts)});
+      tr("Firmware {version} · {status}", {version, status: firmwareVersionStatus(deviceState.versionParts)});
     const hardware = deviceState.audioStatus;
     const mode = (hardware === undefined ? hasAudio(id) : hardware === 2) ? tr("MIDI + audio") : "MIDI";
     const detail = hardware === 1 ? tr("No audio module detected") :
@@ -270,8 +271,7 @@ function render() {
   }
   if (connected) {
     const target = firmwareTargets[deviceState.variantId];
-    downloadChoice.value = isEsp32(deviceState.variantId) ? "" :
-      String(downloadVariants.find(id => firmwareTargets[id] === target));
+    downloadChoice.value = String(downloadVariants.find(id => firmwareTargets[id] === target));
   }
   downloadChoice.disabled = connected;
   renderDownload();

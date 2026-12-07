@@ -26,15 +26,17 @@ Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `l
 | Musette de Cour (Six-Finger Tonic) | [PNG](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.png) | [PDF](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.pdf) |
 | Soprano Recorder (Single Holes) | [PNG](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.png) | [PDF](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.pdf) |
 
-**Low G Chanter (Seven-Finger Tonic)** spans G4–G6. Hold T2 (ON), cover T1 for the lower register, and lift T1 for A5–G6. The lower register includes forked accidentals.
+**Grande Cornemuse (20 pouces)** uses half-closed fingering across C4–B5 with a D4 tonic. Re-cover the lower fingers at G4 and G5. Lift T2 to flatten F♯ to F in either register.
+
+**Low G Chanter (Seven-Finger Tonic)** uses half-open fingering across G4–C7. Hold T2 (ON). Keep holes 5–7 covered for most notes from D5 to G5, and open T1 for A5–C7. The chart’s upper staff is written one octave below the sounding note names.
 
 **Northumbrian Smallpipes (High G)** has a sounding G5 tonic. Fully closed silences the chanter while T2 is held. The chart staff is written an octave below sounding pitch.
 
-**Musette de Cour (Six-Finger Tonic)** has a G4 tonic and sounds F4 when fully closed with T2 held. Both presets use T1 plus one open front hole above the octave.
+**Musette de Cour (Six-Finger Tonic)** spans F4–G6 with a G4 tonic and G2 drone. Hold T2 to play. Cover hole 7 only for low F4. Lift T1 for G5 and keep it open through G6.
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.3** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**. Firmware downloads remain at **26.2.2**.
+Web Configurator **26.2.3** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**. Firmware downloads are at **26.2.3**.
 
 [Open Configurator](https://gubbledenut.github.io/openpipe-chanter-2026/)
 
@@ -74,10 +76,10 @@ Expand **Show touched sensors** for raw touch indicators, including touches that
 
 ### Firmware update mode
 
-The latest 26.2.2 HEX and UF2 downloads are available in the [configurator](https://gubbledenut.github.io/openpipe-chanter-2026/) under **Firmware downloads**. A connected chanter selects its matching build automatically. For a first flash, choose your board manually. Each board has one firmware download labelled **MIDI only** or **MIDI and audio**. Audio-capable builds start with the Great Highland Bagpipe bank.
+The latest 26.2.3 HEX, UF2 and BIN downloads are available in the [configurator](https://gubbledenut.github.io/openpipe-chanter-2026/) under **Firmware downloads**. A connected chanter selects its matching build automatically. For a first flash, choose your board manually. Each board has one firmware download labelled **MIDI only** or **MIDI and audio**. Audio-capable builds start with the Great Highland Bagpipe bank.
 
 After flashing firmware with USB update support once, connect the chanter in the configurator and select **Enter update mode**. Confirm the prompt to reboot into the board’s bootloader. For XIAO, copy the matching `.uf2` onto **RPI-RP2**. For Teensy, program the matching `.hex` using **Teensy Loader**. Use the file for your exact board model. The physical boot or program button remains available for recovery.
 
 ### Firmware numbering
 
-The sketches use firmware version **26.2.2**, declared as 26.2.2 in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The A or M label identifies the firmware’s audio capability. The mode on the next line reports what is active on the connected chanter. The audio-capable builds embed the six OpenPipe waveform banks. The original headers, generator and licence are in [samples](samples). The configurator provides HEX and UF2 downloads for Teensy and XIAO. Use Arduino IDE to upload the ESP32-S3 sketch.
+The sketches use firmware version **26.2.3**, declared as 26.2.3 in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The Configurator shows the version number and the active MIDI or audio mode. The audio-capable builds embed the six OpenPipe waveform banks. The original headers, generator and licence are in [samples](samples). For ESP32-S3, upload the sketch in Arduino IDE or flash the merged BIN with Espressif’s flasher at address 0x0.
