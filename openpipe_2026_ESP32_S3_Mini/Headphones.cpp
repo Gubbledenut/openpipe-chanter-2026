@@ -30,8 +30,8 @@ bool audioReady = false;
 const AudioBank *instrumentBank = nullptr;
 int8_t chanterTranspose = 0;
 uint8_t selectedNote = NO_NOTE;
-constexpr int32_t masterTarget = GAIN_ONE * 65 / 100;
-constexpr int32_t droneTarget = GAIN_ONE * 18 / 100;
+int32_t masterTarget = GAIN_ONE * 65 / 100;
+int32_t droneTarget = GAIN_ONE * 18 / 100;
 int32_t masterGain = 0, droneGain = 0, chanterGain = 0;
 
 float noteHz(uint8_t note) {
@@ -64,6 +64,13 @@ int32_t nextSample(Voice &voice) {
 int32_t ramp(int32_t value, int32_t target) {
   const int32_t error = target - value;
   return abs(error) < 64 ? target : value + error / 64;
+}
+
+int32_t knobGain(uint16_t adc, int32_t maxGain) {
+  if (adc <= 8) return 0;
+  // Square the 10-bit input for finer control at quiet levels.
+  const int32_t linear = adc * maxGain / 1023;
+  return linear * adc / 1023;
 }
 
 void selectChanter(uint8_t note) {
@@ -145,6 +152,11 @@ OpenPipeConfig::AudioStatus beginHeadphones(uint8_t tonic, const AudioBank &bank
 
   setHeadphoneBank(tonic, bank);
   return OpenPipeConfig::AUDIO_READY;
+}
+
+void setHeadphoneControls(uint16_t master, uint16_t droneLevel) {
+  masterTarget = knobGain(master, GAIN_ONE);
+  droneTarget = knobGain(droneLevel, GAIN_ONE * 35 / 100);
 }
 
 void serviceHeadphones(uint8_t note, bool droneOn) {

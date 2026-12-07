@@ -1,5 +1,10 @@
 # ESP32-S3 changelog
 
+## 26.2.5 · 7 December 2026
+
+- Added two optional 10 kΩ headphone controls on GP13 and GP14, enabled by default.
+- Added an A4 pinout for direct touch, optional DAC and both pots.
+
 ## 26.2.4 · 7 December 2026
 
 - Standardised the USB MIDI device name to OpenPipe2026.

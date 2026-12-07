@@ -1,6 +1,6 @@
 // OpenPipe 2026 ESP32 S3 Mini for Waveshare ESP32-S3-Zero (WS-25081).
-// Firmware version: 26.2.4
-// Revision timestamp: 2026-12-07T17:32:18+10:00 (Australia/Brisbane)
+// Firmware version: 26.2.5
+// Revision timestamp: 2026-12-07T22:24:49+10:00 (Australia/Brisbane)
 // Developed by David Jacobs with ChatGPT, 7 December 2026.
 // Uses OpenPipe fingering tables and sample loops. See LICENSE and OpenPipeSamples.cpp.
 //
@@ -10,6 +10,8 @@
 // T2 is ON for presets marked ON, and a note sensor for OHMI and the French presets.
 // Optional TLV320DAC3100 breakout: VIN=3V3, GND=GND, SDA=11, SCL=12,
 // BCK=15, WSEL=16, DIN=17, RST=18. Leave MCK open. Use its headphone socket.
+// Optional B10K audio pots: outer lugs to 3V3 and GND.
+// Master volume wiper to GP13, drone level wiper to GP14.
 // The board's USB-C connector carries power and native USB MIDI.
 
 #include <Arduino.h>
@@ -54,6 +56,10 @@ USBCDC usbSerial;
 #endif
 constexpr uint8_t NO_NOTE = 0xFF;
 constexpr uint8_t MIDI_PROGRAM = 66;
+// Set false for a DAC build without pots. MIDI-only operation ignores these inputs.
+constexpr bool USE_AUDIO_POTS = true;
+constexpr uint8_t MASTER_POT_PIN = 13;
+constexpr uint8_t DRONE_POT_PIN = 14;
 constexpr uint32_t TOUCH_POLL_US = 1000;
 constexpr uint8_t TOUCH_RISE_PERCENT = 12;
 constexpr uint8_t RELEASE_RISE_PERCENT = 7;
@@ -141,7 +147,15 @@ void setup() {
   const auto status = beginHeadphones(activeTonic, audioBank(activeSound));
   OpenPipeConfig::setAudioStatus(status);
   audioReady = status == OpenPipeConfig::AUDIO_READY;
-  if (audioReady) OpenPipeConfig::registerSounds(AUDIO_BANK_MASK, DEFAULT_SOUND_BANK);
+  if (audioReady) {
+    OpenPipeConfig::registerSounds(AUDIO_BANK_MASK, DEFAULT_SOUND_BANK);
+    if (USE_AUDIO_POTS) {
+      analogReadResolution(10);
+      analogSetPinAttenuation(MASTER_POT_PIN, ADC_11db);
+      analogSetPinAttenuation(DRONE_POT_PIN, ADC_11db);
+      setHeadphoneControls(analogRead(MASTER_POT_PIN), analogRead(DRONE_POT_PIN));
+    }
+  }
   calibrateTouch();
 }
 
@@ -180,5 +194,13 @@ void loop() {
   }
 
   serviceMidi(note);
-  if (audioReady) serviceHeadphones(note, droneOn);
+  if (audioReady) {
+    static uint32_t lastPotRead = 0;
+    const uint32_t nowMs = millis();
+    if (USE_AUDIO_POTS && nowMs - lastPotRead >= 10) {
+      lastPotRead = nowMs;
+      setHeadphoneControls(analogRead(MASTER_POT_PIN), analogRead(DRONE_POT_PIN));
+    }
+    serviceHeadphones(note, droneOn);
+  }
 }

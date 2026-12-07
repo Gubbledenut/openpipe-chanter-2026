@@ -80,4 +80,4 @@ Open the sketch for your board in Arduino IDE and follow its build and upload in
 
 ### Firmware numbering
 
-The sketches use firmware version **26.2.4**, declared as 26.2.4 in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The Configurator shows the version number and the active MIDI or audio mode. The audio-capable builds embed the six OpenPipe waveform banks. The original headers, generator and licence are in [samples](samples).
+The sketches use firmware version **26.2.5**, declared as 26.2.5 in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The Configurator shows the version number and the active MIDI or audio mode. The audio-capable builds embed the six OpenPipe waveform banks. The original headers, generator and licence are in [samples](samples).

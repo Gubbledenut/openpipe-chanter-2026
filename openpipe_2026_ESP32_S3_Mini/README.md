@@ -39,6 +39,17 @@ Use an isolated brass contact at each hole. Fit all nine for standard fingerings
 | RST | GP18 |
 | MCK | Leave open |
 
-GP15 and GP16 are inner pads. GP17 and GP18 are on the reverse side. Use the DAC breakout's onboard 3.5 mm headphone socket. The DAC is detected at startup. With it fitted, USB MIDI and headphone audio run together. This prototype uses fixed master and drone gains. The six embedded OpenPipe banks start with Great Highland Bagpipe.
+GP15 and GP16 are inner pads. GP17 and GP18 are on the reverse side. Use the DAC breakout's onboard 3.5 mm headphone socket. The DAC is detected at startup. With it fitted, USB MIDI and headphone audio run together. The six embedded OpenPipe banks start with Great Highland Bagpipe.
 
-[Waveshare board and pinout](https://docs.waveshare.com/ESP32-S3-Zero) · [Adafruit DAC pinout](https://learn.adafruit.com/adafruit-tlv320dac3100-i2s-dac/pinouts)
+## Optional headphone controls
+
+Fit two 10 kΩ linear pots (B10K). Connect each pot’s outer lugs to **3V3** and **GND**.
+
+| Control | Centre wiper |
+| --- | --- |
+| Master headphone volume | GP13 |
+| Drone level | GP14 (inner pad) |
+
+The pots are enabled by default. For headphone audio without pots, set `USE_AUDIO_POTS` to `false` before uploading to use the fixed audio levels. A MIDI-only setup can leave the pot inputs unconnected.
+
+[A4 wiring diagram](ESP32-S3-Mini-Audio-Pinout.svg) · [Waveshare board and pinout](https://docs.waveshare.com/ESP32-S3-Zero) · [Adafruit DAC pinout](https://learn.adafruit.com/adafruit-tlv320dac3100-i2s-dac/pinouts)
