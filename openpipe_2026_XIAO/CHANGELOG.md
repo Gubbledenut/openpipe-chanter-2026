@@ -1,5 +1,9 @@
 # OpenPipe 2026 XIAO changelog
 
+## Wiring documentation · 8 December 2026
+
+- Added a component-side XIAO RP2040 pin locator showing the USB-C orientation and the pins used for touch, audio and pots.
+
 ## 26.2.4 · 7 December 2026
 
 - Standardised the USB MIDI device name to OpenPipe2026.

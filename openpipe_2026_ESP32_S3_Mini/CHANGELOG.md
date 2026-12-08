@@ -1,5 +1,9 @@
 # ESP32-S3 changelog
 
+## Wiring documentation · 8 December 2026
+
+- Added front and rear ESP32-S3-Zero pin locators showing the USB-C orientation and the inner and rear pads.
+
 ## 26.2.5 · 7 December 2026
 
 - Added two optional 10 kΩ headphone controls on GP13 and GP14, enabled by default.
