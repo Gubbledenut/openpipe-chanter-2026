@@ -8,7 +8,7 @@ USB MIDI runs on Teensy LC, 3.5, 3.6, 4.0 and 4.1. Local audio is optional on Te
 
 Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a fingering over USB. With local audio enabled, it shows the installed Highland sound.
 
-**Defaults:** Gaita Galega fingering and Great Highland Bagpipe samples.
+**Defaults:** OHMI Highland (A tonic) fingering and Great Highland Bagpipe samples.
 
 Firmware **26.3.7** supports USB MIDI with just the controller, MPR121 and touch pads. Local audio and its pots are optional. See the [A4 wiring SVG](Teensy-Audio-Pinout.svg) for the required and optional connections. Bluetooth MIDI is available on the ESP32 sketch only.
 

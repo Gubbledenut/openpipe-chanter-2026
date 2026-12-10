@@ -6,7 +6,10 @@
 
 ## 26.3.6 · 10 December 2026
 
-- Add BLE MIDI SysEx receive and reply support for the Configurator without changing USB MIDI.
+- Add BLE MIDI SysEx receive and reply support for Configurator commands, including fragmented responses.
+- Keep USB-C MIDI and Configurator support unchanged; commands receive replies over the transport they arrived on.
+- Keep Bluetooth MIDI ESP32-only and retain the MIDI-only firmware without DAC/audio support.
+- Published firmware downloads and Configurator download choices remain unchanged.
 
 ## 26.3.5 · 10 December 2026
 
