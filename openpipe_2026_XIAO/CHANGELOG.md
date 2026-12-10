@@ -1,5 +1,11 @@
 # OpenPipe 2026 XIAO changelog
 
+## 26.3.6 · 10 December 2026
+
+- Align the XIAO sketch and Configurator-reported firmware version with the 26.3.6 release.
+- Bluetooth MIDI remains ESP32-only; no XIAO behavior changes in this version update.
+- Published firmware downloads remain unchanged.
+
 ## 26.3.5 · 10 December 2026
 
 - Align the XIAO sketch and Configurator-reported firmware version with the 26.3.5 release.

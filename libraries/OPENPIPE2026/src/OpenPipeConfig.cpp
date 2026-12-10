@@ -293,6 +293,35 @@ void setTouchMask(uint16_t mask) {
   touchMask = mask;
 }
 
+#if defined(OPENPIPE_ESP32S3)
+bool processBleSysEx(const uint8_t *data, size_t length, uint8_t *response,
+                     size_t capacity, size_t &responseLength) {
+  responseLength = 0;
+  if (!data || !response) {
+    return false;
+  }
+
+  uint8_t savedReply[MAX_FRAME];
+  memcpy(savedReply, reply, sizeof(reply));
+  const uint8_t savedReplyLength = replyLength;
+  const uint8_t savedReplyOffset = replyOffset;
+  replyLength = replyOffset = 0;
+
+  receive(data, length);
+  const uint8_t generatedLength = replyLength;
+  const bool hasResponse = generatedLength && generatedLength <= capacity;
+  if (hasResponse) {
+    memcpy(response, reply, generatedLength);
+    responseLength = generatedLength;
+  }
+
+  memcpy(reply, savedReply, sizeof(reply));
+  replyLength = savedReplyLength;
+  replyOffset = savedReplyOffset;
+  return hasResponse;
+}
+#endif
+
 void poll() {
 #if defined(ARDUINO_SEEED_XIAO_RP2040) || defined(OPENPIPE_ESP32S3)
   if (!midiMounted()) {

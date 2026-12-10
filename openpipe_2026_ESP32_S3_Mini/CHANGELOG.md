@@ -1,9 +1,17 @@
 # ESP32-S3 changelog
 
+## 26.3.6 · 10 December 2026
+
+- Add BLE MIDI SysEx receive and reply support for Configurator commands, including fragmented responses.
+- Keep USB-C MIDI and Configurator support unchanged; commands receive replies over the transport they arrived on.
+- Keep Bluetooth MIDI ESP32-only and retain the MIDI-only firmware without DAC/audio support.
+- Published firmware downloads and Configurator download choices remain unchanged.
+
 ## 26.3.5 · 10 December 2026
 
 - Use the shared OPENPIPE2026 MPR121 driver and matching electrode mapping used by the Teensy and XIAO sketches.
 - Keep USB-C MIDI and BLE MIDI, advertise the BLE device as **OpenPipe**, and omit local DAC/audio support.
+- Expose BLE MIDI characteristic reads for improved host compatibility.
 - Align the firmware version reported by the ESP32 and Configurator with 26.3.5.
 - Published firmware downloads and Configurator download choices remain unchanged.
 

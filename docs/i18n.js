@@ -1,12 +1,12 @@
 "use strict";
 
 const translations = {
-  "Changing language reloads the page. Reconnect your chanter with Connect USB MIDI after the reload. Continue?": ["Al cambiar el idioma, se recargará la página. Después, vuelve a conectar el puntero con Conectar USB MIDI. ¿Continuar?", "Le changement de langue recharge la page. Reconnectez ensuite le chanter avec Connecter USB MIDI. Continuer ?", "Beim Sprachwechsel wird die Seite neu geladen. Verbinde die Spielpfeife danach erneut über USB-MIDI verbinden. Fortfahren?"],
+  "Changing language reloads the page. Reconnect your chanter with Connect MIDI after the reload. Continue?": ["Al cambiar el idioma, se recargará la página. Después, vuelve a conectar el puntero con Conectar MIDI. ¿Continuar?", "Le changement de langue recharge la page. Reconnectez ensuite le chanter avec Connecter MIDI. Continuer ?", "Beim Sprachwechsel wird die Seite neu geladen. Verbinde die Spielpfeife danach erneut über MIDI verbinden. Fortfahren?"],
   "Language": ["Idioma", "Langue", "Sprache"],
   "Automatic": ["Automático", "Automatique", "Automatisch"],
   "Connection": ["Conexión", "Connexion", "Verbindung"],
-  "Plug in a chanter running configuration-enabled firmware. Open this page in Chrome or Edge and allow MIDI access.": ["Conecta un puntero con firmware compatible. Abre esta página en Chrome o Edge y permite el acceso MIDI.", "Branchez un chanter doté d’un micrologiciel compatible. Ouvrez cette page dans Chrome ou Edge et autorisez l’accès MIDI.", "Schließe eine Spielpfeife mit kompatibler Firmware an. Öffne diese Seite in Chrome oder Edge und erlaube den MIDI-Zugriff."],
-  "Connect USB MIDI": ["Conectar USB MIDI", "Connecter USB MIDI", "USB-MIDI verbinden"],
+  "Connect a chanter running configuration-enabled firmware over USB MIDI, or BLE MIDI on the ESP32. Open this page in Chrome or Edge and allow MIDI access.": ["Conecta un puntero con firmware compatible por USB MIDI, o por BLE MIDI en el ESP32. Abre esta página en Chrome o Edge y permite el acceso MIDI.", "Branchez un chanter doté d’un micrologiciel compatible en USB MIDI, ou en BLE MIDI sur l’ESP32. Ouvrez cette page dans Chrome ou Edge et autorisez l’accès MIDI.", "Verbinde eine Spielpfeife mit kompatibler Firmware per USB-MIDI oder per BLE-MIDI am ESP32. Öffne diese Seite in Chrome oder Edge und erlaube den MIDI-Zugriff."],
+  "Connect MIDI": ["Conectar MIDI", "Connecter MIDI", "MIDI verbinden"],
   "Chanter connected": ["Puntero conectado", "Chanter connecté", "Spielpfeife verbunden"],
   "MIDI device": ["Dispositivo MIDI", "Périphérique MIDI", "MIDI-Gerät"],
   "Choose a device": ["Selecciona un dispositivo", "Choisissez un périphérique", "Gerät auswählen"],
@@ -71,7 +71,7 @@ const translations = {
   "Reading presets…": ["Leyendo ajustes…", "Lecture des réglages…", "Vorgaben werden gelesen…"],
   "Reading fingering presets from the chanter…": ["Leyendo las digitaciones del puntero…", "Lecture des doigtés du chanter…", "Griffweisen werden von der Spielpfeife gelesen…"],
   "Choose an OpenPipe MIDI device.": ["Selecciona un dispositivo MIDI OpenPipe.", "Choisissez un périphérique MIDI OpenPipe.", "Wähle ein OpenPipe-MIDI-Gerät."],
-  "Plug in the chanter over USB.": ["Conecta el puntero por USB.", "Branchez le chanter en USB.", "Schließe die Spielpfeife per USB an."],
+  "Connect the chanter via USB MIDI or BLE MIDI on the ESP32.": ["Conecta el puntero por USB MIDI o BLE MIDI en el ESP32.", "Connectez le chanter en USB MIDI ou en BLE MIDI sur l’ESP32.", "Verbinde die Spielpfeife per USB-MIDI oder per BLE-MIDI am ESP32."],
   "MIDI output": ["Salida MIDI", "Sortie MIDI", "MIDI-Ausgang"],
   "Fingering {number}": ["Digitación {number}", "Doigté {number}", "Griffweise {number}"],
   "Sensors used by {name}": ["Sensores utilizados por {name}", "Capteurs utilisés par {name}", "Von {name} verwendete Sensoren"],
@@ -96,8 +96,8 @@ const translations = {
   "MIDI device changed.": ["Ha cambiado el dispositivo MIDI.", "Le périphérique MIDI a changé.", "Das MIDI-Gerät wurde gewechselt."],
   "Web MIDI is unavailable here. Open the HTTPS page in desktop Chrome or Edge.": ["Web MIDI no está disponible aquí. Abre la página HTTPS en Chrome o Edge de escritorio.", "Web MIDI est indisponible ici. Ouvrez la page HTTPS dans Chrome ou Edge sur ordinateur.", "Web MIDI ist hier nicht verfügbar. Öffne die HTTPS-Seite in Chrome oder Edge am Computer."],
   "Allow SysEx MIDI access in the browser and try again.": ["Permite el acceso MIDI SysEx en el navegador y vuelve a intentarlo.", "Autorisez l’accès MIDI SysEx dans le navigateur et réessayez.", "Erlaube den MIDI-SysEx-Zugriff im Browser und versuche es erneut."],
-  "Could not open USB MIDI. {detail}": ["No se pudo abrir USB MIDI. {detail}", "Impossible d’ouvrir USB MIDI. {detail}", "USB-MIDI konnte nicht geöffnet werden. {detail}"],
-  "Enter firmware update mode? The chanter will stop playing and disconnect from USB MIDI.": ["¿Activar el modo de actualización? El puntero dejará de sonar y se desconectará de USB MIDI.", "Activer le mode de mise à jour ? Le chanter cessera de jouer et se déconnectera d’USB MIDI.", "Aktualisierungsmodus starten? Die Spielpfeife verstummt und trennt die USB-MIDI-Verbindung."],
+  "Could not open MIDI. {detail}": ["No se pudo abrir MIDI. {detail}", "Impossible d’ouvrir MIDI. {detail}", "MIDI konnte nicht geöffnet werden. {detail}"],
+  "Enter firmware update mode? The chanter will stop playing and disconnect from MIDI.": ["¿Activar el modo de actualización? El puntero dejará de sonar y se desconectará de MIDI.", "Activer le mode de mise à jour ? Le chanter cessera de jouer et se déconnectera de MIDI.", "Aktualisierungsmodus starten? Die Spielpfeife verstummt und trennt die MIDI-Verbindung."],
   "Update mode requested. {instructions}": ["Modo de actualización solicitado. {instructions}", "Mode de mise à jour demandé. {instructions}", "Aktualisierungsmodus angefordert. {instructions}"],
   "Could not load the sample banks.": ["No se pudieron cargar los bancos de sonidos.", "Impossible de charger les banques de sons.", "Die Klangbanken konnten nicht geladen werden."],
 };
@@ -127,7 +127,7 @@ const languageSelect = document.getElementById("language-choice");
 const initialLanguageChoice = supportedLanguages.includes(languageChoice) ? languageChoice : "auto";
 languageSelect.value = initialLanguageChoice;
 languageSelect.addEventListener("change", () => {
-  if (!document.getElementById("firmware").hidden && !window.confirm(tr("Changing language reloads the page. Reconnect your chanter with Connect USB MIDI after the reload. Continue?"))) {
+  if (!document.getElementById("firmware").hidden && !window.confirm(tr("Changing language reloads the page. Reconnect your chanter with Connect MIDI after the reload. Continue?"))) {
     languageSelect.value = initialLanguageChoice;
     return;
   }

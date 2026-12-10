@@ -1,5 +1,5 @@
 // OpenPipe 2026 ESP32 S3 Mini for Waveshare ESP32-S3-Zero (WS-25081).
-// Firmware version: 26.3.5
+// Firmware version: 26.3.6
 // Revision timestamp: 2026-12-10 (Australia/Brisbane)
 // Developed by David Jacobs with ChatGPT, 7 December 2026.
 // Uses OpenPipe fingering tables. See LICENSE.
@@ -102,6 +102,19 @@ void serviceBleMidi(uint8_t note) {
   if (note != NO_NOTE && sendBleMidi(0x90, note, 127)) bleSoundingNote = note;
 }
 
+void serviceBleConfigurator() {
+  uint8_t request[OpenPipeConfig::MAX_FRAME];
+  size_t requestLength = 0;
+  if (!readBleMidiSysEx(request, sizeof(request), requestLength)) return;
+
+  uint8_t response[OpenPipeConfig::MAX_FRAME];
+  size_t responseLength = 0;
+  if (OpenPipeConfig::processBleSysEx(request, requestLength, response,
+                                      sizeof(response), responseLength)) {
+    sendBleMidiSysEx(response, responseLength);
+  }
+}
+
 void setup() {
   USB.productName(USB_MIDI_NAME);
   usbMidi.begin();
@@ -120,6 +133,7 @@ void setup() {
 void loop() {
   static uint8_t note = NO_NOTE;
   OpenPipeConfig::poll();
+  serviceBleConfigurator();
 
   const uint8_t preset = OpenPipeConfig::current();
   if (preset != activeFingering) {

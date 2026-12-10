@@ -1,4 +1,4 @@
-// OpenPipe 2026 Configurator 26.2.4, firmware support: 26.3.5
+// OpenPipe 2026 Configurator 26.2.4, firmware support: 26.3.6
 // Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -260,7 +260,7 @@ speaker.addEventListener("click", async () => {
 
 function render() {
   const connected = Boolean(deviceState && output);
-  connect.textContent = connected ? tr("Chanter connected") : tr("Connect USB MIDI");
+  connect.textContent = connected ? tr("Chanter connected") : tr("Connect MIDI");
   firmware.hidden = !connected;
   if (connected) {
     const id = deviceState.variantId;
@@ -480,7 +480,7 @@ function refreshPorts() {
     selectDevice(port.value);
   } else {
     if (selected) selectDevice("");
-    status.textContent = outputs.length ? tr("Choose an OpenPipe MIDI device.") : tr("Plug in the chanter over USB.");
+    status.textContent = outputs.length ? tr("Choose an OpenPipe MIDI device.") : tr("Connect the chanter via USB MIDI or BLE MIDI on the ESP32.");
   }
 }
 
@@ -550,7 +550,7 @@ connect.addEventListener("click", async () => {
     ports.hidden = false;
     refreshPorts();
   } catch (error) {
-    status.textContent = tr("Could not open USB MIDI. {detail}", {detail: error.message});
+    status.textContent = tr("Could not open MIDI. {detail}", {detail: error.message});
     connect.disabled = false;
   }
 });
@@ -567,7 +567,7 @@ applyTonic.addEventListener("click", () => change(TONIC_APPLY));
 byId("reset-tonic").addEventListener("click", () => change(TONIC_APPLY, NONE));
 
 enterUpdate.addEventListener("click", async () => {
-  if (enterUpdate.disabled || !window.confirm(tr("Enter firmware update mode? The chanter will stop playing and disconnect from USB MIDI."))) return;
+  if (enterUpdate.disabled || !window.confirm(tr("Enter firmware update mode? The chanter will stop playing and disconnect from MIDI."))) return;
   const attempt = generation;
   const instructions = deviceState.updateInstructions;
   busy = true;

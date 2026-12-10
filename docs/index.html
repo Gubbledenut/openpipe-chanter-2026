@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OpenPipe 2026 Configurator</title>
-  <meta name="description" content="Select and save your OpenPipe chanter fingering over USB MIDI.">
+  <meta name="description" content="Select and save your OpenPipe chanter fingering over USB or BLE MIDI.">
   <link rel="stylesheet" href="styles.css?v=26.2.4-language-header-solfege">
-  <script defer src="i18n.js?v=26.2.4-arduino-upload"></script>
+  <script defer src="i18n.js?v=26.2.4-ble-midi-config"></script>
   <script defer src="live-audio.js?v=26.2.4"></script>
-  <script defer src="configurator.js?v=26.2.4-arduino-upload"></script>
+  <script defer src="configurator.js?v=26.2.4-ble-midi-config"></script>
 </head>
 <body>
   <main>
@@ -30,8 +30,8 @@
     </header>
     <section aria-labelledby="connection-title">
       <h2 id="connection-title"><span data-i18n>Connection</span></h2>
-      <p><span data-i18n>Plug in a chanter running configuration-enabled firmware. Open this page in Chrome or Edge and allow MIDI access.</span></p>
-      <button type="button" id="connect"><span data-i18n>Connect USB MIDI</span></button>
+      <p><span data-i18n>Connect a chanter running configuration-enabled firmware over USB MIDI, or BLE MIDI on the ESP32. Open this page in Chrome or Edge and allow MIDI access.</span></p>
+      <button type="button" id="connect"><span data-i18n>Connect MIDI</span></button>
       <div id="ports" hidden>
         <label for="port"><span data-i18n>MIDI device</span></label>
         <select id="port"><option value="" data-i18n>Choose a device</option></select>

@@ -1,15 +1,15 @@
 # OpenPipe 2026 ESP32 S3 Mini
 
-For the Waveshare ESP32-S3-Zero development board (Core Electronics WS-25081). Capacitive touch uses an MPR121 at I²C address `0x5A` and the shared fingering driver used by the Teensy and XIAO sketches, so electrode assignments and fingering behavior are consistent across all three boards. The ESP32 sends MIDI simultaneously over USB-C and Bluetooth Low Energy (BLE MIDI); USB MIDI remains available to the Configurator while BLE MIDI is connected to an instrument. No DAC or local audio is used. The Configurator's speaker preview plays through the computer's browser audio, independent of the board. The default fingering is Gaita Galega. To choose a different compile-time default, comment out that line in the sketch’s fingering selector and uncomment one of the listed presets.
+For the Waveshare ESP32-S3-Zero development board (Core Electronics WS-25081). Capacitive touch uses an MPR121 at I²C address `0x5A` and the shared fingering driver used by the Teensy and XIAO sketches, so electrode assignments and fingering behavior are consistent across all three boards. The ESP32 sends MIDI simultaneously over USB-C and Bluetooth Low Energy (BLE MIDI). The Configurator supports either connection; USB remains available while BLE is connected to an instrument. No DAC or local audio is used. The Configurator's speaker preview plays through the computer's browser audio, independent of the board. The default fingering is Gaita Galega. To choose a different compile-time default, comment out that line in the sketch’s fingering selector and uncomment one of the listed presets.
 
-This ESP32-S3 MIDI sketch reports firmware **26.3.5**; published firmware downloads and Configurator download choices remain unchanged.
+This ESP32-S3 MIDI sketch reports firmware **26.3.6**; published firmware downloads and Configurator download choices remain unchanged.
 
 ## Build and upload
 
 1. Install the **esp32 by Espressif Systems** Arduino board package and the repository's [OPENPIPE2026 library](../libraries/OPENPIPE2026). This sketch targets Arduino-ESP32 4.0.0.
 2. Select **Waveshare ESP32-S3-Zero** and **USB Mode → USB-OTG (TinyUSB)** and **USB CDC On Boot → Disabled**, so the sketch sets the product name before USB starts. Open [openpipe_2026_ESP32_S3_Mini.ino](openpipe_2026_ESP32_S3_Mini.ino) and upload over USB. If needed, hold **BOOT**, tap **RESET**, release **BOOT**, then select the programming port and retry.
-3. Power the MPR121 and ESP32, then connect to the Configurator over USB MIDI and choose **OpenPipe2026**. Firmware uploads use Arduino IDE and the board's bootloader.
-4. To play wirelessly, connect to **OpenPipe** from a BLE-MIDI-compatible app or instrument. The USB-C MIDI port remains **OpenPipe2026** and is used by the Configurator. BLE MIDI pairing is managed by the MIDI app/device.
+3. Power the MPR121 and ESP32, then connect to the Configurator over USB MIDI (**OpenPipe2026**) or BLE MIDI (**OpenPipe**). On macOS, pair BLE MIDI through **Audio MIDI Setup → Window → Show MIDI Studio → Bluetooth Configuration**, not System Settings → Bluetooth; refresh the Configurator after pairing. BLE MIDI Configurator support is ESP32-only. Firmware uploads use Arduino IDE and the board's bootloader.
+4. The board keeps USB-C MIDI and BLE MIDI available simultaneously. Choose **OpenPipe2026** or **OpenPipe** in the Configurator and allow SysEx MIDI access when prompted.
 
 ## MPR121 wiring
 
