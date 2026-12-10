@@ -1,4 +1,4 @@
-// OpenPipe 2026 Configurator 26.2.4, firmware support: 26.2.5
+// OpenPipe 2026 Configurator 26.2.5, firmware support: 26.3.7
 // Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -22,8 +22,8 @@ const firmwareTargets = [
   "teensy-4.0", "xiao-rp2040", "teensy-4.0", "xiao-rp2040",
   "teensy-lc", "teensy-3.5", "teensy-3.6", "teensy-4.1", "teensy-4.1", "esp32-s3-zero",
 ];
-const firmwareDownloadsEnabled = false;
-const downloadVersion = "26.2.4";
+const firmwareDownloadsEnabled = true;
+const downloadVersion = "26.3.7";
 const downloadVersionParts = downloadVersion.split(".").map(Number);
 
 function firmwareVersionStatus(installed) {
@@ -35,6 +35,7 @@ function firmwareVersionStatus(installed) {
 }
 const hasAudio = variant => variant === 2 || variant === 3 || variant === 8 || variant === 9;
 const isEsp32 = variant => variant === 9;
+const downloadHasAudio = variant => hasAudio(variant) && !isEsp32(variant);
 const isXiao = variant => variant === 1 || variant === 3;
 const downloadVariants = [4, 5, 6, 2, 8, 3, 9];
 
@@ -61,7 +62,7 @@ tonicChoice.replaceChildren(...Array.from({length: 24}, (_, i) =>
 // Sound IDs are kept stable across firmware builds.
 // Display order is independent of the firmware IDs used by Apply and Save.
 const fingeringLabels = [
-  "OHMI Highland", "Great Highland Bagpipe", "Uilleann Pipes",
+  "OHMI Highland", "OHMI Highland (7-hole)", "Great Highland Bagpipe", "Uilleann Pipes",
   "Gaita Galega", "Gaita Asturiana", "Säckpipa",
   "Grande Cornemuse (20 pouces)",
   "Low G Chanter (Seven-Finger Tonic)", "Northumbrian Smallpipes (High G)", "Musette de Cour (Six-Finger Tonic)", "Soprano Recorder (Single Holes)",
@@ -104,8 +105,8 @@ function renderDownload() {
   instructions.hidden = !downloadChoice.value;
   if (!downloadChoice.value) return;
   const id = Number(downloadChoice.value);
-  const mode = hasAudio(id) ? tr("MIDI and audio") : tr("MIDI only");
-  const filenameMode = hasAudio(id) ? "MIDI-and-audio" : "MIDI-only";
+  const mode = downloadHasAudio(id) ? tr("MIDI and audio") : tr("MIDI only");
+  const filenameMode = downloadHasAudio(id) ? "MIDI-and-audio" : "MIDI-only";
   const extension = isEsp32(id) ? "bin" : isXiao(id) ? "uf2" : "hex";
   downloadLink.href = `firmware/OpenPipe-${firmwareTargets[id]}-${filenameMode}-${downloadVersion}.${extension}`;
   downloadLink.textContent = tr("Download {board} {version} · {mode} (.{ext})", {board: boardName(id), version: downloadVersion, mode, ext: extension});
@@ -148,6 +149,7 @@ let displayedTouches;
 const legacySensors = [["T1", 7], ["1", 6], ["2", 5], ["3", 4], ["4", 3], ["5", 2],
   ["T2", 10], ["6", 1], ["7", 0]];
 const ohmiSensors = [["T1", 7], ["1", 3], ["2", 2], ["3", 1], ["4", 10]];
+const ohmi7HoleSensors = [["T1", 7], ["1", 6], ["2", 5], ["3", 4], ["4", 3]];
 const sensorPositions = {T1: 1, 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, T2: 7, 6: 8, 7: 9};
 const twoThumbNotePresets = new Set(["CORNEMUSE DU CENTRE (16 POUCES)", "GRANDE CORNEMUSE (20 POUCES)"]);
 
@@ -158,7 +160,8 @@ function renderSensorsUsed(connected) {
   displayedSensorLayout = name;
   const key = fingeringKey(name);
   const ohmi = key === "OHMI HIGHLAND";
-  const sensors = ohmi ? ohmiSensors : legacySensors;
+  const ohmi7Hole = key === "OHMI HIGHLAND (7-HOLE)";
+  const sensors = ohmi ? ohmiSensors : ohmi7Hole ? ohmi7HoleSensors : legacySensors;
   sensorLayout.setAttribute("aria-label", tr("Sensors used by {name}", {name}));
   sensorLayout.replaceChildren(...sensors.map(([label]) => {
     const sensor = document.createElement("li");
@@ -171,6 +174,7 @@ function renderSensorsUsed(connected) {
     return sensor;
   }));
   byId("ohmi-warning").hidden = !ohmi;
+  byId("ohmi-7-hole-info").hidden = !ohmi7Hole;
 }
 
 function presetTonic() {
@@ -193,7 +197,9 @@ function renderLive() {
 }
 
 function showTouches(mask) {
-  const sensors = fingeringKey(names[deviceState.active] ?? "") === "OHMI HIGHLAND" ? ohmiSensors : legacySensors;
+  const key = fingeringKey(names[deviceState.active] ?? "");
+  const sensors = key === "OHMI HIGHLAND" ? ohmiSensors :
+    key === "OHMI HIGHLAND (7-HOLE)" ? ohmi7HoleSensors : legacySensors;
   const display = deviceState.active + ":" + mask;
   if (display !== displayedTouches && touchDetails.open) {
     touchMarkers.replaceChildren(...sensors.map(([name, bit]) => {
@@ -260,7 +266,7 @@ speaker.addEventListener("click", async () => {
 
 function render() {
   const connected = Boolean(deviceState && output);
-  connect.textContent = connected ? tr("Chanter connected") : tr("Connect USB MIDI");
+  connect.textContent = connected ? tr("Chanter connected") : tr("Connect MIDI");
   firmware.hidden = !connected;
   if (connected) {
     const id = deviceState.variantId;
@@ -336,8 +342,9 @@ function receive(event) {
   if (data[11] < 1 || data[11] >= NONE || data[9] >= data[11] ||
       (data[10] !== NONE && data[10] >= data[11])) return;
   if (pending.command === GET &&
-      ((data.length !== 17 && data.length !== 18 && data.length !== 19 && data.length !== 20) || data[12] >= variants.length ||
-       (data.length === 20 && data[18] > 3) ||
+      ((data.length !== 17 && data.length !== 18 && data.length !== 19 && data.length !== 20 && data.length !== 21) || data[12] >= variants.length ||
+       (data.length >= 20 && data[18] > 3) ||
+       (data.length === 21 && (data[19] < 65 || data[19] > 90)) ||
        (data.length >= 18 && data[16] !== (hasAudio(data[12]) ? 65 : 77)))) return;
   const tonicReply = pending.command === TONIC_APPLY;
   const soundReply = pending.command === SOUND_GET || pending.command === SOUND_APPLY || tonicReply;
@@ -360,18 +367,21 @@ function receive(event) {
       response.command === ENTER_UPDATE ? tr("The chanter rejected update mode.") : tr("The chanter rejected that fingering.")));
     return;
   }
+  const versionNumbers = [...data.slice(13, data.length === 20 && data[15] === 0 ? 15 : 16)];
+  const versionSuffix = data.length === 21 ? String.fromCharCode(data[19]) : "";
+  const versionLabel = (data.length >= 18 ? String.fromCharCode(data[16]) : hasAudio(data[12]) ? "A" : "M") +
+    `${versionNumbers[0]}.${versionNumbers[1]}${versionSuffix}${versionNumbers.length > 2 ? `.${versionNumbers[2]}` : ""}`;
   inputId = event.target.id;
   response.resolve({
     active: data[9], saved: data[10], count: data[11],
     ...(response.command === GET && {
       variantId: data[12],
       versionParts: [...data.slice(13, 16)],
-      audioStatus: data.length === 20 ? data[18] : undefined,
-      versionLabel: (data.length >= 18 ? String.fromCharCode(data[16]) : hasAudio(data[12]) ? "A" : "M") +
-        [...data.slice(13, data.length === 20 && data[15] === 0 ? 15 : 16)].join("."),
+      audioStatus: data.length >= 20 ? data[18] : undefined,
+      versionLabel,
     }),
     ...(response.command === GET && {
-      soundSupported: data.length === 20 ? data[18] === 2 : hasAudio(data[12]) && versionAtLeast(data, 2),
+      soundSupported: data.length >= 20 ? data[18] === 2 : hasAudio(data[12]) && versionAtLeast(data, 2),
       updateSupported: data.length >= 19 && data[17] === 1,
       updateInstructions: isXiao(data[12])
         ? tr("Copy the {board} .uf2 file to the RPI-RP2 drive.", {board: boardName(data[12])})
@@ -426,7 +436,8 @@ async function selectDevice(id) {
   status.textContent = output ? tr("Reading fingering presets from the chanter…") : tr("Choose an OpenPipe MIDI device.");
   if (!output) return;
   try {
-    let state = await request(GET, 3);
+    let state = await request(GET, 4);
+    if (state.audioStatus === undefined) state = await request(GET, 3);
     if (state.audioStatus === undefined) state = await request(GET, 2);
     const labels = [];
     for (let i = 0; i < state.count; i++) {
@@ -480,7 +491,7 @@ function refreshPorts() {
     selectDevice(port.value);
   } else {
     if (selected) selectDevice("");
-    status.textContent = outputs.length ? tr("Choose an OpenPipe MIDI device.") : tr("Plug in the chanter over USB.");
+    status.textContent = outputs.length ? tr("Choose an OpenPipe MIDI device.") : tr("Connect the chanter via USB MIDI or BLE MIDI on the ESP32.");
   }
 }
 
@@ -550,7 +561,7 @@ connect.addEventListener("click", async () => {
     ports.hidden = false;
     refreshPorts();
   } catch (error) {
-    status.textContent = tr("Could not open USB MIDI. {detail}", {detail: error.message});
+    status.textContent = tr("Could not open MIDI. {detail}", {detail: error.message});
     connect.disabled = false;
   }
 });
@@ -567,7 +578,7 @@ applyTonic.addEventListener("click", () => change(TONIC_APPLY));
 byId("reset-tonic").addEventListener("click", () => change(TONIC_APPLY, NONE));
 
 enterUpdate.addEventListener("click", async () => {
-  if (enterUpdate.disabled || !window.confirm(tr("Enter firmware update mode? The chanter will stop playing and disconnect from USB MIDI."))) return;
+  if (enterUpdate.disabled || !window.confirm(tr("Enter firmware update mode? The chanter will stop playing and disconnect from MIDI."))) return;
   const attempt = generation;
   const instructions = deviceState.updateInstructions;
   busy = true;

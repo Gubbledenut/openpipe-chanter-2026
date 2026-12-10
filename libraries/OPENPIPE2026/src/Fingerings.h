@@ -349,6 +349,22 @@ const unsigned long fingering_table_13[] = {
     0xFFFFFFFF
 };
 
+// OHMI HIGHLAND (7-HOLE)
+const char fingering_name_14[] = {"OHMI HIGHLAND (7-HOLE)"};
+const unsigned long fingering_table_14[] = {
+    67, 69, 57,
+    0x80F800F8, 0x00000000,
+    0x80F000F8, 0x807000F8, 0x02000000,
+    0x80E000F8, 0x04000000,
+    0x80C800F8, 0x05000000,
+    0x808800F8, 0x80A000F8, 0x80D000F8, 0x07000000,
+    0x806000F8, 0x800800F8, 0x80D800F8, 0x09000000,
+    0x80C000F8, 0x804000F8, 0x0A000000,
+    0x808000F8, 0x802000F8, 0x804800F8, 0x807800F8, 0x0C000000,
+    0x801000F8, 0x0E000000,
+    0xFFFFFFFF
+};
+
 #define FINGERING_GAITA_GALEGA 0  // E5 = ON
 #define FINGERING_GAITA_ASTURIANA 1  // E5 = ON
 #define FINGERING_GREAT_HIGHLAND_BAGPIPE 2  // E5 = ON
@@ -363,15 +379,16 @@ const unsigned long fingering_table_13[] = {
 #define FINGERING_LOW_G_CHANTER_SEVEN_FINGER_TONIC 11  // E5 = ON
 #define FINGERING_NORTHUMBRIAN_SMALLPIPES_HIGH_G 12  // E5 = ON
 #define FINGERING_MUSETTE_DE_COUR_SIX_FINGER_TONIC 13  // E5 = ON
+#define FINGERING_OHMI_HIGHLAND_7_HOLE 14  // E5 = unused (T1 and holes 1-4)
 
 typedef struct {
     char* name;
     unsigned long* table;
 } fingering_t;
 
-#define TOTAL_FINGERINGS 14
+#define TOTAL_FINGERINGS 15
 constexpr bool FINGERING_USES_ON_SENSOR[TOTAL_FINGERINGS] = {
-    true, true, true, true, true, false, true, true, true, false, false, true, true, true
+    true, true, true, true, true, false, true, true, true, false, false, true, true, true, false
 };
 const fingering_t fingerings[TOTAL_FINGERINGS] = {
     {(char*)fingering_name_0, (unsigned long*)fingering_table_0},
@@ -388,4 +405,5 @@ const fingering_t fingerings[TOTAL_FINGERINGS] = {
     {(char*)fingering_name_11, (unsigned long*)fingering_table_11},
     {(char*)fingering_name_12, (unsigned long*)fingering_table_12},
     {(char*)fingering_name_13, (unsigned long*)fingering_table_13},
+    {(char*)fingering_name_14, (unsigned long*)fingering_table_14},
 };

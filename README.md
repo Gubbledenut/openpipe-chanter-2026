@@ -6,7 +6,7 @@ David Jacobs’s continuation of the [original OpenPipe project](https://github.
 | --- | --- |
 | [OpenPipe 2026 Teensy](openpipe_2026_Teensy) | USB MIDI on Teensy LC, 3.5, 3.6, 4.0 and 4.1. Optional Rev D/D2 audio on 4.0 and 4.1. |
 | [OpenPipe 2026 XIAO](openpipe_2026_XIAO) | USB MIDI on Seeed Studio XIAO RP2040, with optional TLV320DAC3100 audio. |
-| [OpenPipe 2026 ESP32 S3 Mini](openpipe_2026_ESP32_S3_Mini) | USB MIDI on Waveshare ESP32-S3-Zero (WS-25081), with direct touch and optional TLV320DAC3100 headphone audio. |
+| [OpenPipe 2026 ESP32 S3 Mini](openpipe_2026_ESP32_S3_Mini) | USB and BLE MIDI on Waveshare ESP32-S3-Zero (WS-25081), with MPR121 touch and no onboard audio. |
 
 Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `libraries` directory. Follow the README for the sketch you’re building.
 
@@ -26,6 +26,8 @@ Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `l
 | Musette de Cour (Six-Finger Tonic) | [PNG](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.png) | [PDF](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.pdf) |
 | Soprano Recorder (Single Holes) | [PNG](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.png) | [PDF](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.pdf) |
 
+**OHMI Highland (7-hole)** uses the original OHMI notes with T1 and front holes 1–4 (MPR121 E9, E10, E6, E7 and E4). The original OHMI Highland mapping remains unchanged.
+
 **Grande Cornemuse (20 pouces)** uses half-closed fingering across C4–B5 with a D4 tonic. Cover hole 7 only for C4 and E♭4. Lift T2 to flatten F♯ to F in either register.
 
 **Low G Chanter (Seven-Finger Tonic)** uses half-open fingering across G4–C7. Hold T2 (ON). Cover hole 7 only for G4 and A♭4. Open T1 for A5–C7. The chart’s upper staff is written one octave below the sounding note names.
@@ -36,13 +38,13 @@ Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `l
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.4** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.5** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
 [Open Configurator](https://gubbledenut.github.io/openpipe-chanter-2026/)
 
-Flash the configuration-enabled sketch once. Then open the configurator in desktop Chrome or Edge, connect the chanter by USB and allow MIDI access. Select its **OpenPipe2026** MIDI port. The page shows the connected sketch and its firmware version. Choose a fingering. **Apply** changes the active fingering. **Save as startup preset** stores the applied fingering on the board. Until you save a preset, the active line in the sketch is the startup default.
+Flash the configuration-enabled sketch once. Open the configurator in desktop Chrome or Edge and allow MIDI access. Connect by USB and select **OpenPipe2026**; the ESP32 can also use its **OpenPipe** BLE MIDI port. On macOS, pair BLE MIDI from **Audio MIDI Setup → Window → Show MIDI Studio → Bluetooth Configuration** before refreshing the Configurator. **Apply** changes the active fingering; **Save as startup preset** stores it on the board.
 
-Settings travel directly between the browser and chanter over USB MIDI. Version 26.2 detects the audio module at startup. The configurator reports the board, firmware version, and either **MIDI** or **MIDI + audio**. When audio is ready, **Local audio** lets you select one of the six embedded OpenPipe audio banks. MIDI-only firmware offers fingering controls. Changing fingering also updates the drone tonic for audio banks with drones.
+Settings travel directly between the browser and chanter over USB MIDI, or BLE MIDI on the ESP32 only. Teensy and XIAO use USB MIDI. Audio-capable firmware exposes its embedded sample banks; MIDI-only boards use the browser's local audio preview.
 
 For repository maintainers, the configurator is a static page under [`docs/`](docs). In GitHub **Settings → Pages**, choose **Deploy from a branch**, then select **main** and **/docs**. To run it locally, serve the folder with `python3 -m http.server 8000 --directory docs` and open `http://localhost:8000` in Chrome or Edge.
 
@@ -70,7 +72,7 @@ Choose **Reset to default tuning** to clear the override and restore the active 
 
 ### Live note and speaker preview
 
-With your chanter connected by USB, **Playing now** shows the sounding note. The speaker toggle plays the selected sample bank through your computer. It starts muted. A MIDI-only board can use browser audio and its sample and tonic settings are local to the page. With working onboard audio, the preview follows the board’s current sample set and tonic.
+With your chanter connected by USB or ESP32 BLE MIDI, **Playing now** shows the sounding note. The speaker toggle plays the selected sample bank through your computer. It starts muted. MIDI-only boards use browser audio and keep sample and tonic settings local to the page.
 
 Expand **Show touched sensors** for raw touch indicators, including touches that produce silence. This display needs the current firmware.
 
@@ -80,4 +82,4 @@ Open the sketch for your board in Arduino IDE and follow its build and upload in
 
 ### Firmware numbering
 
-The sketches use firmware version **26.2.5**, declared as 26.2.5 in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The Configurator shows the version number and the active MIDI or audio mode. The audio-capable builds embed the six OpenPipe waveform banks. The original headers, generator and licence are in [samples](samples).
+All three sketches use firmware version **26.3.7**, declared in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The Configurator offers downloads for all seven board variants. It shows the version number and active MIDI or audio mode. Audio-capable builds embed six waveform banks; the originals and licence are in [samples](samples).

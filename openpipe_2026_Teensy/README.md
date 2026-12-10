@@ -10,7 +10,7 @@ Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a 
 
 **Defaults:** Gaita Galega fingering and Great Highland Bagpipe samples.
 
-Firmware **26.2.5** supports USB MIDI with just the controller, MPR121 and touch pads. Local audio and its pots are optional. See the [A4 wiring SVG](Teensy-Audio-Pinout.svg) for the required and optional connections.
+Firmware **26.3.7** supports USB MIDI with just the controller, MPR121 and touch pads. Local audio and its pots are optional. See the [A4 wiring SVG](Teensy-Audio-Pinout.svg) for the required and optional connections. Bluetooth MIDI is available on the ESP32 sketch only.
 
 ## Wiring pinout
 
@@ -31,6 +31,7 @@ See the [fingering charts](../README.md#fingering-charts) for note patterns. **L
 ### One-hand touch pads
 
 For OHMI Highland, E5 selects notes.
+The separate **OHMI Highland (7-hole)** preset instead uses T1 and holes 1–4 (E9, E10, E6, E7, E4); E5 is unused.
 
 | Touch pad | MPR121 electrode | Wire colour |
 | --- | --- | --- |

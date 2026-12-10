@@ -28,7 +28,7 @@ Each preset contains its name, base MIDI note, tonic MIDI note, drone MIDI note,
 then rows of (semitones above base, tuple of alternate fingering strings).
 Use a trailing comma for a single string: (7, ("10001",)).
 
-Five-position patterns use T, 1, 2, 3, 4 (E9, E4, E2, E1, E5).
+Five-position patterns use T, 1, 2, 3, 4 (normally E9, E4, E2, E1, E5).
 Use 1 for touched, 0 for released, and - for either. If E5 is ON, put -
 in the last position. If E5 selects notes, register the preset with False in PRESETS.
 
@@ -204,6 +204,8 @@ ohmi_highland = (
     (12, ('10000', '00100', '01001', '01111')),  # MIDI 79
     (14, ('00010',)),  # MIDI 81
 )
+
+ohmi_highland_7_hole = ("OHMI HIGHLAND (7-HOLE)", *ohmi_highland[1:])
 
 
 # Mollenhauer Kynseker soprano in C, fingering chart (2012).
@@ -434,14 +436,15 @@ PRESETS = (
     (low_g_chanter, True),
     (northumbrian_high_g, True),
     (musette_de_cour, True),
+    (ohmi_highland_7_hole, False, (7, 6, 5, 4, 3)),
 )
 
 
-def encode_pattern(pattern, e5_is_on):
+def encode_pattern(pattern, e5_is_on, five_position_bits=(7, 3, 2, 1, 10)):
     if len(pattern) == 5 and set(pattern) <= set("01-"):
         if e5_is_on and pattern[-1] != "-":
             raise ValueError(f"E5 is ON, so the last position must be '-': {pattern!r}")
-        positions = zip((7, 3, 2, 1, 10), pattern)
+        positions = zip(five_position_bits, pattern)
         closed = "1"
     elif len(pattern) == 9 and set(pattern) <= set("01") and not e5_is_on:
         # T1 uses E9. T2 uses E5. Front holes keep the standard pad order.
@@ -481,7 +484,9 @@ def generate_header():
         "",
     ]
     definitions = {}
-    for index, (preset, e5_is_on) in enumerate(PRESETS):
+    for index, preset_info in enumerate(PRESETS):
+        preset, e5_is_on, *mapping = preset_info
+        five_position_bits = mapping[0] if mapping else (7, 3, 2, 1, 10)
         name, base, tonic, drone, *rows = preset
         symbol = "FINGERING_" + "_".join(name.upper().replace("(", "").replace(")", "").replace("-", " ").split())
         if not symbol.isascii() or not symbol.isidentifier() or symbol in definitions:
@@ -491,7 +496,10 @@ def generate_header():
         if e5_is_on:
             definitions[symbol] = "ON"
         else:
-            definitions[symbol] = "note (lower thumb T2)" if len(rows[0][1][0]) == 9 else "note (finger 4)"
+            if mapping:
+                definitions[symbol] = "unused (T1 and holes 1-4)"
+            else:
+                definitions[symbol] = "note (lower thumb T2)" if len(rows[0][1][0]) == 9 else "note (finger 4)"
         lines += [
             f"// {name}",
             f'const char fingering_name_{index}[] = {{"{name}"}};',
@@ -501,7 +509,7 @@ def generate_header():
         for offset, patterns in rows:
             if not 0 <= offset <= 127 - base or not patterns or isinstance(patterns, str):
                 raise ValueError(f"{name}: invalid pitch or pattern tuple: {(offset, patterns)!r}")
-            encoded = [encode_pattern(pattern, e5_is_on) for pattern in patterns]
+            encoded = [encode_pattern(pattern, e5_is_on, five_position_bits) for pattern in patterns]
             encoded.append(offset << 24)
             lines.append("    " + ", ".join(f"0x{word:08X}" for word in encoded) + ",")
         lines += ["    0xFFFFFFFF", "};", ""]
@@ -517,7 +525,7 @@ def generate_header():
         "",
         f"#define TOTAL_FINGERINGS {len(PRESETS)}",
         "constexpr bool FINGERING_USES_ON_SENSOR[TOTAL_FINGERINGS] = {",
-        "    " + ", ".join(str(e5_is_on).lower() for _, e5_is_on in PRESETS),
+        "    " + ", ".join(str(info[1]).lower() for info in PRESETS),
         "};",
         "const fingering_t fingerings[TOTAL_FINGERINGS] = {",
     ]

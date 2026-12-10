@@ -1,5 +1,5 @@
 // openpipe_2026_Teensy: Teensy 4.0 or 4.1 USB MIDI and standalone headphone audio.
-// Firmware version: 26.2.5
+// Firmware version: 26.3.7
 // Revision timestamp: 2026-12-07T22:24:49+10:00 (Australia/Brisbane)
 // Audio adaptation: David Jacobs with ChatGPT, 1 December 2026.
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
@@ -21,6 +21,7 @@
 // Finger 3              -> E1         Red
 // Finger 4 (bottom)     -> E5         Green
 // E5 selects notes in OHMI Highland.
+// OHMI Highland (7-hole): T1 and holes 1-4 use E9, E10, E6, E7, E4.
 // E5 is the ON switch for the legacy OH 4 C and OH 4 D presets.
 //
 // Legacy standard chanter: touch pads to MPR121
@@ -136,6 +137,7 @@ constexpr uint8_t NO_NOTE = 0xFF;
 // To edit custom fingerings, use ../libraries/OPENPIPE2026/fingerings.py.
 #ifndef FINGERING
 #define FINGERING FINGERING_OHMI_HIGHLAND                // E5 = note (finger 4), A tonic
+//#define FINGERING FINGERING_OHMI_HIGHLAND_7_HOLE        // T1 and holes 1-4
 //#define FINGERING FINGERING_GREAT_HIGHLAND_BAGPIPE     // E5 = ON
 //#define FINGERING FINGERING_UILLEANN_PIPES             // E5 = ON
 //#define FINGERING FINGERING_GAITA_GALEGA               // Default. E5 = ON
