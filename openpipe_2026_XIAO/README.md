@@ -12,7 +12,7 @@ Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a 
 
 **Defaults:** OHMI Highland (A tonic) fingering and Great Highland Bagpipe samples.
 
-Firmware **26.2.5** supports USB MIDI with just the controller, MPR121 and touch pads. Local audio and its pots are optional. See the [A4 wiring SVG](XIAO-Audio-Pinout.svg) for the required and optional connections.
+Firmware **26.3.5** supports USB MIDI with just the controller, MPR121 and touch pads. Local audio and its pots are optional. See the [A4 wiring SVG](XIAO-Audio-Pinout.svg) for the required and optional connections.
 
 ## Wiring pinout
 

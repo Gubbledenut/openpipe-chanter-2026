@@ -1,5 +1,11 @@
 # OpenPipe 2026 Teensy changelog
 
+## 26.3.5 · 10 December 2026
+
+- Align the Teensy sketch and Configurator-reported firmware version with the 26.3.5 release.
+- No Teensy behavior changes in this version update.
+- Published firmware downloads remain unchanged.
+
 ## Wiring documentation · 8 December 2026
 
 - Added a component-side Teensy 4.0 pin locator showing the USB orientation and the pins used for touch, audio and pots.

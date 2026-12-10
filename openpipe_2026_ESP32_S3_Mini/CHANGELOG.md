@@ -1,5 +1,76 @@
 # ESP32-S3 changelog
 
+## 26.3.5 · 10 December 2026
+
+- Use the shared OPENPIPE2026 MPR121 driver and matching electrode mapping used by the Teensy and XIAO sketches.
+- Keep USB-C MIDI and BLE MIDI, advertise the BLE device as **OpenPipe**, and omit local DAC/audio support.
+- Align the firmware version reported by the ESP32 and Configurator with 26.3.5.
+- Published firmware downloads and Configurator download choices remain unchanged.
+
+## MPR121 touch input · 10 December 2026 · local MIDI build
+
+- Replace direct ESP32 GPIO touch sensing with the shared OPENPIPE2026 MPR121 driver used by the Teensy and XIAO sketches.
+- Keep USB MIDI, BLE MIDI, Configurator fingering selection, and touch-mask reporting; do not add local DAC/audio support.
+- Advertise the BLE MIDI device as **OpenPipe**; keep **OpenPipe2026** as the USB-C MIDI name.
+- Published firmware downloads and Configurator download choices remain unchanged.
+
+## 26.3C.1 · 10 December 2026 · local USB/BLE MIDI build
+
+- Use median touch calibration to reject transient outliers, including the faulty H7 startup baseline found during testing.
+- Keep USB CDC diagnostics opt-in by default to reduce MIDI latency.
+- Report the local firmware version as 26.3C.1 in the Configurator.
+- Published firmware downloads and Configurator download choices remain unchanged.
+
+## Local robust touch calibration · 10 December 2026
+
+- Replace averaged startup touch baselines with medians so transient high readings cannot mask later touches; H7's observed baseline was far above its idle raw reading.
+- Apply the same calibration to the main firmware, MIDI test, and touch diagnostic.
+- Published firmware downloads and firmware versions remain unchanged.
+
+## Local threshold follow-up · 10 December 2026
+
+- Supersede the 26.2.10 local 4%/2% thresholds with 1% activation and 0.5% release; hardware testing showed H4 rising only about 1.2% above baseline.
+- The user verified the complete C4–C5 MIDI test sequence with these thresholds. Keep Serial Monitor closed during play because USB CDC diagnostics add noticeable lag.
+- Published firmware downloads and firmware versions remain unchanged.
+
+## 26.2.10 · 9 December 2026 · local false-touch test
+
+- Raise touch activation/release thresholds to 4%/2% after the repaired channel mapping revealed idle false touches.
+- Published firmware downloads remain unchanged.
+
+## 26.2.9 · 9 December 2026 · local touch fix
+
+- Fix Arduino-ESP32 4.0.0 S3 touch-channel lookup by defining the missing touch-channel count fallback in the locally installed core.
+- Published firmware downloads remain unchanged.
+
+## 26.2.8 · 9 December 2026 · local touch diagnostic build
+
+- Include the Arduino core touch-channel mapping in each raw touch diagnostic line.
+- Published firmware downloads remain unchanged.
+
+## 26.2.7 · 9 December 2026 · local touch diagnostic build
+
+- Report raw touch readings and calibrated baselines over USB CDC for troubleshooting.
+- Published firmware downloads remain unchanged.
+
+## 26.2.6 · 9 December 2026 · local test build
+
+- Give the ESP32-S3 test firmware a distinct version in the Configurator.
+- Lower the direct-touch activation threshold to 1.5%, with 0.7% release hysteresis, to match ESP32-S3 touch benchmark sensitivity.
+- Published firmware downloads remain unchanged.
+
+## Local USB/BLE MIDI-only test
+
+- Removed the ESP32 DAC/audio output, embedded sample banks, and audio-pot handling.
+- Added standard BLE MIDI output alongside USB MIDI. The Configurator continues to use USB MIDI.
+- Kept the Configurator's browser-side speaker preview; it does not depend on firmware audio hardware.
+- Firmware version and published downloads are unchanged.
+
+## Local touch test
+
+- Lowered the touch/release thresholds from 12%/7% to 4%/2% to recognize smaller capacitance changes on the direct-contact ESP32-S3 inputs.
+- This is a local test change; the firmware version and published downloads are unchanged.
+
 ## Wiring documentation · 8 December 2026
 
 - Added front and rear ESP32-S3-Zero pin locators showing the USB-C orientation and the inner and rear pads.
