@@ -72,6 +72,7 @@ const translations = {
   "Reading presets…": ["Leyendo ajustes…", "Lecture des réglages…", "Vorgaben werden gelesen…"],
   "Reading fingering presets from the chanter…": ["Leyendo las digitaciones del puntero…", "Lecture des doigtés du chanter…", "Griffweisen werden von der Spielpfeife gelesen…"],
   "Choose an OpenPipe MIDI device.": ["Selecciona un dispositivo MIDI OpenPipe.", "Choisissez un périphérique MIDI OpenPipe.", "Wähle ein OpenPipe-MIDI-Gerät."],
+  "Identifying OpenPipe MIDI devices…": ["Identificando dispositivos MIDI OpenPipe…", "Identification des périphériques MIDI OpenPipe…", "OpenPipe-MIDI-Geräte werden erkannt…"],
   "Connect the chanter via USB MIDI or BLE MIDI on the ESP32.": ["Conecta el puntero por USB MIDI o BLE MIDI en el ESP32.", "Connectez le chanter en USB MIDI ou en BLE MIDI sur l’ESP32.", "Verbinde die Spielpfeife per USB-MIDI oder per BLE-MIDI am ESP32."],
   "MIDI output": ["Salida MIDI", "Sortie MIDI", "MIDI-Ausgang"],
   "Fingering {number}": ["Digitación {number}", "Doigté {number}", "Griffweise {number}"],
@@ -136,6 +137,6 @@ languageSelect.addEventListener("change", () => {
   const url = new URL(location.href);
   url.searchParams.set("language", languageSelect.value);
   // Use a fresh page URL when changing language rather than reusing a cached language page.
-  url.searchParams.set("ui", "26.2.5-ohmi-7-hole-r2");
+  url.searchParams.set("ui", "26.2.6-midi-identification");
   location.replace(url);
 });

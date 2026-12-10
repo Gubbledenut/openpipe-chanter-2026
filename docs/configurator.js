@@ -1,4 +1,4 @@
-// OpenPipe 2026 Configurator 26.2.5, firmware support: 26.3.7
+// OpenPipe 2026 Configurator 26.2.6, firmware support: 26.3.7
 // Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -129,6 +129,9 @@ function versionAtLeast(data, patch) {
 
 let midi, output, inputId, pending;
 let sequence = 0, generation = 0;
+const identifiedPorts = new Set();
+const checkedPorts = new Set();
+let identification;
 let names = [], deviceState, soundState, busy = false;
 let liveNote = null, speakerOn = false, speakerStarting = false;
 const preview = new ChanterPreview();
@@ -322,6 +325,16 @@ function render() {
 
 function receive(event) {
   const data = event.data;
+  if (identification && data.length === 20 &&
+      prefix.every((byte, i) => data[i] === byte) &&
+      data[6] === (GET | 0x40) && data[7] === identification.sequence &&
+      data[8] === 0 && data[11] > 0 && data[11] < NONE &&
+      data[9] < data[11] && (data[10] === NONE || data[10] < data[11]) &&
+      data[12] < variants.length && data[16] === (hasAudio(data[12]) ? 65 : 77) &&
+      data[17] <= 1 && data[18] <= 3 && data[19] === 0xf7) {
+    finishIdentification(true);
+    return;
+  }
   if (inputId && event.target.id !== inputId) return;
   if (inputId && deviceState && data.length === 3 && ((data[0] & 0xf0) === 0x90 || (data[0] & 0xf0) === 0x80)) {
     if ((data[0] & 0xf0) === 0x90 && data[2]) liveNote = data[1];
@@ -434,8 +447,13 @@ async function selectDevice(id) {
   preset.replaceChildren(new Option(output ? tr("Reading presets…") : tr("Connect your chanter first"), ""));
   render();
   status.textContent = output ? tr("Reading fingering presets from the chanter…") : tr("Choose an OpenPipe MIDI device.");
-  if (!output) return;
+  if (!output) {
+    identifyNextPort();
+    return;
+  }
   try {
+    if (identification) await new Promise(resolve => identification.waiters.push(resolve));
+    if (attempt !== generation) return;
     let state = await request(GET, 4);
     if (state.audioStatus === undefined) state = await request(GET, 3);
     if (state.audioStatus === undefined) state = await request(GET, 2);
@@ -453,6 +471,8 @@ async function selectDevice(id) {
     }
     names = labels.map(fingeringLabel);
     deviceState = state;
+    identifiedPorts.add(id);
+    renderPortOptions();
     const choices = orderedFingerings(labels);
     preset.replaceChildren(...choices.map(({label, id}) =>
       new Option(fingeringLabel(label), String(id))));
@@ -478,12 +498,63 @@ async function selectDevice(id) {
   }
 }
 
+function renderPortOptions() {
+  const selected = port.value;
+  const outputs = [...midi.outputs.values()].filter(item => item.state === "connected");
+  const identified = outputs.filter(item => identifiedPorts.has(item.id));
+  port.replaceChildren(new Option(tr("Choose a device"), ""),
+    ...outputs.map(item => {
+      const index = identified.findIndex(candidate => candidate.id === item.id);
+      const label = index < 0 ? item.name || tr("MIDI output") :
+        identified.length === 1 ? "OpenPipe2026" : `OpenPipe2026 (${index + 1})`;
+      return new Option(label, item.id);
+    }));
+  if (outputs.some(item => item.id === selected)) port.value = selected;
+}
+
+function finishIdentification(found) {
+  const probe = identification;
+  if (!probe) return;
+  identification = undefined;
+  clearTimeout(probe.timer);
+  if (found && midi.outputs.get(probe.id)?.state === "connected") {
+    identifiedPorts.add(probe.id);
+    renderPortOptions();
+  }
+  for (const resolve of probe.waiters) resolve();
+  identifyNextPort();
+}
+
+function identifyNextPort() {
+  if (identification || !midi || output) return;
+  const item = [...midi.outputs.values()].find(candidate =>
+    candidate.state === "connected" && !checkedPorts.has(candidate.id));
+  if (!item) {
+    if (!port.value && midi.outputs.size) status.textContent = tr("Choose an OpenPipe MIDI device.");
+    return;
+  }
+  if (!port.value) status.textContent = tr("Identifying OpenPipe MIDI devices…");
+  checkedPorts.add(item.id);
+  const id = item.id;
+  const probeSequence = sequence = (sequence + 1) % 128;
+  const timer = setTimeout(() => finishIdentification(false), 2000);
+  identification = {id, sequence: probeSequence, timer, waiters: []};
+  try {
+    item.send([...prefix, GET, probeSequence, 3, 0xf7]);
+  } catch (error) {
+    console.warn("Could not identify MIDI output:", error);
+    finishIdentification(false);
+  }
+}
+
 function refreshPorts() {
   const selected = port.value;
   for (const input of midi.inputs.values()) input.onmidimessage = receive;
   const outputs = [...midi.outputs.values()].filter(item => item.state === "connected");
-  port.replaceChildren(new Option(tr("Choose a device"), ""),
-    ...outputs.map(item => new Option(item.name || tr("MIDI output"), item.id)));
+  const connectedIds = new Set(outputs.map(item => item.id));
+  for (const id of identifiedPorts) if (!connectedIds.has(id)) identifiedPorts.delete(id);
+  for (const id of checkedPorts) if (!connectedIds.has(id)) checkedPorts.delete(id);
+  renderPortOptions();
   if (outputs.some(item => item.id === selected)) {
     port.value = selected;
   } else if (!selected && outputs.length === 1) {
@@ -493,6 +564,7 @@ function refreshPorts() {
     if (selected) selectDevice("");
     status.textContent = outputs.length ? tr("Choose an OpenPipe MIDI device.") : tr("Connect the chanter via USB MIDI or BLE MIDI on the ESP32.");
   }
+  identifyNextPort();
 }
 
 function updateTonicChoice(tonic) {
