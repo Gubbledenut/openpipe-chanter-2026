@@ -28,9 +28,9 @@ Each preset contains its name, base MIDI note, tonic MIDI note, drone MIDI note,
 then rows of (semitones above base, tuple of alternate fingering strings).
 Use a trailing comma for a single string: (7, ("10001",)).
 
-Five-position OHMI patterns use T1 and front holes 1–4 in that order. The
-PRESETS entry selects which physical MPR121 electrodes represent those roles.
-Use 1 for touched, 0 for released, and - for either.
+Five-position patterns use T, 1, 2, 3, 4 (normally E9, E4, E2, E1, E5).
+Use 1 for touched, 0 for released, and - for either. If E5 is ON, put -
+in the last position. If E5 selects notes, register the preset with False in PRESETS.
 
 The legacy format is "XX XXX XXXX": extra thumb, top thumb, three upper
 front holes, four lower front holes. Use C for touched, O for released,
@@ -205,10 +205,7 @@ ohmi_highland = (
     (14, ('00010',)),  # MIDI 81
 )
 
-ohmi_highland_7_hole = (
-    "OHMI HIGHLAND (7-HOLE)",
-    *ohmi_highland[1:],
-)
+ohmi_highland_7_hole = ("OHMI HIGHLAND (7-HOLE)", *ohmi_highland[1:])
 
 
 # Mollenhauer Kynseker soprano in C, fingering chart (2012).
@@ -424,17 +421,13 @@ musette_de_cour = (
 )
 
 # Register new presets here. The second value says whether E5 is the ON switch.
-# Optional third values map five-position OHMI roles to logical MPR121 touch bits.
-OHMI_FIVE_PAD_BITS = (7, 3, 2, 1, 10)
-OHMI_7_HOLE_BITS = (7, 3, 2, 1, 0)
 PRESETS = (
     (galician_mastergaita, True),
     (asturian_gaita, True),
     (great_highland_bagpipe, True),
     (one_handed, True),
     (one_handed_D, True),
-    (ohmi_highland, False, OHMI_FIVE_PAD_BITS),
-    (ohmi_highland_7_hole, False, OHMI_7_HOLE_BITS),
+    (ohmi_highland, False),
     (soprano_recorder, True),
     (sackpipa, True),
     (uilleann_pipes, True),
@@ -443,13 +436,14 @@ PRESETS = (
     (low_g_chanter, True),
     (northumbrian_high_g, True),
     (musette_de_cour, True),
+    (ohmi_highland_7_hole, False, (7, 6, 5, 4, 3)),
 )
 
 
-def encode_pattern(pattern, e5_is_on, five_position_bits=OHMI_FIVE_PAD_BITS):
+def encode_pattern(pattern, e5_is_on, five_position_bits=(7, 3, 2, 1, 10)):
     if len(pattern) == 5 and set(pattern) <= set("01-"):
-        if e5_is_on and 10 in five_position_bits and pattern[five_position_bits.index(10)] != "-":
-            raise ValueError(f"E5 is ON, so its mapped position must be '-': {pattern!r}")
+        if e5_is_on and pattern[-1] != "-":
+            raise ValueError(f"E5 is ON, so the last position must be '-': {pattern!r}")
         positions = zip(five_position_bits, pattern)
         closed = "1"
     elif len(pattern) == 9 and set(pattern) <= set("01") and not e5_is_on:
@@ -490,9 +484,9 @@ def generate_header():
         "",
     ]
     definitions = {}
-    for index, entry in enumerate(PRESETS):
-        preset, e5_is_on, *mapping = entry
-        five_position_bits = mapping[0] if mapping else OHMI_FIVE_PAD_BITS
+    for index, preset_info in enumerate(PRESETS):
+        preset, e5_is_on, *mapping = preset_info
+        five_position_bits = mapping[0] if mapping else (7, 3, 2, 1, 10)
         name, base, tonic, drone, *rows = preset
         symbol = "FINGERING_" + "_".join(name.upper().replace("(", "").replace(")", "").replace("-", " ").split())
         if not symbol.isascii() or not symbol.isidentifier() or symbol in definitions:
@@ -501,10 +495,11 @@ def generate_header():
             raise ValueError(f"{name}: MIDI notes must be between 0 and 127.")
         if e5_is_on:
             definitions[symbol] = "ON"
-        elif len(rows[0][1][0]) == 5 and 10 not in five_position_bits:
-            definitions[symbol] = "not used"
         else:
-            definitions[symbol] = "note (lower thumb T2)" if len(rows[0][1][0]) == 9 else "note (finger 4)"
+            if mapping:
+                definitions[symbol] = "unused (T1 and holes 1-4)"
+            else:
+                definitions[symbol] = "note (lower thumb T2)" if len(rows[0][1][0]) == 9 else "note (finger 4)"
         lines += [
             f"// {name}",
             f'const char fingering_name_{index}[] = {{"{name}"}};',
@@ -530,7 +525,7 @@ def generate_header():
         "",
         f"#define TOTAL_FINGERINGS {len(PRESETS)}",
         "constexpr bool FINGERING_USES_ON_SENSOR[TOTAL_FINGERINGS] = {",
-        "    " + ", ".join(str(entry[1]).lower() for entry in PRESETS),
+        "    " + ", ".join(str(info[1]).lower() for info in PRESETS),
         "};",
         "const fingering_t fingerings[TOTAL_FINGERINGS] = {",
     ]

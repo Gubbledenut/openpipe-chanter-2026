@@ -27,7 +27,7 @@
 // Edit custom fingerings in ../libraries/OPENPIPE2026/fingerings.py.
 #ifndef FINGERING
 //#define FINGERING FINGERING_OHMI_HIGHLAND                        // Original five-pad layout; E5 is finger 4.
-//#define FINGERING FINGERING_OHMI_HIGHLAND_7_HOLE                 // T1 + holes 1–4; E5 unused.
+//#define FINGERING FINGERING_OHMI_HIGHLAND_7_HOLE                 // T1 and holes 1-4
 //#define FINGERING FINGERING_GREAT_HIGHLAND_BAGPIPE              // T2 = ON
 //#define FINGERING FINGERING_UILLEANN_PIPES                     // T2 = ON
 #define FINGERING FINGERING_GAITA_GALEGA                       // Default. T2 = ON

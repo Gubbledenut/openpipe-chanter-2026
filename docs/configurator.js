@@ -22,7 +22,7 @@ const firmwareTargets = [
   "teensy-4.0", "xiao-rp2040", "teensy-4.0", "xiao-rp2040",
   "teensy-lc", "teensy-3.5", "teensy-3.6", "teensy-4.1", "teensy-4.1", "esp32-s3-zero",
 ];
-const firmwareDownloadsEnabled = false;
+const firmwareDownloadsEnabled = true;
 const downloadVersion = "26.3.7";
 const downloadVersionParts = downloadVersion.split(".").map(Number);
 
@@ -34,8 +34,8 @@ function firmwareVersionStatus(installed) {
   return tr("Up to date");
 }
 const hasAudio = variant => variant === 2 || variant === 3 || variant === 8 || variant === 9;
-const downloadHasAudio = variant => hasAudio(variant) && !isEsp32(variant);
 const isEsp32 = variant => variant === 9;
+const downloadHasAudio = variant => hasAudio(variant) && !isEsp32(variant);
 const isXiao = variant => variant === 1 || variant === 3;
 const downloadVariants = [4, 5, 6, 2, 8, 3, 9];
 
@@ -149,7 +149,7 @@ let displayedTouches;
 const legacySensors = [["T1", 7], ["1", 6], ["2", 5], ["3", 4], ["4", 3], ["5", 2],
   ["T2", 10], ["6", 1], ["7", 0]];
 const ohmiSensors = [["T1", 7], ["1", 3], ["2", 2], ["3", 1], ["4", 10]];
-const ohmiSevenHoleSensors = [["T1", 7], ["1", 3], ["2", 2], ["3", 1], ["4", 0]];
+const ohmi7HoleSensors = [["T1", 7], ["1", 6], ["2", 5], ["3", 4], ["4", 3]];
 const sensorPositions = {T1: 1, 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, T2: 7, 6: 8, 7: 9};
 const twoThumbNotePresets = new Set(["CORNEMUSE DU CENTRE (16 POUCES)", "GRANDE CORNEMUSE (20 POUCES)"]);
 
@@ -159,9 +159,9 @@ function renderSensorsUsed(connected) {
   if (!name || name === displayedSensorLayout) return;
   displayedSensorLayout = name;
   const key = fingeringKey(name);
-  const legacyOhmi = key === "OHMI HIGHLAND";
-  const sevenHoleOhmi = key === "OHMI HIGHLAND (7-HOLE)";
-  const sensors = legacyOhmi ? ohmiSensors : sevenHoleOhmi ? ohmiSevenHoleSensors : legacySensors;
+  const ohmi = key === "OHMI HIGHLAND";
+  const ohmi7Hole = key === "OHMI HIGHLAND (7-HOLE)";
+  const sensors = ohmi ? ohmiSensors : ohmi7Hole ? ohmi7HoleSensors : legacySensors;
   sensorLayout.setAttribute("aria-label", tr("Sensors used by {name}", {name}));
   sensorLayout.replaceChildren(...sensors.map(([label]) => {
     const sensor = document.createElement("li");
@@ -173,7 +173,8 @@ function renderSensorsUsed(connected) {
     sensor.setAttribute("aria-label", thumb ? tr(onSwitch ? "{label} on switch" : "{label} thumb", {label}) : tr("Front hole {label}", {label}));
     return sensor;
   }));
-  byId("ohmi-warning").hidden = !legacyOhmi;
+  byId("ohmi-warning").hidden = !ohmi;
+  byId("ohmi-7-hole-info").hidden = !ohmi7Hole;
 }
 
 function presetTonic() {
@@ -198,7 +199,7 @@ function renderLive() {
 function showTouches(mask) {
   const key = fingeringKey(names[deviceState.active] ?? "");
   const sensors = key === "OHMI HIGHLAND" ? ohmiSensors :
-    key === "OHMI HIGHLAND (7-HOLE)" ? ohmiSevenHoleSensors : legacySensors;
+    key === "OHMI HIGHLAND (7-HOLE)" ? ohmi7HoleSensors : legacySensors;
   const display = deviceState.active + ":" + mask;
   if (display !== displayedTouches && touchDetails.open) {
     touchMarkers.replaceChildren(...sensors.map(([name, bit]) => {
@@ -341,8 +342,9 @@ function receive(event) {
   if (data[11] < 1 || data[11] >= NONE || data[9] >= data[11] ||
       (data[10] !== NONE && data[10] >= data[11])) return;
   if (pending.command === GET &&
-      ((data.length !== 17 && data.length !== 18 && data.length !== 19 && data.length !== 20) || data[12] >= variants.length ||
-       (data.length === 20 && data[18] > 3) ||
+      ((data.length !== 17 && data.length !== 18 && data.length !== 19 && data.length !== 20 && data.length !== 21) || data[12] >= variants.length ||
+       (data.length >= 20 && data[18] > 3) ||
+       (data.length === 21 && (data[19] < 65 || data[19] > 90)) ||
        (data.length >= 18 && data[16] !== (hasAudio(data[12]) ? 65 : 77)))) return;
   const tonicReply = pending.command === TONIC_APPLY;
   const soundReply = pending.command === SOUND_GET || pending.command === SOUND_APPLY || tonicReply;
@@ -365,18 +367,21 @@ function receive(event) {
       response.command === ENTER_UPDATE ? tr("The chanter rejected update mode.") : tr("The chanter rejected that fingering.")));
     return;
   }
+  const versionNumbers = [...data.slice(13, data.length === 20 && data[15] === 0 ? 15 : 16)];
+  const versionSuffix = data.length === 21 ? String.fromCharCode(data[19]) : "";
+  const versionLabel = (data.length >= 18 ? String.fromCharCode(data[16]) : hasAudio(data[12]) ? "A" : "M") +
+    `${versionNumbers[0]}.${versionNumbers[1]}${versionSuffix}${versionNumbers.length > 2 ? `.${versionNumbers[2]}` : ""}`;
   inputId = event.target.id;
   response.resolve({
     active: data[9], saved: data[10], count: data[11],
     ...(response.command === GET && {
       variantId: data[12],
       versionParts: [...data.slice(13, 16)],
-      audioStatus: data.length === 20 ? data[18] : undefined,
-      versionLabel: (data.length >= 18 ? String.fromCharCode(data[16]) : hasAudio(data[12]) ? "A" : "M") +
-        [...data.slice(13, data.length === 20 && data[15] === 0 ? 15 : 16)].join("."),
+      audioStatus: data.length >= 20 ? data[18] : undefined,
+      versionLabel,
     }),
     ...(response.command === GET && {
-      soundSupported: data.length === 20 ? data[18] === 2 : hasAudio(data[12]) && versionAtLeast(data, 2),
+      soundSupported: data.length >= 20 ? data[18] === 2 : hasAudio(data[12]) && versionAtLeast(data, 2),
       updateSupported: data.length >= 19 && data[17] === 1,
       updateInstructions: isXiao(data[12])
         ? tr("Copy the {board} .uf2 file to the RPI-RP2 drive.", {board: boardName(data[12])})
@@ -431,7 +436,8 @@ async function selectDevice(id) {
   status.textContent = output ? tr("Reading fingering presets from the chanter…") : tr("Choose an OpenPipe MIDI device.");
   if (!output) return;
   try {
-    let state = await request(GET, 3);
+    let state = await request(GET, 4);
+    if (state.audioStatus === undefined) state = await request(GET, 3);
     if (state.audioStatus === undefined) state = await request(GET, 2);
     const labels = [];
     for (let i = 0; i < state.count; i++) {

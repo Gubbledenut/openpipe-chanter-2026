@@ -40,7 +40,8 @@ const translations = {
   "Save as startup preset": ["Guardar como ajuste de inicio", "Enregistrer pour le démarrage", "Als Startvorgabe speichern"],
   "Apply changes the playing preset immediately. Save remembers the applied preset after power-off.": ["Aplica el cambio inmediatamente. Guarda el ajuste para conservarlo al apagar.", "Le changement s’applique immédiatement. Enregistrez le réglage pour le conserver après extinction.", "Die Änderung gilt sofort. Speichere die Vorgabe, damit sie nach dem Ausschalten erhalten bleibt."],
   "Sensors used": ["Sensores utilizados", "Capteurs utilisés", "Verwendete Sensoren"],
-  "OHMI Highland uses the original five-pad layout. For a seven-hole chanter, select OHMI Highland (7-hole).": ["OHMI Highland usa la disposición original de cinco sensores. Para un puntero de siete agujeros, selecciona OHMI Highland (7-hole).", "OHMI Highland utilise la disposition d’origine à cinq capteurs. Pour un chanter à sept trous, choisissez OHMI Highland (7-hole).", "OHMI Highland verwendet die ursprüngliche Anordnung mit fünf Sensoren. Wähle für eine Spielpfeife mit sieben Löchern OHMI Highland (7-hole)."],
+  "OHMI Highland keeps its original five-pad sensor layout. For a seven-hole chanter, select OHMI Highland (7-hole).": ["OHMI Highland conserva su disposición original de cinco sensores. Para un puntero de siete agujeros, selecciona OHMI Highland (7-hole).", "OHMI Highland conserve sa disposition d’origine à cinq capteurs. Pour un chanter à sept trous, choisissez OHMI Highland (7-hole).", "OHMI Highland behält seine ursprüngliche Anordnung mit fünf Sensoren. Wähle für eine Spielpfeife mit sieben Löchern OHMI Highland (7-hole)."],
+  "OHMI Highland (7-hole) uses T1 and holes 1–4 (E9, E10, E6, E7, E4); E5 is unused.": ["OHMI Highland (7-hole) usa T1 y los agujeros 1–4 (E9, E10, E6, E7, E4); E5 no se usa.", "OHMI Highland (7-hole) utilise T1 et les trous 1–4 (E9, E10, E6, E7, E4) ; E5 n’est pas utilisé.", "OHMI Highland (7-hole) verwendet T1 und die Löcher 1–4 (E9, E10, E6, E7, E4); E5 wird nicht verwendet."],
   "Firmware downloads and update": ["Descargas y actualización del firmware", "Téléchargements et mise à jour du micrologiciel", "Firmware-Downloads und Aktualisierung"],
   "Firmware downloads": ["Descargas de firmware", "Téléchargements du micrologiciel", "Firmware-Downloads"],
   "Board model": ["Modelo de placa", "Modèle de carte", "Platinenmodell"],
@@ -135,6 +136,6 @@ languageSelect.addEventListener("change", () => {
   const url = new URL(location.href);
   url.searchParams.set("language", languageSelect.value);
   // Use a fresh page URL when changing language rather than reusing a cached language page.
-  url.searchParams.set("ui", "26.2.5-ohmi-7-hole");
+  url.searchParams.set("ui", "26.2.5-ohmi-7-hole-r2");
   location.replace(url);
 });

@@ -10,7 +10,7 @@ USB MIDI runs with an MPR121 on the XIAO RP2040. The TLV320DAC3100 module is opt
 
 Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a fingering over USB. With local audio enabled, it shows the installed Highland sound.
 
-**Defaults:** OHMI Highland (A tonic) fingering and Great Highland Bagpipe samples.
+**Defaults:** Gaita Galega fingering and Great Highland Bagpipe samples.
 
 Firmware **26.3.7** supports USB MIDI with just the controller, MPR121 and touch pads. Local audio and its pots are optional. See the [A4 wiring SVG](XIAO-Audio-Pinout.svg) for the required and optional connections. Bluetooth MIDI is available on the ESP32 sketch only.
 
@@ -32,7 +32,8 @@ See the [fingering charts](../README.md#fingering-charts) for note patterns. **L
 
 ### One-hand touch pads
 
-The original **OHMI Highland** preset uses E5 as finger 4. **OHMI Highland (7-hole)** is a separate profile using T1 and holes 1–4 (E9, E4, E2, E1, E0); E5 is not used by that profile.
+For OHMI Highland, E5 selects notes.
+The separate **OHMI Highland (7-hole)** preset instead uses T1 and holes 1–4 (E9, E10, E6, E7, E4); E5 is unused.
 
 | Touch pad | MPR121 electrode | Wire colour |
 | --- | --- | --- |
