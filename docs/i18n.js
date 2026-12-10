@@ -136,6 +136,6 @@ languageSelect.addEventListener("change", () => {
   const url = new URL(location.href);
   url.searchParams.set("language", languageSelect.value);
   // Use a fresh page URL when changing language rather than reusing a cached language page.
-  url.searchParams.set("ui", "26.2.5-ohmi-7-hole");
+  url.searchParams.set("ui", "26.2.5-ohmi-7-hole-r2");
   location.replace(url);
 });
