@@ -2,7 +2,7 @@
 
 For the Waveshare ESP32-S3-Zero development board (Core Electronics WS-25081). Capacitive touch uses an MPR121 at I²C address `0x5A` and the shared fingering driver used by the Teensy and XIAO sketches, so electrode assignments and fingering behavior are consistent across all three boards. The ESP32 sends MIDI simultaneously over USB-C and Bluetooth Low Energy (BLE MIDI). The Configurator supports either connection; USB remains available while BLE is connected to an instrument. No DAC or local audio is used. The Configurator's speaker preview plays through the computer's browser audio, independent of the board. The default fingering is Gaita Galega. To choose a different compile-time default, comment out that line in the sketch’s fingering selector and uncomment one of the listed presets.
 
-This ESP32-S3 MIDI sketch reports firmware **26.3.6**; published firmware downloads and Configurator download choices remain unchanged.
+This ESP32-S3 MIDI sketch reports firmware **26.3.7**; the published ESP32 MIDI-only download is version 26.3.7.
 
 ## Build and upload
 
@@ -35,6 +35,6 @@ Connect the MPR121 to the ESP32-S3-Zero as shown. The sketch configures these I�
 | Right finger 3 | E1 | Finger 3 |
 | Right finger 4 | E0 | Finger 4 |
 
-Use the same brass contacts and electrode assignments as the Teensy and XIAO. Standard fingerings use all nine contacts. OHMI Highland uses the rear thumb and right fingers 1–4; E5 acts as a note sensor for OHMI Highland and as the ON switch for presets that require one.
+Use the same brass contacts and electrode assignments as the Teensy and XIAO. Standard fingerings use all nine contacts. The original OHMI Highland keeps its five-pad mapping, with E5 as finger 4. **OHMI Highland (7-hole)** uses T1 and front holes 1–4 (E9, E4, E2, E1 and E0); E5 is unused by this profile. E5 remains the ON switch for presets that require one.
 
 [Waveshare board and pinout](https://docs.waveshare.com/ESP32-S3-Zero)

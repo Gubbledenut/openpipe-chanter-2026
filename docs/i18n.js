@@ -40,7 +40,7 @@ const translations = {
   "Save as startup preset": ["Guardar como ajuste de inicio", "Enregistrer pour le démarrage", "Als Startvorgabe speichern"],
   "Apply changes the playing preset immediately. Save remembers the applied preset after power-off.": ["Aplica el cambio inmediatamente. Guarda el ajuste para conservarlo al apagar.", "Le changement s’applique immédiatement. Enregistrez le réglage pour le conserver après extinction.", "Die Änderung gilt sofort. Speichere die Vorgabe, damit sie nach dem Ausschalten erhalten bleibt."],
   "Sensors used": ["Sensores utilizados", "Capteurs utilisés", "Verwendete Sensoren"],
-  "OHMI Highland requires the five-pad OHMI chanter. For a standard nine-sensor chanter, select another fingering.": ["OHMI Highland requiere el puntero OHMI de cinco sensores. Para el puntero estándar de nueve sensores, selecciona otra digitación.", "OHMI Highland nécessite le chanter OHMI à cinq capteurs. Pour un chanter standard à neuf capteurs, choisissez un autre doigté.", "OHMI Highland benötigt die OHMI-Spielpfeife mit fünf Sensoren. Wähle für die Standardspielpfeife mit neun Sensoren eine andere Griffweise."],
+  "OHMI Highland uses the original five-pad layout. For a seven-hole chanter, select OHMI Highland (7-hole).": ["OHMI Highland usa la disposición original de cinco sensores. Para un puntero de siete agujeros, selecciona OHMI Highland (7-hole).", "OHMI Highland utilise la disposition d’origine à cinq capteurs. Pour un chanter à sept trous, choisissez OHMI Highland (7-hole).", "OHMI Highland verwendet die ursprüngliche Anordnung mit fünf Sensoren. Wähle für eine Spielpfeife mit sieben Löchern OHMI Highland (7-hole)."],
   "Firmware downloads and update": ["Descargas y actualización del firmware", "Téléchargements et mise à jour du micrologiciel", "Firmware-Downloads und Aktualisierung"],
   "Firmware downloads": ["Descargas de firmware", "Téléchargements du micrologiciel", "Firmware-Downloads"],
   "Board model": ["Modelo de placa", "Modèle de carte", "Platinenmodell"],
@@ -135,6 +135,6 @@ languageSelect.addEventListener("change", () => {
   const url = new URL(location.href);
   url.searchParams.set("language", languageSelect.value);
   // Use a fresh page URL when changing language rather than reusing a cached language page.
-  url.searchParams.set("ui", "26.2.4-note-labels");
+  url.searchParams.set("ui", "26.2.5-ohmi-7-hole");
   location.replace(url);
 });

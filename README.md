@@ -26,6 +26,8 @@ Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `l
 | Musette de Cour (Six-Finger Tonic) | [PNG](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.png) | [PDF](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.pdf) |
 | Soprano Recorder (Single Holes) | [PNG](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.png) | [PDF](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.pdf) |
 
+OHMI Highland now has two sensor layouts. **OHMI Highland** preserves the original five-pad mapping; **OHMI Highland (7-hole)** uses T1 and front holes 1–4 (MPR121 electrodes E9, E4, E2, E1 and E0) on a standard seven-hole chanter.
+
 **Grande Cornemuse (20 pouces)** uses half-closed fingering across C4–B5 with a D4 tonic. Cover hole 7 only for C4 and E♭4. Lift T2 to flatten F♯ to F in either register.
 
 **Low G Chanter (Seven-Finger Tonic)** uses half-open fingering across G4–C7. Hold T2 (ON). Cover hole 7 only for G4 and A♭4. Open T1 for A5–C7. The chart’s upper staff is written one octave below the sounding note names.
@@ -36,7 +38,7 @@ Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `l
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.4** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.5** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
 [Open Configurator](https://gubbledenut.github.io/openpipe-chanter-2026/)
 
@@ -80,4 +82,4 @@ Open the sketch for your board in Arduino IDE and follow its build and upload in
 
 ### Firmware numbering
 
-All three sketches use firmware version **26.3.6**, declared in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). Published firmware downloads and Configurator download choices remain unchanged. The Configurator shows the version number and the active MIDI or audio mode. The audio-capable builds embed the six OpenPipe waveform banks. The original headers, generator and licence are in [samples](samples).
+All three sketches use firmware version **26.3.7**, declared in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The seven published firmware downloads and Configurator choices use this version. The Configurator shows the version number and the active MIDI or audio mode. The audio-capable builds embed the six OpenPipe waveform banks. The original headers, generator and licence are in [samples](samples).

@@ -1,5 +1,10 @@
 # ESP32-S3 changelog
 
+## 26.3.7 · 10 December 2026
+
+- Add **OHMI Highland (7-hole)** using T1 and front holes 1–4; preserve the original E5-based OHMI preset.
+- Publish the updated MIDI-only ESP32-S3-Zero BIN download.
+
 ## 26.3.6 · 10 December 2026
 
 - Add BLE MIDI SysEx receive and reply support for Configurator commands, including fragmented responses.

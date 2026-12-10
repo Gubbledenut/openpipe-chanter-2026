@@ -1,5 +1,5 @@
 // OpenPipe 2026 ESP32 S3 Mini for Waveshare ESP32-S3-Zero (WS-25081).
-// Firmware version: 26.3.6
+// Firmware version: 26.3.7
 // Revision timestamp: 2026-12-10 (Australia/Brisbane)
 // Developed by David Jacobs with ChatGPT, 7 December 2026.
 // Uses OpenPipe fingering tables. See LICENSE.
@@ -26,7 +26,8 @@
 // Keep one active as the startup default. The USB Configurator can override it.
 // Edit custom fingerings in ../libraries/OPENPIPE2026/fingerings.py.
 #ifndef FINGERING
-//#define FINGERING FINGERING_OHMI_HIGHLAND                        // Five-pad layout; T2 selects notes.
+//#define FINGERING FINGERING_OHMI_HIGHLAND                        // Original five-pad layout; E5 is finger 4.
+//#define FINGERING FINGERING_OHMI_HIGHLAND_7_HOLE                 // T1 + holes 1–4; E5 unused.
 //#define FINGERING FINGERING_GREAT_HIGHLAND_BAGPIPE              // T2 = ON
 //#define FINGERING FINGERING_UILLEANN_PIPES                     // T2 = ON
 #define FINGERING FINGERING_GAITA_GALEGA                       // Default. T2 = ON

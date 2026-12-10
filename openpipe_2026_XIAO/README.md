@@ -12,7 +12,7 @@ Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a 
 
 **Defaults:** OHMI Highland (A tonic) fingering and Great Highland Bagpipe samples.
 
-Firmware **26.3.6** supports USB MIDI with just the controller, MPR121 and touch pads. Local audio and its pots are optional. See the [A4 wiring SVG](XIAO-Audio-Pinout.svg) for the required and optional connections. Bluetooth MIDI is available on the ESP32 sketch only.
+Firmware **26.3.7** supports USB MIDI with just the controller, MPR121 and touch pads. Local audio and its pots are optional. See the [A4 wiring SVG](XIAO-Audio-Pinout.svg) for the required and optional connections. Bluetooth MIDI is available on the ESP32 sketch only.
 
 ## Wiring pinout
 
@@ -32,7 +32,7 @@ See the [fingering charts](../README.md#fingering-charts) for note patterns. **L
 
 ### One-hand touch pads
 
-For OHMI Highland, E5 selects notes.
+The original **OHMI Highland** preset uses E5 as finger 4. **OHMI Highland (7-hole)** is a separate profile using T1 and holes 1–4 (E9, E4, E2, E1, E0); E5 is not used by that profile.
 
 | Touch pad | MPR121 electrode | Wire colour |
 | --- | --- | --- |
@@ -91,7 +91,7 @@ If you fit the DAC without pots, tie D0 to 3V3 and D1 to GND.
 
 Open [XIAO Audio pinout](XIAO-Audio-Pinout.svg) for the XIAO, MPR121, TLV320DAC3100 and two B10K linear potentiometers. Use the DAC breakout's 3.5 mm jack. Turn the master knob down before the first test. The mix is mono on both channels. The second knob controls drone level.
 
-In the legacy presets, the E5 ON pad gates the drone and chanter. In OHMI Highland, a valid fingering starts the drone, which continues for up to 120 ms after the last valid fingering before fading. E5 is finger 4 in that preset.
+In the legacy presets, the E5 ON pad gates the drone and chanter. In either OHMI preset, a valid fingering starts the drone, which continues for up to 120 ms after the last valid fingering before fading. E5 is finger 4 only in the original five-pad preset.
 
 ## Build and upload
 

@@ -1,5 +1,11 @@
 # OpenPipe 2026 Teensy changelog
 
+## 26.3.7 · 10 December 2026
+
+- Add **OHMI Highland (7-hole)** using T1 and front holes 1–4; preserve the original E5-based OHMI preset.
+- Align the Teensy firmware version with the shared 26.3.7 release.
+- Publish updated MIDI-only and audio-capable HEX downloads.
+
 ## 26.3.6 · 10 December 2026
 
 - Align the Teensy sketch and Configurator-reported firmware version with the 26.3.6 release.
