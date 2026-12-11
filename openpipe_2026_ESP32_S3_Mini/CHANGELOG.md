@@ -1,5 +1,11 @@
 # ESP32-S3 changelog
 
+## 26.3.8 · 11 December 2026
+
+- Add optional TLV320DAC3100 headphone audio and master/drone potentiometers.
+- Keep USB and BLE MIDI available without the DAC; retain the existing MPR121 wiring.
+- The published 26.3.7 MIDI-only download is unchanged.
+
 ## 26.3.7 · 10 December 2026
 
 - Add OHMI Highland (7-hole) using T1 and holes 1–4; preserve the original preset.

@@ -1,12 +1,13 @@
 // OpenPipe 2026 ESP32 S3 Mini for Waveshare ESP32-S3-Zero (WS-25081).
-// Firmware version: 26.3.7
+// Firmware version: 26.3.8
 // Revision timestamp: 2026-12-10 (Australia/Brisbane)
 // Developed by David Jacobs with ChatGPT, 7 December 2026.
 // Uses OpenPipe fingering tables. See LICENSE.
 //
 // Touch pads connect to an MPR121 at I2C address 0x5A, using the same
 // electrode assignments and fingering driver as the Teensy and XIAO sketches.
-// The board sends MIDI over USB and Bluetooth Low Energy; it has no local audio.
+// USB and BLE MIDI work without audio hardware. An optional TLV320DAC3100
+// provides headphone audio and two potentiometers control master and drone.
 
 #include <Arduino.h>
 #if !defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO) || ARDUINO_USB_MODE != 0
@@ -21,6 +22,7 @@
 #include <OPENPIPE2026.h>
 #include <OpenPipeConfig.h>
 #include "BleMidi.h"
+#include "Headphones.h"
 
 // Fingering: comment out the active #define and uncomment your choice.
 // Keep one active as the startup default. The USB Configurator can override it.
@@ -53,6 +55,9 @@ constexpr uint8_t MIDI_PROGRAM = 66;
 constexpr uint32_t TOUCH_POLL_US = 1000;
 constexpr uint8_t MPR121_SDA_PIN = 8;
 constexpr uint8_t MPR121_SCL_PIN = 9;
+constexpr uint8_t MASTER_POT_PIN = 1;
+constexpr uint8_t DRONE_POT_PIN = 2;
+constexpr uint32_t DAC_START_DELAY_MS = 1200;
 static_assert(FINGERING < TOTAL_FINGERINGS, "Select a fingering from Fingerings.h.");
 
 uint8_t activeFingering = FINGERING;
@@ -61,6 +66,14 @@ bool programSent = false;
 uint8_t bleSoundingNote = NO_NOTE;
 bool bleProgramSent = false;
 uint32_t lastPoll = 0;
+uint32_t lastPotRead = 0;
+uint32_t touchStartedAt = 0;
+uint32_t lastValidNote = 0;
+uint8_t activeSound = DEFAULT_SOUND_BANK;
+uint8_t activeAudioTonic = 0;
+bool audioReady = false;
+bool audioStartupPending = true;
+bool hasPlayed = false;
 
 bool sendMidi(uint8_t status, uint8_t first, uint8_t second) {
   midiEventPacket_t packet{uint8_t(status >> 4), status, first, second};
@@ -117,6 +130,8 @@ void serviceBleConfigurator() {
 }
 
 void setup() {
+  holdHeadphonesInReset();
+  analogReadResolution(10);
   USB.productName(USB_MIDI_NAME);
   usbMidi.begin();
 #if !ARDUINO_USB_CDC_ON_BOOT
@@ -125,10 +140,28 @@ void setup() {
   USB.begin();
   Wire.setPins(MPR121_SDA_PIN, MPR121_SCL_PIN);
   Mpr121.config();
-  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::ESP32S3_MIDI);
+  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::ESP32S3_AUDIO);
+  OpenPipeConfig::setAudioStatus(OpenPipeConfig::AUDIO_NOT_DETECTED);
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
+  touchStartedAt = millis();
   startBleMidi();
+}
+
+void startHeadphonesWhenReady() {
+  if (!audioStartupPending || millis() - touchStartedAt < DAC_START_DELAY_MS) return;
+  audioStartupPending = false;
+  activeAudioTonic = OpenPipeConfig::audioTonic();
+  const auto status = beginHeadphones(activeAudioTonic, audioBank(activeSound));
+  audioReady = status == OpenPipeConfig::AUDIO_READY;
+  OpenPipeConfig::setAudioStatus(status);
+  if (audioReady) {
+    const int8_t transpose = int16_t(activeAudioTonic) - int16_t(fingerings[activeFingering].table[1]);
+    setHeadphoneBank(activeAudioTonic, audioBank(activeSound), transpose);
+    OpenPipeConfig::registerSounds(AUDIO_BANK_MASK, DEFAULT_SOUND_BANK);
+  } else {
+    holdHeadphonesInReset();
+  }
 }
 
 void loop() {
@@ -137,9 +170,25 @@ void loop() {
   serviceBleConfigurator();
 
   const uint8_t preset = OpenPipeConfig::current();
-  if (preset != activeFingering) {
+  const bool fingeringChanged = preset != activeFingering;
+  if (fingeringChanged) {
     activeFingering = preset;
     Mpr121.setFingering(activeFingering);
+    hasPlayed = false;
+  }
+  if (audioReady) {
+    const uint8_t requestedTonic = OpenPipeConfig::audioTonic();
+    const uint8_t requestedSound = OpenPipeConfig::currentSound();
+    if (fingeringChanged || activeSound != requestedSound || activeAudioTonic != requestedTonic) {
+      activeSound = requestedSound;
+      activeAudioTonic = requestedTonic;
+      const int8_t transpose = int16_t(activeAudioTonic) - int16_t(fingerings[activeFingering].table[1]);
+      setHeadphoneBank(activeAudioTonic, audioBank(activeSound), transpose);
+    }
+    if (millis() - lastPotRead >= 10) {
+      lastPotRead = millis();
+      setHeadphoneControls(analogRead(MASTER_POT_PIN), analogRead(DRONE_POT_PIN));
+    }
   }
 
   const uint32_t now = micros();
@@ -154,4 +203,19 @@ void loop() {
 
   serviceUsbMidi(note);
   serviceBleMidi(note);
+  startHeadphonesWhenReady();
+  if (audioReady) {
+    if (note != NO_NOTE) {
+      hasPlayed = true;
+      lastValidNote = millis();
+    }
+    const bool droneOn = FINGERING_USES_ON_SENSOR[activeFingering]
+        ? Mpr121.isON() : hasPlayed && millis() - lastValidNote < 120;
+    if (!serviceHeadphones(note, droneOn)) {
+      audioReady = false;
+      holdHeadphonesInReset();
+      OpenPipeConfig::registerSounds(0, OpenPipeConfig::NONE);
+      OpenPipeConfig::setAudioStatus(OpenPipeConfig::AUDIO_SETUP_FAILED);
+    }
+  }
 }
