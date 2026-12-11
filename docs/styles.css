@@ -83,3 +83,16 @@ header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-
 .language-picker label{margin:0}
 .language-picker select{width:auto}
 .configurator-version{color:#c2d2cc}
+.connection-controls{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.connection-controls #ports{display:flex;align-items:center;gap:.4rem}
+.connection-controls #ports label{white-space:nowrap;margin:0}
+.connection-controls #port{min-width:12rem}
+.connection-controls .drone-level{margin-left:auto}
+.connection-controls .drone-level label{font-size:.9rem;font-weight:400}
+.connection-controls .drone-level>div:first-of-type{display:flex;align-items:center;gap:.35rem}
+.left-column,.right-column{min-width:0}
+#tonic-readouts{flex:1}
+.chart-scroll{overflow:auto;max-height:32rem;margin-top:.5rem;border-radius:.35rem}
+#chart-link{display:block;width:max(100%,80rem)}
+#chart-image{display:block;width:100%;height:auto;background:white}
+@media(max-width:41rem){.connection-controls .drone-level{margin-left:0}}

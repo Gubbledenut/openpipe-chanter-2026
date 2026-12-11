@@ -9,7 +9,10 @@ function element(id) {
   if (!elements.has(id)) elements.set(id, {
     value: "", hidden: false, disabled: false, open: false, options: [],
     parentElement: {}, style: {}, classList: {toggle() {}},
-    addEventListener() {}, setAttribute() {},
+    listeners: {},
+    addEventListener(type, fn) { this.listeners[type] = fn; }, setAttribute() {},
+    getAttribute(name) { return this[name] ?? null; },
+    removeAttribute(name) { delete this[name]; },
     replaceChildren(...children) { this.options = children; this.value = children[0]?.value || ""; },
   });
   return elements.get(id);
@@ -75,8 +78,31 @@ identification.waiters.push(() => { released = true; });
 output = teensy;
 timers.get(identification.timer)();
 assert(released && !checkedPorts.has("waiting"), "selection waits for discovery and stops further probes");
+
+assert(fingeringLabels.every(name => fingeringCharts[fingeringKey(name)]), "all listed presets have a chart");
+names = ["OHMI Highland", "OHMI Highland (7-hole)", "Säckpipa", "Unknown"];
+preset.value = "0";
+renderChart(true);
+assert(!chartLink.hidden && chartImage.src === "fingering-charts/Ohmi_Highland_fingering.png", "original OHMI chart is shown");
+preset.value = "1";
+renderChart(true);
+assert(chartImage.src === "fingering-charts/Ohmi_Highland_fingering.png", "seven-hole OHMI uses the matching chart");
+preset.value = "2";
+renderChart(true);
+assert(chartImage.src === "fingering-charts/Sackpipa_fingering.png", "accented preset selects its chart");
+chartImage.listeners.error();
+renderChart(true);
+assert(chartLink.hidden && !chartStatus.hidden && element("chart-help").hidden, "failed image reports an error");
+preset.value = "3";
+renderChart(true);
+assert(chartLink.hidden && !chartStatus.hidden && !chartImage.src, "unknown preset clears the previous chart");
+preset.value = "0";
+renderChart(true);
+assert(!chartLink.hidden, "chart loads again after changing selection");
+renderChart(false);
+assert(chartLink.hidden && !chartImage.src, "disconnect clears the chart");
 `;
 
 new Function(setup + source + "\n" + tests)();
-if (typeof print === "function") print("MIDI discovery tests passed");
-else console.log("MIDI discovery tests passed");
+if (typeof print === "function") print("MIDI discovery and fingering chart tests passed");
+else console.log("MIDI discovery and fingering chart tests passed");

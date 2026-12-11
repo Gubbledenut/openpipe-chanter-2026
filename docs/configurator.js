@@ -1,4 +1,4 @@
-// OpenPipe 2026 Configurator 26.2.6, firmware support: 26.3.7
+// OpenPipe 2026 Configurator 26.2.7, firmware support: 26.3.7
 // Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -72,6 +72,56 @@ const fingeringOrder = fingeringLabels.map(fingeringKey);
 function fingeringLabel(label) {
   return fingeringLabels[fingeringOrder.indexOf(fingeringKey(label))] ?? label;
 }
+
+const fingeringCharts = {
+  "OHMI HIGHLAND": "Ohmi_Highland_fingering.png",
+  "OHMI HIGHLAND (7-HOLE)": "Ohmi_Highland_fingering.png",
+  "GREAT HIGHLAND BAGPIPE": "Great_Highland_Bagpipe_fingering.png",
+  "UILLEANN PIPES": "Uilleann_Pipes_fingering.png",
+  "GAITA GALEGA": "Gaita_Galega_fingering.png",
+  "GAITA ASTURIANA": "Gaita_Asturiana_fingering.png",
+  "SACKPIPA": "Sackpipa_fingering.png",
+  "GRANDE CORNEMUSE (20 POUCES)": "Grande_Cornemuse_20_pouces.png",
+  "LOW G CHANTER (SEVEN-FINGER TONIC)": "Low_G_Chanter_Seven_Finger_Tonic_fingering.png",
+  "NORTHUMBRIAN SMALLPIPES (HIGH G)": "Northumbrian_Smallpipes_High_G_fingering.png",
+  "MUSETTE DE COUR (SIX-FINGER TONIC)": "Musette_de_Cour_Six_Finger_Tonic_fingering.png",
+  "SOPRANO RECORDER (SINGLE HOLES)": "Soprano_Recorder_Single_Holes_fingering.png",
+};
+const chartImage = byId("chart-image");
+const chartLink = byId("chart-link");
+const chartStatus = byId("chart-status");
+let displayedChart, failedChart;
+function renderChart(connected) {
+  const name = connected && preset.value !== "" ? names[Number(preset.value)] : "";
+  const file = name && fingeringCharts[fingeringKey(name)];
+  if (file !== displayedChart) {
+    displayedChart = file;
+    failedChart = false;
+  }
+  chartLink.hidden = !file || failedChart;
+  byId("chart-scroll").hidden = !file || failedChart;
+  byId("chart-help").hidden = !file || failedChart;
+  chartStatus.hidden = Boolean(file) && !failedChart;
+  if (!file) {
+    chartStatus.textContent = tr(name ? "No chart is available for this fingering." : "Connect your chanter first.");
+    chartImage.removeAttribute("src");
+    chartLink.removeAttribute("href");
+    return;
+  }
+  if (failedChart) return;
+  const path = `fingering-charts/${file}`;
+  if (chartImage.getAttribute("src") !== path) chartImage.src = path;
+  chartImage.alt = tr("Fingering chart for {name}", {name});
+  chartLink.href = path;
+}
+chartImage.addEventListener("error", () => {
+  failedChart = true;
+  chartLink.hidden = true;
+  byId("chart-scroll").hidden = true;
+  byId("chart-help").hidden = true;
+  chartStatus.hidden = false;
+  chartStatus.textContent = tr("The fingering chart could not be loaded.");
+});
 
 const hiddenFingerings = new Set([
   "OH C", "OH D", "OH 4 C", "OH 4 D", "ONE HAND 4 HOLE", "ONE HAND 4 HOLE D", "CORNEMUSE DU CENTRE (16 POUCES)",
@@ -315,6 +365,7 @@ function render() {
   }
   renderLive();
   renderSensorsUsed(connected);
+  renderChart(connected);
   preset.disabled = !connected || busy;
   apply.disabled = !connected || busy || preset.value === "" || Number(preset.value) === deviceState?.active;
   save.disabled = !connected || busy || deviceState?.active === deviceState?.saved;
