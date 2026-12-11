@@ -1,13 +1,13 @@
 # OpenPipe 2026 ESP32 S3 Mini
 
-For the Waveshare ESP32-S3-Zero development board (Core Electronics WS-25081). Capacitive touch uses an MPR121 at I²C address `0x5A` and the shared fingering driver used by the Teensy and XIAO sketches, so electrode assignments and fingering behavior are consistent across all three boards. The ESP32 sends MIDI simultaneously over USB-C and Bluetooth Low Energy (BLE MIDI); the Configurator supports either connection. No DAC or local audio is used. The Configurator's speaker preview plays through the computer's browser audio, independent of the board. The default fingering is Gaita Galega. To choose a different compile-time default, comment out that line in the sketch’s fingering selector and uncomment one of the listed presets.
+For the Waveshare ESP32-S3-Zero development board (Core Electronics WS-25081). Capacitive touch uses an MPR121 at I²C address `0x5A` and the shared fingering driver used by the Teensy and XIAO sketches. The ESP32 sends MIDI simultaneously over USB-C and Bluetooth Low Energy (BLE MIDI). An optional Adafruit TLV320DAC3100 breakout adds 3.5 mm headphone audio and two optional potentiometers, like the XIAO. Without the DAC, USB and BLE MIDI still work; the Configurator's computer-speaker preview remains available. The default fingering is Gaita Galega.
 
-This ESP32-S3 MIDI sketch reports firmware **26.3.7**.
+This sketch reports firmware **26.3.8**. The previously published 26.3.7 download is MIDI-only and does not include this audio feature.
 
 ## Build and upload
 
-1. Install the **esp32 by Espressif Systems** Arduino board package and the repository's [OPENPIPE2026 library](../libraries/OPENPIPE2026). This sketch targets Arduino-ESP32 4.0.0.
-2. Select **Waveshare ESP32-S3-Zero** and **USB Mode → USB-OTG (TinyUSB)** and **USB CDC On Boot → Disabled**, so the sketch sets the product name before USB starts. Open [openpipe_2026_ESP32_S3_Mini.ino](openpipe_2026_ESP32_S3_Mini.ino) and upload over USB. If needed, hold **BOOT**, tap **RESET**, release **BOOT**, then select the programming port and retry.
+1. Install **esp32 by Espressif Systems** 4.0.0, **Adafruit TLV320 I2S**, **Adafruit BusIO**, and the repository's [OPENPIPE2026 library](../libraries/OPENPIPE2026).
+2. Select **Waveshare ESP32-S3-Zero**, **USB Mode → USB-OTG (TinyUSB)**, and **USB CDC On Boot → Disabled**. Open [openpipe_2026_ESP32_S3_Mini.ino](openpipe_2026_ESP32_S3_Mini.ino) and upload over USB. If needed, hold **BOOT**, tap **RESET**, release **BOOT**, then select the programming port and retry.
 3. Power the MPR121 and ESP32, then connect to the Configurator over USB MIDI (**OpenPipe2026**) or BLE MIDI (**OpenPipe**). Allow SysEx MIDI access when prompted. Firmware uploads use Arduino IDE and the board's bootloader.
 4. To use BLE MIDI, connect to **OpenPipe** from a compatible app or instrument. On macOS, connect through **Audio MIDI Setup → Window → Show MIDI Studio → Bluetooth Configuration**, not System Settings → Bluetooth. Refresh the Configurator after pairing.
 
@@ -38,3 +38,23 @@ Connect the MPR121 to the ESP32-S3-Zero as shown. The sketch configures these I�
 The original OHMI Highland uses E9, E4, E2, E1 and E5. The separate **OHMI Highland (7-hole)** uses T1 and holes 1–4 (E9, E10, E6, E7 and E4), leaving E5 unused. Other presets may use E5 as an ON switch.
 
 [Waveshare board and pinout](https://docs.waveshare.com/ESP32-S3-Zero)
+
+## Optional headphone audio
+
+See the wiring diagram as [SVG](ESP32-S3-Audio-Pinout.svg) or [PDF](ESP32-S3-Audio-Pinout.pdf). Connect the Adafruit TLV320DAC3100 breakout as below. Its I²C address is `0x18`, shared with the MPR121 on GPIO8/GPIO9. Use the breakout's 3.5 mm headphone jack, not a direct connection to an ESP32 pin.
+
+| TLV320DAC3100 | ESP32-S3-Zero |
+| --- | --- |
+| VIN | 5V (USB VBUS) |
+| GND | GND |
+| SDA | GPIO8 |
+| SCL | GPIO9 |
+| BCK | GPIO4 |
+| WSEL | GPIO5 |
+| DIN | GPIO6 |
+| RST | GPIO7 |
+| MCK | Leave unconnected |
+
+Use two optional 10 kΩ linear potentiometers: connect both outer terminals to **3V3** and GND, the master-volume wiper to **GPIO1**, and the drone-level wiper to **GPIO2**. Never connect either wiper to 5V. If the DAC is fitted without pots, tie GPIO1 to 3V3 and GPIO2 to GND. All grounds must be common. The DAC VIN is powered from USB 5V; the MPR121 and potentiometers use 3V3. Turn volume down before connecting headphones.
+
+On startup the firmware checks for the DAC; if absent or setup fails, it continues with MIDI and touch. If fitted, allow about two seconds before connecting the Configurator so it can report the audio status. The headphone mix is mono on both channels; the two controls adjust master and drone levels. Sample set and tonic follow the XIAO's Configurator controls. MIDI pitches are unchanged.

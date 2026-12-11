@@ -1,4 +1,4 @@
-// OpenPipe 2026 Configurator 26.2.8, firmware support: 26.3.7
+// OpenPipe 2026 Configurator 26.2.9, firmware support: 26.3.8
 // Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -37,6 +37,8 @@ const hasAudio = variant => variant === 2 || variant === 3 || variant === 8 || v
 const isEsp32 = variant => variant === 9;
 const downloadHasAudio = variant => hasAudio(variant) && !isEsp32(variant);
 const isXiao = variant => variant === 1 || variant === 3;
+const shouldRetryAudioStatus = state =>
+  (state.variantId === 3 || isEsp32(state.variantId)) && state.audioStatus === 1;
 const downloadVariants = [4, 5, 6, 2, 8, 3, 9];
 
 function boardName(id) {
@@ -475,8 +477,8 @@ async function selectDevice(id) {
       labels.push((await request(NAME, i)).name || tr("Fingering {number}", {number: i + 1}));
     }
     if (attempt !== generation) return;
-    if (state.variantId === 3 && state.audioStatus === 1) {
-      // XIAO can answer over MIDI while its DAC is still held in reset.
+    if (shouldRetryAudioStatus(state)) {
+      // The DAC may still be held in reset when MIDI first responds.
       await new Promise(resolve => setTimeout(resolve, 1500));
       if (attempt !== generation) return;
       state = await request(GET, 3);

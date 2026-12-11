@@ -20,6 +20,7 @@ const translations = {
   "Drone level": ["Volumen del bordón", "Volume du bourdon", "Bordunlautstärke"],
   "Show touched sensors": ["Mostrar sensores tocados", "Afficher les capteurs touchés", "Berührte Sensoren anzeigen"],
   "Touched sensors": ["Sensores tocados", "Capteurs touchés", "Berührte Sensoren"],
+  "Toneholes/ Sensors": ["Agujeros / sensores", "Trous / capteurs", "Grifflöcher / Sensoren"],
   "Touch sensors": ["Sensores táctiles", "Capteurs tactiles", "Berührungssensoren"],
   "Connect your chanter first.": ["Conecta primero el puntero.", "Branchez d’abord le chanter.", "Schließe zuerst die Spielpfeife an."],
   "Connect your chanter first": ["Conecta primero el puntero", "Branchez d’abord le chanter", "Zuerst die Spielpfeife anschließen"],

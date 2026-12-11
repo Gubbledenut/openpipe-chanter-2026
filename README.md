@@ -6,7 +6,7 @@ David Jacobs’s continuation of the [original OpenPipe project](https://github.
 | --- | --- |
 | [OpenPipe 2026 Teensy](openpipe_2026_Teensy) | USB MIDI on Teensy LC, 3.5, 3.6, 4.0 and 4.1. Optional Rev D/D2 audio on 4.0 and 4.1. |
 | [OpenPipe 2026 XIAO](openpipe_2026_XIAO) | USB MIDI on Seeed Studio XIAO RP2040, with optional TLV320DAC3100 audio. |
-| [OpenPipe 2026 ESP32 S3 Mini](openpipe_2026_ESP32_S3_Mini) | USB and BLE MIDI on Waveshare ESP32-S3-Zero (WS-25081), with MPR121 touch and no onboard audio. |
+| [OpenPipe 2026 ESP32 S3 Mini](openpipe_2026_ESP32_S3_Mini) | USB and BLE MIDI on Waveshare ESP32-S3-Zero (WS-25081), with MPR121 touch and optional TLV320DAC3100 headphone audio. |
 
 Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `libraries` directory. Follow the README for the sketch you’re building.
 
@@ -38,7 +38,7 @@ Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `l
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.8** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.9** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
 [Open Configurator](https://gubbledenut.github.io/openpipe-chanter-2026/)
 
@@ -76,7 +76,7 @@ Choose **Reset to default tuning** to clear the override and restore the active 
 
 With your chanter connected by USB or ESP32 BLE MIDI, **Playing now** shows the sounding note. The speaker toggle plays the selected sample bank through your computer. It starts muted. MIDI-only boards use browser audio and keep sample and tonic settings local to the page.
 
-Expand **Show touched sensors** for raw touch indicators, including touches that produce silence. This display needs the current firmware.
+**Toneholes/ Sensors** shows raw touch indicators, including touches that produce silence. This display needs the current firmware.
 
 ### Compile and upload firmware
 
@@ -84,4 +84,4 @@ Open the sketch for your board in Arduino IDE and follow its build and upload in
 
 ### Firmware numbering
 
-All three sketches use firmware version **26.3.7**, declared in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The Configurator offers downloads for all seven board variants. It shows the version number and active MIDI or audio mode. Audio-capable builds embed six waveform banks; the originals and licence are in [samples](samples).
+The ESP32 sketch reports firmware **26.3.8**; the Teensy and XIAO sketches report **26.3.7**, as declared in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The Configurator's existing downloads remain at 26.3.7, including the ESP32 MIDI-only binary; build the ESP32 sketch to try 26.3.8 and optional audio. Audio-capable builds embed six waveform banks; the originals and licence are in [samples](samples).

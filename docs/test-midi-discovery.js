@@ -65,6 +65,10 @@ assert(messages[2].id === "xiao", "scanner checks the next output");
 receive({data: reply(identification.sequence, 3), target: {id: "input"}});
 assert(port.options[2].text === "OpenPipe2026 (1)" && port.options[3].text === "OpenPipe2026 (2)", "multiple chanters remain distinguishable");
 assert(boardName(2) === "PJRC Teensy 4.0" && boardName(3) === "Seeed Studio XIAO RP2040", "board details are unchanged");
+assert(shouldRetryAudioStatus({variantId: 9, audioStatus: 1}), "retry ESP32 audio detection during startup");
+assert(shouldRetryAudioStatus({variantId: 3, audioStatus: 1}), "retain XIAO audio detection retry");
+assert(!shouldRetryAudioStatus({variantId: 9, audioStatus: 2}) &&
+  !shouldRetryAudioStatus({variantId: 9, audioStatus: 0}), "do not retry ready or unsupported audio");
 port.value = "xiao";
 renderPortOptions();
 assert(port.value === "xiao", "selection survives relabeling");
