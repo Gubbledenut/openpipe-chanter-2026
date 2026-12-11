@@ -89,13 +89,13 @@ assert(fingeringLabels.every(name => fingeringCharts[fingeringKey(name)]), "all 
 names = ["OHMI Highland", "OHMI Highland (7-hole)", "Säckpipa", "Unknown"];
 preset.value = "0";
 renderChart(true);
-assert(!chartLink.hidden && chartImage.src === "fingering-charts/Ohmi_Highland_fingering.png", "original OHMI chart is shown");
+assert(!chartLink.hidden && chartImage.src === "fingering-charts/Ohmi_Highland_fingering.png?v=26.2.8", "original OHMI chart is shown");
 preset.value = "1";
 renderChart(true);
-assert(chartImage.src === "fingering-charts/Ohmi_Highland_fingering.png", "seven-hole OHMI uses the matching chart");
+assert(chartImage.src === "fingering-charts/Ohmi_Highland_fingering.png?v=26.2.8", "seven-hole OHMI uses the matching chart");
 preset.value = "2";
 renderChart(true);
-assert(chartImage.src === "fingering-charts/Sackpipa_fingering.png", "accented preset selects its chart");
+assert(chartImage.src === "fingering-charts/Sackpipa_fingering.png?v=26.2.8", "accented preset selects its chart");
 chartImage.listeners.error();
 renderChart(true);
 assert(chartLink.hidden && !chartStatus.hidden && element("chart-help").hidden, "failed image reports an error");
