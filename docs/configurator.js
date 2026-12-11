@@ -1,4 +1,4 @@
-// OpenPipe 2026 Configurator 26.2.10, firmware support: 26.3.8
+// OpenPipe 2026 Configurator 26.2.9, firmware support: 26.3.8
 // Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -6,7 +6,6 @@ const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
 const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9, NONE = 127;
 const byId = id => document.getElementById(id);
 const connect = byId("connect");
-const connectionMode = byId("connection-mode");
 const ports = byId("ports");
 const port = byId("port");
 const preset = byId("preset");
@@ -187,8 +186,6 @@ const checkedPorts = new Set();
 let identification;
 let names = [], deviceState, soundState, busy = false;
 let liveNote = null, speakerOn = false, speakerStarting = false;
-let warblNotes = [];
-const warblMode = () => connectionMode.value === "warbl";
 const preview = new ChanterPreview();
 const speaker = byId("speaker");
 const droneLevel = byId("drone-level");
@@ -215,7 +212,7 @@ const droneFor = tonic => tonic >= 24 ? tonic - 24 : tonic % 12;
 function renderLive() {
   const tonic = soundState?.tonic ?? presetTonic();
   const played = liveNote === null ? null :
-    Math.max(0, Math.min(127, liveNote + (!warblMode() && preview.samples ? tonic - presetTonic() : 0)));
+    Math.max(0, Math.min(127, liveNote + (preview.samples ? tonic - presetTonic() : 0)));
   byId("live-note").textContent = played === null ? "—" : noteLabel(played);
   speaker.disabled = !soundState?.mask || speakerStarting;
   speaker.setAttribute("aria-pressed", String(speakerOn));
@@ -286,41 +283,31 @@ speaker.addEventListener("click", async () => {
 });
 
 function render() {
-  const warbl = warblMode();
-  const connected = Boolean(deviceState && (warbl ? inputId : output));
+  const connected = Boolean(deviceState && output);
   connect.textContent = connected ? tr("Chanter connected") : tr("Connect MIDI");
-  byId("warbl-help").hidden = !warbl;
-  byId("fingering-section").hidden = warbl;
-  byId("chart-section").hidden = warbl;
   firmware.hidden = !connected;
   if (connected) {
-    if (warbl) {
-      byId("board-model").textContent = deviceState.inputName;
-      byId("firmware-version").textContent = tr("Computer playback only");
-      byId("midi-mode").textContent = "MIDI";
-    } else {
-      const id = deviceState.variantId;
-      const version = deviceState.versionLabel.replace(/^[AM]/, "");
-      byId("board-model").textContent = boardName(id);
-      byId("firmware-version").textContent =
-        firmwareDownloadsEnabled
-          ? tr("Firmware {version} · {status}", {version, status: firmwareVersionStatus(deviceState.versionParts)})
-          : tr("Firmware {version}", {version});
-      const hardware = deviceState.audioStatus;
-      const mode = (hardware === undefined ? hasAudio(id) : hardware === 2) ? tr("MIDI + audio") : "MIDI";
-      const detail = hardware === 1 ? tr("No audio module detected") :
-        hardware === 3 ? tr("Audio module detected, setup failed") : "";
-      byId("midi-mode").textContent = detail ? `${mode} · ${detail}` : mode;
-    }
+    const id = deviceState.variantId;
+    const version = deviceState.versionLabel.replace(/^[AM]/, "");
+    byId("board-model").textContent = boardName(id);
+    byId("firmware-version").textContent =
+      firmwareDownloadsEnabled
+        ? tr("Firmware {version} · {status}", {version, status: firmwareVersionStatus(deviceState.versionParts)})
+        : tr("Firmware {version}", {version});
+    const hardware = deviceState.audioStatus;
+    const mode = (hardware === undefined ? hasAudio(id) : hardware === 2) ? tr("MIDI + audio") : "MIDI";
+    const detail = hardware === 1 ? tr("No audio module detected") :
+      hardware === 3 ? tr("Audio module detected, setup failed") : "";
+    byId("midi-mode").textContent = detail ? `${mode} · ${detail}` : mode;
   }
-  if (connected && !warbl && firmwareDownloadsEnabled) {
+  if (connected && firmwareDownloadsEnabled) {
     const target = firmwareTargets[deviceState.variantId];
     downloadChoice.value = String(downloadVariants.find(id => firmwareTargets[id] === target));
   }
-  downloadChoice.disabled = connected && !warbl;
+  downloadChoice.disabled = connected;
   renderDownload();
-  byId("firmware-tools").hidden = !firmwareDownloadsEnabled || warbl;
-  updateSection.hidden = !firmwareDownloadsEnabled || !connected || warbl || !deviceState.updateSupported;
+  byId("firmware-tools").hidden = !firmwareDownloadsEnabled;
+  updateSection.hidden = !firmwareDownloadsEnabled || !connected || !deviceState.updateSupported;
   enterUpdate.disabled = updateSection.hidden || busy;
   updateInstructions.textContent = updateSection.hidden ? "" : deviceState.updateInstructions;
   soundSection.hidden = !connected || !soundState?.mask;
@@ -330,9 +317,9 @@ function render() {
   soundChoice.disabled = soundSection.hidden || !canChooseSound || busy;
   applySound.disabled = soundChoice.disabled || Number(soundChoice.value) === soundState?.sound;
   byId("sound-current").textContent = soundNames[soundState?.sound] || "—";
-  const tonicAvailable = !warbl && !soundSection.hidden && soundState?.tonic !== undefined;
+  const tonicAvailable = !soundSection.hidden && soundState?.tonic !== undefined;
   byId("tonic-controls").hidden = !tonicAvailable;
-  byId("tonic-unavailable").hidden = warbl || soundSection.hidden || tonicAvailable;
+  byId("tonic-unavailable").hidden = soundSection.hidden || tonicAvailable;
   byId("tonic-readouts").hidden = !tonicAvailable;
   tonicChoice.disabled = !tonicAvailable || busy;
   applyTonic.disabled = tonicChoice.disabled || Number(tonicChoice.value) === soundState?.selectedTonic;
@@ -342,33 +329,17 @@ function render() {
     byId("drone-current").textContent = noteLabel(droneFor(soundState.tonic));
   }
   renderLive();
-  renderChart(connected && !warbl);
-  preset.disabled = !connected || warbl || busy;
-  apply.disabled = !connected || warbl || busy || preset.value === "" || Number(preset.value) === deviceState?.active;
-  save.disabled = !connected || warbl || busy || deviceState?.active === deviceState?.saved;
-  byId("current").textContent = connected && !warbl ? names[deviceState.active] : "—";
-  byId("startup").textContent = !connected || warbl ? "—" :
+  renderChart(connected);
+  preset.disabled = !connected || busy;
+  apply.disabled = !connected || busy || preset.value === "" || Number(preset.value) === deviceState?.active;
+  save.disabled = !connected || busy || deviceState?.active === deviceState?.saved;
+  byId("current").textContent = connected ? names[deviceState.active] : "—";
+  byId("startup").textContent = !connected ? "—" :
     deviceState.saved === NONE ? tr("Firmware default") : names[deviceState.saved];
 }
 
 function receive(event) {
   const data = event.data;
-  if (warblMode()) {
-    if (!deviceState || !inputId || event.target.id !== inputId || data.length !== 3) return;
-    const type = data[0] & 0xf0;
-    const key = `${data[0] & 0x0f}:${data[1]}`;
-    if (type === 0x90 && data[2]) {
-      warblNotes = warblNotes.filter(note => note.key !== key);
-      warblNotes.push({key, pitch: data[1]});
-    } else if (type === 0x80 || (type === 0x90 && !data[2])) {
-      warblNotes = warblNotes.filter(note => note.key !== key);
-    } else if (type === 0xb0 && (data[1] === 120 || data[1] === 123)) {
-      warblNotes = warblNotes.filter(note => !note.key.startsWith(`${data[0] & 0x0f}:`));
-    } else return;
-    liveNote = warblNotes.length ? warblNotes[warblNotes.length - 1].pitch : null;
-    renderLive();
-    return;
-  }
   if (identification && data.length === 20 &&
       prefix.every((byte, i) => data[i] === byte) &&
       data[6] === (GET | 0x40) && data[7] === identification.sequence &&
@@ -475,12 +446,11 @@ async function selectDevice(id) {
     pending.reject(new Error(tr("MIDI device changed.")));
     pending = undefined;
   }
-  output = warblMode() ? undefined : midi.outputs.get(id);
+  output = midi.outputs.get(id);
   inputId = undefined;
   deviceState = undefined;
   soundState = undefined;
   liveNote = null;
-  warblNotes = [];
   latestTouchOn = null;
   speakerOn = false;
   touchMarkers.hidden = true;
@@ -488,23 +458,6 @@ async function selectDevice(id) {
   lastTouchReply = Date.now();
   byId("touch-status").textContent = output ? tr("Reading sensors…") : tr("Connect your chanter first.");
   names = [];
-  if (warblMode()) {
-    const input = midi.inputs.get(id);
-    if (input?.state === "connected") {
-      inputId = id;
-      deviceState = {kind: "warbl", inputName: input.name || tr("MIDI input")};
-      soundState = {mask: 0x1f8, sound: 3, browserOnly: true};
-      soundChoice.replaceChildren(...[3, 4, 5, 6, 7, 8].map(bank =>
-        new Option(soundNames[bank], String(bank))));
-      soundChoice.value = String(soundState.sound);
-      status.textContent = tr("WARBL playback connected. Turn on the computer speaker to play.");
-    } else {
-      status.textContent = tr("Choose a WARBL MIDI input.");
-    }
-    busy = false;
-    render();
-    return;
-  }
   busy = Boolean(output);
   preset.replaceChildren(new Option(output ? tr("Reading presets…") : tr("Connect your chanter first"), ""));
   render();
@@ -562,13 +515,6 @@ async function selectDevice(id) {
 
 function renderPortOptions() {
   const selected = port.value;
-  if (warblMode()) {
-    const inputs = [...midi.inputs.values()].filter(item => item.state === "connected");
-    port.replaceChildren(new Option(tr("Choose a device"), ""),
-      ...inputs.map(item => new Option(item.name || tr("MIDI input"), item.id)));
-    if (inputs.some(item => item.id === selected)) port.value = selected;
-    return;
-  }
   const outputs = [...midi.outputs.values()].filter(item => item.state === "connected");
   const identified = outputs.filter(item => identifiedPorts.has(item.id));
   port.replaceChildren(new Option(tr("Choose a device"), ""),
@@ -595,7 +541,7 @@ function finishIdentification(found) {
 }
 
 function identifyNextPort() {
-  if (warblMode() || identification || !midi || output) return;
+  if (identification || !midi || output) return;
   const item = [...midi.outputs.values()].find(candidate =>
     candidate.state === "connected" && !checkedPorts.has(candidate.id));
   if (!item) {
@@ -619,14 +565,6 @@ function identifyNextPort() {
 function refreshPorts() {
   const selected = port.value;
   for (const input of midi.inputs.values()) input.onmidimessage = receive;
-  if (warblMode()) {
-    const inputs = [...midi.inputs.values()].filter(item => item.state === "connected");
-    renderPortOptions();
-    if (inputs.some(item => item.id === selected)) port.value = selected;
-    else if (selected) selectDevice("");
-    else status.textContent = tr("Choose a WARBL MIDI input.");
-    return;
-  }
   const outputs = [...midi.outputs.values()].filter(item => item.state === "connected");
   const connectedIds = new Set(outputs.map(item => item.id));
   for (const id of identifiedPorts) if (!connectedIds.has(id)) identifiedPorts.delete(id);
@@ -704,15 +642,8 @@ connect.addEventListener("click", async () => {
   }
   connect.disabled = true;
   try {
-    const needsSysex = !warblMode();
-    const access = await navigator.requestMIDIAccess({sysex: needsSysex});
-    if (needsSysex !== !warblMode()) {
-      status.textContent = tr("Connect MIDI again after changing mode.");
-      connect.disabled = false;
-      return;
-    }
-    midi = access;
-    if (needsSysex && !midi.sysexEnabled) throw new Error(tr("Allow SysEx MIDI access in the browser and try again."));
+    midi = await navigator.requestMIDIAccess({sysex: true});
+    if (!midi.sysexEnabled) throw new Error(tr("Allow SysEx MIDI access in the browser and try again."));
     midi.onstatechange = refreshPorts;
     ports.hidden = false;
     refreshPorts();
@@ -722,21 +653,6 @@ connect.addEventListener("click", async () => {
   }
 });
 port.addEventListener("change", () => selectDevice(port.value));
-connectionMode.addEventListener("change", () => {
-  if (!midi) { render(); return; }
-  port.value = "";
-  selectDevice("");
-  if (!warblMode() && !midi.sysexEnabled) {
-    midi.onstatechange = null;
-    for (const input of midi.inputs.values()) input.onmidimessage = null;
-    midi = undefined;
-    ports.hidden = true;
-    connect.disabled = false;
-    status.textContent = tr("Connect MIDI again to allow OpenPipe configuration.");
-    return;
-  }
-  refreshPorts();
-});
 preset.addEventListener("change", render);
 apply.addEventListener("click", () => change(APPLY));
 save.addEventListener("click", () => change(SAVE));

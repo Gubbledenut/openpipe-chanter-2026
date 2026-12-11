@@ -38,7 +38,7 @@ Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `l
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.10** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.9** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
 [Open Configurator](https://gubbledenut.github.io/openpipe-chanter-2026/)
 
@@ -75,8 +75,6 @@ Choose **Reset to default tuning** to clear the override and restore the active 
 ### Live note and speaker preview
 
 With your chanter connected by USB or ESP32 BLE MIDI, **Playing now** shows the sounding note. The speaker toggle plays the selected sample bank through your computer. It starts muted. MIDI-only boards use browser audio and keep sample and tonic settings local to the page.
-
-For a WARBL or WARBL2, choose **WARBL playback**, connect MIDI, select its MIDI input, select and apply a sample set, and turn on the computer speaker. USB MIDI and Bluetooth MIDI inputs are supported; pair Bluetooth MIDI in the operating system first. Samples play on the computer only, with MIDI notes at their received pitch; pitch bend and breath expression are not currently applied. This mode does not identify firmware or change WARBL settings: use the [WARBL Configuration Tool](https://warbl.xyz/configure.html) for those.
 
 **Toneholes/ Sensors** shows raw touch indicators, including touches that produce silence. This display needs the current firmware.
 

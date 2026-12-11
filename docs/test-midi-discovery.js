@@ -27,9 +27,7 @@ const document = {getElementById: element, createElement: () => ({
 const window = {};
 const tr = text => text;
 class Option { constructor(text, value) { this.text = text; this.value = value; } }
-class ChanterPreview {
-  update(...args) { this.lastUpdate = args; }
-}
+class ChanterPreview { update() {} }
 let timerId = 0;
 const timers = new Map();
 function setTimeout(fn) { const id = ++timerId; timers.set(id, fn); return id; }
@@ -127,45 +125,6 @@ receive({target: {id: "input"}, data: [...prefix, TOUCH_GET | 0x40, touchSequenc
 assert(!touchMarkers.hidden && touchMarkers.options.length === 5, "touches are shown without opening a panel");
 assert(touchMarkers.options[0].textContent === "T1" && touchMarkers.options[0].classList.values.has("touched"), "thumb touch is highlighted");
 assert(touchMarkers.options[1].textContent === "1" && touchMarkers.options[1].classList.values.has("touched"), "first hole touch is highlighted");
-
-const warblInput = {id: "warbl-in", name: "WARBL2", state: "connected"};
-midi.inputs.set(warblInput.id, warblInput);
-connectionMode.value = "warbl";
-port.value = "";
-const beforeWarbl = messages.length;
-refreshPorts();
-assert(port.options.some(option => option.value === "warbl-in"), "WARBL input is listed without an output");
-port.value = "warbl-in";
-selectDevice(port.value);
-assert(deviceState.kind === "warbl" && inputId === "warbl-in" && !output, "WARBL connects input only");
-assert(!soundSection.hidden && !speaker.disabled && byId("fingering-section").hidden, "local samples are available without OpenPipe settings");
-assert(byId("firmware-tools").hidden && updateSection.hidden, "WARBL never offers OpenPipe firmware updates");
-assert(messages.length === beforeWarbl, "WARBL mode sends no configuration requests");
-speakerOn = true;
-receive({target: {id: "other"}, data: [0x90, 60, 100]});
-assert(liveNote === null, "other MIDI inputs are ignored");
-receive({target: {id: "warbl-in"}, data: [0x91, 62, 100]});
-assert(liveNote === 62 && preview.lastUpdate[2] === 62, "MIDI note plays without transposition");
-receive({target: {id: "warbl-in"}, data: [0x91, 64, 100]});
-receive({target: {id: "warbl-in"}, data: [0x81, 64, 0]});
-assert(liveNote === 62, "releasing a legato note restores the held note");
-receive({target: {id: "warbl-in"}, data: [0x91, 62, 0]});
-assert(liveNote === null, "zero-velocity note-on stops the note");
-receive({target: {id: "warbl-in"}, data: [0x91, 65, 100]});
-receive({target: {id: "warbl-in"}, data: [0xb1, 123, 0]});
-assert(liveNote === null, "all notes off stops playback");
-soundChoice.value = "4";
-change(SOUND_APPLY);
-assert(soundState.sound === 4 && preview.lastUpdate[1] === 4, "sample changes stay local");
-assert(messages.length === beforeWarbl, "sample changes do not write to WARBL");
-warblInput.state = "disconnected";
-refreshPorts();
-assert(!deviceState && !speakerOn && preview.lastUpdate[0] === false, "disconnect stops playback");
-connectionMode.value = "openpipe";
-midi.sysexEnabled = false;
-connectionMode.listeners.change();
-assert(!byId("fingering-section").hidden, "switching back restores OpenPipe controls");
-assert(!midi && !connect.disabled && ports.hidden, "switching from basic MIDI asks for a new SysEx connection");
 `;
 
 new Function(setup + source + "\n" + tests)();
