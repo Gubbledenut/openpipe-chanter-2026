@@ -1,66 +1,240 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="920" viewBox="0 0 1200 920">
-  <title>OpenPipe ESP32-S3-Zero optional headphone audio wiring</title>
-  <desc>Connection diagram for the ESP32-S3-Zero, MPR121, optional TLV320DAC3100 breakout and optional master and drone potentiometers.</desc>
-  <style>
-    text{font-family:sans-serif;fill:#17352d;font-size:19px}
-    .title{font-size:30px;font-weight:bold}
-    .heading{font-size:21px;font-weight:bold}
-    .small{font-size:16px}
-    .pin{font-weight:bold;font-size:18px}
-    .board{fill:#e7f2eb;stroke:#39705d;stroke-width:2}
-    .target{fill:#f4f8f5;stroke:#8ba89b;stroke-width:1.5}
-    .signal{stroke:#3b7662;stroke-width:3;fill:none}
-    .power{stroke:#b94135;stroke-width:3;fill:none}
-    .ground{stroke:#384d48;stroke-width:3;fill:none}
-  </style>
-  <rect width="1200" height="920" fill="white"/>
-  <text class="title" x="35" y="46">ESP32-S3-Zero · MIDI + optional headphone audio</text>
-  <text class="small" x="35" y="73">Each row is one electrical connection. GPIO numbers are the labels on the Waveshare board.</text>
-  <rect class="board" x="35" y="100" width="260" height="630" rx="14"/>
-  <text class="heading" x="53" y="133">ESP32-S3-Zero</text>
-  <text class="small" x="53" y="155">USB-C supplies power</text>
-  <text class="heading" x="635" y="126">Connect to</text>
-
-  <g class="pin">
-    <text x="55" y="195">5V (USB VBUS)</text><text x="55" y="245">3V3</text>
-    <text x="55" y="295">GND</text><text x="55" y="345">GPIO8 · SDA</text>
-    <text x="55" y="395">GPIO9 · SCL</text><text x="55" y="445">GPIO4</text>
-    <text x="55" y="495">GPIO5</text><text x="55" y="545">GPIO6</text>
-    <text x="55" y="595">GPIO7</text><text x="55" y="645">GPIO1 · ADC</text>
-    <text x="55" y="695">GPIO2 · ADC</text>
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" aria-labelledby="title description" width="210mm" height="297mm" viewBox="0 0 210 297" role="img">
+  <title id="title">OpenPipe 2026 ESP32-S3-Zero wiring pinout</title>
+  <desc id="description">Physical board pin locations, MPR121 wiring for USB and BLE MIDI, and optional DAC and volume pots.</desc>
+  <style>text{font-family:Arial,sans-serif;fill:#192638;font-size:3.4px}.title{font-size:7px;font-weight:700}.sub{font-size:3.5px;fill:#405365}.heading{font-size:4.25px;font-weight:700}.small{font-size:3px;fill:#405365}.pin{font-size:3.35px;font-weight:600}</style>
+  <rect width="210" height="297" fill="#fff" />
+  <path d="M9 10H201" stroke="#246175" stroke-width="1.2" />
+  <text x="9" y="21" text-anchor="start" class="title">OpenPipe 2026 ESP32-S3 Mini</text>
+  <text x="9" y="28" text-anchor="start" class="sub">Wiring pinout  |  Firmware 26.3.8  |  11 December 2026</text>
+  <text x="9" y="34" text-anchor="start" class="sub">Waveshare ESP32-S3-Zero (WS-25081)  |  USB and BLE MIDI</text>
+  <rect x="9" y="40" width="192" height="45" rx="2.5" fill="#f2f5f8" stroke="#aabac8" stroke-width=".3" />
+  <text x="14" y="47" text-anchor="start" class="heading">Required  |  MIDI and touch sensing</text>
+  <text x="14" y="53" text-anchor="start" class="small">USB-C supplies power and USB MIDI. Set MPR121 address to 0x5A.</text>
+  <text x="14" y="59.15" text-anchor="start" class="pin">3V3</text>
+  <path d="M66 58H95" fill="none" stroke="#a62f42" stroke-width=".45" />
+  <circle cx="66" cy="58" r=".85" fill="#a62f42" />
+  <circle cx="95" cy="58" r=".85" fill="#a62f42" />
+  <text x="100" y="59.15" text-anchor="start" class="">MPR121 3.3 V power</text>
+  <text x="14" y="65.15" text-anchor="start" class="pin">GND</text>
+  <path d="M66 64H95" fill="none" stroke="#344154" stroke-width=".45" />
+  <circle cx="66" cy="64" r=".85" fill="#344154" />
+  <circle cx="95" cy="64" r=".85" fill="#344154" />
+  <text x="100" y="65.15" text-anchor="start" class="">MPR121 GND</text>
+  <text x="14" y="71.15" text-anchor="start" class="pin">GP8 (SDA)</text>
+  <path d="M66 70H95" fill="none" stroke="#246175" stroke-width=".45" />
+  <circle cx="66" cy="70" r=".85" fill="#246175" />
+  <circle cx="95" cy="70" r=".85" fill="#246175" />
+  <text x="100" y="71.15" text-anchor="start" class="">MPR121 SDA</text>
+  <text x="14" y="77.15" text-anchor="start" class="pin">GP9 (SCL)</text>
+  <path d="M66 76H95" fill="none" stroke="#246175" stroke-width=".45" />
+  <circle cx="66" cy="76" r=".85" fill="#246175" />
+  <circle cx="95" cy="76" r=".85" fill="#246175" />
+  <text x="100" y="77.15" text-anchor="start" class="">MPR121 SCL</text>
+  <text x="195" y="81" text-anchor="end" class="small">Leave MPR121 IRQ unconnected.</text>
+  <path d="M9 162H201" stroke="#246175" stroke-width=".65" />
+  <rect x="9" y="90" width="192" height="76" rx="2.5" fill="#eef5fa" stroke="#aabac8" stroke-width=".3" transform="translate(0 78)" />
+  <text x="14" y="97" text-anchor="start" class="heading" transform="translate(0 78)">Optional  |  Local headphone audio</text>
+  <text x="14" y="103" text-anchor="start" class="sub" transform="translate(0 78)">Adafruit TLV320DAC3100 · headphones plug into the onboard 3.5 mm jack</text>
+  <text x="14" y="109" text-anchor="start" class="small" transform="translate(0 78)">GP8 (SDA) and GP9 (SCL) go to both boards. DAC address 0x18. Use common GND.</text>
+  <text x="14" y="115.15" text-anchor="start" class="pin" transform="translate(0 78)">5V (USB VBUS)</text>
+  <path d="M66 114H95" fill="none" stroke="#a62f42" stroke-width=".45" transform="translate(0 78)" />
+  <circle cx="66" cy="114" r=".85" fill="#a62f42" transform="translate(0 78)" />
+  <circle cx="95" cy="114" r=".85" fill="#a62f42" transform="translate(0 78)" />
+  <text x="100" y="115.15" text-anchor="start" class="" transform="translate(0 78)">DAC VIN</text>
+  <text x="14" y="121.15" text-anchor="start" class="pin" transform="translate(0 78)">GND</text>
+  <path d="M66 120H95" fill="none" stroke="#344154" stroke-width=".45" transform="translate(0 78)" />
+  <circle cx="66" cy="120" r=".85" fill="#344154" transform="translate(0 78)" />
+  <circle cx="95" cy="120" r=".85" fill="#344154" transform="translate(0 78)" />
+  <text x="100" y="121.15" text-anchor="start" class="" transform="translate(0 78)">DAC GND</text>
+  <text x="14" y="127.15" text-anchor="start" class="pin" transform="translate(0 78)">GP8 (SDA)</text>
+  <path d="M66 126H95" fill="none" stroke="#246175" stroke-width=".45" transform="translate(0 78)" />
+  <circle cx="66" cy="126" r=".85" fill="#246175" transform="translate(0 78)" />
+  <circle cx="95" cy="126" r=".85" fill="#246175" transform="translate(0 78)" />
+  <text x="100" y="127.15" text-anchor="start" class="" transform="translate(0 78)">DAC SDA</text>
+  <text x="14" y="133.15" text-anchor="start" class="pin" transform="translate(0 78)">GP9 (SCL)</text>
+  <path d="M66 132H95" fill="none" stroke="#246175" stroke-width=".45" transform="translate(0 78)" />
+  <circle cx="66" cy="132" r=".85" fill="#246175" transform="translate(0 78)" />
+  <circle cx="95" cy="132" r=".85" fill="#246175" transform="translate(0 78)" />
+  <text x="100" y="133.15" text-anchor="start" class="" transform="translate(0 78)">DAC SCL</text>
+  <text x="14" y="139.15" text-anchor="start" class="pin" transform="translate(0 78)">GP4</text>
+  <path d="M66 138H95" fill="none" stroke="#56438b" stroke-width=".45" transform="translate(0 78)" />
+  <circle cx="66" cy="138" r=".85" fill="#56438b" transform="translate(0 78)" />
+  <circle cx="95" cy="138" r=".85" fill="#56438b" transform="translate(0 78)" />
+  <text x="100" y="139.15" text-anchor="start" class="" transform="translate(0 78)">DAC BCK</text>
+  <text x="14" y="145.15" text-anchor="start" class="pin" transform="translate(0 78)">GP5</text>
+  <path d="M66 144H95" fill="none" stroke="#56438b" stroke-width=".45" transform="translate(0 78)" />
+  <circle cx="66" cy="144" r=".85" fill="#56438b" transform="translate(0 78)" />
+  <circle cx="95" cy="144" r=".85" fill="#56438b" transform="translate(0 78)" />
+  <text x="100" y="145.15" text-anchor="start" class="" transform="translate(0 78)">DAC WSEL</text>
+  <text x="14" y="151.15" text-anchor="start" class="pin" transform="translate(0 78)">GP6</text>
+  <path d="M66 150H95" fill="none" stroke="#56438b" stroke-width=".45" transform="translate(0 78)" />
+  <circle cx="66" cy="150" r=".85" fill="#56438b" transform="translate(0 78)" />
+  <circle cx="95" cy="150" r=".85" fill="#56438b" transform="translate(0 78)" />
+  <text x="100" y="151.15" text-anchor="start" class="" transform="translate(0 78)">DAC DIN</text>
+  <text x="14" y="157.15" text-anchor="start" class="pin" transform="translate(0 78)">GP7</text>
+  <path d="M66 156H95" fill="none" stroke="#56438b" stroke-width=".45" transform="translate(0 78)" />
+  <circle cx="66" cy="156" r=".85" fill="#56438b" transform="translate(0 78)" />
+  <circle cx="95" cy="156" r=".85" fill="#56438b" transform="translate(0 78)" />
+  <text x="100" y="157.15" text-anchor="start" class="" transform="translate(0 78)">DAC RST</text>
+  <text x="14" y="162" text-anchor="start" class="small" transform="translate(0 78)">Leave DAC MCK and speaker output unconnected.</text>
+  <rect x="9" y="171" width="192" height="45" rx="2.5" fill="#faf6e9" stroke="#aabac8" stroke-width=".3" transform="translate(0 78)" />
+  <text x="14" y="178" text-anchor="start" class="heading" transform="translate(0 78)">Optional  |  Local audio pots (two 10 kΩ linear)</text>
+  <text x="14" y="184" text-anchor="start" class="small" transform="translate(0 78)">Connect each pot’s outer lugs to 3V3 and GND. Keep wipers at 3.3 V logic levels.</text>
+  <text x="14" y="191.15" text-anchor="start" class="pin" transform="translate(0 78)">GP1</text>
+  <path d="M66 190H95" fill="none" stroke="#866107" stroke-width=".45" transform="translate(0 78)" />
+  <circle cx="66" cy="190" r=".85" fill="#866107" transform="translate(0 78)" />
+  <circle cx="95" cy="190" r=".85" fill="#866107" transform="translate(0 78)" />
+  <text x="100" y="191.15" text-anchor="start" class="" transform="translate(0 78)">Master volume wiper</text>
+  <text x="14" y="197.15" text-anchor="start" class="pin" transform="translate(0 78)">GP2</text>
+  <path d="M66 196H95" fill="none" stroke="#866107" stroke-width=".45" transform="translate(0 78)" />
+  <circle cx="66" cy="196" r=".85" fill="#866107" transform="translate(0 78)" />
+  <circle cx="95" cy="196" r=".85" fill="#866107" transform="translate(0 78)" />
+  <text x="100" y="197.15" text-anchor="start" class="" transform="translate(0 78)">Drone level wiper</text>
+  <text x="14" y="203" text-anchor="start" class="small" transform="translate(0 78)">DAC fitted, pots omitted: tie GP1 to 3V3 and GP2 to GND.</text>
+  <text x="14" y="210" text-anchor="start" class="small" transform="translate(0 78)">MIDI only: leave GP1, GP2 and GP4–GP7 unconnected.</text>
+  <rect x="9" y="90" width="192" height="66" rx="2.5" fill="#f2f5f8" stroke="#aabac8" stroke-width=".3" />
+  <text x="14" y="97" text-anchor="start" class="heading">MPR121 touch sensors  |  Choose one layout</text>
+  <text x="14" y="104" text-anchor="start" class="pin">OHMI Highland</text>
+  <text x="14" y="110.15" text-anchor="start" class="small">Thumb (T1)</text>
+  <path d="M47 109.0H59" stroke="#246175" stroke-width=".4" fill="none" />
+  <circle cx="47" cy="109.0" r=".65" fill="#246175" />
+  <circle cx="59" cy="109.0" r=".65" fill="#246175" />
+  <text x="62" y="110.15" text-anchor="start" class="pin">E9</text>
+  <text x="14" y="114.65" text-anchor="start" class="small">Finger 1</text>
+  <path d="M47 113.5H59" stroke="#866107" stroke-width=".4" fill="none" />
+  <circle cx="47" cy="113.5" r=".65" fill="#866107" />
+  <circle cx="59" cy="113.5" r=".65" fill="#866107" />
+  <text x="62" y="114.65" text-anchor="start" class="pin">E4</text>
+  <text x="14" y="119.15" text-anchor="start" class="small">Finger 2</text>
+  <path d="M47 118.0H59" stroke="#866107" stroke-width=".4" fill="none" />
+  <circle cx="47" cy="118.0" r=".65" fill="#866107" />
+  <circle cx="59" cy="118.0" r=".65" fill="#866107" />
+  <text x="62" y="119.15" text-anchor="start" class="pin">E2</text>
+  <text x="14" y="123.65" text-anchor="start" class="small">Finger 3</text>
+  <path d="M47 122.5H59" stroke="#866107" stroke-width=".4" fill="none" />
+  <circle cx="47" cy="122.5" r=".65" fill="#866107" />
+  <circle cx="59" cy="122.5" r=".65" fill="#866107" />
+  <text x="62" y="123.65" text-anchor="start" class="pin">E1</text>
+  <text x="14" y="128.15" text-anchor="start" class="small">Finger 4</text>
+  <path d="M47 127.0H59" stroke="#866107" stroke-width=".4" fill="none" />
+  <circle cx="47" cy="127.0" r=".65" fill="#866107" />
+  <circle cx="59" cy="127.0" r=".65" fill="#866107" />
+  <text x="62" y="128.15" text-anchor="start" class="pin">E5</text>
+  <text x="77" y="104" text-anchor="start" class="pin">OHMI Highland (7-hole)</text>
+  <text x="77" y="110.15" text-anchor="start" class="small">Thumb (T1)</text>
+  <path d="M110 109.0H122" stroke="#246175" stroke-width=".4" fill="none" />
+  <circle cx="110" cy="109.0" r=".65" fill="#246175" />
+  <circle cx="122" cy="109.0" r=".65" fill="#246175" />
+  <text x="125" y="110.15" text-anchor="start" class="pin">E9</text>
+  <text x="77" y="114.65" text-anchor="start" class="small">Finger 1</text>
+  <path d="M110 113.5H122" stroke="#866107" stroke-width=".4" fill="none" />
+  <circle cx="110" cy="113.5" r=".65" fill="#866107" />
+  <circle cx="122" cy="113.5" r=".65" fill="#866107" />
+  <text x="125" y="114.65" text-anchor="start" class="pin">E10</text>
+  <text x="77" y="119.15" text-anchor="start" class="small">Finger 2</text>
+  <path d="M110 118.0H122" stroke="#866107" stroke-width=".4" fill="none" />
+  <circle cx="110" cy="118.0" r=".65" fill="#866107" />
+  <circle cx="122" cy="118.0" r=".65" fill="#866107" />
+  <text x="125" y="119.15" text-anchor="start" class="pin">E6</text>
+  <text x="77" y="123.65" text-anchor="start" class="small">Finger 3</text>
+  <path d="M110 122.5H122" stroke="#866107" stroke-width=".4" fill="none" />
+  <circle cx="110" cy="122.5" r=".65" fill="#866107" />
+  <circle cx="122" cy="122.5" r=".65" fill="#866107" />
+  <text x="125" y="123.65" text-anchor="start" class="pin">E7</text>
+  <text x="77" y="128.15" text-anchor="start" class="small">Finger 4</text>
+  <path d="M110 127.0H122" stroke="#866107" stroke-width=".4" fill="none" />
+  <circle cx="110" cy="127.0" r=".65" fill="#866107" />
+  <circle cx="122" cy="127.0" r=".65" fill="#866107" />
+  <text x="125" y="128.15" text-anchor="start" class="pin">E4</text>
+  <text x="140" y="104" text-anchor="start" class="pin">Standard seven-finger</text>
+  <text x="140" y="110.15" text-anchor="start" class="small">Upper thumb (T1)</text>
+  <path d="M173 109.0H185" stroke="#246175" stroke-width=".4" fill="none" />
+  <circle cx="173" cy="109.0" r=".65" fill="#246175" />
+  <circle cx="185" cy="109.0" r=".65" fill="#246175" />
+  <text x="188" y="110.15" text-anchor="start" class="pin">E9</text>
+  <text x="140" y="114.65" text-anchor="start" class="small">Hole 1</text>
+  <path d="M173 113.5H185" stroke="#866107" stroke-width=".4" fill="none" />
+  <circle cx="173" cy="113.5" r=".65" fill="#866107" />
+  <circle cx="185" cy="113.5" r=".65" fill="#866107" />
+  <text x="188" y="114.65" text-anchor="start" class="pin">E10</text>
+  <text x="140" y="119.15" text-anchor="start" class="small">Hole 2</text>
+  <path d="M173 118.0H185" stroke="#866107" stroke-width=".4" fill="none" />
+  <circle cx="173" cy="118.0" r=".65" fill="#866107" />
+  <circle cx="185" cy="118.0" r=".65" fill="#866107" />
+  <text x="188" y="119.15" text-anchor="start" class="pin">E6</text>
+  <text x="140" y="123.65" text-anchor="start" class="small">Hole 3</text>
+  <path d="M173 122.5H185" stroke="#866107" stroke-width=".4" fill="none" />
+  <circle cx="173" cy="122.5" r=".65" fill="#866107" />
+  <circle cx="185" cy="122.5" r=".65" fill="#866107" />
+  <text x="188" y="123.65" text-anchor="start" class="pin">E7</text>
+  <text x="140" y="128.15" text-anchor="start" class="small">Hole 4</text>
+  <path d="M173 127.0H185" stroke="#866107" stroke-width=".4" fill="none" />
+  <circle cx="173" cy="127.0" r=".65" fill="#866107" />
+  <circle cx="185" cy="127.0" r=".65" fill="#866107" />
+  <text x="188" y="128.15" text-anchor="start" class="pin">E4</text>
+  <text x="140" y="132.65" text-anchor="start" class="small">Hole 5</text>
+  <path d="M173 131.5H185" stroke="#866107" stroke-width=".4" fill="none" />
+  <circle cx="173" cy="131.5" r=".65" fill="#866107" />
+  <circle cx="185" cy="131.5" r=".65" fill="#866107" />
+  <text x="188" y="132.65" text-anchor="start" class="pin">E2</text>
+  <text x="140" y="137.15" text-anchor="start" class="small">Hole 6</text>
+  <path d="M173 136.0H185" stroke="#866107" stroke-width=".4" fill="none" />
+  <circle cx="173" cy="136.0" r=".65" fill="#866107" />
+  <circle cx="185" cy="136.0" r=".65" fill="#866107" />
+  <text x="188" y="137.15" text-anchor="start" class="pin">E1</text>
+  <text x="140" y="141.65" text-anchor="start" class="small">Hole 7</text>
+  <path d="M173 140.5H185" stroke="#866107" stroke-width=".4" fill="none" />
+  <circle cx="173" cy="140.5" r=".65" fill="#866107" />
+  <circle cx="185" cy="140.5" r=".65" fill="#866107" />
+  <text x="188" y="141.65" text-anchor="start" class="pin">E0</text>
+  <text x="140" y="146.15" text-anchor="start" class="small">Lower thumb (T2)</text>
+  <path d="M173 145.0H185" stroke="#246175" stroke-width=".4" fill="none" />
+  <circle cx="173" cy="145.0" r=".65" fill="#246175" />
+  <circle cx="185" cy="145.0" r=".65" fill="#246175" />
+  <text x="188" y="146.15" text-anchor="start" class="pin">E5</text>
+  <path d="M73 101V151" stroke="#aabac8" stroke-width=".3" />
+  <path d="M136 101V151" stroke="#aabac8" stroke-width=".3" />
+  <text x="14" y="137" text-anchor="start" class="small">E5 plays notes.</text>
+  <text x="77" y="137" text-anchor="start" class="small">Leave E5 unconnected.</text>
+  <text x="14" y="150" text-anchor="start" class="small">On the standard layout, T2 acts as ON or selects notes, depending on the preset.</text>
+  <g id="physical-board-pin-map">
+    <title>Waveshare ESP32-S3-Zero physical pad positions</title>
+    <desc>Component side with USB-C to the left. Reference: https://docs.waveshare.com/ESP32-S3-Zero#pinout</desc>
+    <text x="172" y="56" text-anchor="middle" class="" style="font-size:2.8px;font-weight:700;fill:#192638">ESP32-S3-Zero · component side</text>
+    <rect x="149" y="62" width="47" height="13" rx="1.3" fill="#dcece3" stroke="#537365" stroke-width=".35" />
+    <rect x="146" y="65.5" width="5" height="6" rx=".6" fill="#c3ced5" stroke="#405365" stroke-width=".35" />
+    <text x="142" y="69.3" text-anchor="middle" class="" style="font-size:2.0px;font-weight:700;fill:#192638">USB-C</text>
+    <rect x="165" y="66" width="11" height="5" rx=".5" fill="#49665c" />
+    <circle cx="151.5" cy="63" r=".7" fill="#becdc3" stroke="#537365" stroke-width=".14" />
+    <circle cx="156.75" cy="63" r=".7" fill="#becdc3" stroke="#537365" stroke-width=".14" />
+    <circle cx="162.0" cy="63" r=".7" fill="#becdc3" stroke="#537365" stroke-width=".14" />
+    <circle cx="167.25" cy="63" r=".7" fill="#becdc3" stroke="#537365" stroke-width=".14" />
+    <circle cx="172.5" cy="63" r=".7" fill="#becdc3" stroke="#537365" stroke-width=".14" />
+    <circle cx="177.75" cy="63" r=".7" fill="#becdc3" stroke="#537365" stroke-width=".14" />
+    <circle cx="183.0" cy="63" r=".7" fill="#246175" stroke="#537365" stroke-width=".14" />
+    <text x="183.0" y="61.4" text-anchor="middle" class="" style="font-size:2.35px;font-weight:700;fill:#246175">9</text>
+    <circle cx="188.25" cy="63" r=".7" fill="#246175" stroke="#537365" stroke-width=".14" />
+    <text x="188.25" y="61.4" text-anchor="middle" class="" style="font-size:2.35px;font-weight:700;fill:#246175">8</text>
+    <circle cx="193.5" cy="63" r=".7" fill="#56438b" stroke="#537365" stroke-width=".14" />
+    <text x="193.5" y="61.4" text-anchor="middle" class="" style="font-size:2.35px;font-weight:700;fill:#56438b">7</text>
+    <circle cx="151.5" cy="74" r=".7" fill="#a62f42" stroke="#537365" stroke-width=".14" />
+    <text x="151.5" y="77.4" text-anchor="middle" class="" style="font-size:2.35px;font-weight:700;fill:#a62f42">5V</text>
+    <circle cx="156.75" cy="74" r=".7" fill="#344154" stroke="#537365" stroke-width=".14" />
+    <text x="156.75" y="77.4" text-anchor="middle" class="" style="font-size:2.35px;font-weight:700;fill:#344154">GND</text>
+    <circle cx="162.0" cy="74" r=".7" fill="#a62f42" stroke="#537365" stroke-width=".14" />
+    <text x="162.0" y="77.4" text-anchor="middle" class="" style="font-size:2.35px;font-weight:700;fill:#a62f42">3V3</text>
+    <circle cx="167.25" cy="74" r=".7" fill="#866107" stroke="#537365" stroke-width=".14" />
+    <text x="167.25" y="77.4" text-anchor="middle" class="" style="font-size:2.35px;font-weight:700;fill:#866107">1</text>
+    <circle cx="172.5" cy="74" r=".7" fill="#866107" stroke="#537365" stroke-width=".14" />
+    <text x="172.5" y="77.4" text-anchor="middle" class="" style="font-size:2.35px;font-weight:700;fill:#866107">2</text>
+    <circle cx="177.75" cy="74" r=".7" fill="#becdc3" stroke="#537365" stroke-width=".14" />
+    <circle cx="183.0" cy="74" r=".7" fill="#56438b" stroke="#537365" stroke-width=".14" />
+    <text x="183.0" y="77.4" text-anchor="middle" class="" style="font-size:2.35px;font-weight:700;fill:#56438b">4</text>
+    <circle cx="188.25" cy="74" r=".7" fill="#56438b" stroke="#537365" stroke-width=".14" />
+    <text x="188.25" y="77.4" text-anchor="middle" class="" style="font-size:2.35px;font-weight:700;fill:#56438b">5</text>
+    <circle cx="193.5" cy="74" r=".7" fill="#56438b" stroke="#537365" stroke-width=".14" />
+    <text x="193.5" y="77.4" text-anchor="middle" class="" style="font-size:2.35px;font-weight:700;fill:#56438b">6</text>
+    <text x="169" y="70" text-anchor="middle" class="" style="font-size:1.55px;font-weight:700;fill:#fff">Numbers = GP</text>
   </g>
-  <g>
-    <path class="power" d="M295 189 H615 M295 239 H615"/>
-    <path class="ground" d="M295 289 H615"/>
-    <path class="signal" d="M295 339 H615 M295 389 H615 M295 439 H615 M295 489 H615 M295 539 H615 M295 589 H615 M295 639 H615 M295 689 H615"/>
-    <g fill="#39705d"><circle cx="295" cy="339" r="4"/><circle cx="295" cy="389" r="4"/><circle cx="295" cy="439" r="4"/><circle cx="295" cy="489" r="4"/><circle cx="295" cy="539" r="4"/><circle cx="295" cy="589" r="4"/><circle cx="295" cy="639" r="4"/><circle cx="295" cy="689" r="4"/></g>
-  </g>
-  <g class="target">
-    <rect x="615" y="170" width="540" height="38" rx="6"/><rect x="615" y="220" width="540" height="38" rx="6"/>
-    <rect x="615" y="270" width="540" height="38" rx="6"/><rect x="615" y="320" width="540" height="38" rx="6"/>
-    <rect x="615" y="370" width="540" height="38" rx="6"/><rect x="615" y="420" width="540" height="38" rx="6"/>
-    <rect x="615" y="470" width="540" height="38" rx="6"/><rect x="615" y="520" width="540" height="38" rx="6"/>
-    <rect x="615" y="570" width="540" height="38" rx="6"/><rect x="615" y="620" width="540" height="38" rx="6"/>
-    <rect x="615" y="670" width="540" height="38" rx="6"/>
-  </g>
-  <g>
-    <text x="630" y="196">DAC breakout VIN</text>
-    <text x="630" y="246">MPR121 VCC and both pot 3V3 outer terminals</text>
-    <text x="630" y="296">MPR121 GND, DAC GND and both pot GND terminals</text>
-    <text x="630" y="346">MPR121 SDA and DAC SDA</text>
-    <text x="630" y="396">MPR121 SCL and DAC SCL</text>
-    <text x="630" y="446">DAC BCK</text>
-    <text x="630" y="496">DAC WSEL</text>
-    <text x="630" y="546">DAC DIN</text>
-    <text x="630" y="596">DAC RST</text>
-    <text x="630" y="646">Master volume pot centre wiper</text>
-    <text x="630" y="696">Drone level pot centre wiper</text>
-  </g>
-  <rect class="target" x="35" y="755" width="1120" height="130" rx="10"/>
-  <text class="small" x="50" y="780">DAC: Adafruit TLV320DAC3100 breakout, I²C address 0x18. Plug headphones into its 3.5 mm jack; MCK unconnected.</text>
-  <text class="small" x="50" y="804">MPR121: address 0x5A; IRQ unconnected. Its pad electrodes use the existing OpenPipe mapping.</text>
-  <text class="small" x="50" y="828">Pots: two 10 kΩ linear; each outer terminal to 3V3 or GND. Never connect a pot wiper to 5V.</text>
-  <text class="small" x="50" y="852">DAC without pots: connect GPIO1 to 3V3 and GPIO2 to GND. No DAC: leave GPIO1, 2, 4, 5, 6 and 7 unconnected.</text>
-  <text class="small" x="50" y="876">All grounds must be common. Turn the volume down before connecting headphones.</text>
 </svg>
