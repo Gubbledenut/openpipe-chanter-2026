@@ -55,6 +55,7 @@ dd{margin:.12rem 0}
 .settings-panel{font-size:.9rem}
 #sound-section{border-top:1px solid #364743;margin-top:.65rem;padding-top:.55rem}
 #touch-details{border-top:1px solid #364743;margin-top:.45rem;padding-top:.45rem}
+#touch-details h3{font-size:.9rem;margin:0}
 #touch-markers{display:flex;flex-wrap:wrap;gap:.22rem;list-style:none;padding:0 0 .25rem;margin:.45rem 0 0}
 #touch-markers li{display:grid;place-items:center;border:1px solid #67817a;border-radius:50%;width:1.6rem;height:1.6rem;font-size:.8rem}
 #touch-markers .thumb{transform:translateY(.23rem)}
@@ -70,11 +71,6 @@ dd{margin:.12rem 0}
 #drone-level{width:clamp(5rem,13vw,8rem);margin:0;accent-color:#86e4b4}
 #drone-level-value{min-width:3ch;text-align:right;font-variant-numeric:tabular-nums}
 #drone-level-help{font-size:.75rem}
-#sensors-used{margin-top:.55rem}
-#sensors-used h3{font-size:.9rem;margin:0 0 .3rem}
-#sensor-layout{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.2rem;max-width:23rem;margin:0;padding:0;list-style:none}
-#sensor-layout li{display:grid;place-items:center;min-height:1.65rem;background:#263f35;border-radius:.3rem;color:#a3efc4;text-align:center;font-size:.72rem;font-weight:650;line-height:1.12}
-#ohmi-warning{color:#f8cd85}
 
 header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.45rem .7rem}
 .header-title{flex:1 1 17rem;min-width:0}
@@ -92,7 +88,7 @@ header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-
 .connection-controls .drone-level>div:first-of-type{display:flex;align-items:center;gap:.35rem}
 .left-column,.right-column{min-width:0}
 #tonic-readouts{flex:1}
-.chart-scroll{overflow:auto;max-height:32rem;margin-top:.5rem;border-radius:.35rem}
-#chart-link{display:block;width:max(100%,80rem)}
+.chart-preview{margin-top:.5rem}
+#chart-link{display:block;width:100%}
 #chart-image{display:block;width:100%;height:auto;background:white}
 @media(max-width:41rem){.connection-controls .drone-level{margin-left:0}}

@@ -1,4 +1,4 @@
-// OpenPipe 2026 Configurator 26.2.7, firmware support: 26.3.7
+// OpenPipe 2026 Configurator 26.2.8, firmware support: 26.3.7
 // Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -188,14 +188,10 @@ const preview = new ChanterPreview();
 const speaker = byId("speaker");
 const droneLevel = byId("drone-level");
 const droneLevelValue = byId("drone-level-value");
-const sensorLayout = byId("sensor-layout");
-const sensorsUsed = byId("sensors-used");
-let displayedSensorLayout;
 droneLevel.addEventListener("input", () => {
   droneLevelValue.textContent = `${droneLevel.value}%`;
   renderLive();
 });
-const touchDetails = byId("touch-details");
 const touchMarkers = byId("touch-markers");
 let lastTouchReply = 0, touchSequence = 0, latestTouchOn = null;
 let displayedTouches;
@@ -203,33 +199,6 @@ const legacySensors = [["T1", 7], ["1", 6], ["2", 5], ["3", 4], ["4", 3], ["5", 
   ["T2", 10], ["6", 1], ["7", 0]];
 const ohmiSensors = [["T1", 7], ["1", 3], ["2", 2], ["3", 1], ["4", 10]];
 const ohmi7HoleSensors = [["T1", 7], ["1", 6], ["2", 5], ["3", 4], ["4", 3]];
-const sensorPositions = {T1: 1, 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, T2: 7, 6: 8, 7: 9};
-const twoThumbNotePresets = new Set(["CORNEMUSE DU CENTRE (16 POUCES)", "GRANDE CORNEMUSE (20 POUCES)"]);
-
-function renderSensorsUsed(connected) {
-  const name = connected && preset.value !== "" ? names[Number(preset.value)] : "";
-  sensorsUsed.hidden = !name;
-  if (!name || name === displayedSensorLayout) return;
-  displayedSensorLayout = name;
-  const key = fingeringKey(name);
-  const ohmi = key === "OHMI HIGHLAND";
-  const ohmi7Hole = key === "OHMI HIGHLAND (7-HOLE)";
-  const sensors = ohmi ? ohmiSensors : ohmi7Hole ? ohmi7HoleSensors : legacySensors;
-  sensorLayout.setAttribute("aria-label", tr("Sensors used by {name}", {name}));
-  sensorLayout.replaceChildren(...sensors.map(([label]) => {
-    const sensor = document.createElement("li");
-    const thumb = label.startsWith("T");
-    const onSwitch = label === "T2" && !twoThumbNotePresets.has(key);
-    sensor.style.gridColumn = sensorPositions[label];
-    sensor.style.gridRow = thumb ? 2 : 1;
-    sensor.textContent = onSwitch ? tr("T2 · ON") : label;
-    sensor.setAttribute("aria-label", thumb ? tr(onSwitch ? "{label} on switch" : "{label} thumb", {label}) : tr("Front hole {label}", {label}));
-    return sensor;
-  }));
-  byId("ohmi-warning").hidden = !ohmi;
-  byId("ohmi-7-hole-info").hidden = !ohmi7Hole;
-}
-
 function presetTonic() {
   return preview.samples?.tonics[names[deviceState?.active]] ??
     preview.samples?.tonics[Object.keys(preview.samples.tonics).find(name =>
@@ -254,7 +223,7 @@ function showTouches(mask) {
   const sensors = key === "OHMI HIGHLAND" ? ohmiSensors :
     key === "OHMI HIGHLAND (7-HOLE)" ? ohmi7HoleSensors : legacySensors;
   const display = deviceState.active + ":" + mask;
-  if (display !== displayedTouches && touchDetails.open) {
+  if (display !== displayedTouches) {
     touchMarkers.replaceChildren(...sensors.map(([name, bit]) => {
       const marker = document.createElement("li");
       const touched = Boolean(mask & (1 << bit));
@@ -268,13 +237,13 @@ function showTouches(mask) {
   }
   latestTouchOn = sensors === legacySensors && !["Cornemuse du Centre (16 pouces)", "Grande Cornemuse (20 pouces)"].some(name =>
     fingeringKey(name) === fingeringKey(names[deviceState.active])) ? Boolean(mask & (1 << 10)) : null;
-  touchMarkers.hidden = !touchDetails.open;
+  touchMarkers.hidden = false;
   byId("touch-status").textContent = "";
   renderLive();
 }
 
 function pollTouches() {
-  if ((!touchDetails.open && !speakerOn) || !deviceState || !output || busy || document.hidden) return;
+  if (!deviceState || !output || busy || document.hidden) return;
   touchSequence = (touchSequence + 1) % 128;
   try {
     output.send([...prefix, TOUCH_GET, touchSequence, 0, 0xf7]);
@@ -288,12 +257,6 @@ function pollTouches() {
     byId("touch-status").textContent = tr("Sensor display requires the current firmware.");
   }
 }
-touchDetails.addEventListener("toggle", () => {
-  if (!touchDetails.open) return;
-  lastTouchReply = Date.now();
-  byId("touch-status").textContent = deviceState ? tr("Reading sensors…") : tr("Connect your chanter first.");
-  pollTouches();
-});
 setInterval(pollTouches, 100);
 speaker.addEventListener("click", async () => {
   if (speakerOn) {
@@ -364,7 +327,6 @@ function render() {
     byId("drone-current").textContent = noteLabel(droneFor(soundState.tonic));
   }
   renderLive();
-  renderSensorsUsed(connected);
   renderChart(connected);
   preset.disabled = !connected || busy;
   apply.disabled = !connected || busy || preset.value === "" || Number(preset.value) === deviceState?.active;
@@ -393,7 +355,7 @@ function receive(event) {
     renderLive();
     return;
   }
-  if (inputId && deviceState && !busy && (touchDetails.open || speakerOn) && data.length === 15 &&
+  if (inputId && deviceState && !busy && data.length === 15 &&
       prefix.every((byte, i) => data[i] === byte) && data[6] === (TOUCH_GET | 0x40) &&
       data[7] === touchSequence && data[8] === 0 && data[14] === 0xf7) {
     lastTouchReply = Date.now();

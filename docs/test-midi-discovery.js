@@ -17,7 +17,13 @@ function element(id) {
   });
   return elements.get(id);
 }
-const document = {getElementById: element, createElement: () => element("created"), hidden: false};
+const document = {getElementById: element, createElement: () => ({
+  classList: {
+    values: new Set(),
+    toggle(name, enabled) { if (enabled) this.values.add(name); else this.values.delete(name); },
+  },
+  setAttribute() {},
+}), hidden: false};
 const window = {};
 const tr = text => text;
 class Option { constructor(text, value) { this.text = text; this.value = value; } }
@@ -101,6 +107,20 @@ renderChart(true);
 assert(!chartLink.hidden, "chart loads again after changing selection");
 renderChart(false);
 assert(chartLink.hidden && !chartImage.src, "disconnect clears the chart");
+
+names = ["OHMI Highland (7-hole)"];
+deviceState = {active: 0};
+output = teensy;
+inputId = "input";
+busy = false;
+speakerOn = false;
+lastTouchReply = Date.now();
+pollTouches();
+assert(messages[messages.length - 1].data[6] === TOUCH_GET, "touches are polled when the speaker is off");
+receive({target: {id: "input"}, data: [...prefix, TOUCH_GET | 0x40, touchSequence, 0, 0, 0, 0, 64, 1, 0xf7]});
+assert(!touchMarkers.hidden && touchMarkers.options.length === 5, "touches are shown without opening a panel");
+assert(touchMarkers.options[0].textContent === "T1" && touchMarkers.options[0].classList.values.has("touched"), "thumb touch is highlighted");
+assert(touchMarkers.options[1].textContent === "1" && touchMarkers.options[1].classList.values.has("touched"), "first hole touch is highlighted");
 `;
 
 new Function(setup + source + "\n" + tests)();
