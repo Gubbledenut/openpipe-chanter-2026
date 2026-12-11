@@ -38,13 +38,15 @@ Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `l
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.9** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.10** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
 [Open Configurator](https://gubbledenut.github.io/openpipe-chanter-2026/)
 
 Flash the configuration-enabled sketch once. Open the configurator in desktop Chrome or Edge and allow MIDI access. Connect by USB and select **OpenPipe2026**; the ESP32 can also use its **OpenPipe** BLE MIDI port. On macOS, pair BLE MIDI from **Audio MIDI Setup → Window → Show MIDI Studio → Bluetooth Configuration** before refreshing the Configurator. **Apply** changes the active fingering; **Save as startup preset** stores it on the board.
 
 The fingering chart follows the selected preset before it is applied. Open it at full size to see more detail. Both OHMI presets share the same notes but use different physical sensor mappings.
+
+With firmware 26.3.9, select and **Save layout** as Standard or OHMI before choosing a fingering. Standard offers the usual fingerings plus OHMI Highland (7-hole); OHMI offers the original OHMI Highland mapping. Saving a layout also saves the current compatible fingering as the startup preset; if it is incompatible, the firmware selects and saves Gaita Galega for Standard or OHMI Highland for OHMI. Earlier saved settings are preserved on upgrade until a layout is saved; until then the full list remains available. Older firmware cannot enforce layouts.
 
 Settings travel directly between the browser and chanter over USB MIDI, or BLE MIDI on the ESP32 only. Teensy and XIAO use USB MIDI. The Configurator checks connected MIDI outputs with a read-only identification request and shows verified chanters as **OpenPipe2026**; this may take a few seconds. Other devices keep their original names, and the board model and firmware remain visible after connection. Audio-capable firmware exposes its embedded sample banks; MIDI-only boards use the browser's local audio preview.
 
@@ -84,4 +86,4 @@ Open the sketch for your board in Arduino IDE and follow its build and upload in
 
 ### Firmware numbering
 
-The ESP32 sketch reports firmware **26.3.8**; the Teensy and XIAO sketches report **26.3.7**, as declared in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The Configurator's existing downloads remain at 26.3.7, including the ESP32 MIDI-only binary; build the ESP32 sketch to try 26.3.8 and optional audio. Audio-capable builds embed six waveform banks; the originals and licence are in [samples](samples).
+All three sketches report firmware **26.3.9**, as declared in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The Configurator's existing downloads remain at 26.3.7, including the ESP32 MIDI-only binary; compile and flash the new sketches to use layout selection and ESP32 optional audio. The Configurator compares firmware with the available download, not the latest source. Audio-capable builds embed six waveform banks; the originals and licence are in [samples](samples).

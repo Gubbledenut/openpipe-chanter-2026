@@ -1,5 +1,10 @@
 # OpenPipe 2026 XIAO changelog
 
+## 26.3.9 · 12 December 2026
+
+- Add persistent Standard and OHMI layouts and reject incompatible fingerings. Existing settings remain unchanged until a layout is saved.
+- Published firmware downloads remain at 26.3.7.
+
 ## 26.3.7 · 10 December 2026
 
 - Add OHMI Highland (7-hole) using T1 and holes 1–4; preserve the original preset.

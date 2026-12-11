@@ -1,5 +1,10 @@
 # ESP32-S3 changelog
 
+## 26.3.9 · 12 December 2026
+
+- Add persistent Standard and OHMI layouts and reject incompatible fingerings. Existing settings remain unchanged until a layout is saved.
+- Published firmware downloads remain at 26.3.7.
+
 ## 26.3.8 · 11 December 2026
 
 - Add optional TLV320DAC3100 headphone audio and master/drone potentiometers.

@@ -1,14 +1,16 @@
-// OpenPipe 2026 Configurator 26.2.9, firmware support: 26.3.8
+// OpenPipe 2026 Configurator 26.2.10, firmware support: 26.3.9
 // Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
-const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9, NONE = 127;
+const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9, LAYOUT_GET = 10, LAYOUT_SET = 11, NONE = 127;
 const byId = id => document.getElementById(id);
 const connect = byId("connect");
 const ports = byId("ports");
 const port = byId("port");
 const preset = byId("preset");
+const layoutChoice = byId("layout-choice");
+const saveLayout = byId("save-layout");
 const apply = byId("apply");
 const save = byId("save");
 const status = byId("status");
@@ -136,6 +138,16 @@ function orderedFingerings(labels) {
   return labels.map((label, id) => ({label, id}))
     .filter(({label}) => !hiddenFingerings.has(fingeringKey(label)))
     .sort((a, b) => rank(a.label) - rank(b.label));
+}
+
+function updateFingeringChoices() {
+  const layout = deviceState?.layout;
+  const choices = orderedFingerings(names).filter(({label}) => {
+    const originalOhmi = fingeringKey(label) === "OHMI HIGHLAND";
+    return layout === 0 ? !originalOhmi : layout === 1 ? originalOhmi : true;
+  });
+  preset.replaceChildren(...choices.map(({label, id}) => new Option(fingeringLabel(label), String(id))));
+  preset.value = String(choices.some(({id}) => id === deviceState?.active) ? deviceState.active : (choices[0]?.id ?? ""));
 }
 
 const soundNames = ["Smallpipes", "Tenor Recorder", "Legacy bank 2",
@@ -330,6 +342,14 @@ function render() {
   }
   renderLive();
   renderChart(connected);
+  const supportsLayout = connected && deviceState.layout !== undefined;
+  layoutChoice.disabled = !supportsLayout || busy;
+  saveLayout.disabled = layoutChoice.disabled || layoutChoice.value === "" ||
+    Number(layoutChoice.value) === deviceState.layout;
+  byId("layout-status").textContent = !connected ? tr("Connect your chanter first.") :
+    !supportsLayout ? tr("Layout selection requires firmware 26.3.9 or later.") :
+    deviceState.layout === NONE ? tr("Choose and save the layout that matches your chanter.") :
+    tr("Layout saved on the chanter.");
   preset.disabled = !connected || busy;
   apply.disabled = !connected || busy || preset.value === "" || Number(preset.value) === deviceState?.active;
   save.disabled = !connected || busy || deviceState?.active === deviceState?.saved;
@@ -375,6 +395,8 @@ function receive(event) {
        (data.length === 21 && (data[19] < 65 || data[19] > 90)) ||
        (data.length >= 18 && data[16] !== (hasAudio(data[12]) ? 65 : 77)))) return;
   const tonicReply = pending.command === TONIC_APPLY;
+  const layoutReply = pending.command === LAYOUT_GET || pending.command === LAYOUT_SET;
+  if (layoutReply && (data.length !== 14 || ![0, 1, NONE].includes(data[12]))) return;
   const soundReply = pending.command === SOUND_GET || pending.command === SOUND_APPLY || tonicReply;
   const extendedSound = soundReply && data.length === 18;
   let soundMask = 0;
@@ -389,7 +411,8 @@ function receive(event) {
   pending = undefined;
   clearTimeout(response.timer);
   if (data[8]) {
-    response.reject(new Error(data[8] === 2 ? tr("The chanter could not save the preset.") :
+    response.reject(new Error(data[8] === 2 ? tr(layoutReply ? "The chanter could not save the layout." : "The chanter could not save the preset.") :
+      layoutReply ? tr("The chanter rejected that layout.") :
       tonicReply ? tr("The chanter rejected that audio tonic.") :
       soundReply ? tr("The chanter rejected that sample set.") :
       response.command === ENTER_UPDATE ? tr("The chanter rejected update mode.") : tr("The chanter rejected that fingering.")));
@@ -417,6 +440,7 @@ function receive(event) {
     }),
     ...(soundReply && {sound: data[12], mask: soundMask}),
     ...(extendedSound && {selectedTonic: data[15], tonic: data[16]}),
+    ...(layoutReply && {layout: data[12]}),
     name: String.fromCharCode(...data.slice(12, -1)),
   });
 }
@@ -488,10 +512,16 @@ async function selectDevice(id) {
     deviceState = state;
     identifiedPorts.add(id);
     renderPortOptions();
-    const choices = orderedFingerings(labels);
-    preset.replaceChildren(...choices.map(({label, id}) =>
-      new Option(fingeringLabel(label), String(id))));
-    preset.value = String(choices.some(({id}) => id === state.active) ? state.active : (choices[0]?.id ?? ""));
+    if (state.versionParts[0] > 26 || (state.versionParts[0] === 26 &&
+        (state.versionParts[1] > 3 || (state.versionParts[1] === 3 && state.versionParts[2] >= 9)))) {
+      const layoutState = await request(LAYOUT_GET);
+      if (attempt !== generation) return;
+      deviceState = {...deviceState, ...layoutState};
+      layoutChoice.value = layoutState.layout === NONE ? "" : String(layoutState.layout);
+    } else {
+      layoutChoice.value = "";
+    }
+    updateFingeringChoices();
     status.textContent = "";
     const sounds = state.soundSupported ? await request(SOUND_GET, 1) : null;
     if (attempt !== generation) return;
@@ -653,6 +683,34 @@ connect.addEventListener("click", async () => {
   }
 });
 port.addEventListener("change", () => selectDevice(port.value));
+layoutChoice.addEventListener("change", render);
+saveLayout.addEventListener("click", async () => {
+  if (saveLayout.disabled) return;
+  const attempt = generation;
+  busy = true;
+  render();
+  try {
+    const result = await request(LAYOUT_SET, Number(layoutChoice.value));
+    if (attempt !== generation) return;
+    deviceState = {...deviceState, ...result};
+    latestTouchOn = null;
+    updateFingeringChoices();
+    if (soundState?.browserOnly) {
+      soundState.tonic = soundState.selectedTonic ?? presetTonic();
+      updateTonicChoice(soundState.tonic);
+    } else if (soundState?.tonic !== undefined) {
+      const sounds = await request(SOUND_GET, 1);
+      if (attempt !== generation) return;
+      soundState = sounds;
+      updateTonicChoice(sounds.tonic);
+    }
+    status.textContent = tr("Layout saved on the chanter.");
+  } catch (error) {
+    if (attempt === generation) status.textContent = error.message;
+  } finally {
+    if (attempt === generation) { busy = false; render(); }
+  }
+});
 preset.addEventListener("change", render);
 apply.addEventListener("click", () => change(APPLY));
 save.addEventListener("click", () => change(SAVE));

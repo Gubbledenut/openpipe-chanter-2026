@@ -30,7 +30,10 @@ struct SavedPreset {
   uint32_t nameHash;
 };
 constexpr uint32_t STORAGE_MAGIC = 0x4F503601;
+constexpr uint32_t STANDARD_MAGIC = 0x4F503602;
+constexpr uint32_t OHMI_MAGIC = 0x4F503603;
 uint8_t activePreset;
+uint8_t layout = NONE;
 uint16_t touchMask = 0;
 Variant variant;
 AudioStatus audioStatus = AUDIO_UNSUPPORTED;
@@ -59,19 +62,31 @@ uint32_t nameHash(const char *name) {
   return hash;
 }
 
-bool savePreset() {
-  if (savedPreset == activePreset) {
-    return true;
-  }
-  const SavedPreset record{STORAGE_MAGIC, nameHash(fingerings[activePreset].name)};
+bool compatible(uint8_t preset, uint8_t selectedLayout) {
+  if (selectedLayout == NONE) return true;
+  return selectedLayout == OHMI ? preset == FINGERING_OHMI_HIGHLAND :
+                                 preset != FINGERING_OHMI_HIGHLAND;
+}
+
+bool storePreset(uint8_t preset, uint8_t selectedLayout) {
+  SavedPreset previous;
+  EEPROM.get(0, previous);
+  const uint32_t magic = selectedLayout == STANDARD ? STANDARD_MAGIC :
+                         selectedLayout == OHMI ? OHMI_MAGIC : STORAGE_MAGIC;
+  const SavedPreset record{magic, nameHash(fingerings[preset].name)};
   EEPROM.put(0, record);
 #if defined(ARDUINO_SEEED_XIAO_RP2040) || defined(OPENPIPE_ESP32S3)
   if (!EEPROM.commit()) {
+    EEPROM.put(0, previous);
     return false;
   }
 #endif
-  savedPreset = activePreset;
+  savedPreset = preset;
   return true;
+}
+
+bool savePreset() {
+  return savedPreset == activePreset || storePreset(activePreset, layout);
 }
 
 void receive(const uint8_t *data, size_t length) {
@@ -82,7 +97,7 @@ void receive(const uint8_t *data, size_t length) {
   const uint8_t command = data[sizeof(PREFIX)];
   const uint8_t sequence = data[sizeof(PREFIX) + 1];
   const uint8_t argument = data[sizeof(PREFIX) + 2];
-  if (command < GET || command > TOUCH_GET || sequence > 127 || argument > 127) {
+  if (command < GET || command > LAYOUT_SET || sequence > 127 || argument > 127) {
     return;
   }
 
@@ -99,9 +114,19 @@ void receive(const uint8_t *data, size_t length) {
   if ((command == APPLY || command == NAME) && argument >= TOTAL_FINGERINGS) {
     status = 1;
   } else if (command == APPLY) {
-    activePreset = argument;
+    if (!compatible(argument, layout)) status = 1;
+    else activePreset = argument;
   } else if (command == SAVE && !savePreset()) {
     status = 2;
+  } else if (command == LAYOUT_SET) {
+    if (argument != STANDARD && argument != OHMI) {
+      status = 1;
+    } else {
+      const uint8_t candidate = compatible(activePreset, argument) ? activePreset :
+        argument == OHMI ? FINGERING_OHMI_HIGHLAND : FINGERING_GAITA_GALEGA;
+      if (!storePreset(candidate, argument)) status = 2;
+      else { layout = argument; activePreset = candidate; }
+    }
   } else if (command == TONIC_APPLY) {
     if (audioStatus != AUDIO_READY || (argument != NONE && (argument < MIN_AUDIO_TONIC || argument > MAX_AUDIO_TONIC))) {
       status = 1;
@@ -159,6 +184,8 @@ void receive(const uint8_t *data, size_t length) {
       reply[replyLength++] = selectedTonic;
       reply[replyLength++] = audioTonic();
     }
+  } else if (command == LAYOUT_GET || command == LAYOUT_SET) {
+    reply[replyLength++] = layout;
   } else if (command == TOUCH_GET) {
     reply[replyLength++] = touchMask & 0x7F;
     reply[replyLength++] = (touchMask >> 7) & 0x7F;
@@ -256,13 +283,19 @@ void begin(uint8_t defaultPreset, Variant sketch) {
 #endif
   activePreset = defaultPreset;
   savedPreset = NONE;
+  layout = NONE;
   SavedPreset record;
   EEPROM.get(0, record);
-  if (record.magic == STORAGE_MAGIC) {
+  if (record.magic == STORAGE_MAGIC || record.magic == STANDARD_MAGIC || record.magic == OHMI_MAGIC) {
+    layout = record.magic == STANDARD_MAGIC ? STANDARD : record.magic == OHMI_MAGIC ? OHMI : NONE;
     for (uint8_t i = 0; i < TOTAL_FINGERINGS; ++i) {
       if (record.nameHash == nameHash(fingerings[i].name)) {
         activePreset = savedPreset = i;
         break;
+      }
+      if (!compatible(activePreset, layout)) {
+        activePreset = layout == OHMI ? FINGERING_OHMI_HIGHLAND : FINGERING_GAITA_GALEGA;
+        savedPreset = NONE;
       }
     }
   }

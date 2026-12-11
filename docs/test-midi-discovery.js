@@ -125,6 +125,22 @@ receive({target: {id: "input"}, data: [...prefix, TOUCH_GET | 0x40, touchSequenc
 assert(!touchMarkers.hidden && touchMarkers.options.length === 5, "touches are shown without opening a panel");
 assert(touchMarkers.options[0].textContent === "T1" && touchMarkers.options[0].classList.values.has("touched"), "thumb touch is highlighted");
 assert(touchMarkers.options[1].textContent === "1" && touchMarkers.options[1].classList.values.has("touched"), "first hole touch is highlighted");
+
+names = ["OHMI Highland", "OHMI Highland (7-hole)", "Gaita Galega"];
+deviceState = {active: 2, layout: 0};
+updateFingeringChoices();
+assert(preset.options.some(option => option.value === "1") && !preset.options.some(option => option.value === "0"),
+  "standard layout includes seven-hole OHMI but excludes original OHMI");
+deviceState = {active: 0, layout: 1};
+updateFingeringChoices();
+assert(preset.options.length === 1 && preset.options[0].value === "0", "OHMI layout allows original OHMI only");
+deviceState.layout = NONE;
+updateFingeringChoices();
+assert(preset.options.length === 3, "legacy devices preserve the existing list until a layout is saved");
+let layoutResponse;
+pending = {command: LAYOUT_GET, id: 17, timer: 0, resolve(value) { layoutResponse = value; }, reject() {}};
+receive({target: {id: "input"}, data: [...prefix, LAYOUT_GET | 0x40, 17, 0, 0, 0, 3, 1, 0xf7]});
+assert(layoutResponse.layout === 1 && layoutResponse.active === 0, "layout replies are decoded");
 `;
 
 new Function(setup + source + "\n" + tests)();

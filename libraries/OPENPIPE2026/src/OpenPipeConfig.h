@@ -6,15 +6,12 @@ namespace OpenPipeConfig {
 enum Variant : uint8_t { TEENSY_MIDI = 0, XIAO_MIDI, TEENSY_AUDIO, XIAO_AUDIO, TEENSY_LC_MIDI,
   TEENSY_35_MIDI, TEENSY_36_MIDI, TEENSY_41_MIDI, TEENSY_41_AUDIO, ESP32S3_AUDIO, ESP32S3_MIDI
 };
-enum Command : uint8_t { GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9 };
+enum Command : uint8_t { GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9, LAYOUT_GET = 10, LAYOUT_SET = 11 };
+enum Layout : uint8_t { STANDARD = 0, OHMI = 1 };
 enum AudioStatus : uint8_t { AUDIO_UNSUPPORTED, AUDIO_NOT_DETECTED, AUDIO_READY, AUDIO_SETUP_FAILED };
 constexpr uint8_t NONE = 127;
 constexpr uint8_t MAX_FRAME = 64;
-#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO)
-constexpr uint8_t FIRMWARE_VERSION[] = {26, 3, 8};
-#else
-constexpr uint8_t FIRMWARE_VERSION[] = {26, 3, 7};
-#endif
+constexpr uint8_t FIRMWARE_VERSION[] = {26, 3, 9};
 constexpr char FIRMWARE_VERSION_SUFFIX = '\0';
 
 // MIDI 0x7D is the non-commercial manufacturer ID.
