@@ -1,6 +1,59 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 // Browser playback uses the same GPL-licensed PCM loops as the firmware.
 class ChanterPreview {
+  estimatePitch(buffer) {
+    const channel = buffer.getChannelData(0);
+    const step = Math.max(1, Math.floor(buffer.sampleRate / 11025));
+    const sampleRate = buffer.sampleRate / step;
+    const start = Math.floor(buffer.sampleRate * 0.6);
+    const size = Math.floor(sampleRate * 0.12);
+    const maxLag = Math.floor(sampleRate / 90);
+    if (start + (size + maxLag) * step >= channel.length) throw new Error(tr("Sample is too short."));
+    const values = Array.from({length: size + maxLag}, (_, i) => channel[start + i * step]);
+    const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+    for (let i = 0; i < values.length; i++) values[i] -= mean;
+    const scores = [];
+    for (let lag = Math.floor(sampleRate / 2000); lag <= maxLag; lag++) {
+      let sum = 0, left = 0, right = 0;
+      for (let i = 0; i < size; i++) {
+        const a = values[i], b = values[i + lag];
+        sum += a * b; left += a * a; right += b * b;
+      }
+      scores[lag] = left > 1e-8 && right > 1e-8 ? sum / Math.sqrt(left * right) : 0;
+    }
+    const peaks = [];
+    for (let lag = Math.floor(sampleRate / 2000) + 1; lag < maxLag; lag++) {
+      if (scores[lag] > scores[lag - 1] && scores[lag] >= scores[lag + 1]) peaks.push(lag);
+    }
+    const best = Math.max(0, ...peaks.map(lag => scores[lag]));
+    const lag = peaks.find(candidate => scores[candidate] >= Math.max(0.8, best * 0.94));
+    if (!lag) throw new Error(tr("Could not estimate the sample pitch."));
+    const before = scores[lag - 1], after = scores[lag + 1];
+    const denominator = before - 2 * scores[lag] + after;
+    const correction = denominator ? 0.5 * (before - after) / denominator : 0;
+    return sampleRate / (lag + correction);
+  }
+
+  async decodeTraverso(files) {
+    const expected = ["bb2(ish).wav", "c3(ish).wav", "db(ish).wav",
+      "eb(ish).wav", "f(ish).wav", "f3(ish).wav"];
+    const names = files.map(file => file.name.toLowerCase());
+    if (names.length !== expected.length || expected.some(name => !names.includes(name))) {
+      throw new Error(tr("Select the six original Traverso WAV files."));
+    }
+    this.context ??= new AudioContext();
+    return Promise.all(files.map(async file => {
+      const buffer = await this.context.decodeAudioData(await file.arrayBuffer());
+      const frequency = this.estimatePitch(buffer);
+      return {buffer, frequency};
+    }));
+  }
+
+  setTraverso(samples) {
+    this.localSamples = samples;
+    this.localRevision = (this.localRevision || 0) + 1;
+  }
+
   async loadSamples() {
     this.loading ??= fetch(new URL("preview-samples.json", document.baseURI))
       .then(response => {
@@ -13,9 +66,9 @@ class ChanterPreview {
     await this.loading;
   }
 
-  async start() {
+  async start(local = false) {
     this.context ??= new AudioContext();
-    await Promise.all([this.context.resume(), this.loadSamples()]);
+    await Promise.all([this.context.resume(), ...(local ? [] : [this.loadSamples()])]);
   }
 
   stopVoice(voice) {
@@ -46,7 +99,42 @@ class ChanterPreview {
     return {source, gain: volume};
   }
 
+  playTraverso(sample, note) {
+    const source = this.context.createBufferSource();
+    source.buffer = sample.buffer;
+    source.loop = true;
+    source.loopStart = Math.min(0.6, sample.buffer.duration * 0.25);
+    source.loopEnd = Math.min(1.6, sample.buffer.duration * 0.75);
+    source.playbackRate.setValueAtTime(440 * 2 ** ((note - 69) / 12) / sample.frequency, this.context.currentTime);
+    const volume = this.context.createGain();
+    volume.gain.setValueAtTime(0, this.context.currentTime);
+    volume.gain.linearRampToValueAtTime(0.27, this.context.currentTime + 0.008);
+    source.connect(volume).connect(this.context.destination);
+    source.start();
+    return {source, gain: volume};
+  }
+
   update(enabled, bankId, note, droneNote, touchOn, droneLevel = 35) {
+    const local = bankId === "traverso";
+    if (local) {
+      const playing = enabled && this.localSamples?.length && note !== null;
+      const noteKey = playing ? `traverso:${this.localRevision}:${note}` : "";
+      if (noteKey !== this.noteKey) {
+        this.stopVoice(this.chanter);
+        this.chanter = null;
+        if (playing) {
+          const frequency = 440 * 2 ** ((note - 69) / 12);
+          const sample = this.localSamples.reduce((nearest, item) =>
+            Math.abs(Math.log(item.frequency / frequency)) < Math.abs(Math.log(nearest.frequency / frequency)) ? item : nearest);
+          this.chanter = this.playTraverso(sample, note);
+        }
+        this.noteKey = noteKey;
+      }
+      this.stopVoice(this.drone);
+      this.drone = null;
+      this.droneBank = null;
+      return;
+    }
     const bank = this.samples?.banks[bankId - 3];
     const playing = enabled && bank && note !== null;
     const noteKey = playing ? bankId + ":" + note : "";

@@ -1,6 +1,18 @@
 "use strict";
 
 const translations = {
+  "Computer speaker sound": ["Sonido del altavoz del ordenador", "Son du haut-parleur de l’ordinateur", "Computerlautsprecher-Klang"],
+  "Follow selected sample set": ["Usar el banco de sonidos seleccionado", "Suivre la banque de sons sélectionnée", "Ausgewählte Klangbank verwenden"],
+  "Traverso 1740 (local files)": ["Traverso 1740 (archivos locales)", "Traverso 1740 (fichiers locaux)", "Traverso 1740 (lokale Dateien)"],
+  "Load Traverso WAV files": ["Cargar archivos WAV de Traverso", "Charger les fichiers WAV Traverso", "Traverso-WAV-Dateien laden"],
+  "Select all six Traverso WAV files. They stay on this computer and must be loaded again after a reload.": ["Selecciona los seis archivos WAV de Traverso. Permanecen en este ordenador y hay que cargarlos de nuevo al recargar la página.", "Sélectionnez les six fichiers WAV Traverso. Ils restent sur cet ordinateur et doivent être rechargés après l’actualisation.", "Wähle alle sechs Traverso-WAV-Dateien. Sie bleiben auf diesem Computer und müssen nach dem Neuladen erneut geladen werden."],
+  "Load all six Traverso WAV files first.": ["Carga primero los seis archivos WAV de Traverso.", "Chargez d’abord les six fichiers WAV Traverso.", "Lade zuerst alle sechs Traverso-WAV-Dateien."],
+  "Loading Traverso samples…": ["Cargando muestras de Traverso…", "Chargement des échantillons Traverso…", "Traverso-Samples werden geladen…"],
+  "Traverso loaded for computer playback only.": ["Traverso cargado solo para reproducción en el ordenador.", "Traverso chargé pour la lecture sur ordinateur uniquement.", "Traverso nur für die Wiedergabe am Computer geladen."],
+  "Could not load Traverso samples: {detail}": ["No se pudieron cargar las muestras de Traverso: {detail}", "Impossible de charger les échantillons Traverso : {detail}", "Traverso-Samples konnten nicht geladen werden: {detail}"],
+  "Select the six original Traverso WAV files.": ["Selecciona los seis archivos WAV originales de Traverso.", "Sélectionnez les six fichiers WAV Traverso d’origine.", "Wähle die sechs ursprünglichen Traverso-WAV-Dateien."],
+  "Sample is too short.": ["La muestra es demasiado corta.", "L’échantillon est trop court.", "Das Sample ist zu kurz."],
+  "Could not estimate the sample pitch.": ["No se pudo estimar la afinación de la muestra.", "Impossible d’estimer la hauteur de l’échantillon.", "Die Tonhöhe des Samples konnte nicht ermittelt werden."],
   "Original OpenPipe developer: Xulio Coira. OpenPipe 2026 continued by David Jacobs.": ["Desarrollador original de OpenPipe: Xulio Coira. OpenPipe 2026 continuado por David Jacobs.", "Développeur original d’OpenPipe : Xulio Coira. OpenPipe 2026 poursuivi par David Jacobs.", "Ursprünglicher OpenPipe-Entwickler: Xulio Coira. OpenPipe 2026 wird von David Jacobs weiterentwickelt."],
   "Changing language reloads the page. Reconnect your chanter with Connect MIDI after the reload. Continue?": ["Al cambiar el idioma, se recargará la página. Después, vuelve a conectar el puntero con Conectar MIDI. ¿Continuar?", "Le changement de langue recharge la page. Reconnectez ensuite le chanter avec Connecter MIDI. Continuer ?", "Beim Sprachwechsel wird die Seite neu geladen. Verbinde die Spielpfeife danach erneut über MIDI verbinden. Fortfahren?"],
   "Language": ["Idioma", "Langue", "Sprache"],
