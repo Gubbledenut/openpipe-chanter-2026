@@ -54,7 +54,8 @@ dd{margin:.12rem 0}
 #tonic-readouts div{flex:0 1 auto}
 .settings-panel{font-size:.9rem}
 #sound-section{border-top:1px solid #364743;margin-top:.65rem;padding-top:.55rem}
-#touch-details{border-top:1px solid #364743;margin-top:.45rem;padding-top:.45rem}
+.layout-and-sensors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;align-items:start}
+#touch-details{min-width:0;padding-top:.3rem}
 #touch-details h3{font-size:.9rem;margin:0}
 #touch-markers{display:flex;flex-wrap:wrap;gap:.22rem;list-style:none;padding:0 0 .25rem;margin:.45rem 0 0}
 #touch-markers li{display:grid;place-items:center;border:1px solid #67817a;border-radius:50%;width:1.6rem;height:1.6rem;font-size:.8rem}
@@ -92,3 +93,4 @@ header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-
 #chart-link{display:block;width:100%}
 #chart-image{display:block;width:100%;height:auto;background:white}
 @media(max-width:41rem){.connection-controls .drone-level{margin-left:0}}
+@media(max-width:22rem){.layout-and-sensors{grid-template-columns:minmax(0,1fr)}}

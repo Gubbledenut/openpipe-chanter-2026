@@ -1,4 +1,4 @@
-// OpenPipe 2026 Configurator 26.2.10, firmware support: 26.3.9
+// OpenPipe 2026 Configurator 26.2.11, firmware support: 26.3.9
 // Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
 "use strict";
 
