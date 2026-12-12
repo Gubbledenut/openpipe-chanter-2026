@@ -1,3 +1,4 @@
+// Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 #include <cassert>
 #include <cstring>
 #include <EEPROM.h>

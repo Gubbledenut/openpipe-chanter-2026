@@ -1,3 +1,4 @@
+// Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 #include <Arduino.h>
 #if defined(ARDUINO_TEENSY40) || defined(ARDUINO_TEENSY41)
 #include <Wire.h>

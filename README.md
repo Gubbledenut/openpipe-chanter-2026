@@ -2,6 +2,13 @@
 
 David Jacobs’s continuation of the [original OpenPipe project](https://github.com/openpipelabs/OpenPipeLibrary). The shared MPR121 driver and fingering generator build on the work of OpenPipe Labs and Xulio Coira. See the source notices and GPL license for attribution and terms.
 
+## Credits and contributors
+
+- **Xulio Coira / OpenPipe Labs** — original OpenPipe developer and project; fingering generator and original sound samples used by this continuation. See the [original OpenPipe Library](https://github.com/openpipelabs/OpenPipeLibrary).
+- **David Jacobs** — further development and maintenance of OpenPipe Chanter 2026.
+
+Existing source copyright notices and licences remain in place; see the library and sample licence files for their terms.
+
 | Sketch | Hardware and output |
 | --- | --- |
 | [OpenPipe 2026 Teensy](openpipe_2026_Teensy) | USB MIDI on Teensy LC, 3.5, 3.6, 4.0 and 4.1. Optional Rev D/D2 audio on 4.0 and 4.1. |

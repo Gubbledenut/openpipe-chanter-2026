@@ -1,3 +1,4 @@
+// Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 #include "OpenPipeConfig.h"
 
 #if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO)

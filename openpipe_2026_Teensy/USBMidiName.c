@@ -1,3 +1,4 @@
+// Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 #include "usb_names.h"
 
 // Teensy LC, 3.x and 4.x use the USB product string as their MIDI device name.

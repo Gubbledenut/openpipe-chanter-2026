@@ -1,3 +1,4 @@
+// Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 #include <Arduino.h>
 #include <Adafruit_TLV320DAC3100.h>
 #include <I2S.h>

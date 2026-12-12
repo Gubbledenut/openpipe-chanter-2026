@@ -1,3 +1,4 @@
+// Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 /**
  * Copyright (c) 2017 OpenPipe Labs. <openpipelabs@gmail.com>. All rights reserved.
  *

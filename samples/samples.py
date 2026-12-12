@@ -257,6 +257,7 @@ for instrument in instruments:
 output="""
 // OPENPIPE SAMPLES
 // FILE AUTOMATICALLY GENERATED USING samples.py
+// Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 // DO NOT EDIT BY HAND
 
 typedef struct{

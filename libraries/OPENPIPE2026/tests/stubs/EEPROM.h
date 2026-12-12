@@ -1,3 +1,4 @@
+// Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 #pragma once
 #include <cstring>
 struct FakeEEPROM {

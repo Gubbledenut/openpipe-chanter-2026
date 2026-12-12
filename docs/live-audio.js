@@ -1,3 +1,4 @@
+// Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 // Browser playback uses the same GPL-licensed PCM loops as the firmware.
 class ChanterPreview {
   async loadSamples() {

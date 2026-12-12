@@ -1,3 +1,4 @@
+// Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 // Run with JavaScriptCore's jsc or Node.js from the repository root.
 const source = typeof readFile === "function"
   ? readFile("docs/configurator.js")
