@@ -45,7 +45,7 @@ Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `l
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.14** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.16** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
 [Open Configurator](https://gubbledenut.github.io/openpipe-chanter-2026/)
 
@@ -79,7 +79,7 @@ Sine Wave is also available as a plain electronic sound. Chanter loops match the
 
 Choose an **Chanter tonic** from C4 through B5 beside the sample-bank selector.
 This transposes the local chanter and retunes the drone to two octaves below it.
-Choose **Reset to default tuning** to clear the override and restore the active fingering’s tonic and its matching drone. The chosen value also resets on restart. USB MIDI pitch follows the fingering.
+Choose **Reset to default tuning** to clear the override and restore the active fingering’s tonic and its matching drone. Applying a different fingering also clears the override; it resets on restart too. USB MIDI pitch follows the fingering.
 
 ### Live note and speaker preview
 

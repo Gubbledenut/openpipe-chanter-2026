@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.14, firmware support: 26.3.9
+// OpenPipe 2026 Configurator 26.2.16, firmware support: 26.3.9
 // Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -618,6 +618,24 @@ function updateTonicChoice(tonic) {
   tonicChoice.value = String(displayedNote);
 }
 
+async function updateTonicAfterFingering(previousPreset, attempt) {
+  if (soundState?.browserOnly) {
+    if (deviceState.active !== previousPreset) soundState.selectedTonic = undefined;
+    soundState.tonic = soundState.selectedTonic ?? presetTonic();
+    updateTonicChoice(soundState.tonic);
+  } else if (soundState?.tonic !== undefined) {
+    const reset = deviceState.active !== previousPreset && soundState.selectedTonic !== NONE;
+    try {
+      const sounds = await request(reset ? TONIC_APPLY : SOUND_GET, reset ? NONE : 1);
+      if (attempt !== generation) return;
+      soundState = sounds;
+      updateTonicChoice(sounds.tonic);
+    } catch (error) {
+      throw new Error(tr("Fingering changed, but tonic could not be refreshed: {detail}", {detail: error.message}));
+    }
+  }
+}
+
 async function change(command, override) {
   const attempt = generation;
   busy = true;
@@ -637,6 +655,7 @@ async function change(command, override) {
       status.textContent = resetTonic ? tr("Default chanter tonic restored.") : tr("Computer playback settings applied.");
       return;
     }
+    const previousPreset = deviceState?.active;
     const state = await request(command, argument);
     if (attempt !== generation) return;
     if (command === SOUND_APPLY || command === TONIC_APPLY) {
@@ -649,14 +668,9 @@ async function change(command, override) {
     }
     deviceState = {...deviceState, ...state};
     if (command === APPLY) latestTouchOn = null;
-    if (command === APPLY && soundState?.browserOnly) {
-      soundState.tonic = soundState.selectedTonic ?? presetTonic();
-      updateTonicChoice(soundState.tonic);
-    } else if (command === APPLY && soundState?.tonic !== undefined) {
-      const sounds = await request(SOUND_GET, 1);
+    if (command === APPLY) {
+      await updateTonicAfterFingering(previousPreset, attempt);
       if (attempt !== generation) return;
-      soundState = sounds;
-      updateTonicChoice(sounds.tonic);
     }
     status.textContent = command === APPLY ? tr("Fingering applied.") : tr("Startup fingering saved.");
   } catch (error) {
@@ -691,20 +705,14 @@ saveLayout.addEventListener("click", async () => {
   busy = true;
   render();
   try {
+    const previousPreset = deviceState?.active;
     const result = await request(LAYOUT_SET, Number(layoutChoice.value));
     if (attempt !== generation) return;
     deviceState = {...deviceState, ...result};
     latestTouchOn = null;
     updateFingeringChoices();
-    if (soundState?.browserOnly) {
-      soundState.tonic = soundState.selectedTonic ?? presetTonic();
-      updateTonicChoice(soundState.tonic);
-    } else if (soundState?.tonic !== undefined) {
-      const sounds = await request(SOUND_GET, 1);
-      if (attempt !== generation) return;
-      soundState = sounds;
-      updateTonicChoice(sounds.tonic);
-    }
+    await updateTonicAfterFingering(previousPreset, attempt);
+    if (attempt !== generation) return;
     status.textContent = tr("Layout saved on the chanter.");
   } catch (error) {
     if (attempt === generation) status.textContent = error.message;

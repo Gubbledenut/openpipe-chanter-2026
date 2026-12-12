@@ -1,6 +1,7 @@
 "use strict";
 
 const translations = {
+  "Fingering changed, but tonic could not be refreshed: {detail}": ["Se cambió la digitación, pero no se pudo actualizar la tónica: {detail}", "Le doigté a changé, mais la tonique n’a pas pu être actualisée : {detail}", "Die Griffweise wurde geändert, aber der Grundton konnte nicht aktualisiert werden: {detail}"],
   "Original OpenPipe developer: Xulio Coira. OpenPipe 2026 continued by David Jacobs.": ["Desarrollador original de OpenPipe: Xulio Coira. OpenPipe 2026 continuado por David Jacobs.", "Développeur original d’OpenPipe : Xulio Coira. OpenPipe 2026 poursuivi par David Jacobs.", "Ursprünglicher OpenPipe-Entwickler: Xulio Coira. OpenPipe 2026 wird von David Jacobs weiterentwickelt."],
   "Changing language reloads the page. Reconnect your chanter with Connect MIDI after the reload. Continue?": ["Al cambiar el idioma, se recargará la página. Después, vuelve a conectar el puntero con Conectar MIDI. ¿Continuar?", "Le changement de langue recharge la page. Reconnectez ensuite le chanter avec Connecter MIDI. Continuer ?", "Beim Sprachwechsel wird die Seite neu geladen. Verbinde die Spielpfeife danach erneut über MIDI verbinden. Fortfahren?"],
   "Language": ["Idioma", "Langue", "Sprache"],

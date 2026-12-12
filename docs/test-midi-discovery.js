@@ -144,6 +144,66 @@ receive({target: {id: "input"}, data: [...prefix, LAYOUT_GET | 0x40, 17, 0, 0, 0
 assert(layoutResponse.layout === 1 && layoutResponse.active === 0, "layout replies are decoded");
 `;
 
-new Function(setup + source + "\n" + tests)();
-if (typeof print === "function") print("MIDI discovery and fingering chart tests passed");
-else console.log("MIDI discovery and fingering chart tests passed");
+const tonicTests = `
+return (async () => {
+  render = () => {};
+  names = ["Great Highland Bagpipe", "Gaita Galega"];
+  preview.samples = {tonics: {"GREAT HIGHLAND BAGPIPE": 69, "GAITA GALEGA": 72}};
+  deviceState = {active: 0};
+  soundState = {browserOnly: true, tonic: 74, selectedTonic: 74};
+  preset.value = "1";
+  request = async command => {
+    assert(command === APPLY, "browser audio must not send a tonic command");
+    return {active: 1};
+  };
+  await change(APPLY);
+  assert(soundState.tonic === 72 && soundState.selectedTonic === undefined && tonicChoice.value === "72",
+    "changing a fingering resets the browser tonic override");
+
+  deviceState = {active: 0};
+  soundState = {tonic: 74, selectedTonic: 74};
+  const calls = [];
+  request = async (command, argument) => {
+    calls.push([command, argument]);
+    return command === APPLY ? {active: 1} : {sound: 3, mask: 8, selectedTonic: NONE, tonic: 72};
+  };
+  await change(APPLY);
+  assert(calls.length === 2 && calls[1][0] === TONIC_APPLY && calls[1][1] === NONE &&
+    soundState.tonic === 72 && tonicChoice.value === "72",
+    "changing a fingering clears the board tonic override and refreshes the display");
+
+  calls.length = 0;
+  await updateTonicAfterFingering(1, generation);
+  assert(calls.length === 1 && calls[0][0] === SOUND_GET && calls[0][1] === 1,
+    "an unchanged fingering keeps its tonic and refreshes the board state");
+
+  deviceState = {active: 0};
+  soundState = {tonic: 74, selectedTonic: 74};
+  request = async command => {
+    if (command === APPLY) return {active: 1};
+    throw new Error("offline");
+  };
+  await change(APPLY);
+  assert(status.textContent.includes("Fingering changed, but tonic could not be refreshed"),
+    "report a tonic reset failure after the fingering has already changed");
+})();
+`;
+
+let finished = false, failure;
+const completion = new Function(setup + source + "\n" + tests + "\n" + tonicTests)().then(
+  () => { finished = true; },
+  error => { failure = error; finished = true; },
+);
+if (typeof drainMicrotasks === "function") {
+  drainMicrotasks();
+  if (!finished) throw new Error("Tonic tests did not finish");
+  if (failure) throw failure;
+  print("MIDI discovery, fingering chart and tonic tests passed");
+} else {
+  completion.then(() => {
+    if (failure) {
+      console.error(failure);
+      process.exitCode = 1;
+    } else console.log("MIDI discovery, fingering chart and tonic tests passed");
+  });
+}
