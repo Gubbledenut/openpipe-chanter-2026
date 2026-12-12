@@ -1,7 +1,7 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 #include "FingeringMatch.h"
 // Adapted from the OpenPipe Arduino Library, copyright 2017 OpenPipe Labs.
-// Designed & Developed by OpenPipe (www.openpipe.cc).
+// Xulio Coira, original OpenPipe project.
 // Modified for OPENPIPE2026 Teensy and XIAO, 2026-11-28. GPL-3.0-or-later.
 // See Mpr121.h for the original copyright notice and LICENSE for license terms.
 

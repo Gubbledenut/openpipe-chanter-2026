@@ -4,7 +4,7 @@
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //
 // OpenPipe acknowledgements
-// Designed & Developed by OpenPipe (www.openpipe.cc).
+// Xulio Coira, original OpenPipe project.
 // MPR121 driver adapted from OpenPipe Labs (copyright 2017).
 // Fingering generator adapted from Xulio Coira (copyright 2017).
 // Upstream: https://github.com/openpipelabs/OpenPipeLibrary
