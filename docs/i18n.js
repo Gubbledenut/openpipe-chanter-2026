@@ -5,7 +5,7 @@ const translations = {
   "Language": ["Idioma", "Langue", "Sprache"],
   "Automatic": ["Automático", "Automatique", "Automatisch"],
   "Connection": ["Conexión", "Connexion", "Verbindung"],
-  "Connect a chanter running configuration-enabled firmware over USB MIDI, or BLE MIDI on the ESP32. Open this page in Chrome or Edge and allow MIDI access.": ["Conecta un puntero con firmware compatible por USB MIDI, o por BLE MIDI en el ESP32. Abre esta página en Chrome o Edge y permite el acceso MIDI.", "Branchez un chanter doté d’un micrologiciel compatible en USB MIDI, ou en BLE MIDI sur l’ESP32. Ouvrez cette page dans Chrome ou Edge et autorisez l’accès MIDI.", "Verbinde eine Spielpfeife mit kompatibler Firmware per USB-MIDI oder per BLE-MIDI am ESP32. Öffne diese Seite in Chrome oder Edge und erlaube den MIDI-Zugriff."],
+  "In Chrome or Edge, allow MIDI access and connect an OpenPipe 2026 chanter via USB MIDI (or ESP32 BLE MIDI).": ["En Chrome o Edge, permite el acceso MIDI y conecta un puntero OpenPipe 2026 por USB MIDI (o BLE MIDI en ESP32).", "Dans Chrome ou Edge, autorisez l’accès MIDI et branchez un chanter OpenPipe 2026 en USB MIDI (ou en BLE MIDI sur ESP32).", "Erlaube in Chrome oder Edge den MIDI-Zugriff und verbinde eine OpenPipe-2026-Spielpfeife per USB-MIDI (oder ESP32-BLE-MIDI)."],
   "Connect MIDI": ["Conectar MIDI", "Connecter MIDI", "MIDI verbinden"],
   "Chanter connected": ["Puntero conectado", "Chanter connecté", "Spielpfeife verbunden"],
   "MIDI device": ["Dispositivo MIDI", "Périphérique MIDI", "MIDI-Gerät"],
