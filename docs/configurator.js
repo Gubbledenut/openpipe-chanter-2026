@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.15, firmware support: 26.3.9
+// OpenPipe 2026 Configurator 26.2.14, firmware support: 26.3.9
 // Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -201,35 +201,6 @@ let names = [], deviceState, soundState, busy = false;
 let liveNote = null, speakerOn = false, speakerStarting = false;
 const preview = new ChanterPreview();
 const speaker = byId("speaker");
-const browserSound = byId("browser-sound");
-const traversoFiles = byId("traverso-files");
-let traversoLoad = 0;
-browserSound.addEventListener("change", () => {
-  if (browserSound.value === "traverso" && !preview.localSamples?.length) {
-    browserSound.value = "device";
-    byId("traverso-status").textContent = tr("Load all six Traverso WAV files first.");
-  }
-  renderLive();
-});
-traversoFiles.addEventListener("change", async () => {
-  const load = ++traversoLoad;
-  const files = Array.from(traversoFiles.files);
-  if (!files.length) return;
-  byId("traverso-status").textContent = tr("Loading Traverso samples…");
-  try {
-    const samples = await preview.decodeTraverso(files);
-    if (load !== traversoLoad) return;
-    preview.setTraverso(samples);
-    browserSound.value = "traverso";
-    byId("traverso-status").textContent = tr("Traverso loaded for computer playback only.");
-    renderLive();
-  } catch (error) {
-    if (load === traversoLoad) byId("traverso-status").textContent =
-      tr("Could not load Traverso samples: {detail}", {detail: error.message});
-  } finally {
-    if (load === traversoLoad) traversoFiles.value = "";
-  }
-});
 const droneLevel = byId("drone-level");
 const droneLevelValue = byId("drone-level-value");
 droneLevel.addEventListener("input", () => {
@@ -256,12 +227,10 @@ function renderLive() {
   const played = liveNote === null ? null :
     Math.max(0, Math.min(127, liveNote + (preview.samples ? tonic - presetTonic() : 0)));
   byId("live-note").textContent = played === null ? "—" : noteLabel(played);
-  speaker.disabled = !(soundState?.mask ||
-    (deviceState && browserSound.value === "traverso" && preview.localSamples?.length)) || speakerStarting;
+  speaker.disabled = !soundState?.mask || speakerStarting;
   speaker.setAttribute("aria-pressed", String(speakerOn));
   speaker.textContent = speakerOn ? tr("🔊 Speaker on") : tr("🔇 Speaker muted");
-  preview.update(speakerOn, browserSound.value === "traverso" ? "traverso" : soundState?.sound,
-    played, droneFor(tonic), latestTouchOn, Number(droneLevel.value));
+  preview.update(speakerOn, soundState?.sound, played, droneFor(tonic), latestTouchOn, Number(droneLevel.value));
 }
 
 function showTouches(mask) {
@@ -315,7 +284,7 @@ speaker.addEventListener("click", async () => {
   speakerStarting = true;
   renderLive();
   try {
-    await preview.start(browserSound.value === "traverso");
+    await preview.start();
     if (attempt === generation) speakerOn = true;
     byId("speaker-status").textContent = "";
   } catch (error) {

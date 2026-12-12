@@ -59,8 +59,6 @@ dd{margin:.12rem 0}
 .fingering-readouts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .fingering-readouts div{min-width:0;overflow-wrap:anywhere}
 #sound-section{border-top:1px solid #364743;margin-top:.65rem;padding-top:.55rem}
-.browser-samples{border-top:1px solid #364743;margin-top:.65rem;padding-top:.35rem}
-.browser-samples input[type=file]{max-width:100%;font:inherit}
 .layout-sensor-row{display:grid;grid-template-columns:minmax(0,8.5rem) minmax(0,1fr);gap:.5rem;align-items:start}
 .layout-controls select{min-width:0;padding-left:.4rem;padding-right:1.5rem;background-position:calc(100% - 13px) 52%,calc(100% - 7px) 52%}
 .layout-actions{grid-column:1/-1;align-items:center;gap:.5rem}

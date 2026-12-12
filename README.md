@@ -45,7 +45,7 @@ Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `l
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.15** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.14** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
 [Open Configurator](https://gubbledenut.github.io/openpipe-chanter-2026/)
 
@@ -84,8 +84,6 @@ Choose **Reset to default tuning** to clear the override and restore the active 
 ### Live note and speaker preview
 
 With your chanter connected by USB or ESP32 BLE MIDI, **Playing now** shows the sounding note. The speaker toggle plays the selected sample bank through your computer. It starts muted. MIDI-only boards use browser audio and keep sample and tonic settings local to the page.
-
-For the optional Traverso 1740 computer sound, use **Load Traverso WAV files** and select all six WAV files from your own copy. The files are decoded locally, never uploaded, and must be loaded again after reloading the page. Select **Traverso 1740 (local files)** under **Computer speaker sound** and enable the computer speaker. Playback uses estimated sample pitches and has no drone; it does not change board audio or require flashing firmware. The samples are not distributed with this project.
 
 **Toneholes/ Sensors** shows raw touch indicators, including touches that produce silence. This display needs the current firmware.
 
