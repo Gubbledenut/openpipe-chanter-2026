@@ -1,10 +1,10 @@
 # OpenPipe Chanter 2026
 
-David Jacobs’s continuation of the [original OpenPipe project](https://github.com/openpipelabs/OpenPipeLibrary). The shared MPR121 driver and fingering generator build on the work of OpenPipe Labs and Xulio Coira. See the source notices and GPL license for attribution and terms.
+David Jacobs’s continuation of the original OpenPipe project. The shared MPR121 driver and fingering generator build on the work of OpenPipe Labs and Xulio Coira. See the source notices and GPL license for attribution and terms.
 
 ## Credits and contributors
 
-- **Xulio Coira / OpenPipe Labs** — original OpenPipe developer and project; fingering generator and original sound samples used by this continuation. See the [original OpenPipe Library](https://github.com/openpipelabs/OpenPipeLibrary).
+- **Xulio Coira** — original OpenPipe developer; fingering generator and original sound samples used by this continuation.
 - **David Jacobs** — further development and maintenance of OpenPipe Chanter 2026.
 
 Existing source copyright notices and licences remain in place; see the library and sample licence files for their terms.

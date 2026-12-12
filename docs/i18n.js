@@ -1,8 +1,7 @@
 "use strict";
 
 const translations = {
-  "Original OpenPipe by Xulio Coira and OpenPipe Labs. OpenPipe 2026 continued by David Jacobs.": ["OpenPipe original de Xulio Coira y OpenPipe Labs. OpenPipe 2026 continuado por David Jacobs.", "OpenPipe original de Xulio Coira et OpenPipe Labs. OpenPipe 2026 poursuivi par David Jacobs.", "Original OpenPipe von Xulio Coira und OpenPipe Labs. OpenPipe 2026 wird von David Jacobs weiterentwickelt."],
-  "Original OpenPipe project": ["Proyecto OpenPipe original", "Projet OpenPipe original", "Originales OpenPipe-Projekt"],
+  "Original OpenPipe developer: Xulio Coira. OpenPipe 2026 continued by David Jacobs.": ["Desarrollador original de OpenPipe: Xulio Coira. OpenPipe 2026 continuado por David Jacobs.", "Développeur original d’OpenPipe : Xulio Coira. OpenPipe 2026 poursuivi par David Jacobs.", "Ursprünglicher OpenPipe-Entwickler: Xulio Coira. OpenPipe 2026 wird von David Jacobs weiterentwickelt."],
   "Changing language reloads the page. Reconnect your chanter with Connect MIDI after the reload. Continue?": ["Al cambiar el idioma, se recargará la página. Después, vuelve a conectar el puntero con Conectar MIDI. ¿Continuar?", "Le changement de langue recharge la page. Reconnectez ensuite le chanter avec Connecter MIDI. Continuer ?", "Beim Sprachwechsel wird die Seite neu geladen. Verbinde die Spielpfeife danach erneut über MIDI verbinden. Fortfahren?"],
   "Language": ["Idioma", "Langue", "Sprache"],
   "Automatic": ["Automático", "Automatique", "Automatisch"],
