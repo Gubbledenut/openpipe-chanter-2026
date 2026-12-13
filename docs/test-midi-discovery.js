@@ -10,8 +10,9 @@ function element(id) {
   if (!elements.has(id)) elements.set(id, {
     value: "", hidden: false, disabled: false, open: false, options: [],
     parentElement: {}, style: {}, classList: {toggle() {}},
-    listeners: {},
-    addEventListener(type, fn) { this.listeners[type] = fn; }, setAttribute() {},
+    listeners: {}, attributes: {},
+    addEventListener(type, fn) { this.listeners[type] = fn; },
+    setAttribute(name, value) { this.attributes[name] = String(value); },
     getAttribute(name) { return this[name] ?? null; },
     removeAttribute(name) { delete this[name]; },
     replaceChildren(...children) { this.options = children; this.value = children[0]?.value || ""; },
@@ -91,6 +92,38 @@ timers.get(identification.timer)();
 assert(released && !checkedPorts.has("waiting"), "selection waits for discovery and stops further probes");
 
 assert(fingeringLabels.every(name => fingeringCharts[fingeringKey(name)]), "all listed presets have a chart");
+assert(staffPosition(60) === 82 && staffPosition(64) === 72 && staffPosition(71) === 52 &&
+  staffPosition(77) === 32 && staffPosition(72) === 47, "treble staff places notes on the correct lines and spaces");
+renderStaff(60);
+assert(element("staff-ledgers").attributes.d === "M82 82h32" &&
+  element("staff-notehead").attributes.cy === "82", "middle C uses a ledger line");
+renderStaff(63);
+assert(element("staff-accidental").textContent === "♭" && element("staff-notehead").attributes.cy === "72",
+  "E-flat uses the E line and a flat sign");
+renderStaff(61);
+assert(element("staff-accidental").textContent === "♯" && element("staff-notehead").attributes.cy === "82",
+  "C-sharp uses the C line and a sharp sign");
+renderStaff(84);
+assert(element("staff-ledgers").attributes.d === "M82 22h32 M82 12h32",
+  "high C includes both upper ledger lines");
+for (let note = 0; note < 128; note++) {
+  renderStaff(note);
+  const [, top, , height] = element("live-staff").attributes.viewBox.split(" ").map(Number);
+  assert(staffPosition(note) > top && staffPosition(note) < top + height,
+    "every MIDI note remains within the staff view");
+}
+renderStaff(null);
+assert(element("staff-note").attributes.visibility === "hidden", "note-off hides the note");
+names = ["Great Highland Bagpipe"];
+deviceState = {active: 0};
+soundState = {tonic: 72};
+preview.samples = {tonics: {"GREAT HIGHLAND BAGPIPE": 69}};
+inputId = "staff-input";
+receive({target: {id: inputId}, data: [0x90, 69, 100]});
+assert(element("live-note").textContent === "C5 · Do5" && element("staff-notehead").attributes.cy === "47",
+  "staff follows the same transposed sounding note as the note name");
+receive({target: {id: inputId}, data: [0x80, 69, 0]});
+assert(element("staff-note").attributes.visibility === "hidden", "MIDI note-off clears the staff");
 names = ["OHMI Highland", "OHMI Highland (7-hole)", "Säckpipa", "Unknown"];
 preset.value = "0";
 renderChart(true);

@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.16, firmware support: 26.3.9
+// OpenPipe 2026 Configurator 26.2.17, firmware support: 26.3.9
 // Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -222,11 +222,39 @@ function presetTonic() {
 
 const droneFor = tonic => tonic >= 24 ? tonic - 24 : tonic % 12;
 
+function staffPosition(note) {
+  const steps = [0, 0, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];
+  const diatonic = (Math.floor(note / 12) - 1) * 7 + steps[note % 12];
+  return 82 - (diatonic - 28) * 5;
+}
+
+function renderStaff(note) {
+  const group = byId("staff-note");
+  group.setAttribute("visibility", note === null ? "hidden" : "visible");
+  if (note === null) return;
+  const y = staffPosition(note);
+  const pitch = noteNames[note % 12];
+  let ledgers = "";
+  for (let line = 82; line <= y; line += 10) ledgers += `M82 ${line}h32 `;
+  for (let line = 22; line >= y; line -= 10) ledgers += `M82 ${line}h32 `;
+  const stemEnd = y + (y >= 52 ? -28 : 28);
+  const top = Math.min(0, y - 14, stemEnd - 2);
+  const bottom = Math.max(104, y + 14, stemEnd + 2);
+  byId("live-staff").setAttribute("viewBox", `0 ${top} 140 ${bottom - top}`);
+  byId("staff-ledgers").setAttribute("d", ledgers.trim());
+  byId("staff-notehead").setAttribute("cy", y);
+  byId("staff-stem").setAttribute("d", `M${y >= 52 ? 104 : 92} ${y}V${stemEnd}`);
+  const accidental = byId("staff-accidental");
+  accidental.textContent = pitch.slice(1);
+  accidental.setAttribute("y", y + 7);
+}
+
 function renderLive() {
   const tonic = soundState?.tonic ?? presetTonic();
   const played = liveNote === null ? null :
     Math.max(0, Math.min(127, liveNote + (preview.samples ? tonic - presetTonic() : 0)));
   byId("live-note").textContent = played === null ? "—" : noteLabel(played);
+  renderStaff(played);
   speaker.disabled = !soundState?.mask || speakerStarting;
   speaker.setAttribute("aria-pressed", String(speakerOn));
   speaker.textContent = speakerOn ? tr("🔊 Speaker on") : tr("🔇 Speaker muted");
