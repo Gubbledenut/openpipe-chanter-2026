@@ -46,4 +46,28 @@ int main() {
   assert(reply[8] == 1 && layout == OHMI);
   begin(FINGERING_GAITA_GALEGA, XIAO_MIDI);
   assert(layout == OHMI && current() == FINGERING_OHMI_HIGHLAND);
+
+  setAudioStatus(AUDIO_READY);
+  registerSounds(8, 3);
+  command(SOUND_GET, 1);
+  assert(replyLength == 18);
+  command(SOUND_GET, 2);
+  assert(replyLength == 20 && reply[17] == NONE && reply[18] == audioDrone());
+  command(TONIC_APPLY, 72);
+  assert(audioTonic() == 72 && audioDrone() == 48);
+  command(DRONE_APPLY, 43);
+  assert(reply[8] == 0 && reply[17] == 43 && reply[18] == 43 && audioDrone() == 43);
+  command(TONIC_APPLY, 74);
+  assert(audioTonic() == 74 && audioDrone() == 43);
+  command(DRONE_APPLY, 23);
+  assert(reply[8] == 1 && audioDrone() == 43);
+  command(DRONE_APPLY, 72);
+  assert(reply[8] == 1 && audioDrone() == 43);
+  command(TONIC_APPLY, NONE);
+  assert(audioTonic() == fingerings[current()].table[1] && audioDrone() == audioTonic() - 24);
+  command(SOUND_GET, 2);
+  assert(reply[17] == NONE);
+  setAudioStatus(AUDIO_NOT_DETECTED);
+  command(DRONE_APPLY, 40);
+  assert(reply[8] == 1 && reply[17] == NONE);
 }

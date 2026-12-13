@@ -1,5 +1,10 @@
 # ESP32-S3 changelog
 
+## 26.3.10 · 13 December 2026
+
+- Add independent local drone tuning and reset both tonic and drone together.
+- Published firmware downloads remain unchanged.
+
 ## 26.3.9 · 12 December 2026
 
 - Add persistent Standard and OHMI layouts and reject incompatible fingerings. Existing settings remain unchanged until a layout is saved.

@@ -8,4 +8,4 @@ void holdHeadphonesInReset();
 OpenPipeConfig::AudioStatus beginHeadphones(uint8_t tonic, const AudioBank &bank);
 bool serviceHeadphones(uint8_t note, bool droneOn);
 void setHeadphoneControls(uint16_t master, uint16_t drone);
-void setHeadphoneBank(uint8_t tonic, const AudioBank &bank, int8_t transpose);
+void setHeadphoneBank(uint8_t tonic, const AudioBank &bank, int8_t transpose, uint8_t droneNote = OpenPipeConfig::NONE);

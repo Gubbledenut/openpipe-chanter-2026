@@ -70,14 +70,14 @@ int32_t knobGain(uint16_t adc, int32_t maxGain) {
 }
 }
 
-void setHeadphoneBank(uint8_t tonic, const AudioBank &bank, int8_t transpose) {
+void setHeadphoneBank(uint8_t tonic, const AudioBank &bank, int8_t transpose, uint8_t droneNote) {
   instrumentBank = &bank;
   chanterTranspose = transpose;
   selectedNote = NO_NOTE;
   chanter = Voice{};
   chanterGain = 0;
   droneGain = 0;
-  selectVoice(drone, *bank.drone, noteHz(tonic >= 24 ? tonic - 24 : tonic % 12));
+  selectVoice(drone, *bank.drone, noteHz(droneNote == OpenPipeConfig::NONE ? (tonic >= 24 ? tonic - 24 : tonic % 12) : droneNote));
 }
 
 void holdHeadphonesInReset() {

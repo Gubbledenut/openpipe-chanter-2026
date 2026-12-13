@@ -200,6 +200,24 @@ let layoutResponse;
 pending = {command: LAYOUT_GET, id: 17, timer: 0, resolve(value) { layoutResponse = value; }, reject() {}};
 receive({target: {id: "input"}, data: [...prefix, LAYOUT_GET | 0x40, 17, 0, 0, 0, 3, 1, 0xf7]});
 assert(layoutResponse.layout === 1 && layoutResponse.active === 0, "layout replies are decoded");
+let soundResponse;
+pending = {command: SOUND_GET, id: 18, timer: 0, resolve(value) { soundResponse = value; }, reject() {}};
+receive({target: {id: "input"}, data: [...prefix, SOUND_GET | 0x40, 18, 0, 0, 0, 3, 3, 8, 0, NONE, 72, 43, 43, 0xf7]});
+assert(soundResponse.tonic === 72 && soundResponse.selectedDrone === 43 && soundResponse.drone === 43,
+  "new audio status reports independent drone tuning");
+pending = {command: SOUND_GET, id: 19, timer: 0, resolve(value) { soundResponse = value; }, reject() {}};
+receive({target: {id: "input"}, data: [...prefix, SOUND_GET | 0x40, 19, 0, 0, 0, 3, 3, 8, 0, NONE, 72, 0xf7]});
+assert(soundResponse.tonic === 72 && soundResponse.selectedDrone === undefined,
+  "older tonic-only audio status remains compatible");
+soundState = {mask: 8, sound: 3, tonic: 72, selectedTonic: NONE};
+deviceState = {active: 0, layout: 1, variantId: 2, versionLabel: "A26.3.9", versionParts: [26, 3, 9]};
+render();
+assert(element("drone-controls").hidden && !element("drone-unavailable").hidden,
+  "old board firmware does not offer a nonfunctional drone control");
+soundState.selectedDrone = NONE;
+render();
+assert(!element("drone-controls").hidden && element("drone-unavailable").hidden,
+  "new board firmware enables independent drone tuning");
 `;
 
 const tonicTests = `
@@ -218,6 +236,16 @@ return (async () => {
   assert(soundState.tonic === 72 && soundState.selectedTonic === undefined && tonicChoice.value === "72",
     "changing a fingering resets the browser tonic override");
 
+  soundState = {browserOnly: true, tonic: 74, selectedTonic: 74, selectedDrone: 40};
+  await change(DRONE_APPLY, 43);
+  renderLive();
+  assert(soundState.tonic === 74 && preview.lastUpdate[3] === 43 && droneChoice.value === "43",
+    "browser drone changes independently without changing the tonic");
+  await change(TONIC_APPLY, NONE);
+  renderLive();
+  assert(soundState.tonic === 72 && soundState.selectedDrone === undefined && preview.lastUpdate[3] === 48,
+    "reset restores both browser tonic and drone");
+
   deviceState = {active: 0};
   soundState = {tonic: 74, selectedTonic: 74};
   const calls = [];
@@ -230,7 +258,33 @@ return (async () => {
     soundState.tonic === 72 && tonicChoice.value === "72",
     "changing a fingering clears the board tonic override and refreshes the display");
 
+  soundState = {tonic: 74, selectedTonic: 74, selectedDrone: 43};
+  request = async (command, argument) => {
+    assert(command === TONIC_APPLY && argument === NONE, "reset sends a single atomic board request");
+    return {sound: 3, mask: 8, tonic: 72, selectedTonic: NONE};
+  };
+  await change(TONIC_APPLY, NONE);
+  assert(soundState.tonic === 72 && soundState.selectedDrone === NONE && droneChoice.value === "48",
+    "reset clears both board tuning overrides");
+
+  request = async (command, argument) => {
+    assert(command === DRONE_APPLY && argument === 43, "apply sends the selected drone to the board");
+    return {sound: 3, mask: 8, tonic: 72, selectedTonic: NONE, selectedDrone: 43, drone: 43};
+  };
+  await change(DRONE_APPLY, 43);
+  renderLive();
+  assert(soundState.tonic === 72 && preview.lastUpdate[3] === 43,
+    "board drone response also updates computer playback without changing the tonic");
+  request = async () => { throw new Error("offline"); };
+  await change(TONIC_APPLY, NONE);
+  assert(soundState.selectedDrone === 43 && status.textContent === "offline",
+    "a failed reset preserves the displayed drone and reports the error");
+
   calls.length = 0;
+  request = async (command, argument) => {
+    calls.push([command, argument]);
+    return {sound: 3, mask: 8, selectedTonic: NONE, tonic: 72};
+  };
   await updateTonicAfterFingering(1, generation);
   assert(calls.length === 1 && calls[0][0] === SOUND_GET && calls[0][1] === 1,
     "an unchanged fingering keeps its tonic and refreshes the board state");
