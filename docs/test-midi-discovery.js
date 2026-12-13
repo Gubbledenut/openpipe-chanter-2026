@@ -29,7 +29,7 @@ const document = {getElementById: element, createElement: () => ({
 const window = {};
 const tr = text => text;
 class Option { constructor(text, value) { this.text = text; this.value = value; } }
-class ChanterPreview { update() {} }
+class ChanterPreview { update(...args) { this.lastUpdate = args; } }
 let timerId = 0;
 const timers = new Map();
 function setTimeout(fn) { const id = ++timerId; timers.set(id, fn); return id; }
@@ -120,10 +120,35 @@ soundState = {tonic: 72};
 preview.samples = {tonics: {"GREAT HIGHLAND BAGPIPE": 69}};
 inputId = "staff-input";
 receive({target: {id: inputId}, data: [0x90, 69, 100]});
-assert(element("live-note").textContent === "C5 · Do5" && element("staff-notehead").attributes.cy === "47",
-  "staff follows the same transposed sounding note as the note name");
+assert(element("live-note").textContent === "C5 · Do5" && element("staff-notehead").attributes.cy === "82" &&
+  preview.lastUpdate[2] === 72, "C5 sounds and reads as C5 while the staff shows middle C");
 receive({target: {id: inputId}, data: [0x80, 69, 0]});
 assert(element("staff-note").attributes.visibility === "hidden", "MIDI note-off clears the staff");
+for (const tonic of [48, 60, 72, 84]) {
+  soundState.tonic = tonic;
+  liveNote = 69;
+  renderLive();
+  assert(element("staff-notehead").attributes.cy === "82" &&
+    element("live-note").textContent === noteLabel(tonic) && preview.lastUpdate[2] === tonic,
+    "C tonics share middle C on the staff without changing sound or note name");
+}
+for (const tonic of [50, 62, 74, 86]) {
+  soundState.tonic = tonic;
+  liveNote = 69;
+  renderLive();
+  assert(element("staff-notehead").attributes.cy === "77" &&
+    element("live-note").textContent === noteLabel(tonic) && preview.lastUpdate[2] === tonic,
+    "D tonics share D4 on the staff without changing sound or note name");
+}
+soundState.tonic = 72;
+liveNote = 68;
+renderLive();
+assert(element("staff-notehead").attributes.cy === "87" && element("live-note").textContent === "B4 · Si4",
+  "notes below the tonic retain their interval across the octave boundary");
+renderStaff(-1);
+assert(element("staff-accidental").textContent === "" &&
+  element("staff-notehead").attributes.cy !== "NaN", "notation handles transposed notes below MIDI zero");
+liveNote = null;
 names = ["OHMI Highland", "OHMI Highland (7-hole)", "Säckpipa", "Unknown"];
 preset.value = "0";
 renderChart(true);
