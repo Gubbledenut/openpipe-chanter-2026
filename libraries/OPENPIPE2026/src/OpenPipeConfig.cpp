@@ -41,6 +41,7 @@ AudioStatus audioStatus = AUDIO_UNSUPPORTED;
 uint16_t soundMask = 0;
 uint8_t activeSound = NONE;
 uint8_t selectedTonic = NONE;
+uint8_t selectedDrone = NONE;
 constexpr uint8_t MIN_AUDIO_TONIC = 60;  // C4
 constexpr uint8_t MAX_AUDIO_TONIC = 83;  // B5
 uint8_t savedPreset = NONE;
@@ -98,7 +99,7 @@ void receive(const uint8_t *data, size_t length) {
   const uint8_t command = data[sizeof(PREFIX)];
   const uint8_t sequence = data[sizeof(PREFIX) + 1];
   const uint8_t argument = data[sizeof(PREFIX) + 2];
-  if (command < GET || command > LAYOUT_SET || sequence > 127 || argument > 127) {
+  if (command < GET || command > DRONE_APPLY || sequence > 127 || argument > 127) {
     return;
   }
 
@@ -133,6 +134,13 @@ void receive(const uint8_t *data, size_t length) {
       status = 1;
     } else {
       selectedTonic = argument;
+      if (argument == NONE) selectedDrone = NONE;
+    }
+  } else if (command == DRONE_APPLY) {
+    if (audioStatus != AUDIO_READY || (argument != NONE && (argument < 24 || argument > 71))) {
+      status = 1;
+    } else {
+      selectedDrone = argument;
     }
   } else if (command == SOUND_APPLY) {
     if (argument >= 14 || !(soundMask & (uint16_t(1) << argument))) {
@@ -173,8 +181,9 @@ void receive(const uint8_t *data, size_t length) {
         reply[replyLength++] = FIRMWARE_VERSION_SUFFIX;
       }
     }
-  } else if (command == SOUND_GET || command == SOUND_APPLY || command == TONIC_APPLY) {
-    const bool extended = command == TONIC_APPLY || (command == SOUND_GET && argument == 1);
+  } else if (command == SOUND_GET || command == SOUND_APPLY || command == TONIC_APPLY || command == DRONE_APPLY) {
+    const bool droneExtended = command == DRONE_APPLY || (command == SOUND_GET && argument == 2);
+    const bool extended = command == TONIC_APPLY || droneExtended || (command == SOUND_GET && argument == 1);
     reply[replyLength++] = activeSound;
     // New hosts explicitly request the tonic fields. Existing hosts keep the old reply.
     reply[replyLength++] = soundMask & 0x7F;
@@ -184,6 +193,10 @@ void receive(const uint8_t *data, size_t length) {
     if (extended) {
       reply[replyLength++] = selectedTonic;
       reply[replyLength++] = audioTonic();
+    }
+    if (droneExtended) {
+      reply[replyLength++] = selectedDrone;
+      reply[replyLength++] = audioDrone();
     }
   } else if (command == LAYOUT_GET || command == LAYOUT_SET) {
     reply[replyLength++] = layout;
@@ -321,6 +334,11 @@ uint8_t currentSound() {
 
 uint8_t audioTonic() {
   return selectedTonic == NONE ? uint8_t(fingerings[activePreset].table[1]) : selectedTonic;
+}
+
+uint8_t audioDrone() {
+  const uint8_t tonic = audioTonic();
+  return selectedDrone == NONE ? (tonic >= 24 ? tonic - 24 : tonic % 12) : selectedDrone;
 }
 
 void setTouchMask(uint16_t mask) {

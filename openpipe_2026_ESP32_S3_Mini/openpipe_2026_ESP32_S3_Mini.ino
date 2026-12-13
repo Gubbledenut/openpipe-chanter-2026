@@ -1,6 +1,6 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 // OpenPipe 2026 ESP32 S3 Mini for Waveshare ESP32-S3-Zero (WS-25081).
-// Firmware version: 26.3.9
+// Firmware version: 26.3.10
 // Revision timestamp: 2026-12-10 (Australia/Brisbane)
 // Developed by David Jacobs with ChatGPT, 7 December 2026.
 // Uses OpenPipe fingering tables. See LICENSE.
@@ -178,13 +178,16 @@ void loop() {
     hasPlayed = false;
   }
   if (audioReady) {
+    static uint8_t activeDrone = OpenPipeConfig::NONE;
     const uint8_t requestedTonic = OpenPipeConfig::audioTonic();
+    const uint8_t requestedDrone = OpenPipeConfig::audioDrone();
     const uint8_t requestedSound = OpenPipeConfig::currentSound();
-    if (fingeringChanged || activeSound != requestedSound || activeAudioTonic != requestedTonic) {
+    if (fingeringChanged || activeSound != requestedSound || activeAudioTonic != requestedTonic || activeDrone != requestedDrone) {
       activeSound = requestedSound;
       activeAudioTonic = requestedTonic;
+      activeDrone = requestedDrone;
       const int8_t transpose = int16_t(activeAudioTonic) - int16_t(fingerings[activeFingering].table[1]);
-      setHeadphoneBank(activeAudioTonic, audioBank(activeSound), transpose);
+      setHeadphoneBank(activeAudioTonic, audioBank(activeSound), transpose, activeDrone);
     }
     if (millis() - lastPotRead >= 10) {
       lastPotRead = millis();

@@ -1,5 +1,5 @@
 // ohmi_2026_XIAO_Audio: OHMI USB MIDI and headphone chanter for Seeed Studio XIAO RP2040.
-// Firmware version: 26.3.9
+// Firmware version: 26.3.10
 // Revision timestamp: 2026-12-07T22:24:49+10:00 (Australia/Brisbane)
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //
@@ -223,14 +223,17 @@ void loop() {
     hasPlayed = false;
   }
   if (audioReady) {
+    static uint8_t activeDrone = OpenPipeConfig::NONE;
     const uint8_t requestedTonic = OpenPipeConfig::audioTonic();
+    const uint8_t requestedDrone = OpenPipeConfig::audioDrone();
     const uint8_t requestedSound = OpenPipeConfig::currentSound();
-    if (fingeringChanged || activeSound != requestedSound || activeAudioTonic != requestedTonic) {
+    if (fingeringChanged || activeSound != requestedSound || activeAudioTonic != requestedTonic || activeDrone != requestedDrone) {
       activeSound = requestedSound;
       activeAudioTonic = requestedTonic;
+      activeDrone = requestedDrone;
       const int16_t fingeringTonic = fingerings[activeFingering].table[1];
       const int8_t transpose = int16_t(activeAudioTonic) - fingeringTonic;
-      setHeadphoneBank(activeAudioTonic, audioBank(activeSound), transpose);
+      setHeadphoneBank(activeAudioTonic, audioBank(activeSound), transpose, activeDrone);
     }
     readPots(millis());
   }

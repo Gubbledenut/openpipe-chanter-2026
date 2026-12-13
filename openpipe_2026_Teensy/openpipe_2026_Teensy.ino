@@ -1,5 +1,5 @@
 // openpipe_2026_Teensy: Teensy 4.0 or 4.1 USB MIDI and standalone headphone audio.
-// Firmware version: 26.3.9
+// Firmware version: 26.3.10
 // Revision timestamp: 2026-12-07T22:24:49+10:00 (Australia/Brisbane)
 // Audio adaptation: David Jacobs with ChatGPT, 1 December 2026.
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
@@ -230,14 +230,17 @@ void loop() {
   }
 #if defined(OPENPIPE_TEENSY_AUDIO)
   if (audioReady) {
+    static uint8_t activeDrone = OpenPipeConfig::NONE;
     const uint8_t requestedTonic = OpenPipeConfig::audioTonic();
+    const uint8_t requestedDrone = OpenPipeConfig::audioDrone();
     const uint8_t requestedSound = OpenPipeConfig::currentSound();
-    if (fingeringChanged || activeSound != requestedSound || activeAudioTonic != requestedTonic) {
+    if (fingeringChanged || activeSound != requestedSound || activeAudioTonic != requestedTonic || activeDrone != requestedDrone) {
       activeSound = requestedSound;
       activeAudioTonic = requestedTonic;
+      activeDrone = requestedDrone;
       const int16_t fingeringTonic = fingerings[activeFingering].table[1];
       const int8_t transpose = int16_t(activeAudioTonic) - fingeringTonic;
-      setChanterBank(activeAudioTonic, audioBank(activeSound), transpose);
+      setChanterBank(activeAudioTonic, audioBank(activeSound), transpose, activeDrone);
     }
     readPots(millis());
   }

@@ -1,10 +1,10 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.18, firmware support: 26.3.9
+// OpenPipe 2026 Configurator 26.2.19, firmware support: 26.3.10
 // Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
-const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9, LAYOUT_GET = 10, LAYOUT_SET = 11, NONE = 127;
+const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9, LAYOUT_GET = 10, LAYOUT_SET = 11, DRONE_APPLY = 12, NONE = 127;
 const byId = id => document.getElementById(id);
 const connect = byId("connect");
 const ports = byId("ports");
@@ -55,6 +55,8 @@ const soundChoice = byId("sound-choice");
 const applySound = byId("apply-sound");
 const tonicChoice = byId("tonic-choice");
 const applyTonic = byId("apply-tonic");
+const droneChoice = byId("drone-choice");
+const applyDrone = byId("apply-drone");
 const noteNames = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
 const midiName = note => noteNames[note % 12] + (Math.floor(note / 12) - 1);
 const solfege = {C: "Do", D: "Re", E: "Mi", F: "Fa", G: "Sol", A: "La", B: "Si"};
@@ -64,6 +66,8 @@ function noteLabel(note) {
 }
 tonicChoice.replaceChildren(...Array.from({length: 24}, (_, i) =>
   new Option(noteLabel(i + 60), String(i + 60))));
+droneChoice.replaceChildren(...Array.from({length: 48}, (_, i) =>
+  new Option(noteLabel(i + 24), String(i + 24))));
 // Sound IDs are kept stable across firmware builds.
 // Display order is independent of the firmware IDs used by Apply and Save.
 const fingeringLabels = [
@@ -258,8 +262,11 @@ function renderLive() {
   speaker.disabled = !soundState?.mask || speakerStarting;
   speaker.setAttribute("aria-pressed", String(speakerOn));
   speaker.textContent = speakerOn ? tr("🔊 Speaker on") : tr("🔇 Speaker muted");
-  preview.update(speakerOn, soundState?.sound, played, droneFor(tonic), latestTouchOn, Number(droneLevel.value));
+  preview.update(speakerOn, soundState?.sound, played, currentDrone(tonic), latestTouchOn, Number(droneLevel.value));
 }
+
+const currentDrone = tonic => soundState?.selectedDrone !== undefined && soundState.selectedDrone !== NONE
+  ? soundState.selectedDrone : droneFor(tonic);
 
 function showTouches(mask) {
   const key = fingeringKey(names[deviceState.active] ?? "");
@@ -364,10 +371,15 @@ function render() {
   byId("tonic-readouts").hidden = !tonicAvailable;
   tonicChoice.disabled = !tonicAvailable || busy;
   applyTonic.disabled = tonicChoice.disabled || Number(tonicChoice.value) === soundState?.selectedTonic;
+  const droneAvailable = tonicAvailable && (soundState.browserOnly || soundState.selectedDrone !== undefined);
+  byId("drone-controls").hidden = !droneAvailable;
+  byId("drone-unavailable").hidden = !tonicAvailable || droneAvailable;
+  droneChoice.disabled = !droneAvailable || busy;
+  applyDrone.disabled = droneChoice.disabled || Number(droneChoice.value) === currentDrone(soundState.tonic);
   byId("reset-tonic").disabled = tonicChoice.disabled;
   if (tonicAvailable) {
     byId("tonic-current").textContent = noteLabel(soundState.tonic);
-    byId("drone-current").textContent = noteLabel(droneFor(soundState.tonic));
+    byId("drone-current").textContent = noteLabel(currentDrone(soundState.tonic));
   }
   renderLive();
   renderChart(connected);
@@ -424,14 +436,17 @@ function receive(event) {
        (data.length === 21 && (data[19] < 65 || data[19] > 90)) ||
        (data.length >= 18 && data[16] !== (hasAudio(data[12]) ? 65 : 77)))) return;
   const tonicReply = pending.command === TONIC_APPLY;
+  const droneReply = pending.command === DRONE_APPLY;
   const layoutReply = pending.command === LAYOUT_GET || pending.command === LAYOUT_SET;
   if (layoutReply && (data.length !== 14 || ![0, 1, NONE].includes(data[12]))) return;
-  const soundReply = pending.command === SOUND_GET || pending.command === SOUND_APPLY || tonicReply;
-  const extendedSound = soundReply && data.length === 18;
+  const soundReply = pending.command === SOUND_GET || pending.command === SOUND_APPLY || tonicReply || droneReply;
+  const droneSound = soundReply && data.length === 20;
+  const extendedSound = soundReply && (data.length === 18 || droneSound);
   let soundMask = 0;
   if (soundReply) {
-    if (tonicReply ? !extendedSound : (!extendedSound && data.length !== 15 && data.length !== 16)) return;
+    if ((tonicReply || droneReply) ? !extendedSound || (droneReply && !droneSound) : (!extendedSound && data.length !== 15 && data.length !== 16)) return;
     if (extendedSound && ((data[15] !== NONE && (data[15] < 60 || data[15] > 83)) || data[16] > 127)) return;
+    if (droneSound && ((data[17] !== NONE && (data[17] < 24 || data[17] > 71)) || data[18] > 127)) return;
     soundMask = data[13] | (data.length >= 16 ? data[14] << 7 : 0);
     if (soundMask >= 1 << soundNames.length ||
         (soundMask && (data[12] >= soundNames.length || !(soundMask & (1 << data[12]))))) return;
@@ -443,6 +458,7 @@ function receive(event) {
     response.reject(new Error(data[8] === 2 ? tr(layoutReply ? "The chanter could not save the layout." : "The chanter could not save the preset.") :
       layoutReply ? tr("The chanter rejected that layout.") :
       tonicReply ? tr("The chanter rejected that audio tonic.") :
+      droneReply ? tr("The chanter rejected that drone note.") :
       soundReply ? tr("The chanter rejected that sample set.") :
       response.command === ENTER_UPDATE ? tr("The chanter rejected update mode.") : tr("The chanter rejected that fingering.")));
     return;
@@ -469,6 +485,7 @@ function receive(event) {
     }),
     ...(soundReply && {sound: data[12], mask: soundMask}),
     ...(extendedSound && {selectedTonic: data[15], tonic: data[16]}),
+    ...(droneSound && {selectedDrone: data[17], drone: data[18]}),
     ...(layoutReply && {layout: data[12]}),
     name: String.fromCharCode(...data.slice(12, -1)),
   });
@@ -552,7 +569,9 @@ async function selectDevice(id) {
     }
     updateFingeringChoices();
     status.textContent = "";
-    const sounds = state.soundSupported ? await request(SOUND_GET, 1) : null;
+    let sounds = state.soundSupported ? await request(SOUND_GET, 2) : null;
+    if (attempt !== generation) return;
+    if (sounds && sounds.tonic === undefined) sounds = await request(SOUND_GET, 1);
     if (attempt !== generation) return;
     soundState = sounds ?? {mask: 0x1f8, sound: 3, browserOnly: true};
     await preview.loadSamples().catch(error => {
@@ -564,7 +583,10 @@ async function selectDevice(id) {
     soundChoice.replaceChildren(...soundOrder.flatMap(id =>
       soundState.mask & (1 << id) ? [new Option(soundNames[id], String(id))] : []));
     soundChoice.value = String(soundState.sound);
-    if (soundState.tonic !== undefined) updateTonicChoice(soundState.tonic);
+    if (soundState.tonic !== undefined) {
+      updateTonicChoice(soundState.tonic);
+      updateDroneChoice();
+    }
   } catch (error) {
     if (attempt === generation) status.textContent = error.message;
   } finally {
@@ -646,18 +668,30 @@ function updateTonicChoice(tonic) {
   tonicChoice.value = String(displayedNote);
 }
 
+function updateDroneChoice() {
+  const drone = currentDrone(soundState.tonic);
+  droneChoice.value = String(drone >= 24 && drone <= 71 ? drone : 24 + drone % 12);
+}
+
 async function updateTonicAfterFingering(previousPreset, attempt) {
   if (soundState?.browserOnly) {
-    if (deviceState.active !== previousPreset) soundState.selectedTonic = undefined;
+    if (deviceState.active !== previousPreset) {
+      soundState.selectedTonic = undefined;
+      soundState.selectedDrone = undefined;
+    }
     soundState.tonic = soundState.selectedTonic ?? presetTonic();
     updateTonicChoice(soundState.tonic);
+    updateDroneChoice();
   } else if (soundState?.tonic !== undefined) {
-    const reset = deviceState.active !== previousPreset && soundState.selectedTonic !== NONE;
+    const reset = deviceState.active !== previousPreset &&
+      (soundState.selectedTonic !== NONE || (soundState.selectedDrone !== undefined && soundState.selectedDrone !== NONE));
     try {
       const sounds = await request(reset ? TONIC_APPLY : SOUND_GET, reset ? NONE : 1);
       if (attempt !== generation) return;
-      soundState = sounds;
+      soundState = {...soundState, ...sounds};
+      if (reset && soundState.selectedDrone !== undefined) soundState.selectedDrone = NONE;
       updateTonicChoice(sounds.tonic);
+      updateDroneChoice();
     } catch (error) {
       throw new Error(tr("Fingering changed, but tonic could not be refreshed: {detail}", {detail: error.message}));
     }
@@ -671,27 +705,36 @@ async function change(command, override) {
   try {
     const argument = override ?? (command === SOUND_APPLY ? Number(soundChoice.value) :
       command === TONIC_APPLY ? Number(tonicChoice.value) :
+      command === DRONE_APPLY ? Number(droneChoice.value) :
       command === APPLY ? Number(preset.value) : 0);
     const resetTonic = command === TONIC_APPLY && argument === NONE;
-    if (soundState?.browserOnly && (command === SOUND_APPLY || command === TONIC_APPLY)) {
+    if (soundState?.browserOnly && (command === SOUND_APPLY || command === TONIC_APPLY || command === DRONE_APPLY)) {
       if (command === SOUND_APPLY) soundState.sound = argument;
+      else if (command === DRONE_APPLY) soundState.selectedDrone = argument;
       else {
         soundState.selectedTonic = resetTonic ? undefined : argument;
         soundState.tonic = resetTonic ? presetTonic() : argument;
+        if (resetTonic) soundState.selectedDrone = undefined;
         updateTonicChoice(soundState.tonic);
       }
-      status.textContent = resetTonic ? tr("Default chanter tonic restored.") : tr("Computer playback settings applied.");
+      updateDroneChoice();
+      status.textContent = resetTonic ? tr("Default tuning restored.") : tr("Computer playback settings applied.");
       return;
     }
     const previousPreset = deviceState?.active;
     const state = await request(command, argument);
     if (attempt !== generation) return;
-    if (command === SOUND_APPLY || command === TONIC_APPLY) {
+    if (command === SOUND_APPLY || command === TONIC_APPLY || command === DRONE_APPLY) {
       soundState = {...soundState, ...state};
       soundChoice.value = String(state.sound);
-      if (command === TONIC_APPLY) updateTonicChoice(state.tonic);
-      status.textContent = resetTonic ? tr("Default chanter tonic restored.") :
-        command === TONIC_APPLY ? tr("Chanter tonic applied.") : tr("Sample set applied.");
+      if (command === TONIC_APPLY) {
+        if (resetTonic && soundState.selectedDrone !== undefined) soundState.selectedDrone = NONE;
+        updateTonicChoice(state.tonic);
+      }
+      updateDroneChoice();
+      status.textContent = resetTonic ? tr("Default tuning restored.") :
+        command === TONIC_APPLY ? tr("Chanter tonic applied.") :
+        command === DRONE_APPLY ? tr("Drone note applied.") : tr("Sample set applied.");
       return;
     }
     deviceState = {...deviceState, ...state};
@@ -757,6 +800,8 @@ renderDownload();
 applySound.addEventListener("click", () => change(SOUND_APPLY));
 tonicChoice.addEventListener("change", render);
 applyTonic.addEventListener("click", () => change(TONIC_APPLY));
+droneChoice.addEventListener("change", render);
+applyDrone.addEventListener("click", () => change(DRONE_APPLY));
 byId("reset-tonic").addEventListener("click", () => change(TONIC_APPLY, NONE));
 
 enterUpdate.addEventListener("click", async () => {

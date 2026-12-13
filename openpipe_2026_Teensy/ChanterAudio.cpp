@@ -103,12 +103,12 @@ public:
 
 }
 
-static void retuneDrone(uint8_t tonic, const AudioBank &bank) {
+static void retuneDrone(uint8_t droneNote, const AudioBank &bank) {
   droneGain = 0;
-  selectVoice(drone, *bank.drone, noteHz(tonic >= 24 ? tonic - 24 : tonic % 12));
+  selectVoice(drone, *bank.drone, noteHz(droneNote));
 }
 
-void setChanterBank(uint8_t tonic, const AudioBank &bank, int8_t transpose) {
+void setChanterBank(uint8_t tonic, const AudioBank &bank, int8_t transpose, uint8_t droneNote) {
   AudioNoInterrupts();
   instrumentBank = &bank;
   chanterTranspose = transpose;
@@ -116,7 +116,7 @@ void setChanterBank(uint8_t tonic, const AudioBank &bank, int8_t transpose) {
   noteOn = false;
   chanter = Voice{};
   chanterGain = 0;
-  retuneDrone(tonic, bank);
+  retuneDrone(droneNote == OpenPipeConfig::NONE ? (tonic >= 24 ? tonic - 24 : tonic % 12) : droneNote, bank);
   AudioInterrupts();
 }
 

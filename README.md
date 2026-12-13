@@ -45,7 +45,7 @@ Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `l
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.18** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.19** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
 [Open Configurator](https://gubbledenut.github.io/openpipe-chanter-2026/)
 
@@ -75,11 +75,14 @@ The ranges show the lowest and highest **embedded chanter samples**. The firmwar
 
 Sine Wave is also available as a plain electronic sound. Chanter loops match the RMS level of the nearest Gaita Galega note, and drone loops match the Gaita Galega drone. All banks share peak headroom to avoid clipping.
 
-### Local chanter tonic
+### Local tuning
 
-Choose an **Chanter tonic** from C4 through B5 beside the sample-bank selector.
-This transposes the local chanter and retunes the drone to two octaves below it.
-Choose **Reset to default tuning** to clear the override and restore the active fingering’s tonic and its matching drone. Applying a different fingering also clears the override; it resets on restart too. USB MIDI pitch follows the fingering.
+Choose a **Chanter tonic** from C4 through B5 beside the sample-bank selector.
+This transposes the local chanter and, unless independently changed, retunes the drone to two octaves below it.
+Choose a **Drone note** from C1 through B4 to tune the drone independently.
+Choose **Reset tuning** to restore the active fingering’s default tonic and matching drone. Applying a different fingering also clears both overrides; they reset on restart too. USB MIDI pitch follows the fingering.
+
+Independent drone tuning on the board requires firmware compiled from the updated source; older firmware continues to use the tonic-derived drone. MIDI-only boards can use the control for computer playback without updating firmware. The downloadable firmware files are unchanged.
 
 ### Live note and speaker preview
 
@@ -93,4 +96,4 @@ Open the sketch for your board in Arduino IDE and follow its build and upload in
 
 ### Firmware numbering
 
-All three sketches report firmware **26.3.9**, as declared in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The Configurator's existing downloads remain at 26.3.7, including the ESP32 MIDI-only binary; compile and flash the new sketches to use layout selection and ESP32 optional audio. The Configurator compares firmware with the available download, not the latest source. Audio-capable builds embed six waveform banks; the originals and licence are in [samples](samples).
+All three sketches report firmware **26.3.10**, as declared in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The Configurator's existing downloads remain at 26.3.7, including the ESP32 MIDI-only binary; compile and flash the new sketches to use independent drone tuning, layout selection and ESP32 optional audio. The Configurator compares firmware with the available download, not the latest source. Audio-capable builds embed six waveform banks; the originals and licence are in [samples](samples).
