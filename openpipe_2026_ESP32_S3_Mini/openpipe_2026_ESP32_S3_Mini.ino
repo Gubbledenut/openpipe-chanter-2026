@@ -1,6 +1,6 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 // OpenPipe 2026 ESP32 S3 Mini for Waveshare ESP32-S3-Zero (WS-25081).
-// Firmware version: 26.3.10
+// Firmware version: 26.3.11
 // Revision timestamp: 2026-12-10 (Australia/Brisbane)
 // Developed by David Jacobs with ChatGPT, 7 December 2026.
 // Uses OpenPipe fingering tables. See LICENSE.
@@ -36,11 +36,9 @@
 #define FINGERING FINGERING_GAITA_GALEGA                       // Default. T2 = ON
 //#define FINGERING FINGERING_GAITA_ASTURIANA                    // T2 = ON
 //#define FINGERING FINGERING_SACKPIPA                           // T2 = ON
-//#define FINGERING FINGERING_LOW_G_CHANTER_SEVEN_FINGER_TONIC   // T2 = ON
 //#define FINGERING FINGERING_NORTHUMBRIAN_SMALLPIPES_HIGH_G      // T2 = ON
 //#define FINGERING FINGERING_MUSETTE_DE_COUR_SIX_FINGER_TONIC    // T2 = ON
 //#define FINGERING FINGERING_CORNEMUSE_DU_CENTRE_16_POUCES       // T2 selects notes
-//#define FINGERING FINGERING_GRANDE_CORNEMUSE_20_POUCES         // T2 selects notes
 //#define FINGERING FINGERING_SOPRANO_RECORDER_SINGLE_HOLES      // T2 = ON
 //#define FINGERING FINGERING_OH_4_C                             // Legacy; T2 = ON
 //#define FINGERING FINGERING_OH_4_D                             // Legacy; T2 = ON

@@ -1,6 +1,7 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 #include <cassert>
 #include <cstring>
+#include <initializer_list>
 #include <EEPROM.h>
 #include <Adafruit_TinyUSB.h>
 FakeEEPROM EEPROM;
@@ -15,6 +16,19 @@ void command(uint8_t type, uint8_t argument = 0) {
 }
 
 int main() {
+  assert(TOTAL_FINGERINGS == 13);
+  for (uint8_t i = 0; i < TOTAL_FINGERINGS; ++i) {
+    assert(strcmp(fingerings[i].name, "Grande Cornemuse (20 pouces)") != 0);
+    assert(strcmp(fingerings[i].name, "Low G Chanter (Seven-Finger Tonic)") != 0);
+  }
+  for (const char *name : {"Grande Cornemuse (20 pouces)", "Low G Chanter (Seven-Finger Tonic)"}) {
+    const SavedPreset removed{STANDARD_MAGIC, nameHash(name)};
+    EEPROM.put(0, removed);
+    begin(FINGERING_GAITA_GALEGA, XIAO_MIDI);
+    assert(current() == FINGERING_GAITA_GALEGA && savedPreset == NONE);
+    command(GET);
+    assert(reply[11] == 13 && reply[13] == 26 && reply[14] == 3 && reply[15] == 11);
+  }
   const SavedPreset old{STORAGE_MAGIC, nameHash(fingerings[FINGERING_OHMI_HIGHLAND].name)};
   EEPROM.put(0, old);
   begin(FINGERING_GAITA_GALEGA, XIAO_MIDI);

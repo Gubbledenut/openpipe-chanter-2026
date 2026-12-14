@@ -2,7 +2,9 @@
 
 For the Waveshare ESP32-S3-Zero development board (Core Electronics WS-25081). Capacitive touch uses an MPR121 at I²C address `0x5A` and the shared fingering driver used by the Teensy and XIAO sketches. The ESP32 sends MIDI simultaneously over USB-C and Bluetooth Low Energy (BLE MIDI). An optional Adafruit TLV320DAC3100 breakout adds 3.5 mm headphone audio and two optional potentiometers, like the XIAO. Without the DAC, USB and BLE MIDI still work; the Configurator's computer-speaker preview remains available. The default fingering is Gaita Galega.
 
-This sketch reports firmware **26.3.10**. The previously published 26.3.7 download is MIDI-only and does not include audio, independent drone tuning or layout selection.
+This sketch reports firmware **26.3.11**. The previously published 26.3.7 download is MIDI-only and does not include audio, independent drone tuning or layout selection.
+
+The Configurator's **Sine Wave** slot selects Traverso through the optional audio hardware; its browser preview remains a sine wave. Traverso samples are by Itai Weissman, [Dgtal Revival](https://www.dgtalrevival.com/), used with permission.
 
 ## Build and upload
 

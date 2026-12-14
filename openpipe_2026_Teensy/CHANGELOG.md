@@ -1,5 +1,11 @@
 # OpenPipe 2026 Teensy changelog
 
+## 26.3.11 · 14 December 2026
+
+- Replace the sine bank with Traverso loops by Itai Weissman of Dgtal Revival, used with permission.
+- Remove Low G Chanter (Seven-Finger Tonic) and Grande Cornemuse (20 pouces).
+- Firmware downloads remain paused.
+
 ## 26.3.10 · 13 December 2026
 
 - Add independent local drone tuning and reset both tonic and drone together.

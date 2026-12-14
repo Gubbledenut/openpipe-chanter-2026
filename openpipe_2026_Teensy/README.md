@@ -10,7 +10,7 @@ Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a 
 
 **Defaults:** OHMI Highland (A tonic) fingering and Great Highland Bagpipe samples.
 
-Firmware **26.3.10** supports USB MIDI with just the controller, MPR121 and touch pads. Local audio and its pots are optional. See the [A4 wiring SVG](Teensy-Audio-Pinout.svg) for the required and optional connections. Bluetooth MIDI is available on the ESP32 sketch only.
+Firmware **26.3.11** supports USB MIDI with just the controller, MPR121 and touch pads. Local audio and its pots are optional. See the [A4 wiring SVG](Teensy-Audio-Pinout.svg) for the required and optional connections. Bluetooth MIDI is available on the ESP32 sketch only.
 
 ## Wiring pinout
 
@@ -26,7 +26,7 @@ Set the MPR121 I²C address to `0x5A`. Connect the controller to the computer wi
 | GND | GND |
 | IRQ | Leave unconnected |
 
-See the [fingering charts](../README.md#fingering-charts) for note patterns. **Low G Chanter (Seven-Finger Tonic)** covers G4–G6 with forked lower-register accidentals. Hold T2 (ON) and lift T1 for A5–G6.
+See the [fingering charts](../README.md#fingering-charts) for note patterns.
 
 ### One-hand touch pads
 
@@ -126,7 +126,7 @@ The top D6 uses the separate pattern shown in the chart.
 
 The ranges show the lowest and highest **embedded chanter samples**. The firmware pitch-shifts the nearest available sample to play the requested note. The **sounding drone** sounds two octaves below the active tonic, so A4 gives A2, C5 gives C3, and G5 gives G3. Use the drone pot to set its level or turn it off.
 
-Sine Wave is also available as a plain electronic sound.
+The Configurator's **Sine Wave** slot selects Traverso on the board in firmware 26.3.11; its browser preview remains a sine wave. Traverso samples are by Itai Weissman, [Dgtal Revival](https://www.dgtalrevival.com/), used with permission.
 
 Switching banks applies immediately and lasts until restart. See the waveform source notice in `OpenPipeSamples.cpp`.
 

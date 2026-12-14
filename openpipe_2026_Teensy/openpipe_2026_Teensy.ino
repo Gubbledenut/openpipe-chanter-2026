@@ -1,5 +1,5 @@
 // openpipe_2026_Teensy: Teensy 4.0 or 4.1 USB MIDI and standalone headphone audio.
-// Firmware version: 26.3.10
+// Firmware version: 26.3.11
 // Revision timestamp: 2026-12-07T22:24:49+10:00 (Australia/Brisbane)
 // Audio adaptation: David Jacobs with ChatGPT, 1 December 2026.
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
@@ -143,11 +143,9 @@ constexpr uint8_t NO_NOTE = 0xFF;
 //#define FINGERING FINGERING_GAITA_GALEGA               // Default. E5 = ON
 //#define FINGERING FINGERING_GAITA_ASTURIANA            // E5 = ON
 //#define FINGERING FINGERING_SACKPIPA                   // E5 = ON, A tonic
-//#define FINGERING FINGERING_LOW_G_CHANTER_SEVEN_FINGER_TONIC // E5 = ON, G4 tonic
 //#define FINGERING FINGERING_NORTHUMBRIAN_SMALLPIPES_HIGH_G // E5 = ON, G5 tonic
 //#define FINGERING FINGERING_MUSETTE_DE_COUR_SIX_FINGER_TONIC // E5 = ON, G4 tonic
 //#define FINGERING FINGERING_CORNEMUSE_DU_CENTRE_16_POUCES // E5 = T2, G tonic
-//#define FINGERING FINGERING_GRANDE_CORNEMUSE_20_POUCES     // E5 = T2, D tonic
 //#define FINGERING FINGERING_SOPRANO_RECORDER_SINGLE_HOLES // E5 = ON; partial holes open
 //#define FINGERING FINGERING_OH_4_C            // E5 = ON, C tonic
 //#define FINGERING FINGERING_OH_4_D          // E5 = ON, D tonic

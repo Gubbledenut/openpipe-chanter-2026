@@ -5,6 +5,7 @@ David Jacobs’s continuation of the original OpenPipe project. The shared MPR12
 ## Credits and contributors
 
 - **Xulio Coira** — original OpenPipe developer; fingering generator and original sound samples used by this continuation.
+- **Itai Weissman**, [Dgtal Revival](https://www.dgtalrevival.com/) — Traverso (ca. 1740) recordings, used with permission.
 - **David Jacobs** — further development and maintenance of OpenPipe Chanter 2026.
 
 Existing source copyright notices and licences remain in place; see the library and sample licence files for their terms.
@@ -27,17 +28,11 @@ Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `l
 | Gaita Galega | [PNG](fingering%20charts/Gaita_Galega_fingering.png) | [PDF](fingering%20charts/Gaita_Galega_fingering.pdf) |
 | Gaita Asturiana | [PNG](fingering%20charts/Gaita_Asturiana_fingering.png) | [PDF](fingering%20charts/Gaita_Asturiana_fingering.pdf) |
 | Säckpipa | [PNG](fingering%20charts/Sackpipa_fingering.png) | [PDF](fingering%20charts/Sackpipa_fingering.pdf) |
-| Grande Cornemuse (20 pouces) | [PNG](fingering%20charts/Grande_Cornemuse_20_pouces.png) | [PDF](fingering%20charts/Grande_Cornemuse_20_pouces.pdf) |
-| Low G Chanter (Seven-Finger Tonic) | [PNG](fingering%20charts/Low_G_Chanter_Seven_Finger_Tonic_fingering.png) | [PDF](fingering%20charts/Low_G_Chanter_Seven_Finger_Tonic_fingering.pdf) |
 | Northumbrian Smallpipes (High G) | [PNG](fingering%20charts/Northumbrian_Smallpipes_High_G_fingering.png) | [PDF](fingering%20charts/Northumbrian_Smallpipes_High_G_fingering.pdf) |
 | Musette de Cour (Six-Finger Tonic) | [PNG](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.png) | [PDF](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.pdf) |
 | Soprano Recorder (Single Holes) | [PNG](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.png) | [PDF](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.pdf) |
 
 **OHMI Highland (7-hole)** uses the original OHMI notes with T1 and front holes 1–4 (MPR121 E9, E10, E6, E7 and E4). The original OHMI Highland mapping remains unchanged.
-
-**Grande Cornemuse (20 pouces)** uses half-closed fingering across C4–B5 with a D4 tonic. Cover hole 7 only for C4 and E♭4. Lift T2 to flatten F♯ to F in either register.
-
-**Low G Chanter (Seven-Finger Tonic)** uses half-open fingering across G4–C7. Hold T2 (ON). Cover hole 7 only for G4 and A♭4. Open T1 for A5–C7. The chart’s upper staff is written one octave below the sounding note names.
 
 **Northumbrian Smallpipes (High G)** has a sounding G5 tonic. Fully closed silences the chanter while T2 is held. The chart staff is written an octave below sounding pitch.
 
@@ -73,7 +68,9 @@ For repository maintainers, the configurator is a static page under [`docs/`](do
 
 The ranges show the lowest and highest **embedded chanter samples**. The firmware pitch-shifts the nearest available sample to play the requested note. The **sounding drone** sounds two octaves below the active tonic, so A4 gives A2, C5 gives C3, and G5 gives G3. On builds with a drone pot, use it to set the drone level or turn it off.
 
-Sine Wave is also available as a plain electronic sound. Chanter loops match the RMS level of the nearest Gaita Galega note, and drone loops match the Gaita Galega drone. All banks share peak headroom to avoid clipping.
+Firmware 26.3.11 replaces the local **Sine Wave** bank with Traverso loops recorded by Itai Weissman of [Dgtal Revival](https://www.dgtalrevival.com/), used with permission. The current Configurator still calls this slot **Sine Wave**; its computer-speaker preview remains a sine wave. Select that slot to hear Traverso through the board's optional audio hardware. The other banks retain their existing levels.
+
+The Low G Chanter (Seven-Finger Tonic) and Grande Cornemuse (20 pouces) presets were removed in 26.3.11. If either was saved as the startup preset, the firmware falls back to the sketch's default fingering, or the layout's default if that is incompatible.
 
 ### Local tuning
 
@@ -96,4 +93,4 @@ Open the sketch for your board in Arduino IDE and follow its build and upload in
 
 ### Firmware numbering
 
-All three sketches report firmware **26.3.10**, as declared in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). The Configurator's existing downloads remain at 26.3.7, including the ESP32 MIDI-only binary; compile and flash the new sketches to use independent drone tuning, layout selection and ESP32 optional audio. The Configurator compares firmware with the available download, not the latest source. Audio-capable builds embed six waveform banks; the originals and licence are in [samples](samples).
+All three sketches report firmware **26.3.11**, as declared in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). Firmware downloads remain paused and unchanged; compile and flash the sketches to use the latest features. The Configurator compares firmware with the available download, not the latest source. Audio-capable builds embed six waveform banks; see [samples](samples) for their sources and credits.
