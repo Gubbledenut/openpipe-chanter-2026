@@ -209,6 +209,27 @@ pending = {command: SOUND_GET, id: 19, timer: 0, resolve(value) { soundResponse 
 receive({target: {id: "input"}, data: [...prefix, SOUND_GET | 0x40, 19, 0, 0, 0, 3, 3, 8, 0, NONE, 72, 0xf7]});
 assert(soundResponse.tonic === 72 && soundResponse.selectedDrone === undefined,
   "older tonic-only audio status remains compatible");
+soundState = {mask: 1 << 8, sound: 8, tonic: 72, selectedTonic: NONE};
+deviceState = {active: 0, layout: 1, variantId: 3, versionLabel: "A26.3.11", versionParts: [26, 3, 11]};
+updateSoundChoices();
+render();
+assert(soundChoice.options[0].text === "Traverso" && element("sound-current").textContent === "Traverso",
+  "new audio firmware calls bank 8 Traverso in both the selector and active sound");
+for (const version of [[26, 4, 0], [27, 0, 0]]) {
+  deviceState.versionParts = version;
+  assert(soundName(8) === "Traverso", "later firmware keeps the Traverso label");
+}
+deviceState.versionParts = [26, 3, 10];
+updateSoundChoices();
+render();
+assert(soundChoice.options[0].text === "Sine Wave" && element("sound-current").textContent === "Sine Wave",
+  "older audio firmware keeps the Sine Wave label");
+deviceState.versionParts = [26, 3, 11];
+soundState.browserOnly = true;
+updateSoundChoices();
+render();
+assert(soundChoice.options[0].text === "Sine Wave" && element("sound-current").textContent === "Sine Wave",
+  "browser-only playback keeps its actual Sine Wave label");
 soundState = {mask: 8, sound: 3, tonic: 72, selectedTonic: NONE};
 deviceState = {active: 0, layout: 1, variantId: 2, versionLabel: "A26.3.9", versionParts: [26, 3, 9]};
 render();

@@ -4,7 +4,7 @@ For the Waveshare ESP32-S3-Zero development board (Core Electronics WS-25081). C
 
 This sketch reports firmware **26.3.11**. The previously published 26.3.7 download is MIDI-only and does not include audio, independent drone tuning or layout selection.
 
-The Configurator's **Sine Wave** slot selects Traverso through the optional audio hardware; its browser preview remains a sine wave. Traverso samples are by Itai Weissman, [Dgtal Revival](https://www.dgtalrevival.com/), used with permission.
+Select **Traverso** for board audio in firmware 26.3.11; its browser preview remains a sine wave. Older firmware and browser-only playback show **Sine Wave**. Traverso samples are by Itai Weissman, [Dgtal Revival](https://www.dgtalrevival.com/), used with permission.
 
 ## Build and upload
 
