@@ -40,7 +40,7 @@ Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `l
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.20** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.21** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
 [Open Configurator](https://gubbledenut.github.io/openpipe-chanter-2026/)
 
@@ -68,7 +68,7 @@ For repository maintainers, the configurator is a static page under [`docs/`](do
 
 The ranges show the lowest and highest **embedded chanter samples**. The firmware pitch-shifts the nearest available sample to play the requested note. The **sounding drone** sounds two octaves below the active tonic, so A4 gives A2, C5 gives C3, and G5 gives G3. On builds with a drone pot, use it to set the drone level or turn it off.
 
-Firmware 26.3.11 replaces the local **Sine Wave** bank with Traverso loops recorded by Itai Weissman of [Dgtal Revival](https://www.dgtalrevival.com/), used with permission. The current Configurator still calls this slot **Sine Wave**; its computer-speaker preview remains a sine wave. Select that slot to hear Traverso through the board's optional audio hardware. The other banks retain their existing levels.
+Firmware 26.3.11 replaces the local **Sine Wave** bank with Traverso loops recorded by Itai Weissman of [Dgtal Revival](https://www.dgtalrevival.com/), used with permission. Select **Traverso** to hear it through the board's optional audio hardware; the computer-speaker preview remains a sine wave. Older firmware and browser-only playback still show **Sine Wave**. The other banks retain their existing levels.
 
 The Low G Chanter (Seven-Finger Tonic) and Grande Cornemuse (20 pouces) presets were removed in 26.3.11. If either was saved as the startup preset, the firmware falls back to the sketch's default fingering, or the layout's default if that is incompatible.
 

@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.20, firmware support: 26.3.10
+// OpenPipe 2026 Configurator 26.2.21, firmware support: 26.3.11
 // Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -158,6 +158,20 @@ function updateFingeringChoices() {
 const soundNames = ["Smallpipes", "Tenor Recorder", "Legacy bank 2",
   "Great Highland Bagpipe", "Gaita Galega", "Gaita Asturiana", "Uilleann Pipes",
   "Säckpipa", "Sine Wave"];
+
+function soundName(id) {
+  const version = deviceState?.versionParts;
+  const traverso = version && (version[0] > 26 || (version[0] === 26 &&
+    (version[1] > 3 || (version[1] === 3 && version[2] >= 11))));
+  return id === 8 && !soundState?.browserOnly && traverso ? "Traverso" : soundNames[id];
+}
+
+function updateSoundChoices() {
+  const soundOrder = [3, 4, 5, 6, 7, 0, 1, 2, 8];
+  soundChoice.replaceChildren(...soundOrder.flatMap(id =>
+    soundState.mask & (1 << id) ? [new Option(soundName(id), String(id))] : []));
+  soundChoice.value = String(soundState.sound);
+}
 
 const downloadChoice = byId("download-choice");
 const downloadLink = byId("download-firmware");
@@ -364,7 +378,7 @@ function render() {
   byId("sample-controls").hidden = !canChooseSound;
   soundChoice.disabled = soundSection.hidden || !canChooseSound || busy;
   applySound.disabled = soundChoice.disabled || Number(soundChoice.value) === soundState?.sound;
-  byId("sound-current").textContent = soundNames[soundState?.sound] || "—";
+  byId("sound-current").textContent = soundName(soundState?.sound) || "—";
   const tonicAvailable = !soundSection.hidden && soundState?.tonic !== undefined;
   byId("tonic-controls").hidden = !tonicAvailable;
   byId("tonic-unavailable").hidden = soundSection.hidden || tonicAvailable;
@@ -579,10 +593,7 @@ async function selectDevice(id) {
     });
     if (attempt !== generation) return;
     if (soundState.browserOnly) soundState.tonic = presetTonic();
-    const soundOrder = [3, 4, 5, 6, 7, 0, 1, 2, 8];
-    soundChoice.replaceChildren(...soundOrder.flatMap(id =>
-      soundState.mask & (1 << id) ? [new Option(soundNames[id], String(id))] : []));
-    soundChoice.value = String(soundState.sound);
+    updateSoundChoices();
     if (soundState.tonic !== undefined) {
       updateTonicChoice(soundState.tonic);
       updateDroneChoice();

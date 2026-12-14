@@ -126,7 +126,7 @@ The top D6 uses the separate pattern shown in the chart.
 
 The ranges show the lowest and highest **embedded chanter samples**. The firmware pitch-shifts the nearest available sample to play the requested note. The **sounding drone** sounds two octaves below the active tonic, so A4 gives A2, C5 gives C3, and G5 gives G3. Use the drone pot to set its level or turn it off.
 
-The Configurator's **Sine Wave** slot selects Traverso on the board in firmware 26.3.11; its browser preview remains a sine wave. Traverso samples are by Itai Weissman, [Dgtal Revival](https://www.dgtalrevival.com/), used with permission.
+Select **Traverso** for board audio in firmware 26.3.11; its browser preview remains a sine wave. Older firmware and browser-only playback show **Sine Wave**. Traverso samples are by Itai Weissman, [Dgtal Revival](https://www.dgtalrevival.com/), used with permission.
 
 Switching banks applies immediately and lasts until restart. See the waveform source notice in `OpenPipeSamples.cpp`.
 
