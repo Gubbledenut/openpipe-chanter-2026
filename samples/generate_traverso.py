@@ -10,6 +10,7 @@ from pathlib import Path
 
 FILES = (("Bb2(ish).wav", 58), ("C3(ish).wav", 60), ("Db(ish).wav", 61),
          ("Eb(ish).wav", 63), ("F(ish).wav", 65), ("F3(ish).wav", 65))
+ROOT_HZ_MULTIPLIERS = {"F3(ish).wav": 2}
 RATE = 44100
 START = RATE // 2
 WINDOW = 2048
@@ -82,6 +83,8 @@ def main():
     result = []
     for index, (name, expected_note) in enumerate(FILES):
         pcm, hz, midi, confidence = loop_for(load(args.folder / name), expected_note)
+        # The recorded E4 loop's strongest partial is E5; use that pitch for rate correction.
+        hz *= ROOT_HZ_MULTIPLIERS.get(name, 1)
         print(f"{name}: {hz:.2f} Hz, MIDI {midi}, {len(pcm)} frames, correlation {confidence:.3f}")
         result.append((pcm, hz, midi))
     lines = [

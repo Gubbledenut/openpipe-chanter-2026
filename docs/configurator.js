@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.22, firmware support: 26.3.11
+// OpenPipe 2026 Configurator 26.2.22, firmware support: 26.3.12
 // Revision timestamp: 2026-12-15T16:45:29+10:00 (Australia/Brisbane)
 "use strict";
 

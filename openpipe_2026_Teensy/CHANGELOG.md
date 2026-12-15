@@ -1,5 +1,10 @@
 # OpenPipe 2026 Teensy changelog
 
+## 26.3.12 · 16 December 2026
+
+- Correct the octave-high E4 recording's playback pitch in the shared Traverso bank.
+- Published firmware downloads remain unchanged at 26.3.7.
+
 ## 26.3.11 · 14 December 2026
 
 - Replace the sine bank with Traverso loops by Itai Weissman of Dgtal Revival, used with permission.

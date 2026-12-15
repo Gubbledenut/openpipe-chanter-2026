@@ -22,8 +22,10 @@ class TraversoBankTest(unittest.TestCase):
                 self.assertLess(len(pcm), 65536)
                 self.assertEqual(max(abs(value) for value in pcm), 12000)
                 self.assertLess(abs(pcm[0] - pcm[-1]), 2000)
-                self.assertAlmostEqual(float(hz) * len(pcm) / 44100, 8, places=4)
-                self.assertLess(abs(69 + 12 * math.log2(float(hz) / 440) - int(midi)), 0.51)
+                expected_cycles = 16 if int(midi) == 64 else 8
+                self.assertAlmostEqual(float(hz) * len(pcm) / 44100, expected_cycles, places=4)
+                expected_note = int(midi) + (12 if int(midi) == 64 else 0)
+                self.assertLess(abs(69 + 12 * math.log2(float(hz) / 440) - expected_note), 0.51)
 
     def test_all_audio_boards_use_shared_bank(self):
         for board in ("XIAO", "Teensy", "ESP32_S3_Mini"):
