@@ -9,7 +9,21 @@ Select **Traverso** for board audio in firmware 26.3.11; its browser preview rem
 ## Build and upload
 
 1. Install **esp32 by Espressif Systems** 4.0.0, **Adafruit TLV320 I2S**, **Adafruit BusIO**, and the repository's [OPENPIPE2026 library](../libraries/OPENPIPE2026).
-2. Select **Waveshare ESP32-S3-Zero**, **USB Mode → USB-OTG (TinyUSB)**, and **USB CDC On Boot → Disabled**. Open [openpipe_2026_ESP32_S3_Mini.ino](openpipe_2026_ESP32_S3_Mini.ino) and upload over USB. If needed, hold **BOOT**, tap **RESET**, release **BOOT**, then select the programming port and retry.
+2. In Arduino IDE, choose these **Tools** settings:
+
+   | Setting | Value |
+   | --- | --- |
+   | Board | Waveshare ESP32-S3-Zero |
+   | USB Mode | USB-OTG (TinyUSB) |
+   | USB CDC On Boot | Disabled |
+   | USB Firmware MSC On Boot | Disabled |
+   | USB DFU On Boot | Disabled |
+   | Upload Speed | 921600 |
+   | Port | Select the ESP32's current USB port |
+
+   Keep the other board settings at their defaults. All three USB On Boot options must be disabled: otherwise USB may start before the sketch registers MIDI, and the chanter won't appear in the Configurator.
+
+   Open [openpipe_2026_ESP32_S3_Mini.ino](openpipe_2026_ESP32_S3_Mini.ino) and upload over USB. If needed, hold **BOOT**, tap **RESET**, release **BOOT**, then select the current programming port and retry. Close Serial Monitor before uploading.
 3. Power the MPR121 and ESP32, then connect to the Configurator over USB MIDI (**OpenPipe2026**) or BLE MIDI (**OpenPipe**). Allow SysEx MIDI access when prompted. Firmware uploads use Arduino IDE and the board's bootloader.
 4. To use BLE MIDI, connect to **OpenPipe** from a compatible app or instrument. On macOS, connect through **Audio MIDI Setup → Window → Show MIDI Studio → Bluetooth Configuration**, not System Settings → Bluetooth. Refresh the Configurator after pairing.
 
