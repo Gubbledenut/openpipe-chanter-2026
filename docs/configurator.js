@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.21, firmware support: 26.3.11
+// OpenPipe 2026 Configurator 26.2.22, firmware support: 26.3.11
 // Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -163,14 +163,17 @@ function soundName(id) {
   const version = deviceState?.versionParts;
   const traverso = version && (version[0] > 26 || (version[0] === 26 &&
     (version[1] > 3 || (version[1] === 3 && version[2] >= 11))));
-  return id === 8 && !soundState?.browserOnly && traverso ? "Traverso" : soundNames[id];
+  return id === 8 && (soundState?.browserOnly || traverso) ? "Traverso" : soundNames[id];
 }
 
 function updateSoundChoices() {
   const soundOrder = [3, 4, 5, 6, 7, 0, 1, 2, 8];
   soundChoice.replaceChildren(...soundOrder.flatMap(id =>
-    soundState.mask & (1 << id) ? [new Option(soundName(id), String(id))] : []));
-  soundChoice.value = String(soundState.sound);
+    soundState.mask & (1 << id) && soundName(id) !== "Sine Wave"
+      ? [new Option(soundName(id), String(id))] : []));
+  if ([...soundChoice.options].some(option => option.value === String(soundState.sound))) {
+    soundChoice.value = String(soundState.sound);
+  }
 }
 
 const downloadChoice = byId("download-choice");
@@ -276,7 +279,8 @@ function renderLive() {
   speaker.disabled = !soundState?.mask || speakerStarting;
   speaker.setAttribute("aria-pressed", String(speakerOn));
   speaker.textContent = speakerOn ? tr("🔊 Speaker on") : tr("🔇 Speaker muted");
-  preview.update(speakerOn, soundState?.sound, played, currentDrone(tonic), latestTouchOn, Number(droneLevel.value));
+  preview.update(speakerOn, soundState?.sound, played, currentDrone(tonic), latestTouchOn,
+    Number(droneLevel.value), soundName(8) === "Traverso");
 }
 
 const currentDrone = tonic => soundState?.selectedDrone !== undefined && soundState.selectedDrone !== NONE
@@ -373,8 +377,8 @@ function render() {
   enterUpdate.disabled = updateSection.hidden || busy;
   updateInstructions.textContent = updateSection.hidden ? "" : deviceState.updateInstructions;
   soundSection.hidden = !connected || !soundState?.mask;
-  const mask = soundState?.mask || 0;
-  const canChooseSound = Boolean(mask & (mask - 1));
+  const canChooseSound = soundChoice.options.length > 1 ||
+    (soundChoice.options.length === 1 && Number(soundChoice.value) !== soundState?.sound);
   byId("sample-controls").hidden = !canChooseSound;
   soundChoice.disabled = soundSection.hidden || !canChooseSound || busy;
   applySound.disabled = soundChoice.disabled || Number(soundChoice.value) === soundState?.sound;

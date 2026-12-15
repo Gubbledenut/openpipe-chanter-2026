@@ -220,16 +220,25 @@ for (const version of [[26, 4, 0], [27, 0, 0]]) {
   assert(soundName(8) === "Traverso", "later firmware keeps the Traverso label");
 }
 deviceState.versionParts = [26, 3, 10];
+soundState.mask |= 1 << 3;
 updateSoundChoices();
 render();
-assert(soundChoice.options[0].text === "Sine Wave" && element("sound-current").textContent === "Sine Wave",
-  "older audio firmware keeps the Sine Wave label");
+assert(!soundChoice.options.some(option => option.text === "Sine Wave") &&
+  soundChoice.value === "3" && element("sound-current").textContent === "Sine Wave",
+  "older audio firmware hides Sine Wave from the list but labels an active Sine Wave correctly");
+assert(!element("apply-sound").disabled, "an older board can switch away from its active Sine Wave");
 deviceState.versionParts = [26, 3, 11];
 soundState.browserOnly = true;
+soundState.mask = 1 << 8;
 updateSoundChoices();
 render();
-assert(soundChoice.options[0].text === "Sine Wave" && element("sound-current").textContent === "Sine Wave",
-  "browser-only playback keeps its actual Sine Wave label");
+assert(soundChoice.options[0].text === "Traverso" && element("sound-current").textContent === "Traverso" &&
+  preview.lastUpdate[6] === true, "browser-only playback selects and labels Traverso");
+deviceState.versionParts = [26, 3, 10];
+updateSoundChoices();
+render();
+assert(soundChoice.options[0].text === "Traverso" && preview.lastUpdate[6] === true,
+  "browser-only playback uses Traverso independently of firmware version");
 soundState = {mask: 8, sound: 3, tonic: 72, selectedTonic: NONE};
 deviceState = {active: 0, layout: 1, variantId: 2, versionLabel: "A26.3.9", versionParts: [26, 3, 9]};
 render();
