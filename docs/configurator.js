@@ -1,6 +1,6 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 // OpenPipe 2026 Configurator 26.2.22, firmware support: 26.3.11
-// Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
+// Revision timestamp: 2026-12-15T16:45:29+10:00 (Australia/Brisbane)
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
@@ -19,7 +19,7 @@ const firmware = byId("firmware");
 const variants = [
   "Teensy 4.0 MIDI", "XIAO MIDI", "Teensy 4.0 Audio", "XIAO Audio",
   "Teensy LC MIDI", "Teensy 3.5 MIDI", "Teensy 3.6 MIDI", "Teensy 4.1 MIDI", "Teensy 4.1 Audio",
-  "ESP32-S3-Zero Audio",
+  "ESP32-S3-Zero Audio", null, "Pico 2 W Audio", null, "XIAO nRF52840 Plus MIDI",
 ];
 const firmwareTargets = [
   "teensy-4.0", "xiao-rp2040", "teensy-4.0", "xiao-rp2040",
@@ -36,15 +36,17 @@ function firmwareVersionStatus(installed) {
   }
   return tr("Up to date");
 }
-const hasAudio = variant => variant === 2 || variant === 3 || variant === 8 || variant === 9;
+const hasAudio = variant => variant === 2 || variant === 3 || variant === 8 || variant === 9 || variant === 11;
 const isEsp32 = variant => variant === 9;
 const downloadHasAudio = variant => hasAudio(variant) && !isEsp32(variant);
 const isXiao = variant => variant === 1 || variant === 3;
 const shouldRetryAudioStatus = state =>
-  (state.variantId === 3 || isEsp32(state.variantId)) && state.audioStatus === 1;
+  (state.variantId === 3 || state.variantId === 11 || isEsp32(state.variantId)) && state.audioStatus === 1;
 const downloadVariants = [4, 5, 6, 2, 8, 3, 9];
 
 function boardName(id) {
+  if (id === 11) return "Raspberry Pi Pico 2 W";
+  if (id === 13) return "Seeed XIAO nRF52840 Plus";
   if (isEsp32(id)) return "Waveshare ESP32-S3-Zero";
   return isXiao(id) ? "Seeed Studio XIAO RP2040" :
     `PJRC ${variants[id].replace(/ (MIDI|Audio)$/, "")}`;
@@ -354,10 +356,11 @@ function render() {
   firmware.hidden = !connected;
   if (connected) {
     const id = deviceState.variantId;
+    const hasDownload = firmwareTargets[id] !== undefined;
     const version = deviceState.versionLabel.replace(/^[AM]/, "");
     byId("board-model").textContent = boardName(id);
     byId("firmware-version").textContent =
-      firmwareDownloadsEnabled
+      firmwareDownloadsEnabled && hasDownload
         ? tr("Firmware {version} · {status}", {version, status: firmwareVersionStatus(deviceState.versionParts)})
         : tr("Firmware {version}", {version});
     const hardware = deviceState.audioStatus;
@@ -368,12 +371,14 @@ function render() {
   }
   if (connected && firmwareDownloadsEnabled) {
     const target = firmwareTargets[deviceState.variantId];
-    downloadChoice.value = String(downloadVariants.find(id => firmwareTargets[id] === target));
+    const matchingDownload = target === undefined ? undefined : downloadVariants.find(id => firmwareTargets[id] === target);
+    downloadChoice.value = matchingDownload === undefined ? "" : String(matchingDownload);
   }
   downloadChoice.disabled = connected;
   renderDownload();
-  byId("firmware-tools").hidden = !firmwareDownloadsEnabled;
-  updateSection.hidden = !firmwareDownloadsEnabled || !connected || !deviceState.updateSupported;
+  const downloadableBoard = !connected || firmwareTargets[deviceState.variantId] !== undefined;
+  byId("firmware-tools").hidden = !firmwareDownloadsEnabled || !downloadableBoard;
+  updateSection.hidden = !firmwareDownloadsEnabled || !connected || !downloadableBoard || !deviceState.updateSupported;
   enterUpdate.disabled = updateSection.hidden || busy;
   updateInstructions.textContent = updateSection.hidden ? "" : deviceState.updateInstructions;
   soundSection.hidden = !connected || !soundState?.mask;
@@ -424,7 +429,7 @@ function receive(event) {
       data[6] === (GET | 0x40) && data[7] === identification.sequence &&
       data[8] === 0 && data[11] > 0 && data[11] < NONE &&
       data[9] < data[11] && (data[10] === NONE || data[10] < data[11]) &&
-      data[12] < variants.length && data[16] === (hasAudio(data[12]) ? 65 : 77) &&
+      typeof variants[data[12]] === "string" && data[16] === (hasAudio(data[12]) ? 65 : 77) &&
       data[17] <= 1 && data[18] <= 3 && data[19] === 0xf7) {
     finishIdentification(true);
     return;
@@ -449,7 +454,7 @@ function receive(event) {
   if (data[11] < 1 || data[11] >= NONE || data[9] >= data[11] ||
       (data[10] !== NONE && data[10] >= data[11])) return;
   if (pending.command === GET &&
-      ((data.length !== 17 && data.length !== 18 && data.length !== 19 && data.length !== 20 && data.length !== 21) || data[12] >= variants.length ||
+      ((data.length !== 17 && data.length !== 18 && data.length !== 19 && data.length !== 20 && data.length !== 21) || typeof variants[data[12]] !== "string" ||
        (data.length >= 20 && data[18] > 3) ||
        (data.length === 21 && (data[19] < 65 || data[19] > 90)) ||
        (data.length >= 18 && data[16] !== (hasAudio(data[12]) ? 65 : 77)))) return;

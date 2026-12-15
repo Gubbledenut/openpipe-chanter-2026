@@ -50,7 +50,10 @@ function makeOutput(id, name) {
 const keyboard = makeOutput("keyboard", "Keyboard");
 const teensy = makeOutput("teensy", "Teensy MIDI");
 const xiao = makeOutput("xiao", "XIAO RP2040");
-midi = {outputs: new Map([[keyboard.id, keyboard], [teensy.id, teensy], [xiao.id, xiao]]),
+const pico2w = makeOutput("pico2w", "Pico 2 W");
+const nrf = makeOutput("nrf", "XIAO nRF52840 Plus");
+midi = {outputs: new Map([[keyboard.id, keyboard], [teensy.id, teensy], [xiao.id, xiao],
+                          [pico2w.id, pico2w], [nrf.id, nrf]]),
         inputs: new Map([["input", {}]])};
 refreshPorts();
 assert(messages[0].id === "keyboard" && messages[0].data[6] === GET, "first probe is read-only");
@@ -65,10 +68,29 @@ assert(port.options[1].text === "Keyboard", "unrelated MIDI device remains uncha
 assert(port.options[2].text === "OpenPipe2026" && port.options[2].value === "teensy", "verified device keeps its port ID");
 assert(messages[2].id === "xiao", "scanner checks the next output");
 receive({data: reply(identification.sequence, 3), target: {id: "input"}});
+assert(identification.id === "pico2w", "scanner probes Pico 2 W");
+receive({data: reply(identification.sequence, 10), target: {id: "input"}});
+receive({data: reply(identification.sequence, 12), target: {id: "input"}});
+assert(!identifiedPorts.has("pico2w"), "reserved board identities are rejected");
+const wrongPicoMode = reply(identification.sequence, 11);
+wrongPicoMode[16] = 77;
+receive({data: wrongPicoMode, target: {id: "input"}});
+assert(!identifiedPorts.has("pico2w"), "reject Pico responses with the wrong firmware mode");
+receive({data: reply(identification.sequence, 11), target: {id: "input"}});
+assert(identifiedPorts.has("pico2w") && identification.id === "nrf", "Pico audio firmware is identified");
+receive({data: reply(identification.sequence, 13), target: {id: "input"}});
+assert(identifiedPorts.has("nrf"), "nRF MIDI firmware is identified");
+midi.outputs.delete("pico2w");
+midi.outputs.delete("nrf");
+refreshPorts();
 assert(port.options[2].text === "OpenPipe2026 (1)" && port.options[3].text === "OpenPipe2026 (2)", "multiple chanters remain distinguishable");
 assert(boardName(2) === "PJRC Teensy 4.0" && boardName(3) === "Seeed Studio XIAO RP2040", "board details are unchanged");
+assert(boardName(11) === "Raspberry Pi Pico 2 W" && boardName(13) === "Seeed XIAO nRF52840 Plus" &&
+  hasAudio(11) && !hasAudio(13), "experimental boards have the correct names and audio modes");
+assert(!downloadVariants.includes(11) && !downloadVariants.includes(13), "experimental firmware downloads remain unavailable");
 assert(shouldRetryAudioStatus({variantId: 9, audioStatus: 1}), "retry ESP32 audio detection during startup");
 assert(shouldRetryAudioStatus({variantId: 3, audioStatus: 1}), "retain XIAO audio detection retry");
+assert(shouldRetryAudioStatus({variantId: 11, audioStatus: 1}), "retry Pico audio detection during startup");
 assert(!shouldRetryAudioStatus({variantId: 9, audioStatus: 2}) &&
   !shouldRetryAudioStatus({variantId: 9, audioStatus: 0}), "do not retry ready or unsupported audio");
 port.value = "xiao";
@@ -209,6 +231,22 @@ pending = {command: SOUND_GET, id: 19, timer: 0, resolve(value) { soundResponse 
 receive({target: {id: "input"}, data: [...prefix, SOUND_GET | 0x40, 19, 0, 0, 0, 3, 3, 8, 0, NONE, 72, 0xf7]});
 assert(soundResponse.tonic === 72 && soundResponse.selectedDrone === undefined,
   "older tonic-only audio status remains compatible");
+for (const [variant, audioStatus] of [[11, 2], [13, 0]]) {
+  let state;
+  pending = {command: GET, id: 20, timer: 0, resolve(value) { state = value; }, reject() {}};
+  const data = reply(20, variant);
+  data[18] = audioStatus;
+  receive({target: {id: "input"}, data});
+  assert(state?.variantId === variant, "experimental board GET response is decoded");
+  deviceState = state;
+  render();
+  assert(element("board-model").textContent === boardName(variant) &&
+    element("midi-mode").textContent === (variant === 11 ? "MIDI + audio" : "MIDI"),
+    "experimental board displays its real mode");
+  assert(element("firmware-tools").hidden && element("update-section").hidden &&
+    downloadChoice.value === "" && element("firmware-version").textContent === "Firmware {version}",
+    "experimental board offers no unrelated download or update status");
+}
 soundState = {mask: 1 << 8, sound: 8, tonic: 72, selectedTonic: NONE};
 deviceState = {active: 0, layout: 1, variantId: 3, versionLabel: "A26.3.11", versionParts: [26, 3, 11]};
 updateSoundChoices();
