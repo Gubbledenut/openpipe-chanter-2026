@@ -124,7 +124,8 @@ function renderChart() {
   sim("sim-chart-status").textContent = "No chart is available for this fingering.";
   sim("sim-chart-link").hidden = !file;
   if (file) {
-    const path = `fingering-charts/${file}?v=26.2.23`;
+    const revision = name === "GAITA GALEGA" ? "&rev=2" : "";
+    const path = `fingering-charts/${file}?v=26.2.23${revision}`;
     sim("sim-chart").src = path;
     sim("sim-chart").alt = `Fingering chart for ${labels[name] || name}`;
     sim("sim-chart-link").href = path;
