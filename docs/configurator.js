@@ -120,7 +120,8 @@ function renderChart(connected) {
     return;
   }
   if (failedChart) return;
-  const path = `fingering-charts/${file}?v=26.2.23`;
+  const revision = name === "GAITA GALEGA" ? "&rev=2" : "";
+  const path = `fingering-charts/${file}?v=26.2.23${revision}`;
   if (chartImage.getAttribute("src") !== path) chartImage.src = path;
   chartImage.alt = tr("Fingering chart for {name}", {name});
   chartLink.href = path;
