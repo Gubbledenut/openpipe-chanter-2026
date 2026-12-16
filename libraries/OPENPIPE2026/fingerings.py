@@ -55,7 +55,6 @@ galician_mastergaita=(
     ("GAITA GALEGA"), #FINGERING NAME
     71, 72, 48,  # B4 base, C5 tonic, C3 drone
     # Third-octave patterns use unused T1-open/hole-1-open combinations.
-    # E11 is ignored; the original B4-C7 patterns remain unchanged.
     (26, ("-O OOC OOOO", "-O OOC OOOC")),  # C#7 alternatives
     (27, ("-O OOC OOCO", "-O OOC OOCC")),  # D7 alternatives
     (28, ("-O OOC OCOO", "-O OOC OCOC")),  # Eb7 alternatives

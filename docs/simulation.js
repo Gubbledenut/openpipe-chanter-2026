@@ -95,7 +95,7 @@ function renderSensors() {
   const mask = touchMask();
   sim("sim-auto-on-label").hidden = !current.usesOn;
   sim("sim-touch-help").textContent = current.name === "GAITA GALEGA"
-    ? "T2 is the on switch. For C#7-C8, keep T1 and hole 1 open; E11 is not used."
+    ? "T2 is the on switch. For C#7-C8, keep T1 and hole 1 open."
     : current.usesOn
     ? "T2 is the on switch for this fingering. Turn off automatic T2 to control it yourself."
     : "Tap each sensor to change its covered or open state.";
