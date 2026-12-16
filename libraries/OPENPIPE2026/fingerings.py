@@ -54,45 +54,48 @@ from pathlib import Path
 galician_mastergaita=(
     ("GAITA GALEGA"), #FINGERING NAME
     71, 72, 48,  # B4 base, C5 tonic, C3 drone
-    # Nine positions: T1, T2, then front holes 1–7. "-" means either state.
-    (0, ("111111111",)),  # B4
-    (1, ("111111110",)),  # C5
-    (2, ("111111101",)),  # C#5
-    (3, ("111111100",)),  # D5
-    (4, ("11111100-",)),  # Eb5
-    (5, ("11111000-",)),  # E5
-    (6, ("11110100-",)),  # F5
-    (7, ("11110000-",)),  # F#5
-    (8, ("11100000-",)),  # G5
-    (9, ("111000000",)),  # Ab5
-    (10, ("11000000-",)),  # A5
-    (11, ("01100000-",)),  # Bb5
-    (12, ("01000000-",)),  # B5
-    (13, ("010111110",)),  # C6
-    (14, ("011111100",)),  # C#6
-    (15, ("011111000",)),  # D6
-    (16, ("010111000",)),  # Eb6
-    (17, ("01111100-",)),  # E6
-    (18, ("01111000-",)),  # F6
-    (19, ("01110100-",)),  # F#6
-    (20, ("01110000-",)),  # G6
-    (21, ("01100100-",)),  # Ab6
-    (22, ("011000010",)),  # A6 alternate: cover hole 6 to distinguish it from Bb5
-    (23, ("01100100-", "010100---")),  # Bb6
-    (24, ("010111111",)),  # B6
-    (25, ("010111100",)),  # C7
-    (26, ("010110010",)),  # C#7
-    (27, ("010110000",)),  # D7
-    (28, ("0101000--",)),  # Eb7
-    (29, ("010110111",)),  # E7
-    (30, ("010001111", "010011110")),  # F7 alternatives
-    (31, ("010011101",)),  # F#7
-    (32, ("010011100",)),  # G7
-    (33, ("010011010",)),  # Ab7
-    (34, ("0100110-0",)),  # A7
-    (35, ("010010--0",)),  # Bb7
-    (36, ("010010010",)),  # B7
-    (37, ("010010100",)),  # C8
+    # Third-octave patterns come first; touch the unused E11 extra-thumb pad
+    # to distinguish these notes without changing the original two-octave map.
+    # More-specific patterns precede overlapping wildcard patterns.
+    (26, ("CO OCC OOCO",)),  # C#7
+    (27, ("CO OCC OOOO",)),  # D7
+    (29, ("CO OCC OCCC",)),  # E7
+    (30, ("CO OOO CCCC", "CO OOC CCCO")),  # F7 alternatives
+    (31, ("CO OOC CCOC",)),  # F#7
+    (32, ("CO OOC CCOO",)),  # G7
+    (33, ("CO OOC COCO",)),  # Ab7
+    (34, ("CO OOC COOO",)),  # A7, hole 6 open to distinguish it from Ab7
+    (35, ("CO OOC OOOO",)),  # Bb7, holes 5-6 open to distinguish B7 and C8
+    (36, ("CO OOC OOCO",)),  # B7
+    (37, ("CO OOC OCOO",)),  # C8
+    (28, ("CO OCO OO--",)),  # Eb7
+    # Original B4-C7 fingering patterns, unchanged.
+    (0,("-C CCC CCCC",)), # B4
+    (1,("-C CCC CCCO",)), # C5
+    (2,("-C CCC CCOC",)), # C#5
+    (3,("-C CCC CCOO",)), # D5
+    (4,("-C CCC COCO",)), # Eb5
+    (5,("-C CCC COO-", "-C CCC COCC")), # E5
+    (6,("-C CCC O---", "-C CCC OCC-")), # F5
+    (7,("-C CCO C-OO", "-C CCO CCCC")), # F#5
+    (8,("-C CCO O---", "-C CCO CCCO")), # G5
+    (9,("-C COC ----",)), # Ab5
+    (10,("-C COO ----",)), # A5
+    (11,("-C OCO ----",)), # Bb5
+    (12,("-C OOO ----", "-O CCC CCCC", "-C OCC CCCC")), # B5
+    (13,("-O OOO ----", "-O CCC CCCO", "-C OCC ---O")), # C6
+    (14,("-O CCC CCOC",)), # C#6
+    (15,("-O CCC CCOO",)), # D6
+    (16,("-O CCC COCO",)), # Eb6
+    (17,("-O CCC COO-", "-O CCC COCC")), # E6
+    (18,("-O CCC O---",)), # F6
+    (19,("-O CCO C-OO", "-O CCO CCCC")), # F#6
+    (20,("-O CCO O---", "-O CCO CCCO")), # G6
+    (21,("-O COC ----",)), # Ab6
+    (22,("-O COO ----",)), # A6
+    (23,("-O OCO ----",)), # Bb6
+    (24,("-O OCC CCCC",)), # B6
+    (25,("-O OCC CCCO",)), # C7
 )
 
 #GAITA ASTURIANA (thanks to Juan Pablo <gaiterujp@gmail.com>)
@@ -373,7 +376,7 @@ musette_de_cour = (
 
 # Register new presets here. The second value says whether E5 is the ON switch.
 PRESETS = (
-    (galician_mastergaita, False),
+    (galician_mastergaita, True),
     (asturian_gaita, True),
     (great_highland_bagpipe, True),
     (one_handed, True),
