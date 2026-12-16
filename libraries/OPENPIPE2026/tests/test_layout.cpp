@@ -16,6 +16,8 @@ void command(uint8_t type, uint8_t argument = 0) {
 }
 
 int main() {
+  static_assert(PICO2W_AUDIO == 11, "Keep the Pico 2 W Configurator variant ID stable");
+  static_assert(XIAO_NRF52840_PLUS_MIDI == 13, "Keep the XIAO nRF52840 Plus Configurator variant ID stable");
   assert(TOTAL_FINGERINGS == 13);
   for (uint8_t i = 0; i < TOTAL_FINGERINGS; ++i) {
     assert(strcmp(fingerings[i].name, "Grande Cornemuse (20 pouces)") != 0);
@@ -27,7 +29,7 @@ int main() {
     begin(FINGERING_GAITA_GALEGA, XIAO_MIDI);
     assert(current() == FINGERING_GAITA_GALEGA && savedPreset == NONE);
     command(GET);
-    assert(reply[11] == 13 && reply[13] == 26 && reply[14] == 3 && reply[15] == 11);
+    assert(reply[11] == 13 && reply[13] == 26 && reply[14] == 3 && reply[15] == 12);
   }
   const SavedPreset old{STORAGE_MAGIC, nameHash(fingerings[FINGERING_OHMI_HIGHLAND].name)};
   EEPROM.put(0, old);

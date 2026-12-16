@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.22, firmware support: 26.3.12
+// OpenPipe 2026 Configurator 26.2.23, firmware support: 26.3.12
 // Revision timestamp: 2026-12-15T16:45:29+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -120,7 +120,7 @@ function renderChart(connected) {
     return;
   }
   if (failedChart) return;
-  const path = `fingering-charts/${file}?v=charts-20261211`;
+  const path = `fingering-charts/${file}?v=26.2.23`;
   if (chartImage.getAttribute("src") !== path) chartImage.src = path;
   chartImage.alt = tr("Fingering chart for {name}", {name});
   chartLink.href = path;

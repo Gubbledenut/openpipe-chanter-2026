@@ -46,42 +46,53 @@ Use 1 for touched and 0 for released. E5 is T2 and selects notes.
 
 # For board selection and firmware upload, see the README in each sketch folder.
 
+from itertools import product
 from pathlib import Path
 
 
 #GAITA GALEGA
 galician_mastergaita=(
     ("GAITA GALEGA"), #FINGERING NAME
-    (71), #BASE MIDI NOTE (THE LOWEST IN THE TABLE)
-    (72), #TONIC MIDI NOTE
-    (48), #DRONE MIDI NOTES
-    #FINGERINGS (SEMITONES FROM BASE NOTE, (FINGERINGS,))
-    (0,("-C CCC CCCC",)), # B3
-    (1,("-C CCC CCCO",)), # C4
-    (2,("-C CCC CCOC",)), # C#4
-    (3,("-C CCC CCOO",)), # D4
-    (4,("-C CCC COCO",)), # Eb4
-    (5,("-C CCC COO-", "-C CCC COCC")), # E4
-    (6,("-C CCC O---", "-C CCC OCC-")), # F4
-    (7,("-C CCO C-OO", "-C CCO CCCC")), # F#4
-    (8,("-C CCO O---", "-C CCO CCCO")), # G4
-    (9,("-C COC ----",)), # Ab4
-    (10,("-C COO ----",)), # A4
-    (11,("-C OCO ----",)), # Bb4
-    (12,("-C OOO ----", "-O CCC CCCC", "-C OCC CCCC")), # B4
-    (13,("-O OOO ----", "-O CCC CCCO", "-C OCC ---O")), # C5
-    (14,("-O CCC CCOC",)), # C#5
-    (15,("-O CCC CCOO",)), # D5
-    (16,("-O CCC COCO",)), # Eb5
-    (17,("-O CCC COO-", "-O CCC COCC")), # E5
-    (18,("-O CCC O---",)), # F5
-    (19,("-O CCO C-OO", "-O CCO CCCC")), # F#5
-    (20,("-O CCO O---", "-O CCO CCCO")), # G5
-    (21,("-O COC ----",)), # Ab5
-    (22,("-O COO ----",)), # A5
-    (23,("-O OCO ----",)), # Bb5
-    (24,("-O OCC CCCC",)), # B5
-    (25,("-O OCC CCCO",)), # C6
+    71, 72, 48,  # B4 base, C5 tonic, C3 drone
+    # Nine positions: T1, T2, then front holes 1–7. "-" means either state.
+    (0, ("111111111",)),  # B4
+    (1, ("111111110",)),  # C5
+    (2, ("111111101",)),  # C#5
+    (3, ("111111100",)),  # D5
+    (4, ("11111100-",)),  # Eb5
+    (5, ("11111000-",)),  # E5
+    (6, ("11110100-",)),  # F5
+    (7, ("11110000-",)),  # F#5
+    (8, ("11100000-",)),  # G5
+    (9, ("111000000",)),  # Ab5
+    (10, ("11000000-",)),  # A5
+    (11, ("01100000-",)),  # Bb5
+    (12, ("01000000-",)),  # B5
+    (13, ("010111110",)),  # C6
+    (14, ("011111100",)),  # C#6
+    (15, ("011111000",)),  # D6
+    (16, ("010111000",)),  # Eb6
+    (17, ("01111100-",)),  # E6
+    (18, ("01111000-",)),  # F6
+    (19, ("01110100-",)),  # F#6
+    (20, ("01110000-",)),  # G6
+    (21, ("01100100-",)),  # Ab6
+    (22, ("011000010",)),  # A6 alternate: cover hole 6 to distinguish it from Bb5
+    (23, ("01100100-", "010100---")),  # Bb6
+    (24, ("010111111",)),  # B6
+    (25, ("010111100",)),  # C7
+    (26, ("010110010",)),  # C#7
+    (27, ("010110000",)),  # D7
+    (28, ("0101000--",)),  # Eb7
+    (29, ("010110111",)),  # E7
+    (30, ("010001111", "010011110")),  # F7 alternatives
+    (31, ("010011101",)),  # F#7
+    (32, ("010011100",)),  # G7
+    (33, ("010011010",)),  # Ab7
+    (34, ("0100110-0",)),  # A7
+    (35, ("010010--0",)),  # Bb7
+    (36, ("010010010",)),  # B7
+    (37, ("010010100",)),  # C8
 )
 
 #GAITA ASTURIANA (thanks to Juan Pablo <gaiterujp@gmail.com>)
@@ -362,7 +373,7 @@ musette_de_cour = (
 
 # Register new presets here. The second value says whether E5 is the ON switch.
 PRESETS = (
-    (galician_mastergaita, True),
+    (galician_mastergaita, False),
     (asturian_gaita, True),
     (great_highland_bagpipe, True),
     (one_handed, True),
@@ -410,6 +421,33 @@ def encode_pattern(pattern, e5_is_on, five_position_bits=(7, 3, 2, 1, 10)):
     return 0x80000000 | (value << 16) | mask
 
 
+def ordered_expanded_rows(rows):
+    """Expand nine-position either-states; explicit matches precede wildcards."""
+    candidates = []
+    for row_index, (offset, patterns) in enumerate(rows):
+        for pattern_index, pattern in enumerate(patterns):
+            if len(pattern) == 9 and "-" in pattern:
+                specificity = len(pattern) - pattern.count("-")
+                variants = product(*("01" if state == "-" else state for state in pattern))
+            else:
+                specificity = len(pattern)
+                variants = (pattern,)
+            for variant_index, variant in enumerate(variants):
+                candidates.append((
+                    -specificity, row_index, pattern_index, variant_index,
+                    offset, "".join(variant),
+                ))
+
+    candidates.sort()
+    seen = set()
+    ordered = []
+    for _, _, _, _, offset, pattern in candidates:
+        if pattern not in seen:
+            seen.add(pattern)
+            ordered.append((offset, pattern))
+    return ordered
+
+
 def generate_header():
     lines = [
         "#pragma once",
@@ -448,9 +486,19 @@ def generate_header():
         for offset, patterns in rows:
             if not 0 <= offset <= 127 - base or not patterns or isinstance(patterns, str):
                 raise ValueError(f"{name}: invalid pitch or pattern tuple: {(offset, patterns)!r}")
-            encoded = [encode_pattern(pattern, e5_is_on, five_position_bits) for pattern in patterns]
-            encoded.append(offset << 24)
-            lines.append("    " + ", ".join(f"0x{word:08X}" for word in encoded) + ",")
+        wildcard_rows = any(
+            len(pattern) == 9 and "-" in pattern
+            for _, patterns in rows for pattern in patterns
+        )
+        if wildcard_rows:
+            for offset, pattern in ordered_expanded_rows(rows):
+                encoded = encode_pattern(pattern, e5_is_on, five_position_bits)
+                lines.append(f"    0x{encoded:08X}, 0x{offset << 24:08X},")
+        else:
+            for offset, patterns in rows:
+                encoded = [encode_pattern(pattern, e5_is_on, five_position_bits) for pattern in patterns]
+                encoded.append(offset << 24)
+                lines.append("    " + ", ".join(f"0x{word:08X}" for word in encoded) + ",")
         lines += ["    0xFFFFFFFF", "};", ""]
 
     for index, (symbol, role) in enumerate(definitions.items()):
