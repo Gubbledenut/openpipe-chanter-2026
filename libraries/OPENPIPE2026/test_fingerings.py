@@ -47,49 +47,81 @@ class OhmiSevenHoleTest(unittest.TestCase):
 
 
 class GaitaGalegaExtendedTest(unittest.TestCase):
-    def test_existing_preset_name_and_extended_note_range(self):
+    def test_original_two_octaves_are_preserved(self):
         preset = fingerings.galician_mastergaita
         self.assertEqual(preset[0], "GAITA GALEGA")
         self.assertEqual(preset[1:4], (71, 72, 48))
-        self.assertEqual([offset for offset, _ in preset[4:]], list(range(38)))
-        self.assertFalse(fingerings.PRESETS[0][1])
-        self.assertTrue(all(
-            len(pattern) == 9 and set(pattern) <= set("01-")
-            for _, patterns in preset[4:] for pattern in patterns
-        ))
+        self.assertTrue(fingerings.PRESETS[0][1])
+        expected = (
+            (0, ("-C CCC CCCC",)),
+            (1, ("-C CCC CCCO",)),
+            (2, ("-C CCC CCOC",)),
+            (3, ("-C CCC CCOO",)),
+            (4, ("-C CCC COCO",)),
+            (5, ("-C CCC COO-", "-C CCC COCC")),
+            (6, ("-C CCC O---", "-C CCC OCC-")),
+            (7, ("-C CCO C-OO", "-C CCO CCCC")),
+            (8, ("-C CCO O---", "-C CCO CCCO")),
+            (9, ("-C COC ----",)),
+            (10, ("-C COO ----",)),
+            (11, ("-C OCO ----",)),
+            (12, ("-C OOO ----", "-O CCC CCCC", "-C OCC CCCC")),
+            (13, ("-O OOO ----", "-O CCC CCCO", "-C OCC ---O")),
+            (14, ("-O CCC CCOC",)),
+            (15, ("-O CCC CCOO",)),
+            (16, ("-O CCC COCO",)),
+            (17, ("-O CCC COO-", "-O CCC COCC")),
+            (18, ("-O CCC O---",)),
+            (19, ("-O CCO C-OO", "-O CCO CCCC")),
+            (20, ("-O CCO O---", "-O CCO CCCO")),
+            (21, ("-O COC ----",)),
+            (22, ("-O COO ----",)),
+            (23, ("-O OCO ----",)),
+            (24, ("-O OCC CCCC",)),
+            (25, ("-O OCC CCCO",)),
+        )
+        base_rows = tuple((offset, patterns) for offset, patterns in preset[4:] if offset < 26)
+        self.assertEqual(base_rows, expected)
 
-    def test_extended_patterns_use_specificity_then_chart_order(self):
+    def test_extended_notes_use_extra_thumb_and_are_reachable(self):
         preset = fingerings.galician_mastergaita
-        rows = fingerings.ordered_expanded_rows(preset[4:])
-        self.assertEqual(len({pattern for _, pattern in rows}), len(rows))
+        rows = [
+            (offset, [fingerings.encode_pattern(pattern, True) for pattern in patterns])
+            for offset, patterns in preset[4:]
+        ]
+        extensions = [(offset, patterns) for offset, patterns in preset[4:] if offset >= 26]
+        self.assertEqual({offset for offset, _ in extensions}, set(range(26, 38)))
+        specificities = [
+            len(pattern.replace(" ", "")) - pattern.count("-")
+            for _, patterns in extensions for pattern in patterns
+        ]
+        self.assertEqual(specificities, sorted(specificities, reverse=True))
+        self.assertTrue(all(pattern.startswith("C") for _, patterns in extensions for pattern in patterns))
 
-        def note_for(pattern):
-            touch = sum(1 << bit for bit, state in zip(
-                (7, 10, 6, 5, 4, 3, 2, 1, 0), pattern) if state == "1"
-            )
-            for offset, expanded in rows:
-                encoded = fingerings.encode_pattern(expanded, False)
-                mask = encoded & 0xFFFF
-                value = (encoded >> 16) & 0x7FFF
-                if touch & mask == value:
-                    return preset[1] + offset
+        def note_for(touch, ordered_rows):
+            for offset, patterns in ordered_rows:
+                for encoded in patterns:
+                    mask = encoded & 0xFFFF
+                    value = (encoded >> 16) & 0x7FFF
+                    if touch & mask == value:
+                        return preset[1] + offset
             return None
 
-        self.assertEqual(note_for("111000000"), 80)  # Ab5 beats G5's wildcard.
-        self.assertEqual(note_for("111000001"), 79)
-        self.assertEqual(note_for("011000000"), 82)  # The earlier Bb5 wins over A6.
-        self.assertEqual(note_for("011000010"), 93)  # A6's distinct hole-6 alternate.
-        self.assertEqual(note_for("011001000"), 92)  # The earlier Ab6 wins over Bb6.
-        self.assertEqual(note_for("010010100"), 108)  # C8.
+        base_rows = [(offset, patterns) for offset, patterns in rows if offset < 26]
+        for touch in range(1 << 11):
+            if touch & (1 << 10) and not touch & (1 << 8):
+                self.assertEqual(note_for(touch, rows), note_for(touch, base_rows))
 
-        accessible = set()
-        for offset, patterns in preset[4:]:
-            for pattern in patterns:
-                variants = product(*("01" if state == "-" else state for state in pattern))
-                for variant in variants:
-                    if note_for("".join(variant)) == preset[1] + offset:
-                        accessible.add(offset)
-        self.assertEqual(accessible, set(range(38)))
+        for offset, patterns in extensions:
+            for encoded in (fingerings.encode_pattern(pattern, True) for pattern in patterns):
+                mask = encoded & 0xFFFF
+                value = (encoded >> 16) & 0x7FFF
+                free = [bit for bit in range(9) if not mask & (1 << bit)]
+                for states in product((0, 1), repeat=len(free)):
+                    touch = value | (1 << 10)
+                    for bit, state in zip(free, states):
+                        touch |= state << bit
+                    self.assertEqual(note_for(touch, rows), preset[1] + offset)
 
 
 if __name__ == "__main__":
