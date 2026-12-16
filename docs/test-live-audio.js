@@ -54,6 +54,7 @@ return (async () => {
   audio.update(true, 8, sample.note, 45, true, 35, true);
   assert(Math.abs(sources[1].playbackRate.value - hz(45) / drone.rootHz) < 1e-8,
     "retuning retains the drone's root frequency");
+
   audio.update(true, 8, sample.note, 45, true, 35, false);
   assert(sources[0].stopped && sources[1].stopped && sources.length === 4,
     "switching to legacy audio replaces both voices");
@@ -61,6 +62,11 @@ return (async () => {
     "legacy single-cycle audio keeps its original pitch");
   audio.update(false, 8, null, 45, false, 35, false);
   assert(sources[2].stopped && sources[3].stopped, "muting stops both voices");
+  const e4 = simulationData.traverso.notes.find(note => note.note === 64);
+  audio.update(true, 8, 64, 45, true, 35, true);
+  assert(Math.abs(sources[4].playbackRate.value - hz(64) / e4.rootHz) < 1e-8 &&
+    Math.abs(sources[4].playbackRate.value - 0.488) < 0.01,
+    "the octave-high E4 recording is played at E4 in the browser preview");
 })();`;
 let finished = false, failure;
 new Function("previewData", "simulationData", source + "\n" + tests)(previewData, simulationData).then(

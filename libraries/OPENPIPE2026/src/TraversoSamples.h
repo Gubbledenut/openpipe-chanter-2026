@@ -639,7 +639,7 @@ const ChanterSample traversoNotes[] = {
   {{traverso2, 1295, 272.432432f}, 61},
   {{traverso3, 1139, 309.745391f}, 63},
   {{traverso4, 1025, 344.195122f}, 65},
-  {{traverso5, 1044, 337.931034f}, 64},
+  {{traverso5, 1044, 675.862069f}, 64},
 };
-const AudioSample traversoDrone = {traverso5, 1044, 337.931034f};
+const AudioSample traversoDrone = {traverso5, 1044, 675.862069f};
 const AudioBank traverso{traversoNotes, sizeof(traversoNotes) / sizeof(traversoNotes[0]), &traversoDrone};

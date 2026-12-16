@@ -12,7 +12,7 @@ Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a 
 
 **Defaults:** Gaita Galega fingering and Great Highland Bagpipe samples.
 
-Firmware **26.3.11** supports USB MIDI with just the controller, MPR121 and touch pads. Local audio and its pots are optional. See the [A4 wiring SVG](XIAO-Audio-Pinout.svg) for the required and optional connections. Bluetooth MIDI is available on the ESP32 sketch only.
+Firmware **26.3.12** supports USB MIDI with just the controller, MPR121 and touch pads. Local audio and its pots are optional. See the [A4 wiring SVG](XIAO-Audio-Pinout.svg) for the required and optional connections. Bluetooth MIDI is available on the ESP32 sketch only.
 
 ## Wiring pinout
 
@@ -130,7 +130,7 @@ The top D6 uses the separate pattern shown in the chart.
 
 The ranges show the lowest and highest **embedded chanter samples**. The firmware pitch-shifts the nearest available sample to play the requested note. The **sounding drone** sounds two octaves below the active tonic, so A4 gives A2, C5 gives C3, and G5 gives G3. Use the drone pot to set its level or turn it off.
 
-Select **Traverso** for board audio in firmware 26.3.11; its browser preview remains a sine wave. Older firmware and browser-only playback show **Sine Wave**. Traverso samples are by Itai Weissman, [Dgtal Revival](https://www.dgtalrevival.com/), used with permission.
+Select **Traverso** for board audio in firmware 26.3.11 and later. The Configurator's browser audio preview also uses the Traverso recordings, regardless of board firmware. Firmware 26.3.12 corrects the E4 sample's octave; earlier firmware only offers **Sine Wave** for board audio. Traverso samples are by Itai Weissman, [Dgtal Revival](https://www.dgtalrevival.com/), used with permission.
 
 Switching banks applies immediately and lasts until restart. See the waveform source notice in `OpenPipeSamples.cpp`.
 
