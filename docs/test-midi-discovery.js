@@ -86,8 +86,8 @@ refreshPorts();
 assert(port.options[2].text === "OpenPipe2026 (1)" && port.options[3].text === "OpenPipe2026 (2)", "multiple chanters remain distinguishable");
 assert(boardName(2) === "PJRC Teensy 4.0" && boardName(3) === "Seeed Studio XIAO RP2040", "board details are unchanged");
 assert(boardName(11) === "Raspberry Pi Pico 2 W" && boardName(13) === "Seeed XIAO nRF52840 Plus" &&
-  hasAudio(11) && !hasAudio(13), "experimental boards have the correct names and audio modes");
-assert(!downloadVariants.includes(11) && !downloadVariants.includes(13), "experimental firmware downloads remain unavailable");
+  hasAudio(11) && !hasAudio(13), "additional boards have the correct names and audio modes");
+assert(!downloadVariants.includes(11) && !downloadVariants.includes(13), "firmware downloads remain unavailable for new boards");
 assert(shouldRetryAudioStatus({variantId: 9, audioStatus: 1}), "retry ESP32 audio detection during startup");
 assert(shouldRetryAudioStatus({variantId: 3, audioStatus: 1}), "retain XIAO audio detection retry");
 assert(shouldRetryAudioStatus({variantId: 11, audioStatus: 1}), "retry Pico audio detection during startup");
@@ -174,13 +174,13 @@ liveNote = null;
 names = ["OHMI Highland", "OHMI Highland (7-hole)", "Säckpipa", "Unknown"];
 preset.value = "0";
 renderChart(true);
-assert(!chartLink.hidden && chartImage.src === "fingering-charts/Ohmi_Highland_fingering.png?v=charts-20261211", "original OHMI chart is shown");
+assert(!chartLink.hidden && chartImage.src === "fingering-charts/Ohmi_Highland_fingering.png?v=26.2.23", "original OHMI chart is shown");
 preset.value = "1";
 renderChart(true);
-assert(chartImage.src === "fingering-charts/Ohmi_Highland_fingering.png?v=charts-20261211", "seven-hole OHMI uses the matching chart");
+assert(chartImage.src === "fingering-charts/Ohmi_Highland_fingering.png?v=26.2.23", "seven-hole OHMI uses the matching chart");
 preset.value = "2";
 renderChart(true);
-assert(chartImage.src === "fingering-charts/Sackpipa_fingering.png?v=charts-20261211", "accented preset selects its chart");
+assert(chartImage.src === "fingering-charts/Sackpipa_fingering.png?v=26.2.23", "accented preset selects its chart");
 chartImage.listeners.error();
 renderChart(true);
 assert(chartLink.hidden && !chartStatus.hidden && element("chart-help").hidden, "failed image reports an error");
@@ -237,15 +237,15 @@ for (const [variant, audioStatus] of [[11, 2], [13, 0]]) {
   const data = reply(20, variant);
   data[18] = audioStatus;
   receive({target: {id: "input"}, data});
-  assert(state?.variantId === variant, "experimental board GET response is decoded");
+  assert(state?.variantId === variant, "additional board GET response is decoded");
   deviceState = state;
   render();
   assert(element("board-model").textContent === boardName(variant) &&
     element("midi-mode").textContent === (variant === 11 ? "MIDI + audio" : "MIDI"),
-    "experimental board displays its real mode");
+    "additional board displays its real mode");
   assert(element("firmware-tools").hidden && element("update-section").hidden &&
     downloadChoice.value === "" && element("firmware-version").textContent === "Firmware {version}",
-    "experimental board offers no unrelated download or update status");
+    "additional board offers no unrelated download or update status");
 }
 soundState = {mask: 1 << 8, sound: 8, tonic: 72, selectedTonic: NONE};
 deviceState = {active: 0, layout: 1, variantId: 3, versionLabel: "A26.3.11", versionParts: [26, 3, 11]};

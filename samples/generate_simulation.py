@@ -20,6 +20,8 @@ def build_data():
     for preset, uses_on, *mapping in fingerings.PRESETS:
         name, base, tonic, drone, *rows = preset
         bits = mapping[0] if mapping else (7, 3, 2, 1, 10)
+        if any(len(pattern) == 9 and "-" in pattern for _, alternatives in rows for pattern in alternatives):
+            rows = [(offset, (pattern,)) for offset, pattern in fingerings.ordered_expanded_rows(rows)]
         patterns = []
         for offset, alternatives in rows:
             patterns.append({

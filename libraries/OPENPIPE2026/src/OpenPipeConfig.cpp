@@ -7,14 +7,21 @@
 
 #if defined(ARDUINO_TEENSY40) || defined(ARDUINO_TEENSY41) || \
     defined(ARDUINO_TEENSY35) || defined(ARDUINO_TEENSY36) || \
-    defined(ARDUINO_TEENSYLC) || defined(ARDUINO_SEEED_XIAO_RP2040) || defined(OPENPIPE_ESP32S3)
+    defined(ARDUINO_TEENSYLC) || defined(ARDUINO_SEEED_XIAO_RP2040) || defined(ARDUINO_RASPBERRY_PI_PICO_2W) || defined(ARDUINO_Seeed_XIAO_nRF52840_Plus) || defined(OPENPIPE_ESP32S3)
+#if defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
+#include <InternalFileSystem.h>
+#include <Adafruit_LittleFS.h>
+#else
 #include <EEPROM.h>
+#endif
 #include <string.h>
 #include "Fingerings.h"
 
-#if defined(ARDUINO_SEEED_XIAO_RP2040)
+#if defined(ARDUINO_SEEED_XIAO_RP2040) || defined(ARDUINO_RASPBERRY_PI_PICO_2W) || defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
 #include <Adafruit_TinyUSB.h>
+#if !defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
 #include <pico/bootrom.h>
+#endif
 extern Adafruit_USBD_MIDI usbMidi;
 #elif defined(OPENPIPE_ESP32S3)
 #include <USBMIDI.h>
@@ -30,6 +37,46 @@ struct SavedPreset {
   uint32_t magic;
   uint32_t nameHash;
 };
+#if defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
+using Adafruit_LittleFS_Namespace::File;
+using Adafruit_LittleFS_Namespace::FILE_O_READ;
+using Adafruit_LittleFS_Namespace::FILE_O_WRITE;
+constexpr char SETTINGS_PATH[] = "/openpipe26.bin";
+constexpr char SETTINGS_TEMP[] = "/openpipe26.tmp";
+bool storageReady = false;
+
+bool initializeStorage() {
+  if (InternalFS.Adafruit_LittleFS::begin()) return true;
+  const volatile uint32_t *flash = reinterpret_cast<const volatile uint32_t *>(0xED000);
+  for (size_t i = 0; i < (7 * 4096) / sizeof(uint32_t); ++i) {
+    if (flash[i] != UINT32_MAX) return false;
+  }
+  return InternalFS.format() && InternalFS.Adafruit_LittleFS::begin();
+}
+
+bool readSettings(const char *path, SavedPreset &record) {
+  File file(InternalFS);
+  if (!file.open(path, FILE_O_READ)) return false;
+  const bool valid = file.size() == sizeof(record) &&
+                     file.read(&record, sizeof(record)) == sizeof(record);
+  file.close();
+  return valid;
+}
+
+bool writeSettings(const SavedPreset &record) {
+  if (!storageReady) return false;
+  File file(InternalFS);
+  if (!file.open(SETTINGS_TEMP, FILE_O_WRITE)) return false;
+  const bool written = file.truncate(0) && file.seek(0) &&
+    file.write(reinterpret_cast<const uint8_t *>(&record), sizeof(record)) == sizeof(record);
+  file.flush();
+  file.close();
+  SavedPreset verified{};
+  if (!written || !readSettings(SETTINGS_TEMP, verified) ||
+      memcmp(&record, &verified, sizeof(record)) != 0) return false;
+  return InternalFS.rename(SETTINGS_TEMP, SETTINGS_PATH);
+}
+#endif
 constexpr uint32_t STORAGE_MAGIC = 0x4F503601;
 constexpr uint32_t STANDARD_MAGIC = 0x4F503602;
 constexpr uint32_t OHMI_MAGIC = 0x4F503603;
@@ -71,17 +118,26 @@ bool compatible(uint8_t preset, uint8_t selectedLayout) {
 }
 
 bool storePreset(uint8_t preset, uint8_t selectedLayout) {
+#if !defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
   SavedPreset previous;
   EEPROM.get(0, previous);
+#endif
   const uint32_t magic = selectedLayout == STANDARD ? STANDARD_MAGIC :
                          selectedLayout == OHMI ? OHMI_MAGIC : STORAGE_MAGIC;
   const SavedPreset record{magic, nameHash(fingerings[preset].name)};
+#if defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
+  if (!writeSettings(record)) {
+    Serial.println("OpenPipe: settings save failed");
+    return false;
+  }
+#else
   EEPROM.put(0, record);
-#if defined(ARDUINO_SEEED_XIAO_RP2040) || defined(OPENPIPE_ESP32S3)
+#if defined(ARDUINO_SEEED_XIAO_RP2040) || defined(ARDUINO_RASPBERRY_PI_PICO_2W) || defined(OPENPIPE_ESP32S3)
   if (!EEPROM.commit()) {
     EEPROM.put(0, previous);
     return false;
   }
+#endif
 #endif
   savedPreset = preset;
   return true;
@@ -106,7 +162,8 @@ void receive(const uint8_t *data, size_t length) {
   uint8_t status = 0;
   if (command == ENTER_UPDATE) {
     // Require the explicit confirmation argument before scheduling a reboot.
-    if (argument != 0x55 || variant == ESP32S3_AUDIO || variant == ESP32S3_MIDI) {
+    if (argument != 0x55 || variant == ESP32S3_AUDIO || variant == ESP32S3_MIDI ||
+        variant == XIAO_NRF52840_PLUS_MIDI) {
       status = 1;
     } else {
       updateRequestedAt = millis();
@@ -170,9 +227,11 @@ void receive(const uint8_t *data, size_t length) {
     if (argument >= 1 && argument <= 4) {
       reply[replyLength++] = variant == TEENSY_AUDIO || variant == XIAO_AUDIO ||
                              variant == TEENSY_41_AUDIO || variant == ESP32S3_AUDIO ||
-                             variant == ESP32S3_MIDI ? 'A' : 'M';
+                             variant == ESP32S3_MIDI || variant == PICO2W_AUDIO ||
+                             variant == XIAO_NRF52840_PLUS_AUDIO ? 'A' : 'M';
       if (argument >= 2) {
-        reply[replyLength++] = variant != ESP32S3_AUDIO && variant != ESP32S3_MIDI;
+        reply[replyLength++] = variant != ESP32S3_AUDIO && variant != ESP32S3_MIDI &&
+                               variant != XIAO_NRF52840_PLUS_MIDI;
       }
       if (argument >= 3) {
         reply[replyLength++] = audioStatus;
@@ -212,7 +271,7 @@ void receive(const uint8_t *data, size_t length) {
   reply[replyLength++] = 0xF7;
 }
 
-#if defined(ARDUINO_SEEED_XIAO_RP2040) || defined(OPENPIPE_ESP32S3)
+#if defined(ARDUINO_SEEED_XIAO_RP2040) || defined(ARDUINO_RASPBERRY_PI_PICO_2W) || defined(ARDUINO_Seeed_XIAO_nRF52840_Plus) || defined(OPENPIPE_ESP32S3)
 bool midiPacketWrite(uint8_t (&packet)[4]) {
 #if defined(OPENPIPE_ESP32S3)
   midiEventPacket_t event{packet[0], packet[1], packet[2], packet[3]};
@@ -292,14 +351,21 @@ void flushReply() {
 
 void begin(uint8_t defaultPreset, Variant sketch) {
   variant = sketch;
-#if defined(ARDUINO_SEEED_XIAO_RP2040) || defined(OPENPIPE_ESP32S3)
+#if defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
+  storageReady = initializeStorage();
+  if (!storageReady) Serial.println("OpenPipe: settings storage unavailable");
+#elif defined(ARDUINO_SEEED_XIAO_RP2040) || defined(ARDUINO_RASPBERRY_PI_PICO_2W) || defined(OPENPIPE_ESP32S3)
   EEPROM.begin(sizeof(SavedPreset));
 #endif
   activePreset = defaultPreset;
   savedPreset = NONE;
   layout = NONE;
-  SavedPreset record;
+  SavedPreset record{};
+#if defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
+  if (storageReady) readSettings(SETTINGS_PATH, record);
+#else
   EEPROM.get(0, record);
+#endif
   if (record.magic == STORAGE_MAGIC || record.magic == STANDARD_MAGIC || record.magic == OHMI_MAGIC) {
     layout = record.magic == STANDARD_MAGIC ? STANDARD : record.magic == OHMI_MAGIC ? OHMI : NONE;
     for (uint8_t i = 0; i < TOTAL_FINGERINGS; ++i) {
@@ -318,6 +384,12 @@ void begin(uint8_t defaultPreset, Variant sketch) {
 uint8_t current() {
   return activePreset;
 }
+
+#if defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
+bool settingsStorageReady() {
+  return storageReady;
+}
+#endif
 
 void setAudioStatus(AudioStatus status) {
   audioStatus = status;
@@ -345,7 +417,7 @@ void setTouchMask(uint16_t mask) {
   touchMask = mask;
 }
 
-#if defined(OPENPIPE_ESP32S3)
+#if defined(OPENPIPE_ESP32S3) || defined(ARDUINO_RASPBERRY_PI_PICO_2W) || defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
 bool processBleSysEx(const uint8_t *data, size_t length, uint8_t *response,
                      size_t capacity, size_t &responseLength) {
   responseLength = 0;
@@ -375,7 +447,7 @@ bool processBleSysEx(const uint8_t *data, size_t length, uint8_t *response,
 #endif
 
 void poll() {
-#if defined(ARDUINO_SEEED_XIAO_RP2040) || defined(OPENPIPE_ESP32S3)
+#if defined(ARDUINO_SEEED_XIAO_RP2040) || defined(ARDUINO_RASPBERRY_PI_PICO_2W) || defined(ARDUINO_Seeed_XIAO_nRF52840_Plus) || defined(OPENPIPE_ESP32S3)
   if (!midiMounted()) {
     pendingLength = replyLength = replyOffset = 0;
     return;
@@ -403,9 +475,9 @@ void poll() {
 
   // Give the host time to receive the acknowledgment before USB disconnects.
   if (updateRequested && replyLength == 0 && millis() - updateRequestedAt >= 250) {
-#if defined(ARDUINO_SEEED_XIAO_RP2040)
+#if defined(ARDUINO_SEEED_XIAO_RP2040) || defined(ARDUINO_RASPBERRY_PI_PICO_2W)
     reset_usb_boot(0, 0);
-#elif !defined(OPENPIPE_ESP32S3)
+#elif !defined(OPENPIPE_ESP32S3) && !defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
     _reboot_Teensyduino_();
 #endif
   }
