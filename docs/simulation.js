@@ -10,7 +10,6 @@ function noteLabel(note) {
 
 const standardSensors = [["T1", 7], ["1", 6], ["2", 5], ["3", 4], ["4", 3],
   ["5", 2], ["T2", 10], ["6", 1], ["7", 0]];
-const gaitaSensors = [["E11 extra thumb", 8], ...standardSensors];
 const ohmiSensors = [["T1", 7], ["1", 3], ["2", 2], ["3", 1], ["4", 10]];
 const ohmi7Sensors = [["T1", 7], ["1", 6], ["2", 5], ["3", 4], ["4", 3]];
 const charts = {
@@ -91,13 +90,12 @@ async function enableAudio() {
 
 function renderSensors() {
   const current = preset();
-  const sensors = current.name === "GAITA GALEGA" ? gaitaSensors :
-    current.name === "OHMI HIGHLAND" ? ohmiSensors :
+  const sensors = current.name === "OHMI HIGHLAND" ? ohmiSensors :
     current.name === "OHMI HIGHLAND (7-HOLE)" ? ohmi7Sensors : standardSensors;
   const mask = touchMask();
   sim("sim-auto-on-label").hidden = !current.usesOn;
   sim("sim-touch-help").textContent = current.name === "GAITA GALEGA"
-    ? "T2 is the on switch. Touch E11 (extra thumb) as well to play C#7-C8."
+    ? "T2 is the on switch. For C#7-C8, keep T1 and hole 1 open; E11 is not used."
     : current.usesOn
     ? "T2 is the on switch for this fingering. Turn off automatic T2 to control it yourself."
     : "Tap each sensor to change its covered or open state.";

@@ -34,7 +34,7 @@ Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `l
 | Musette de Cour (Six-Finger Tonic) | [PNG](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.png) | [PDF](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.pdf) |
 | Soprano Recorder (Single Holes) | [PNG](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.png) | [PDF](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.pdf) |
 
-Gaita Galega keeps its original B4–C7 fingerings. For the added C#7–C8 third octave, touch the extra-thumb sensor E11 as well; T2 remains the ON switch.
+Gaita Galega keeps its original B4–C7 fingerings. The added C#7–C8 patterns use T1 and hole 1 open; E11 is not required, and T2 remains the ON switch.
 
 **OHMI Highland (7-hole)** uses the original OHMI notes with T1 and front holes 1–4 (MPR121 E9, E10, E6, E7 and E4). The original OHMI Highland mapping remains unchanged.
 

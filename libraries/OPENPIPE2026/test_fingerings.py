@@ -1,7 +1,5 @@
 # Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 import unittest
-from itertools import product
-
 import fingerings
 
 
@@ -83,7 +81,7 @@ class GaitaGalegaExtendedTest(unittest.TestCase):
         base_rows = tuple((offset, patterns) for offset, patterns in preset[4:] if offset < 26)
         self.assertEqual(base_rows, expected)
 
-    def test_extended_notes_use_extra_thumb_and_are_reachable(self):
+    def test_extended_notes_use_unused_patterns_without_collisions(self):
         preset = fingerings.galician_mastergaita
         rows = [
             (offset, [fingerings.encode_pattern(pattern, True) for pattern in patterns])
@@ -91,12 +89,13 @@ class GaitaGalegaExtendedTest(unittest.TestCase):
         ]
         extensions = [(offset, patterns) for offset, patterns in preset[4:] if offset >= 26]
         self.assertEqual({offset for offset, _ in extensions}, set(range(26, 38)))
-        specificities = [
-            len(pattern.replace(" ", "")) - pattern.count("-")
-            for _, patterns in extensions for pattern in patterns
-        ]
-        self.assertEqual(specificities, sorted(specificities, reverse=True))
-        self.assertTrue(all(pattern.startswith("C") for _, patterns in extensions for pattern in patterns))
+        self.assertTrue(all(len(patterns) == 2 for _, patterns in extensions))
+        extension_patterns = [pattern for _, patterns in extensions for pattern in patterns]
+        self.assertEqual(len(set(extension_patterns)), 24)
+        self.assertTrue(all(
+            pattern[0] == "-" and pattern[1] == "O" and pattern[3] == "O"
+            for pattern in extension_patterns
+        ))
 
         def note_for(touch, ordered_rows):
             for offset, patterns in ordered_rows:
@@ -109,18 +108,16 @@ class GaitaGalegaExtendedTest(unittest.TestCase):
 
         base_rows = [(offset, patterns) for offset, patterns in rows if offset < 26]
         for touch in range(1 << 11):
-            if touch & (1 << 10) and not touch & (1 << 8):
-                self.assertEqual(note_for(touch, rows), note_for(touch, base_rows))
+            if touch & (1 << 10):
+                base_note = note_for(touch, base_rows)
+                if base_note is not None:
+                    self.assertEqual(note_for(touch, rows), base_note)
 
         for offset, patterns in extensions:
             for encoded in (fingerings.encode_pattern(pattern, True) for pattern in patterns):
-                mask = encoded & 0xFFFF
                 value = (encoded >> 16) & 0x7FFF
-                free = [bit for bit in range(9) if not mask & (1 << bit)]
-                for states in product((0, 1), repeat=len(free)):
-                    touch = value | (1 << 10)
-                    for bit, state in zip(free, states):
-                        touch |= state << bit
+                for e11 in (0, 1):
+                    touch = value | (1 << 10) | (e11 << 8)
                     self.assertEqual(note_for(touch, rows), preset[1] + offset)
 
 

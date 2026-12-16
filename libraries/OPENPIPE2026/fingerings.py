@@ -54,21 +54,20 @@ from pathlib import Path
 galician_mastergaita=(
     ("GAITA GALEGA"), #FINGERING NAME
     71, 72, 48,  # B4 base, C5 tonic, C3 drone
-    # Third-octave patterns come first; touch the unused E11 extra-thumb pad
-    # to distinguish these notes without changing the original two-octave map.
-    # More-specific patterns precede overlapping wildcard patterns.
-    (26, ("CO OCC OOCO",)),  # C#7
-    (27, ("CO OCC OOOO",)),  # D7
-    (29, ("CO OCC OCCC",)),  # E7
-    (30, ("CO OOO CCCC", "CO OOC CCCO")),  # F7 alternatives
-    (31, ("CO OOC CCOC",)),  # F#7
-    (32, ("CO OOC CCOO",)),  # G7
-    (33, ("CO OOC COCO",)),  # Ab7
-    (34, ("CO OOC COOO",)),  # A7, hole 6 open to distinguish it from Ab7
-    (35, ("CO OOC OOOO",)),  # Bb7, holes 5-6 open to distinguish B7 and C8
-    (36, ("CO OOC OOCO",)),  # B7
-    (37, ("CO OOC OCOO",)),  # C8
-    (28, ("CO OCO OO--",)),  # Eb7
+    # Third-octave patterns use unused T1-open/hole-1-open combinations.
+    # E11 is ignored; the original B4-C7 patterns remain unchanged.
+    (26, ("-O OOC OOOO", "-O OOC OOOC")),  # C#7 alternatives
+    (27, ("-O OOC OOCO", "-O OOC OOCC")),  # D7 alternatives
+    (28, ("-O OOC OCOO", "-O OOC OCOC")),  # Eb7 alternatives
+    (29, ("-O OOC COOO", "-O OOC COOC")),  # E7 alternatives
+    (30, ("-O OCC OOOO", "-O OCC OOOC")),  # F7 alternatives
+    (31, ("-O OOC OCCO", "-O OOC OCCC")),  # F#7 alternatives
+    (32, ("-O OOC COCO", "-O OOC COCC")),  # G7 alternatives
+    (33, ("-O OOC CCOO", "-O OOC CCOC")),  # Ab7 alternatives
+    (34, ("-O OCC OOCO", "-O OCC OOCC")),  # A7 alternatives
+    (35, ("-O OCC OCOO", "-O OCC OCOC")),  # Bb7 alternatives
+    (36, ("-O OCC COOO", "-O OCC COOC")),  # B7 alternatives
+    (37, ("-O OOC CCCO", "-O OOC CCCC")),  # C8 alternatives
     # Original B4-C7 fingering patterns, unchanged.
     (0,("-C CCC CCCC",)), # B4
     (1,("-C CCC CCCO",)), # C5
