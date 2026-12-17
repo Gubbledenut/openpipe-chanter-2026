@@ -88,6 +88,8 @@ assert(boardName(2) === "PJRC Teensy 4.0" && boardName(3) === "Seeed Studio XIAO
 assert(boardName(11) === "Raspberry Pi Pico 2 W" && boardName(13) === "Seeed XIAO nRF52840 Plus" &&
   hasAudio(11) && !hasAudio(13), "additional boards have the correct names and audio modes");
 assert(!downloadVariants.includes(11) && !downloadVariants.includes(13), "firmware downloads remain unavailable for new boards");
+assert(hasAudio(14) && isEsp32(14) && boardName(14) === "Waveshare ESP32-S3-Zero" &&
+  firmwareTargets[14] === undefined, "breath firmware is identified without offering a download");
 assert(shouldRetryAudioStatus({variantId: 9, audioStatus: 1}), "retry ESP32 audio detection during startup");
 assert(shouldRetryAudioStatus({variantId: 3, audioStatus: 1}), "retain XIAO audio detection retry");
 assert(shouldRetryAudioStatus({variantId: 11, audioStatus: 1}), "retry Pico audio detection during startup");
@@ -286,6 +288,40 @@ soundState.selectedDrone = NONE;
 render();
 assert(!element("drone-controls").hidden && element("drone-unavailable").hidden,
   "new board firmware enables independent drone tuning");
+names = ["Gaita Galega", "OHMI Highland"];
+deviceState = {active: 0, breathMode: 0, variantId: 14, versionLabel: "A26.3.13", versionParts: [26, 3, 13]};
+element("breath-choice").value = "0";
+render();
+assert(!element("breath-controls").hidden && element("apply-breath").disabled,
+  "breath firmware exposes the selector for Gaita Galega");
+element("breath-choice").value = "1";
+render();
+assert(!element("apply-breath").disabled, "the breath selection can be applied");
+deviceState.active = 1;
+render();
+assert(element("breath-controls").hidden, "the selector is hidden for other fingerings");
+deviceState.active = 0;
+deviceState.variantId = 9;
+render();
+assert(element("breath-controls").hidden, "standard ESP32 firmware does not expose breath mode");
+let breathResponse;
+pending = {command: BREATH_GET, id: 42, timer: setTimeout(() => {}),
+  resolve: state => { breathResponse = state; }, reject: error => { throw error; }};
+inputId = "input";
+receive({target: {id: "input"}, data: [...prefix, BREATH_GET | 0x40, 42, 0, 0, NONE, 13, 2, 0xf7]});
+assert(pending && breathResponse === undefined, "invalid breath state is rejected");
+receive({target: {id: "input"}, data: [...prefix, BREATH_GET | 0x40, 42, 0, 0, NONE, 13, 1, 0xf7]});
+assert(!pending && breathResponse.breathMode === 1, "breath state is parsed from the identified firmware");
+deviceState.variantId = 14;
+deviceState.breathMode = 1;
+receive({target: {id: "input"}, data: [0xb0, 2, 20]});
+assert(preview.lastUpdate[4] === true, "breath CC2 starts the preview drone");
+receive({target: {id: "input"}, data: [0xb0, 2, 0]});
+assert(preview.lastUpdate[4] === false, "zero breath CC2 stops the preview drone");
+deviceState.breathMode = 0;
+latestTouchOn = true;
+renderLive();
+assert(preview.lastUpdate[4] === true, "touch activation continues to use the T2 state");
 `;
 
 const tonicTests = `

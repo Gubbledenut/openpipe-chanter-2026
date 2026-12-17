@@ -44,7 +44,7 @@ Gaita Galega keeps its original B4–C7 fingerings. The added C#7–C8 patterns 
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.23** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.24** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
 [Open Configurator](https://gubbledenut.github.io/openpipe-chanter-2026/)
 
@@ -99,4 +99,4 @@ Open the sketch for your board in Arduino IDE and follow its build and upload in
 
 ### Firmware numbering
 
-All five sketches report firmware **26.3.12**, as declared in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). Firmware downloads remain paused and unchanged at 26.3.7; compile and flash the sketches to use the latest features. The Configurator compares firmware with the available download, not the latest source. Audio-capable builds embed six waveform banks; see [samples](samples) for their sources and credits.
+The ESP32-S3 sketch reports firmware **26.3.13**; the other sketches report **26.3.12**, as declared in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). Firmware downloads remain paused and unchanged at 26.3.7; compile and flash the sketches to use the latest features. Where a matching download exists, the Configurator compares firmware with that download, not the latest source. Audio-capable builds embed six waveform banks; see [samples](samples) for their sources and credits.

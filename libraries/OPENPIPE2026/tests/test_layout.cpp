@@ -18,6 +18,26 @@ void command(uint8_t type, uint8_t argument = 0) {
 int main() {
   static_assert(PICO2W_AUDIO == 11, "Keep the Pico 2 W Configurator variant ID stable");
   static_assert(XIAO_NRF52840_PLUS_MIDI == 13, "Keep the XIAO nRF52840 Plus Configurator variant ID stable");
+  static_assert(ESP32S3_BREATH_AUDIO == 14, "Keep the ESP32 breath firmware variant ID stable");
+  begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
+  command(GET, 3);
+  assert(reply[12] == ESP32S3_BREATH_AUDIO && reply[13] == 26 && reply[14] == 3 &&
+         reply[15] == 13 && reply[16] == 'A' && reply[17] == 0);
+  command(BREATH_GET);
+  assert(reply[8] == 0 && reply[12] == 0 && !breathMode());
+  command(BREATH_SET, 1);
+  assert(reply[8] == 0 && reply[12] == 1 && breathMode());
+  command(BREATH_SET, 2);
+  assert(reply[8] == 1 && breathMode());
+  begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
+  assert(!breathMode());
+  for (Variant board : {ESP32S3_AUDIO, XIAO_AUDIO, TEENSY_AUDIO}) {
+    begin(FINGERING_GAITA_GALEGA, board);
+    command(BREATH_SET, 1);
+    assert(reply[8] == 1 && !breathMode());
+    command(GET, 3);
+    assert(reply[13] == 26 && reply[14] == 3 && reply[15] == 12);
+  }
   assert(TOTAL_FINGERINGS == 13);
   for (uint8_t i = 0; i < TOTAL_FINGERINGS; ++i) {
     assert(strcmp(fingerings[i].name, "Grande Cornemuse (20 pouces)") != 0);

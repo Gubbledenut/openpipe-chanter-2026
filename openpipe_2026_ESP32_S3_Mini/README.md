@@ -2,7 +2,7 @@
 
 For the Waveshare ESP32-S3-Zero development board (Core Electronics WS-25081). Capacitive touch uses an MPR121 at I²C address `0x5A` and the shared fingering driver used by the Teensy and XIAO sketches. The ESP32 sends MIDI simultaneously over USB-C and Bluetooth Low Energy (BLE MIDI). An optional Adafruit TLV320DAC3100 breakout adds 3.5 mm headphone audio and two optional potentiometers, like the XIAO. Without the DAC, USB and BLE MIDI still work; the Configurator's computer-speaker preview remains available. The default fingering is Gaita Galega.
 
-This sketch reports firmware **26.3.12**. The previously published 26.3.7 download is MIDI-only and does not include audio, independent drone tuning or layout selection.
+This sketch reports firmware **26.3.13**. The previously published 26.3.7 download is MIDI-only and does not include audio, independent drone tuning, layout selection or breath control.
 
 Select **Traverso** for board audio in firmware 26.3.11 and later. The Configurator's browser audio preview also uses the Traverso recordings, regardless of board firmware. Firmware 26.3.12 corrects the E4 sample's octave; earlier firmware only offers **Sine Wave** for board audio. Traverso samples are by Itai Weissman, [Dgtal Revival](https://www.dgtalrevival.com/), used with permission.
 
@@ -74,3 +74,11 @@ See the wiring diagram as [SVG](ESP32-S3-Audio-Pinout.svg) or [PDF](ESP32-S3-Aud
 Use two optional 10 kΩ linear potentiometers: connect both outer terminals to **3V3** and GND, the master-volume wiper to **GPIO1**, and the drone-level wiper to **GPIO2**. Never connect either wiper to 5V. If the DAC is fitted without pots, tie GPIO1 to 3V3 and GPIO2 to GND. All grounds must be common. The DAC VIN is powered from USB 5V; the MPR121 and potentiometers use 3V3. Turn volume down before connecting headphones.
 
 On startup the firmware checks for the DAC; if absent or setup fails, it continues with MIDI and touch. If fitted, allow about two seconds before connecting the Configurator so it can report the audio status. The headphone mix is mono on both channels; the two controls adjust master and drone levels. Sample set and tonic follow the XIAO's Configurator controls. MIDI pitches are unchanged.
+
+## Optional MPX5010GP breath control
+
+The [combined wiring diagram](ESP32-S3-Audio-Pinout.pdf) shows the optional MPX5010GP sensor, DAC and touch wiring. Power the MPX5010GP from 5 V and join its ground to the ESP32 ground. Connect sensor pin 1 (VOUT) through **10 kΩ** to GPIO3, with **15 kΩ** from GPIO3 to ground (or 10 kΩ and 4.7 kΩ in series, as shown). Do not connect VOUT directly to GPIO3. GPIO3 is a strapping pin: verify the divided voltage and board startup before use. The circuit, ADC readings and sensitivity need further hardware verification.
+
+In the updated Configurator select **Gaita Galega**, then choose **Breath sensor** and apply it. Leave the sensor at rest for the initial 32 readings (about 160 ms); an invalid baseline disables breath notes and reports a serial diagnostic. Return to T2 and select breath again to retry. The selection resets to **T2 touch** at restart. Other fingerings continue to use their existing touch behavior. Gaita Galega is the default fingering unless a different startup fingering was saved; Gaita Galega is also the default DAC sample bank.
+
+Breath gates MIDI notes and the optional DAC chanter and drone; MIDI CC2 carries pressure on USB and BLE. DAC volume is not pressure-controlled. On returning to T2, CC2 is restored to full scale. Provisional thresholds are 25 mV above the baseline for on, 12 mV for off and 500 mV for maximum CC2, after smoothing. Sensitivity has been reported as low and these values have not been calibrated for every sensor or player.

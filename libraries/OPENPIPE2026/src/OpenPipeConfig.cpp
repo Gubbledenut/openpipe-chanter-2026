@@ -81,6 +81,7 @@ constexpr uint32_t STORAGE_MAGIC = 0x4F503601;
 constexpr uint32_t STANDARD_MAGIC = 0x4F503602;
 constexpr uint32_t OHMI_MAGIC = 0x4F503603;
 uint8_t activePreset;
+bool breathSelected = false;
 uint8_t layout = NONE;
 uint16_t touchMask = 0;
 Variant variant;
@@ -155,14 +156,14 @@ void receive(const uint8_t *data, size_t length) {
   const uint8_t command = data[sizeof(PREFIX)];
   const uint8_t sequence = data[sizeof(PREFIX) + 1];
   const uint8_t argument = data[sizeof(PREFIX) + 2];
-  if (command < GET || command > DRONE_APPLY || sequence > 127 || argument > 127) {
+  if (command < GET || command > BREATH_SET || sequence > 127 || argument > 127) {
     return;
   }
 
   uint8_t status = 0;
   if (command == ENTER_UPDATE) {
     // Require the explicit confirmation argument before scheduling a reboot.
-    if (argument != 0x55 || variant == ESP32S3_AUDIO || variant == ESP32S3_MIDI ||
+    if (argument != 0x55 || variant == ESP32S3_AUDIO || variant == ESP32S3_MIDI || variant == ESP32S3_BREATH_AUDIO ||
         variant == XIAO_NRF52840_PLUS_MIDI) {
       status = 1;
     } else {
@@ -177,6 +178,9 @@ void receive(const uint8_t *data, size_t length) {
     else activePreset = argument;
   } else if (command == SAVE && !savePreset()) {
     status = 2;
+  } else if (command == BREATH_GET || command == BREATH_SET) {
+    if (variant != ESP32S3_BREATH_AUDIO || (command == BREATH_SET && argument > 1)) status = 1;
+    else if (command == BREATH_SET) breathSelected = argument == 1;
   } else if (command == LAYOUT_SET) {
     if (argument != STANDARD && argument != OHMI) {
       status = 1;
@@ -219,7 +223,8 @@ void receive(const uint8_t *data, size_t length) {
     // Keep the ESP32-S3 wire ID stable; older Configurators use audioStatus
     // to distinguish MIDI-only firmware from an installed audio module.
     reply[replyLength++] = variant == ESP32S3_MIDI ? ESP32S3_AUDIO : variant;
-    for (uint8_t part : FIRMWARE_VERSION) {
+    const auto &version = variant == ESP32S3_BREATH_AUDIO ? ESP32_BREATH_VERSION : FIRMWARE_VERSION;
+    for (uint8_t part : version) {
       reply[replyLength++] = part;
     }
     // GET 1 adds the prefix, GET 2 update support, GET 3 audio status,
@@ -227,10 +232,10 @@ void receive(const uint8_t *data, size_t length) {
     if (argument >= 1 && argument <= 4) {
       reply[replyLength++] = variant == TEENSY_AUDIO || variant == XIAO_AUDIO ||
                              variant == TEENSY_41_AUDIO || variant == ESP32S3_AUDIO ||
-                             variant == ESP32S3_MIDI || variant == PICO2W_AUDIO ||
+                             variant == ESP32S3_MIDI || variant == ESP32S3_BREATH_AUDIO || variant == PICO2W_AUDIO ||
                              variant == XIAO_NRF52840_PLUS_AUDIO ? 'A' : 'M';
       if (argument >= 2) {
-        reply[replyLength++] = variant != ESP32S3_AUDIO && variant != ESP32S3_MIDI &&
+        reply[replyLength++] = variant != ESP32S3_AUDIO && variant != ESP32S3_MIDI && variant != ESP32S3_BREATH_AUDIO &&
                                variant != XIAO_NRF52840_PLUS_MIDI;
       }
       if (argument >= 3) {
@@ -257,6 +262,8 @@ void receive(const uint8_t *data, size_t length) {
       reply[replyLength++] = selectedDrone;
       reply[replyLength++] = audioDrone();
     }
+  } else if (command == BREATH_GET || command == BREATH_SET) {
+    reply[replyLength++] = breathSelected;
   } else if (command == LAYOUT_GET || command == LAYOUT_SET) {
     reply[replyLength++] = layout;
   } else if (command == TOUCH_GET) {
@@ -351,6 +358,7 @@ void flushReply() {
 
 void begin(uint8_t defaultPreset, Variant sketch) {
   variant = sketch;
+  breathSelected = false;
 #if defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
   storageReady = initializeStorage();
   if (!storageReady) Serial.println("OpenPipe: settings storage unavailable");
@@ -383,6 +391,10 @@ void begin(uint8_t defaultPreset, Variant sketch) {
 
 uint8_t current() {
   return activePreset;
+}
+
+bool breathMode() {
+  return variant == ESP32S3_BREATH_AUDIO && breathSelected;
 }
 
 #if defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
