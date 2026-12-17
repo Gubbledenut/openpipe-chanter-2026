@@ -14,7 +14,7 @@ Existing source copyright notices and licences remain in place; see the library 
 | --- | --- |
 | [OpenPipe 2026 Teensy](openpipe_2026_Teensy) | USB MIDI on Teensy LC, 3.5, 3.6, 4.0 and 4.1. Optional Rev D/D2 audio on 4.0 and 4.1. |
 | [OpenPipe 2026 XIAO](openpipe_2026_XIAO) | USB MIDI on Seeed Studio XIAO RP2040, with optional TLV320DAC3100 audio. |
-| [OpenPipe 2026 ESP32 S3 Mini](openpipe_2026_ESP32_S3_Mini) | USB and BLE MIDI on Waveshare ESP32-S3-Zero (WS-25081), with MPR121 touch and optional TLV320DAC3100 headphone audio. |
+| [OpenPipe 2026 ESP32 S3 Mini](openpipe_2026_ESP32_S3_Mini) | USB and BLE MIDI on Waveshare ESP32-S3-Zero (WS-25081), with MPR121 touch, optional MPX5010GP breath sensor and optional TLV320DAC3100 headphone audio. |
 | [OpenPipe 2026 Pico 2 W](openpipe_2026_Pico_2W) | USB and BLE MIDI on Raspberry Pi Pico 2 W, with optional TLV320DAC3100 audio. |
 | [OpenPipe 2026 XIAO nRF52840 Plus](openpipe_2026_XIAO_nRF52840_Plus) | USB and BLE MIDI on Seeed XIAO nRF52840 Plus; MIDI-only, no onboard audio. |
 
