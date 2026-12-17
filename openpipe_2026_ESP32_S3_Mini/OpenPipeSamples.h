@@ -23,7 +23,7 @@ struct AudioBank {
   const AudioSample *drone;
 };
 
-constexpr uint8_t DEFAULT_SOUND_BANK = 3;  // OpenPipe Great Highland Bagpipe
+constexpr uint8_t DEFAULT_SOUND_BANK = 4;  // Gaita Galega
 constexpr uint16_t AUDIO_BANK_MASK = 0x1F8;  // Bank IDs 3 through 8.
 const AudioBank &audioBank(uint8_t id);
 

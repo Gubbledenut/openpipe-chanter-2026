@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" aria-labelledby="title description" width="210mm" height="297mm" viewBox="0 0 210 297" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" aria-labelledby="title description" width="210mm" height="438mm" viewBox="0 0 210 438" role="img">
   <title id="title">OpenPipe 2026 ESP32-S3-Zero wiring pinout</title>
-  <desc id="description">Physical board pin locations, MPR121 wiring for USB and BLE MIDI, and optional DAC and volume pots.</desc>
+  <desc id="description">Physical board pin locations, MPR121 wiring for USB and BLE MIDI, optional DAC and volume pots, and MPX5010GP breath sensor wiring and checks.</desc>
   <style>text{font-family:Arial,sans-serif;fill:#192638;font-size:3.4px}.title{font-size:7px;font-weight:700}.sub{font-size:3.5px;fill:#405365}.heading{font-size:4.25px;font-weight:700}.small{font-size:3px;fill:#405365}.pin{font-size:3.35px;font-weight:600}</style>
-  <rect width="210" height="297" fill="#fff" />
+  <rect width="210" height="438" fill="#fff" />
   <path d="M9 10H201" stroke="#246175" stroke-width="1.2" />
   <text x="9" y="21" text-anchor="start" class="title">OpenPipe 2026 ESP32-S3 Mini</text>
-  <text x="9" y="28" text-anchor="start" class="sub">Wiring pinout  |  Firmware 26.3.8  |  11 December 2026</text>
+  <text x="9" y="28" text-anchor="start" class="sub">Wiring pinout  |  Breath support: firmware 26.3.13</text>
   <text x="9" y="34" text-anchor="start" class="sub">Waveshare ESP32-S3-Zero (WS-25081)  |  USB and BLE MIDI</text>
   <rect x="9" y="40" width="192" height="45" rx="2.5" fill="#f2f5f8" stroke="#aabac8" stroke-width=".3" />
   <text x="14" y="47" text-anchor="start" class="heading">Required  |  MIDI and touch sensing</text>
@@ -228,7 +228,8 @@
     <text x="167.25" y="77.4" text-anchor="middle" class="" style="font-size:2.35px;font-weight:700;fill:#866107">1</text>
     <circle cx="172.5" cy="74" r=".7" fill="#866107" stroke="#537365" stroke-width=".14" />
     <text x="172.5" y="77.4" text-anchor="middle" class="" style="font-size:2.35px;font-weight:700;fill:#866107">2</text>
-    <circle cx="177.75" cy="74" r=".7" fill="#becdc3" stroke="#537365" stroke-width=".14" />
+    <circle cx="177.75" cy="74" r=".7" fill="#17745b" stroke="#537365" stroke-width=".14" />
+    <text x="177.75" y="77.4" text-anchor="middle" class="" style="font-size:2.35px;font-weight:700;fill:#17745b">3</text>
     <circle cx="183.0" cy="74" r=".7" fill="#56438b" stroke="#537365" stroke-width=".14" />
     <text x="183.0" y="77.4" text-anchor="middle" class="" style="font-size:2.35px;font-weight:700;fill:#56438b">4</text>
     <circle cx="188.25" cy="74" r=".7" fill="#56438b" stroke="#537365" stroke-width=".14" />
@@ -237,4 +238,35 @@
     <text x="193.5" y="77.4" text-anchor="middle" class="" style="font-size:2.35px;font-weight:700;fill:#56438b">6</text>
     <text x="169" y="70" text-anchor="middle" class="" style="font-size:1.55px;font-weight:700;fill:#fff">Numbers = GP</text>
   </g>
+  <rect x="9" y="300" width="192" height="64" rx="2.5" fill="#edf8f3" stroke="#aabac8" stroke-width=".3" />
+  <text x="14" y="307" class="heading">Optional  |  MPX5010GP breath sensor</text>
+  <text x="14" y="313" class="small">Pin 3 VS → board 5V (USB VBUS)     |     Pin 2 GND → shared ESP32 GND</text>
+  <text x="14" y="319" class="small">Pin 1 VOUT uses this divider. Never connect VOUT directly to GPIO3.</text>
+  <text x="14" y="329" class="pin">Pin 1 VOUT</text>
+  <path d="M37 328H48M70 328H109M109 328H145" fill="none" stroke="#17745b" stroke-width=".55" />
+  <rect x="48" y="325.5" width="22" height="5" fill="#fff" stroke="#17745b" stroke-width=".45" />
+  <text x="59" y="324" text-anchor="middle" class="small">10 kΩ</text>
+  <circle cx="109" cy="328" r="1" fill="#17745b" />
+  <text x="109" y="324" text-anchor="middle" class="small">Divider node</text>
+  <text x="148" y="327" class="pin">GPIO3</text>
+  <text x="148" y="331.5" class="small">after checks only</text>
+  <path d="M109 328V334M109 340V343M109 349V353" fill="none" stroke="#17745b" stroke-width=".55" />
+  <rect x="106.5" y="334" width="5" height="6" fill="#fff" stroke="#17745b" stroke-width=".45" />
+  <rect x="106.5" y="343" width="5" height="6" fill="#fff" stroke="#17745b" stroke-width=".45" />
+  <text x="114" y="338.2" class="small">10 kΩ</text>
+  <text x="114" y="347.2" class="small">4.7 kΩ</text>
+  <path d="M105 353H113M106.5 354.5H111.5M108 356H110" fill="none" stroke="#344154" stroke-width=".45" />
+  <text x="116" y="354.5" class="small">GND</text>
+  <text x="14" y="360" class="small">Node to GND: 10 kΩ + 4.7 kΩ in series = 14.7 kΩ (nominal 15 kΩ substitute).</text>
+  <rect x="9" y="369" width="192" height="60" rx="2.5" fill="#fff8e9" stroke="#aabac8" stroke-width=".3" />
+  <text x="14" y="376" class="heading">Before connecting GPIO3  |  Measure first</text>
+  <text x="14" y="382" class="small">1. Leave GPIO3 disconnected. Set the meter to DC volts; power the sensor.</text>
+  <text x="14" y="387" class="small">2. Black probe: shared ESP32 GND / sensor pin 2. Red probe: sensor pin 3 VS ≈ 5.0 V.</text>
+  <text x="14" y="392" class="small">3. Red probe: pin 1 VOUT ≈ 0.20 V at zero differential pressure.</text>
+  <text x="14" y="397" class="small">4. Red probe: divider node ≈ 0.12 V at 0 kPa; ≈ 2.80 V at full 10 kPa.</text>
+  <text x="14" y="402" class="small">   These are nominal readings with a 5.0 V supply; supply and component tolerances apply.</text>
+  <text x="14" y="407" class="small">5. Check the node at your expected maximum breath pressure. Stop if it exceeds 3.0 V</text>
+  <text x="14" y="412" class="small">   or does not rise smoothly. Power off before connecting the node to GPIO3.</text>
+  <text x="14" y="417" class="small">6. GPIO3 is a strapping pin: verify startup behavior after connection.</text>
+  <text x="14" y="424" class="small">Prototype circuit and physical readings have not been verified on hardware.</text>
 </svg>

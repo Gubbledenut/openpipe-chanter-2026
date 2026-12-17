@@ -1,5 +1,11 @@
 # ESP32-S3 changelog
 
+## 26.3.13 · 17 December 2026
+
+- Add optional MPX5010GP breath activation for Gaita Galega, with MIDI CC2 over USB and BLE.
+- Default to T2 activation and the Gaita Galega audio sample bank; keep saved fingering settings.
+- Published firmware downloads remain unchanged at 26.3.7. Breath thresholds and wiring need further hardware validation.
+
 ## 26.3.12 · 16 December 2026
 
 - Correct the octave-high E4 recording's playback pitch in the shared Traverso bank.
