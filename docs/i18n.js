@@ -1,6 +1,10 @@
 "use strict";
 
 const translations = {
+  "Save activation": ["Guardar activación", "Enregistrer l’activation", "Aktivierung speichern"],
+  "Startup activation mode saved.": ["Modo de activación inicial guardado.", "Mode d’activation au démarrage enregistré.", "Start-Aktivierung gespeichert."],
+  "The chanter could not save the activation mode.": ["El puntero no pudo guardar el modo de activación.", "Le chanter n’a pas pu enregistrer le mode d’activation.", "Die Spielpfeife konnte den Aktivierungsmodus nicht speichern."],
+  "Apply changes the activation now; Save remembers it after restart. Leave the breath sensor at rest when entering Breath, including startup.": ["Aplicar cambia la activación ahora; Guardar la conserva tras reiniciar. No soples al activar Soplo ni durante el arranque.", "Appliquer change l’activation immédiatement ; Enregistrer la conserve au redémarrage. Ne soufflez pas lors du passage en mode Souffle ni au démarrage.", "Übernehmen ändert die Aktivierung sofort; Speichern erhält sie nach dem Neustart. Beim Wechsel zu Atem und beim Start nicht blasen."],
   "Activation": ["Activación", "Activation", "Aktivierung"],
   "Touch": ["Contacto", "Contact", "Berührung"],
   "Breath": ["Soplo", "Souffle", "Atem"],

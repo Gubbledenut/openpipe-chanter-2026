@@ -4,7 +4,7 @@
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
-const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9, LAYOUT_GET = 10, LAYOUT_SET = 11, DRONE_APPLY = 12, BREATH_GET = 13, BREATH_SET = 14, NONE = 127;
+const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9, LAYOUT_GET = 10, LAYOUT_SET = 11, DRONE_APPLY = 12, BREATH_GET = 13, BREATH_SET = 14, BREATH_SAVE = 15, NONE = 127;
 const byId = id => document.getElementById(id);
 const connect = byId("connect");
 const ports = byId("ports");
@@ -430,6 +430,13 @@ function render() {
   byId("breath-choice").disabled = !breathAvailable || busy;
   byId("apply-breath").disabled = !breathAvailable || busy ||
     Number(byId("breath-choice").value) === deviceState.breathMode;
+  const breathSaveAvailable = breathAvailable && deviceState.savedBreathMode !== undefined;
+  byId("save-breath").hidden = !breathSaveAvailable;
+  byId("save-breath").disabled = !breathSaveAvailable || busy ||
+    Number(byId("breath-choice").value) !== deviceState.breathMode ||
+    deviceState.breathMode === deviceState.savedBreathMode;
+  byId("breath-save-hint").hidden = !breathSaveAvailable;
+  byId("breath-legacy-hint").hidden = breathSaveAvailable;
   apply.disabled = !connected || busy || preset.value === "" || Number(preset.value) === deviceState?.active;
   save.disabled = !connected || busy || deviceState?.active === deviceState?.saved;
   byId("current").textContent = connected ? names[deviceState.active] : "—";
@@ -486,8 +493,10 @@ function receive(event) {
       ![0, 1, NONE].includes(data[12]) ||
       (data.length === 15 && (!supportsAllBreathFingerings(deviceState) ||
         ![0, 1].includes(data[12]) || ![0, 1].includes(data[13]))))) return;
-  const breathReply = pending.command === BREATH_GET || pending.command === BREATH_SET;
-  if (breathReply && (data.length !== 14 || ![0, 1].includes(data[12]))) return;
+  const breathReply = pending.command === BREATH_GET || pending.command === BREATH_SET || pending.command === BREATH_SAVE;
+  if (breathReply && ((data.length !== 14 && data.length !== 15) ||
+      ![0, 1].includes(data[12]) ||
+      (data.length === 15 && (deviceState?.variantId !== 14 || ![0, 1, NONE].includes(data[13]))))) return;
   const soundReply = pending.command === SOUND_GET || pending.command === SOUND_APPLY || tonicReply || droneReply;
   const droneSound = soundReply && data.length === 20;
   const extendedSound = soundReply && (data.length === 18 || droneSound);
@@ -504,7 +513,8 @@ function receive(event) {
   pending = undefined;
   clearTimeout(response.timer);
   if (data[8]) {
-    response.reject(new Error(data[8] === 2 ? tr(layoutReply ? "The chanter could not save the layout." : "The chanter could not save the preset.") :
+    response.reject(new Error(data[8] === 2 ? tr(layoutReply ? "The chanter could not save the layout." :
+      breathReply ? "The chanter could not save the activation mode." : "The chanter could not save the preset.") :
       layoutReply ? tr("The chanter rejected that layout.") :
       breathReply ? tr("The chanter rejected that activation mode.") :
       tonicReply ? tr("The chanter rejected that audio tonic.") :
@@ -539,6 +549,7 @@ function receive(event) {
     ...(layoutReply && {layout: data[12]}),
     ...(layoutReply && data.length === 15 && {layoutSaved: Boolean(data[13])}),
     ...(breathReply && {breathMode: data[12]}),
+    ...(breathReply && data.length === 15 && {savedBreathMode: data[13]}),
     name: String.fromCharCode(...data.slice(12, -1)),
   });
 }
@@ -806,7 +817,8 @@ async function change(command, override) {
       await updateTonicAfterFingering(previousPreset, attempt);
       if (attempt !== generation) return;
     }
-    status.textContent = command === BREATH_SET ? tr("Activation mode applied.") :
+    status.textContent = command === BREATH_SAVE ? tr("Startup activation mode saved.") :
+      command === BREATH_SET ? tr("Activation mode applied.") :
       command === APPLY ? tr("Fingering applied.") : tr("Startup fingering saved.");
   } catch (error) {
     if (attempt === generation) status.textContent = error.message;
@@ -859,6 +871,7 @@ preset.addEventListener("change", render);
 apply.addEventListener("click", () => change(APPLY));
 byId("breath-choice").addEventListener("change", render);
 byId("apply-breath").addEventListener("click", () => change(BREATH_SET, Number(byId("breath-choice").value)));
+byId("save-breath").addEventListener("click", () => change(BREATH_SAVE));
 save.addEventListener("click", () => change(SAVE));
 soundChoice.addEventListener("change", render);
 downloadChoice.addEventListener("change", renderDownload);

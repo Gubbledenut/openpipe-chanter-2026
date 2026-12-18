@@ -2,6 +2,7 @@
 
 ## 26.3.14 · 18 December 2026
 
+- Add a separate Save activation control for remembering Touch or Breath at startup; Apply alone remains temporary.
 - Extend Touch/Breath selection to all fingerings and both chanter layouts; preserve note-selecting touch pads.
 - Report the layout inferred from the loaded fingering until a layout is explicitly saved.
 - Leave other boards and published firmware downloads unchanged.
