@@ -1,5 +1,11 @@
 # ESP32-S3 changelog
 
+## 26.3.14 · 18 December 2026
+
+- Extend Touch/Breath selection to all fingerings and both chanter layouts; preserve note-selecting touch pads.
+- Report the layout inferred from the loaded fingering until a layout is explicitly saved.
+- Leave other boards and published firmware downloads unchanged.
+
 ## 26.3.13 · 17 December 2026
 
 - Add optional MPX5010GP breath activation for Gaita Galega, with MIDI CC2 over USB and BLE.

@@ -265,7 +265,9 @@ void receive(const uint8_t *data, size_t length) {
   } else if (command == BREATH_GET || command == BREATH_SET) {
     reply[replyLength++] = breathSelected;
   } else if (command == LAYOUT_GET || command == LAYOUT_SET) {
-    reply[replyLength++] = layout;
+    reply[replyLength++] = variant == ESP32S3_BREATH_AUDIO && layout == NONE
+      ? (activePreset == FINGERING_OHMI_HIGHLAND ? OHMI : STANDARD) : layout;
+    if (variant == ESP32S3_BREATH_AUDIO) reply[replyLength++] = layout != NONE;
   } else if (command == TOUCH_GET) {
     reply[replyLength++] = touchMask & 0x7F;
     reply[replyLength++] = (touchMask >> 7) & 0x7F;

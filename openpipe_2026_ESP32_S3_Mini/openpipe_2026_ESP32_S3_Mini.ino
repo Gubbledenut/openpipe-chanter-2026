@@ -1,6 +1,6 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 // OpenPipe 2026 ESP32 S3 Mini for Waveshare ESP32-S3-Zero (WS-25081).
-// Firmware version: 26.3.13
+// Firmware version: 26.3.14
 // Revision timestamp: 2026-12-10 (Australia/Brisbane)
 // Developed by David Jacobs with ChatGPT, 7 December 2026.
 // Uses OpenPipe fingering tables. See LICENSE.
@@ -25,6 +25,7 @@
 #include "BleMidi.h"
 #include "Headphones.h"
 #include "BreathControl.h"
+#include "PlayingGate.h"
 
 // Fingering: comment out the active #define and uncomment your choice.
 // Keep one active as the startup default. The USB Configurator can override it.
@@ -84,9 +85,9 @@ uint8_t bleExpression = 255;
 
 void reportBreathFault() {
 #if ARDUINO_USB_CDC_ON_BOOT
-  Serial.println("OpenPipe: breath sensor baseline invalid; switch back to T2 and check wiring.");
+  Serial.println("OpenPipe: breath sensor baseline invalid; switch back to touch and check wiring.");
 #else
-  usbSerial.println("OpenPipe: breath sensor baseline invalid; switch back to T2 and check wiring.");
+  usbSerial.println("OpenPipe: breath sensor baseline invalid; switch back to touch and check wiring.");
 #endif
 }
 
@@ -210,7 +211,7 @@ void loop() {
     Mpr121.setFingering(activeFingering);
     hasPlayed = false;
   }
-  const bool wantedBreath = activeFingering == FINGERING_GAITA_GALEGA && OpenPipeConfig::breathMode();
+  const bool wantedBreath = OpenPipeConfig::breathMode();
   if (wantedBreath != breathActive) {
     breathActive = wantedBreath;
     breath.reset();
@@ -248,8 +249,8 @@ void loop() {
     const uint16_t touch = Mpr121.readFingers();
     OpenPipeConfig::setTouchMask(touch);
     const bool useOn = FINGERING_USES_ON_SENSOR[activeFingering];
-    const bool on = breathActive ? breath.on() : Mpr121.isON();
-    note = useOn && !on ? NO_NOTE : Mpr121.note;
+    const bool on = playingGate(breathActive, breath.on(), useOn, Mpr121.isON());
+    note = on ? Mpr121.note : NO_NOTE;
   }
 
   serviceUsbMidi(note);
@@ -260,8 +261,10 @@ void loop() {
       hasPlayed = true;
       lastValidNote = millis();
     }
-    const bool droneOn = FINGERING_USES_ON_SENSOR[activeFingering]
-        ? (breathActive ? breath.on() : Mpr121.isON()) : hasPlayed && millis() - lastValidNote < 120;
+    const bool useOn = FINGERING_USES_ON_SENSOR[activeFingering];
+    const bool droneOn = breathActive || useOn
+        ? playingGate(breathActive, breath.on(), useOn, Mpr121.isON())
+        : hasPlayed && millis() - lastValidNote < 120;
     if (!serviceHeadphones(note, droneOn)) {
       audioReady = false;
       holdHeadphonesInReset();
