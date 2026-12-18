@@ -76,12 +76,36 @@ int main() {
   for (Variant board : {ESP32S3_AUDIO, XIAO_AUDIO, TEENSY_AUDIO}) {
     begin(FINGERING_GAITA_GALEGA, board);
     command(BREATH_SET, 1);
-    assert(reply[8] == 1 && !breathMode());
+    const bool supportsBreath = board != ESP32S3_AUDIO;
+    assert(reply[8] == (supportsBreath ? 0 : 1) && breathMode() == supportsBreath);
     command(GET, 3);
-    assert(reply[13] == 26 && reply[14] == 3 && reply[15] == 12);
+    assert(reply[13] == 26 && reply[14] == 3 &&
+           reply[15] == (board == ESP32S3_AUDIO ? 12 : 14));
+    command(GET, 5);
+    assert(reply[19] == 0);
   }
   EEPROM = FakeEEPROM{};
   configureBreathStorage(readTestBreath, writeTestBreath);
+  for (Variant board : {TEENSY_MIDI, XIAO_MIDI, TEENSY_AUDIO, XIAO_AUDIO,
+                        TEENSY_LC_MIDI, TEENSY_35_MIDI, TEENSY_36_MIDI,
+                        TEENSY_41_MIDI, TEENSY_41_AUDIO}) {
+    storedBreath = 0;
+    begin(FINGERING_GAITA_GALEGA, board);
+    command(GET, 5);
+    assert(replyLength == 21 && reply[12] == board && reply[13] == 26 &&
+           reply[14] == 3 && reply[15] == 14 && reply[19] == FEATURE_BREATH_CONTROL);
+    command(BREATH_SET, 1);
+    assert(reply[8] == 0 && breathMode());
+    command(BREATH_SAVE);
+    assert(reply[8] == 0 && storedBreath == 1);
+    begin(FINGERING_GAITA_GALEGA, board);
+    assert(breathMode());
+  }
+  storedBreath = NONE;
+  breathWrites = 0;
+  begin(FINGERING_GAITA_GALEGA, ESP32S3_AUDIO);
+  command(GET, 5);
+  assert(replyLength == 21 && reply[19] == 0);
   begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
   command(BREATH_GET);
   assert(replyLength == 15 && reply[12] == 0 && reply[13] == NONE);
@@ -123,7 +147,7 @@ int main() {
   begin(FINGERING_GAITA_GALEGA, XIAO_AUDIO);
   replyLength = 0;
   command(BREATH_SAVE);
-  assert(replyLength == 0 && !breathMode());
+  assert(replyLength == 15 && reply[8] == 0 && reply[12] == 1 && breathMode());
   configureBreathStorage(nullptr, nullptr);
   EEPROM = FakeEEPROM{};
   assert(TOTAL_FINGERINGS == 13);
@@ -137,7 +161,7 @@ int main() {
     begin(FINGERING_GAITA_GALEGA, XIAO_MIDI);
     assert(current() == FINGERING_GAITA_GALEGA && savedPreset == NONE);
     command(GET);
-    assert(reply[11] == 13 && reply[13] == 26 && reply[14] == 3 && reply[15] == 12);
+    assert(reply[11] == 13 && reply[13] == 26 && reply[14] == 3 && reply[15] == 14);
   }
   const SavedPreset old{STORAGE_MAGIC, nameHash(fingerings[FINGERING_OHMI_HIGHLAND].name)};
   EEPROM.put(0, old);

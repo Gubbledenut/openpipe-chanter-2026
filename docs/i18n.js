@@ -45,7 +45,7 @@ const translations = {
   "Sample set in use:": ["Banco de sonidos en uso:", "Banque de sons active :", "Aktive Klangbank:"],
   "Sample set": ["Banco de sonidos", "Banque de sons", "Klangbank"],
   "Apply sample set": ["Aplicar banco de sonidos", "Appliquer la banque de sons", "Klangbank anwenden"],
-  "Chanter tonic": ["Tónica del puntero", "Tonique du chanter", "Grundton der Spielpfeife"],
+  "Six-finger tonic": ["Tónica de seis dedos", "Tonique à six doigts", "Sechs-Finger-Grundton"],
   "Apply tonic": ["Aplicar tónica", "Appliquer la tonique", "Grundton anwenden"],
   "Apply drone": ["Aplicar bordón", "Appliquer le bourdon", "Bordunton anwenden"],
   "Reset tuning": ["Restablecer afinación", "Rétablir l’accord", "Stimmung zurücksetzen"],

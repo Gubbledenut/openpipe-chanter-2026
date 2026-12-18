@@ -25,8 +25,8 @@
 #include <OpenPipeConfig.h>
 #include "BleMidi.h"
 #include "Headphones.h"
-#include "BreathControl.h"
-#include "PlayingGate.h"
+#include <BreathControl.h>
+#include <PlayingGate.h>
 
 // Fingering: comment out the active #define and uncomment your choice.
 // Keep one active as the startup default. The USB Configurator can override it.

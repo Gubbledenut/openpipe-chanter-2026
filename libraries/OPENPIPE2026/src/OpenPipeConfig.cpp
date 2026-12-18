@@ -121,6 +121,14 @@ bool compatible(uint8_t preset, uint8_t selectedLayout) {
                                  preset != FINGERING_OHMI_HIGHLAND;
 }
 
+bool supportsBreathVariant(Variant selected) {
+  return selected == TEENSY_MIDI || selected == XIAO_MIDI ||
+         selected == TEENSY_AUDIO || selected == XIAO_AUDIO ||
+         selected == TEENSY_LC_MIDI || selected == TEENSY_35_MIDI ||
+         selected == TEENSY_36_MIDI || selected == TEENSY_41_MIDI ||
+         selected == TEENSY_41_AUDIO || selected == ESP32S3_BREATH_AUDIO;
+}
+
 bool storePreset(uint8_t preset, uint8_t selectedLayout) {
 #if !defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
   SavedPreset previous;
@@ -162,7 +170,7 @@ void receive(const uint8_t *data, size_t length) {
   if (command < GET || command > BREATH_SAVE || sequence > 127 || argument > 127) {
     return;
   }
-  if (command == BREATH_SAVE && variant != ESP32S3_BREATH_AUDIO) return;
+  if (command == BREATH_SAVE && !supportsBreathVariant(variant)) return;
 
   uint8_t status = 0;
   if (command == ENTER_UPDATE) {
@@ -183,10 +191,10 @@ void receive(const uint8_t *data, size_t length) {
   } else if (command == SAVE && !savePreset()) {
     status = 2;
   } else if (command == BREATH_GET || command == BREATH_SET) {
-    if (variant != ESP32S3_BREATH_AUDIO || (command == BREATH_SET && argument > 1)) status = 1;
+    if (!supportsBreathVariant(variant) || (command == BREATH_SET && argument > 1)) status = 1;
     else if (command == BREATH_SET) breathSelected = argument == 1;
   } else if (command == BREATH_SAVE) {
-    if (!readBreathMode || !writeBreathMode || argument != 0) {
+    if (!supportsBreathVariant(variant) || !readBreathMode || !writeBreathMode || argument != 0) {
       status = 1;
     } else if (savedBreathMode != uint8_t(breathSelected)) {
       if (!writeBreathMode(uint8_t(breathSelected))) status = 2;
@@ -234,13 +242,13 @@ void receive(const uint8_t *data, size_t length) {
     // Keep the ESP32-S3 wire ID stable; older Configurators use audioStatus
     // to distinguish MIDI-only firmware from an installed audio module.
     reply[replyLength++] = variant == ESP32S3_MIDI ? ESP32S3_AUDIO : variant;
-    const auto &version = variant == ESP32S3_BREATH_AUDIO ? ESP32_BREATH_VERSION : FIRMWARE_VERSION;
+    const auto &version = supportsBreathVariant(variant) ? BREATH_FIRMWARE_VERSION : FIRMWARE_VERSION;
     for (uint8_t part : version) {
       reply[replyLength++] = part;
     }
     // GET 1 adds the prefix, GET 2 update support, GET 3 audio status,
-    // and GET 4 the optional firmware version suffix.
-    if (argument >= 1 && argument <= 4) {
+    // GET 4 the optional version suffix, and GET 5 feature capabilities.
+    if (argument >= 1 && argument <= 5) {
       reply[replyLength++] = variant == TEENSY_AUDIO || variant == XIAO_AUDIO ||
                              variant == TEENSY_41_AUDIO || variant == ESP32S3_AUDIO ||
                              variant == ESP32S3_MIDI || variant == ESP32S3_BREATH_AUDIO || variant == PICO2W_AUDIO ||
@@ -254,6 +262,10 @@ void receive(const uint8_t *data, size_t length) {
       }
       if (argument >= 4 && FIRMWARE_VERSION_SUFFIX) {
         reply[replyLength++] = FIRMWARE_VERSION_SUFFIX;
+      }
+      if (argument >= 5) {
+        reply[replyLength++] = supportsBreathVariant(variant) && readBreathMode && writeBreathMode
+          ? FEATURE_BREATH_CONTROL : 0;
       }
     }
   } else if (command == SOUND_GET || command == SOUND_APPLY || command == TONIC_APPLY || command == DRONE_APPLY) {
@@ -275,7 +287,7 @@ void receive(const uint8_t *data, size_t length) {
     }
   } else if (command == BREATH_GET || command == BREATH_SET || command == BREATH_SAVE) {
     reply[replyLength++] = breathSelected;
-    if (variant == ESP32S3_BREATH_AUDIO && readBreathMode && writeBreathMode)
+    if (supportsBreathVariant(variant) && readBreathMode && writeBreathMode)
       reply[replyLength++] = savedBreathMode;
   } else if (command == LAYOUT_GET || command == LAYOUT_SET) {
     reply[replyLength++] = variant == ESP32S3_BREATH_AUDIO && layout == NONE
@@ -375,19 +387,19 @@ void begin(uint8_t defaultPreset, Variant sketch) {
   variant = sketch;
   breathSelected = false;
   savedBreathMode = NONE;
-  if (variant == ESP32S3_BREATH_AUDIO && readBreathMode && writeBreathMode) {
+#if defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
+  storageReady = initializeStorage();
+  if (!storageReady) Serial.println("OpenPipe: settings storage unavailable");
+#elif defined(ARDUINO_SEEED_XIAO_RP2040) || defined(ARDUINO_RASPBERRY_PI_PICO_2W) || defined(OPENPIPE_ESP32S3)
+  EEPROM.begin(sizeof(SavedPreset) + (variant == XIAO_AUDIO || variant == XIAO_MIDI ? 1 : 0));
+#endif
+  if (supportsBreathVariant(variant) && readBreathMode && writeBreathMode) {
     uint8_t mode = NONE;
     if (readBreathMode(mode) && mode <= 1) {
       savedBreathMode = mode;
       breathSelected = mode == 1;
     }
   }
-#if defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
-  storageReady = initializeStorage();
-  if (!storageReady) Serial.println("OpenPipe: settings storage unavailable");
-#elif defined(ARDUINO_SEEED_XIAO_RP2040) || defined(ARDUINO_RASPBERRY_PI_PICO_2W) || defined(OPENPIPE_ESP32S3)
-  EEPROM.begin(sizeof(SavedPreset));
-#endif
   activePreset = defaultPreset;
   savedPreset = NONE;
   layout = NONE;
@@ -417,7 +429,7 @@ uint8_t current() {
 }
 
 bool breathMode() {
-  return variant == ESP32S3_BREATH_AUDIO && breathSelected;
+  return supportsBreathVariant(variant) && breathSelected;
 }
 
 void configureBreathStorage(bool (*read)(uint8_t &), bool (*write)(uint8_t)) {

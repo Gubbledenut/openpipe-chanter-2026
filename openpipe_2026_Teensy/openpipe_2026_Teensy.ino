@@ -1,5 +1,5 @@
 // openpipe_2026_Teensy: Teensy 4.0 or 4.1 USB MIDI and standalone headphone audio.
-// Firmware version: 26.3.12
+// Firmware version: 26.3.14
 // Revision timestamp: 2026-12-07T22:24:49+10:00 (Australia/Brisbane)
 // Audio adaptation: David Jacobs with ChatGPT, 1 December 2026.
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
@@ -44,7 +44,7 @@
 // 3.3 V power input     -> 3.3V       Red
 // GND                   -> GND        Black
 // IRQ                   -> Leave unconnected (the sketch polls over I2C).
-// Leave A2 and A3 free with this wiring.
+// A2 (pin 16) is reserved for the optional breath sensor; A3 remains free.
 //
 // USB MIDI: Teensy LC, 3.5, 3.6, 4.0 and 4.1.
 // Optional local audio: Teensy 4.0/4.1 with PJRC Audio Adapter Rev D or D2.
@@ -107,6 +107,7 @@ All other patterns are silent.
 // With the audio board and no pots, tie A0 to 3.3 V and A1 to GND.
 
 #include <Arduino.h>
+#include <EEPROM.h>
 #if defined(ARDUINO_TEENSY40) || defined(ARDUINO_TEENSY41)
 #define OPENPIPE_TEENSY_AUDIO 1
 #include "ChanterAudio.h"
@@ -117,6 +118,8 @@ All other patterns are silent.
 // Generated tables: ../libraries/OPENPIPE2026/src/Fingerings.h
 #include <OPENPIPE2026.h>
 #include <OpenPipeConfig.h>
+#include <BreathControl.h>
+#include <PlayingGate.h>
 
 #if !defined(MIDI_INTERFACE) && !defined(USB_MIDI) && !defined(USB_MIDI4) && \
     !defined(USB_MIDI16) && !defined(USB_MIDI_SERIAL) && !defined(USB_MIDI4_SERIAL) && \
@@ -131,6 +134,9 @@ constexpr bool USE_LEGACY_GPIO_POWER = false;
 constexpr uint8_t MIDI_CHANNEL = 1;
 constexpr uint8_t MIDI_PROGRAM = 66;  // Tenor sax, zero-based MIDI program
 constexpr uint8_t NO_NOTE = 0xFF;
+constexpr uint8_t BREATH_PIN = A2;
+constexpr int BREATH_STORAGE_ADDRESS = 8;
+constexpr uint8_t MIDI_EXPRESSION_CC = 2;
 
 // Fingering: add // to the active #define and remove // from your choice.
 // Leave one active as the firmware default. The USB Configurator can override it.
@@ -163,6 +169,10 @@ uint8_t activeFingering = FINGERING;
 
 uint8_t soundingNote = NO_NOTE;
 bool programSent = false;
+BreathControl breath;
+bool breathActive = false;
+uint32_t lastBreathRead = 0;
+uint8_t lastExpression = 255;
 #if defined(OPENPIPE_TEENSY_AUDIO)
 uint32_t lastValidNote = 0;
 bool hasPlayed = false;
@@ -182,16 +192,40 @@ void readPots(uint32_t now) {
 
 #endif
 
+bool readBreathSetting(uint8_t &mode) {
+  mode = EEPROM.read(BREATH_STORAGE_ADDRESS);
+  if (mode == 0xff) mode = OpenPipeConfig::NONE;
+  return true;
+}
+
+bool writeBreathSetting(uint8_t mode) {
+  EEPROM.update(BREATH_STORAGE_ADDRESS, mode);
+  return EEPROM.read(BREATH_STORAGE_ADDRESS) == mode;
+}
+
+void serviceBreathExpression(bool active) {
+  if (!usb_configuration) {
+    lastExpression = 255;
+    return;
+  }
+  const uint8_t expression = active ? breath.expression() : 0;
+  if ((active || lastExpression != 255) && expression != lastExpression) {
+    usbMIDI.sendControlChange(MIDI_EXPRESSION_CC, expression, MIDI_CHANNEL);
+    usbMIDI.send_now();
+    lastExpression = expression;
+  }
+  if (!active && lastExpression == 0) lastExpression = 255;
+}
+
 void setup() {
-#if defined(OPENPIPE_TEENSY_AUDIO)
   analogReadResolution(10);
-#endif
   if (USE_LEGACY_GPIO_POWER) {
     Mpr121.power(A2, A3);
   } else {
     delay(500);  // Give the MPR121 time to power up before configuration.
   }
   Mpr121.config();
+  OpenPipeConfig::configureBreathStorage(readBreathSetting, writeBreathSetting);
 #if defined(ARDUINO_TEENSY41)
   OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_41_AUDIO);
 #elif defined(ARDUINO_TEENSY40)
@@ -226,6 +260,15 @@ void loop() {
     hasPlayed = false;
 #endif
   }
+  const bool requestedBreath = OpenPipeConfig::breathMode();
+  if (requestedBreath != breathActive) {
+    breathActive = requestedBreath;
+    breath.reset();
+  }
+  if (breathActive && millis() - lastBreathRead >= 5) {
+    lastBreathRead = millis();
+    breath.update(uint32_t(analogRead(BREATH_PIN)) * 3300 / 1023);
+  }
 #if defined(OPENPIPE_TEENSY_AUDIO)
   if (audioReady) {
     static uint8_t activeDrone = OpenPipeConfig::NONE;
@@ -246,7 +289,8 @@ void loop() {
   OpenPipeConfig::setTouchMask(Mpr121.readFingers());
   const bool on = Mpr121.isON();
   const bool useOnSensor = FINGERING_USES_ON_SENSOR[activeFingering];
-  const uint8_t note = useOnSensor && !on ? NO_NOTE : Mpr121.note;
+  const bool playing = playingGate(breathActive, breath.on(), useOnSensor, on);
+  const uint8_t note = playing ? Mpr121.note : NO_NOTE;
 #if defined(OPENPIPE_TEENSY_AUDIO)
   if (audioReady) {
     const uint32_t now = millis();
@@ -254,11 +298,13 @@ void loop() {
       hasPlayed = true;
       lastValidNote = now;
     }
-    const bool droneOn = useOnSensor ? on : hasPlayed && now - lastValidNote < 120;
+    const bool droneOn = breathActive || useOnSensor ? playing :
+      hasPlayed && now - lastValidNote < 120;
     serviceChanterAudio(note, droneOn);
   }
 #endif
 
+  serviceBreathExpression(breathActive);
   if (!usb_configuration) {
     programSent = false;
     soundingNote = NO_NOTE;
