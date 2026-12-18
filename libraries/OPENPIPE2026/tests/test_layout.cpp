@@ -10,6 +10,21 @@ Adafruit_USBD_MIDI usbMidi;
 #include "../src/OpenPipeConfig.cpp"
 
 using namespace OpenPipeConfig;
+uint8_t storedBreath = NONE;
+bool readBreathOk = true;
+bool writeBreathOk = true;
+int breathWrites = 0;
+bool readTestBreath(uint8_t &mode) {
+  if (!readBreathOk) return false;
+  mode = storedBreath;
+  return true;
+}
+bool writeTestBreath(uint8_t mode) {
+  ++breathWrites;
+  if (!writeBreathOk) return false;
+  storedBreath = mode;
+  return true;
+}
 void command(uint8_t type, uint8_t argument = 0) {
   const uint8_t data[] = {0xf0, 0x7d, 'O', 'P', 0x26, 1, type, 1, argument, 0xf7};
   receive(data, sizeof(data));
@@ -65,6 +80,52 @@ int main() {
     command(GET, 3);
     assert(reply[13] == 26 && reply[14] == 3 && reply[15] == 12);
   }
+  EEPROM = FakeEEPROM{};
+  configureBreathStorage(readTestBreath, writeTestBreath);
+  begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
+  command(BREATH_GET);
+  assert(replyLength == 15 && reply[12] == 0 && reply[13] == NONE);
+  command(LAYOUT_SET, OHMI);
+  SavedPreset before{};
+  EEPROM.get(0, before);
+  command(BREATH_SET, 1);
+  assert(reply[12] == 1 && reply[13] == NONE && breathWrites == 0);
+  begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
+  assert(!breathMode() && current() == FINGERING_OHMI_HIGHLAND && layout == OHMI);
+  command(BREATH_SET, 1);
+  writeBreathOk = false;
+  command(BREATH_SAVE);
+  assert(reply[8] == 2 && reply[12] == 1 && reply[13] == NONE && breathMode());
+  writeBreathOk = true;
+  command(BREATH_SAVE);
+  assert(reply[8] == 0 && reply[13] == 1 && storedBreath == 1);
+  SavedPreset after{};
+  EEPROM.get(0, after);
+  assert(memcmp(&before, &after, sizeof(before)) == 0);
+  const int writes = breathWrites;
+  command(BREATH_SAVE);
+  assert(breathWrites == writes);
+  begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
+  assert(breathMode() && current() == FINGERING_OHMI_HIGHLAND && layout == OHMI);
+  command(BREATH_SET, 0);
+  assert(reply[12] == 0 && reply[13] == 1);
+  command(BREATH_SAVE);
+  begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
+  assert(!breathMode() && savedBreathMode == 0);
+  storedBreath = 42;
+  begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
+  assert(!breathMode() && savedBreathMode == NONE);
+  storedBreath = 1;
+  readBreathOk = false;
+  begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
+  assert(!breathMode() && savedBreathMode == NONE);
+  readBreathOk = true;
+  begin(FINGERING_GAITA_GALEGA, XIAO_AUDIO);
+  replyLength = 0;
+  command(BREATH_SAVE);
+  assert(replyLength == 0 && !breathMode());
+  configureBreathStorage(nullptr, nullptr);
+  EEPROM = FakeEEPROM{};
   assert(TOTAL_FINGERINGS == 13);
   for (uint8_t i = 0; i < TOTAL_FINGERINGS; ++i) {
     assert(strcmp(fingerings[i].name, "Grande Cornemuse (20 pouces)") != 0);

@@ -82,6 +82,9 @@ constexpr uint32_t STANDARD_MAGIC = 0x4F503602;
 constexpr uint32_t OHMI_MAGIC = 0x4F503603;
 uint8_t activePreset;
 bool breathSelected = false;
+uint8_t savedBreathMode = NONE;
+bool (*readBreathMode)(uint8_t &) = nullptr;
+bool (*writeBreathMode)(uint8_t) = nullptr;
 uint8_t layout = NONE;
 uint16_t touchMask = 0;
 Variant variant;
@@ -156,9 +159,10 @@ void receive(const uint8_t *data, size_t length) {
   const uint8_t command = data[sizeof(PREFIX)];
   const uint8_t sequence = data[sizeof(PREFIX) + 1];
   const uint8_t argument = data[sizeof(PREFIX) + 2];
-  if (command < GET || command > BREATH_SET || sequence > 127 || argument > 127) {
+  if (command < GET || command > BREATH_SAVE || sequence > 127 || argument > 127) {
     return;
   }
+  if (command == BREATH_SAVE && variant != ESP32S3_BREATH_AUDIO) return;
 
   uint8_t status = 0;
   if (command == ENTER_UPDATE) {
@@ -181,6 +185,13 @@ void receive(const uint8_t *data, size_t length) {
   } else if (command == BREATH_GET || command == BREATH_SET) {
     if (variant != ESP32S3_BREATH_AUDIO || (command == BREATH_SET && argument > 1)) status = 1;
     else if (command == BREATH_SET) breathSelected = argument == 1;
+  } else if (command == BREATH_SAVE) {
+    if (!readBreathMode || !writeBreathMode || argument != 0) {
+      status = 1;
+    } else if (savedBreathMode != uint8_t(breathSelected)) {
+      if (!writeBreathMode(uint8_t(breathSelected))) status = 2;
+      else savedBreathMode = uint8_t(breathSelected);
+    }
   } else if (command == LAYOUT_SET) {
     if (argument != STANDARD && argument != OHMI) {
       status = 1;
@@ -262,8 +273,10 @@ void receive(const uint8_t *data, size_t length) {
       reply[replyLength++] = selectedDrone;
       reply[replyLength++] = audioDrone();
     }
-  } else if (command == BREATH_GET || command == BREATH_SET) {
+  } else if (command == BREATH_GET || command == BREATH_SET || command == BREATH_SAVE) {
     reply[replyLength++] = breathSelected;
+    if (variant == ESP32S3_BREATH_AUDIO && readBreathMode && writeBreathMode)
+      reply[replyLength++] = savedBreathMode;
   } else if (command == LAYOUT_GET || command == LAYOUT_SET) {
     reply[replyLength++] = variant == ESP32S3_BREATH_AUDIO && layout == NONE
       ? (activePreset == FINGERING_OHMI_HIGHLAND ? OHMI : STANDARD) : layout;
@@ -361,6 +374,14 @@ void flushReply() {
 void begin(uint8_t defaultPreset, Variant sketch) {
   variant = sketch;
   breathSelected = false;
+  savedBreathMode = NONE;
+  if (variant == ESP32S3_BREATH_AUDIO && readBreathMode && writeBreathMode) {
+    uint8_t mode = NONE;
+    if (readBreathMode(mode) && mode <= 1) {
+      savedBreathMode = mode;
+      breathSelected = mode == 1;
+    }
+  }
 #if defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
   storageReady = initializeStorage();
   if (!storageReady) Serial.println("OpenPipe: settings storage unavailable");
@@ -397,6 +418,11 @@ uint8_t current() {
 
 bool breathMode() {
   return variant == ESP32S3_BREATH_AUDIO && breathSelected;
+}
+
+void configureBreathStorage(bool (*read)(uint8_t &), bool (*write)(uint8_t)) {
+  readBreathMode = read;
+  writeBreathMode = write;
 }
 
 #if defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)

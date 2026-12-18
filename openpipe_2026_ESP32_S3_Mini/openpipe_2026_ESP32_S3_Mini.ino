@@ -20,6 +20,7 @@
 #include <USBCDC.h>
 #include <tusb.h>
 #include <Wire.h>
+#include <Preferences.h>
 #include <OPENPIPE2026.h>
 #include <OpenPipeConfig.h>
 #include "BleMidi.h"
@@ -89,6 +90,38 @@ void reportBreathFault() {
 #else
   usbSerial.println("OpenPipe: breath sensor baseline invalid; switch back to touch and check wiring.");
 #endif
+}
+
+bool readBreathSetting(uint8_t &mode) {
+  Preferences settings;
+  if (!settings.begin("op-breath")) {
+#if ARDUINO_USB_CDC_ON_BOOT
+    Serial.println("OpenPipe: breath settings storage unavailable; using Touch.");
+#else
+    usbSerial.println("OpenPipe: breath settings storage unavailable; using Touch.");
+#endif
+    return false;
+  }
+  const bool exists = settings.isKey("mode");
+  mode = exists ? settings.getUChar("mode", OpenPipeConfig::NONE) : OpenPipeConfig::NONE;
+  settings.end();
+  if (exists && mode > 1) {
+#if ARDUINO_USB_CDC_ON_BOOT
+    Serial.println("OpenPipe: invalid breath setting; using Touch.");
+#else
+    usbSerial.println("OpenPipe: invalid breath setting; using Touch.");
+#endif
+    mode = OpenPipeConfig::NONE;
+  }
+  return true;
+}
+
+bool writeBreathSetting(uint8_t mode) {
+  Preferences settings;
+  if (!settings.begin("op-breath")) return false;
+  const bool success = settings.putUChar("mode", mode) == sizeof(mode);
+  settings.end();
+  return success;
 }
 
 bool sendMidi(uint8_t status, uint8_t first, uint8_t second) {
@@ -175,6 +208,7 @@ void setup() {
   USB.begin();
   Wire.setPins(MPR121_SDA_PIN, MPR121_SCL_PIN);
   Mpr121.config();
+  OpenPipeConfig::configureBreathStorage(readBreathSetting, writeBreathSetting);
   OpenPipeConfig::begin(FINGERING, OpenPipeConfig::ESP32S3_BREATH_AUDIO);
   OpenPipeConfig::setAudioStatus(OpenPipeConfig::AUDIO_NOT_DETECTED);
   activeFingering = OpenPipeConfig::current();

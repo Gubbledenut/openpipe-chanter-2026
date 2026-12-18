@@ -8,7 +8,7 @@ enum Variant : uint8_t { TEENSY_MIDI = 0, XIAO_MIDI, TEENSY_AUDIO, XIAO_AUDIO, T
   TEENSY_35_MIDI, TEENSY_36_MIDI, TEENSY_41_MIDI, TEENSY_41_AUDIO, ESP32S3_AUDIO, ESP32S3_MIDI,
   PICO2W_AUDIO, XIAO_NRF52840_PLUS_AUDIO, XIAO_NRF52840_PLUS_MIDI, ESP32S3_BREATH_AUDIO
 };
-enum Command : uint8_t { GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9, LAYOUT_GET = 10, LAYOUT_SET = 11, DRONE_APPLY = 12, BREATH_GET = 13, BREATH_SET = 14 };
+enum Command : uint8_t { GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9, LAYOUT_GET = 10, LAYOUT_SET = 11, DRONE_APPLY = 12, BREATH_GET = 13, BREATH_SET = 14, BREATH_SAVE = 15 };
 enum Layout : uint8_t { STANDARD = 0, OHMI = 1 };
 enum AudioStatus : uint8_t { AUDIO_UNSUPPORTED, AUDIO_NOT_DETECTED, AUDIO_READY, AUDIO_SETUP_FAILED };
 constexpr uint8_t NONE = 127;
@@ -26,6 +26,7 @@ bool settingsStorageReady();
 #endif
 uint8_t current();
 bool breathMode();
+void configureBreathStorage(bool (*read)(uint8_t &), bool (*write)(uint8_t));
 void poll();
 #if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO) || defined(ARDUINO_RASPBERRY_PI_PICO_2W) || defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
 bool processBleSysEx(const uint8_t *data, size_t length, uint8_t *response,

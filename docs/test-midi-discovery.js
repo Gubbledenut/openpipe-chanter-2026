@@ -294,6 +294,7 @@ element("breath-choice").value = "0";
 render();
 assert(!element("breath-controls").hidden && element("apply-breath").disabled,
   "breath firmware exposes the selector for Gaita Galega");
+assert(element("save-breath").hidden, "older firmware does not offer activation persistence");
 element("breath-choice").value = "1";
 render();
 assert(!element("apply-breath").disabled, "the breath selection can be applied");
@@ -325,6 +326,28 @@ assert(pending && breathResponse === undefined, "invalid breath state is rejecte
 receive({target: {id: "input"}, data: [...prefix, BREATH_GET | 0x40, 42, 0, 0, NONE, 13, 1, 0xf7]});
 assert(!pending && breathResponse.breathMode === 1, "breath state is parsed from the identified firmware");
 deviceState.variantId = 14;
+pending = {command: BREATH_GET, id: 45, timer: 0,
+  resolve: state => { breathResponse = state; }, reject: error => { throw error; }};
+receive({target: {id: "input"}, data: [...prefix, BREATH_GET | 0x40, 45, 0, 0, NONE, 13, 1, NONE, 0xf7]});
+assert(!pending && breathResponse.breathMode === 1 && breathResponse.savedBreathMode === NONE,
+  "extended reply advertises persistence without a saved mode");
+deviceState = {...deviceState, ...breathResponse};
+element("breath-choice").value = "1";
+render();
+assert(!element("save-breath").hidden && !element("save-breath").disabled,
+  "current activation can be saved when persistence is available");
+element("breath-choice").value = "0";
+render();
+assert(element("save-breath").disabled, "unapplied choice cannot be saved");
+deviceState.savedBreathMode = 1;
+element("breath-choice").value = "1";
+render();
+assert(element("save-breath").disabled, "already saved activation does not need saving again");
+let saveError;
+pending = {command: BREATH_SAVE, id: 46, timer: 0,
+  resolve: () => { throw new Error("failed save resolved"); }, reject: error => { saveError = error; }};
+receive({target: {id: "input"}, data: [...prefix, BREATH_SAVE | 0x40, 46, 2, 0, NONE, 13, 1, 0, 0xf7]});
+assert(saveError.message === "The chanter could not save the activation mode.", "save failure is visible");
 pending = {command: LAYOUT_GET, id: 43, timer: 0,
   resolve: state => { layoutResponse = state; }, reject: error => { throw error; }};
 receive({target: {id: "input"}, data: [...prefix, LAYOUT_GET | 0x40, 43, 0, 0, NONE, 13, 1, 0, 0xf7]});
