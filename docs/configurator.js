@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.24, firmware support: 26.3.13
+// OpenPipe 2026 Configurator 26.2.25, firmware support: 26.3.14
 // Revision timestamp: 2026-12-15T16:45:29+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -38,6 +38,9 @@ function firmwareVersionStatus(installed) {
 }
 const hasAudio = variant => variant === 2 || variant === 3 || variant === 8 || variant === 9 || variant === 11 || variant === 14;
 const isEsp32 = variant => variant === 9 || variant === 14;
+const supportsAllBreathFingerings = state => state?.variantId === 14 &&
+  (state.versionParts?.[0] > 26 || (state.versionParts?.[0] === 26 &&
+    (state.versionParts?.[1] > 3 || (state.versionParts?.[1] === 3 && state.versionParts?.[2] >= 14))));
 const downloadHasAudio = variant => hasAudio(variant) && !isEsp32(variant);
 const isXiao = variant => variant === 1 || variant === 3;
 const shouldRetryAudioStatus = state =>
@@ -138,19 +141,19 @@ chartImage.addEventListener("error", () => {
 const hiddenFingerings = new Set([
   "OH C", "OH D", "OH 4 C", "OH 4 D", "ONE HAND 4 HOLE", "ONE HAND 4 HOLE D", "CORNEMUSE DU CENTRE (16 POUCES)",
 ]);
-function orderedFingerings(labels) {
+function orderedFingerings(labels, includeHidden = false) {
   const rank = name => {
     const i = fingeringOrder.indexOf(fingeringKey(name));
     return i < 0 ? fingeringOrder.length : i;
   };
   return labels.map((label, id) => ({label, id}))
-    .filter(({label}) => !hiddenFingerings.has(fingeringKey(label)))
+    .filter(({label}) => includeHidden || !hiddenFingerings.has(fingeringKey(label)))
     .sort((a, b) => rank(a.label) - rank(b.label));
 }
 
 function updateFingeringChoices() {
   const layout = deviceState?.layout;
-  const choices = orderedFingerings(names).filter(({label}) => {
+  const choices = orderedFingerings(names, supportsAllBreathFingerings(deviceState)).filter(({label}) => {
     const originalOhmi = fingeringKey(label) === "OHMI HIGHLAND";
     return layout === 0 ? !originalOhmi : layout === 1 ? originalOhmi : true;
   });
@@ -283,7 +286,7 @@ function renderLive() {
   speaker.setAttribute("aria-pressed", String(speakerOn));
   speaker.textContent = speakerOn ? tr("🔊 Speaker on") : tr("🔇 Speaker muted");
   const usingBreath = deviceState?.variantId === 14 && deviceState?.breathMode === 1 &&
-    fingeringKey(names[deviceState.active]) === "GAITA GALEGA";
+    (supportsAllBreathFingerings(deviceState) || fingeringKey(names[deviceState.active]) === "GAITA GALEGA");
   preview.update(speakerOn, soundState?.sound, played, currentDrone(tonic),
     usingBreath ? latestBreathOn : latestTouchOn,
     Number(droneLevel.value), soundName(8) === "Traverso");
@@ -413,14 +416,16 @@ function render() {
   const supportsLayout = connected && deviceState.layout !== undefined;
   layoutChoice.disabled = !supportsLayout || busy;
   saveLayout.disabled = layoutChoice.disabled || layoutChoice.value === "" ||
-    Number(layoutChoice.value) === deviceState.layout;
+    (Number(layoutChoice.value) === deviceState.layout && deviceState.layoutSaved !== false);
   byId("layout-status").textContent = !connected ? tr("Connect your chanter first.") :
     !supportsLayout ? tr("Layout selection requires firmware 26.3.9 or later.") :
     deviceState.layout === NONE ? tr("Choose and save the layout that matches your chanter.") :
+    deviceState.layoutSaved === false ? tr("Layout inferred from the current fingering; save it to lock the layout.") :
     tr("Layout saved on the chanter.");
   preset.disabled = !connected || busy;
   const breathAvailable = connected && deviceState.variantId === 14 &&
-    fingeringKey(names[deviceState.active]) === "GAITA GALEGA" && deviceState.breathMode !== undefined;
+    (supportsAllBreathFingerings(deviceState) || fingeringKey(names[deviceState.active]) === "GAITA GALEGA") &&
+    deviceState.breathMode !== undefined;
   byId("breath-controls").hidden = !breathAvailable;
   byId("breath-choice").disabled = !breathAvailable || busy;
   byId("apply-breath").disabled = !breathAvailable || busy ||
@@ -477,7 +482,10 @@ function receive(event) {
   const tonicReply = pending.command === TONIC_APPLY;
   const droneReply = pending.command === DRONE_APPLY;
   const layoutReply = pending.command === LAYOUT_GET || pending.command === LAYOUT_SET;
-  if (layoutReply && (data.length !== 14 || ![0, 1, NONE].includes(data[12]))) return;
+  if (layoutReply && ((data.length !== 14 && data.length !== 15) ||
+      ![0, 1, NONE].includes(data[12]) ||
+      (data.length === 15 && (!supportsAllBreathFingerings(deviceState) ||
+        ![0, 1].includes(data[12]) || ![0, 1].includes(data[13]))))) return;
   const breathReply = pending.command === BREATH_GET || pending.command === BREATH_SET;
   if (breathReply && (data.length !== 14 || ![0, 1].includes(data[12]))) return;
   const soundReply = pending.command === SOUND_GET || pending.command === SOUND_APPLY || tonicReply || droneReply;
@@ -529,6 +537,7 @@ function receive(event) {
     ...(extendedSound && {selectedTonic: data[15], tonic: data[16]}),
     ...(droneSound && {selectedDrone: data[17], drone: data[18]}),
     ...(layoutReply && {layout: data[12]}),
+    ...(layoutReply && data.length === 15 && {layoutSaved: Boolean(data[13])}),
     ...(breathReply && {breathMode: data[12]}),
     name: String.fromCharCode(...data.slice(12, -1)),
   });
@@ -787,6 +796,13 @@ async function change(command, override) {
     deviceState = {...deviceState, ...state};
     if (command === APPLY) latestTouchOn = null;
     if (command === APPLY) {
+      if (supportsAllBreathFingerings(deviceState)) {
+        const layoutState = await request(LAYOUT_GET);
+        if (attempt !== generation) return;
+        deviceState = {...deviceState, ...layoutState};
+        layoutChoice.value = String(layoutState.layout);
+        updateFingeringChoices();
+      }
       await updateTonicAfterFingering(previousPreset, attempt);
       if (attempt !== generation) return;
     }

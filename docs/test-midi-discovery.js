@@ -299,7 +299,19 @@ render();
 assert(!element("apply-breath").disabled, "the breath selection can be applied");
 deviceState.active = 1;
 render();
-assert(element("breath-controls").hidden, "the selector is hidden for other fingerings");
+assert(element("breath-controls").hidden, "older breath firmware limits the selector to Gaita Galega");
+deviceState.versionParts = [26, 3, 14];
+render();
+assert(!element("breath-controls").hidden, "new breath firmware exposes the selector for OHMI");
+deviceState.layout = 0;
+deviceState.layoutSaved = false;
+element("layout-choice").value = "0";
+render();
+assert(!element("save-layout").disabled, "an inferred layout may be explicitly saved");
+assert(element("layout-status").textContent.includes("inferred"), "inferred layout is not described as saved");
+deviceState.layoutSaved = true;
+render();
+assert(element("save-layout").disabled, "an unchanged saved layout does not need saving again");
 deviceState.active = 0;
 deviceState.variantId = 9;
 render();
@@ -313,6 +325,18 @@ assert(pending && breathResponse === undefined, "invalid breath state is rejecte
 receive({target: {id: "input"}, data: [...prefix, BREATH_GET | 0x40, 42, 0, 0, NONE, 13, 1, 0xf7]});
 assert(!pending && breathResponse.breathMode === 1, "breath state is parsed from the identified firmware");
 deviceState.variantId = 14;
+pending = {command: LAYOUT_GET, id: 43, timer: 0,
+  resolve: state => { layoutResponse = state; }, reject: error => { throw error; }};
+receive({target: {id: "input"}, data: [...prefix, LAYOUT_GET | 0x40, 43, 0, 0, NONE, 13, 1, 0, 0xf7]});
+assert(!pending && layoutResponse.layout === 1 && layoutResponse.layoutSaved === false,
+  "new ESP32 firmware reports an inferred layout without claiming it was saved");
+deviceState.versionParts = [26, 3, 13];
+pending = {command: LAYOUT_GET, id: 44, timer: 0,
+  resolve: state => { layoutResponse = state; }, reject: error => { throw error; }};
+receive({target: {id: "input"}, data: [...prefix, LAYOUT_GET | 0x40, 44, 0, 0, NONE, 13, 127, 0xf7]});
+assert(!pending && layoutResponse.layout === NONE, "older ESP32 layout replies remain supported");
+deviceState.versionParts = [26, 3, 14];
+deviceState.active = 1;
 deviceState.breathMode = 1;
 receive({target: {id: "input"}, data: [0xb0, 2, 20]});
 assert(preview.lastUpdate[4] === true, "breath CC2 starts the preview drone");
@@ -322,6 +346,15 @@ deviceState.breathMode = 0;
 latestTouchOn = true;
 renderLive();
 assert(preview.lastUpdate[4] === true, "touch activation continues to use the T2 state");
+names = ["Gaita Galega", "OHMI Highland", "Cornemuse du Centre (16 pouces)", "OH 4 C"];
+deviceState.layout = 0;
+updateFingeringChoices();
+assert(preset.options.some(option => option.value === "2") &&
+  preset.options.some(option => option.value === "3"), "all standard fingerings are available on new ESP32 firmware");
+deviceState.variantId = 3;
+updateFingeringChoices();
+assert(!preset.options.some(option => option.value === "2" || option.value === "3"),
+  "other boards retain their existing fingering choices");
 `;
 
 const tonicTests = `

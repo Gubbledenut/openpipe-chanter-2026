@@ -1,6 +1,10 @@
 "use strict";
 
 const translations = {
+  "Activation": ["Activación", "Activation", "Aktivierung"],
+  "Touch": ["Contacto", "Contact", "Berührung"],
+  "Breath": ["Soplo", "Souffle", "Atem"],
+  "Layout inferred from the current fingering; save it to lock the layout.": ["Disposición inferida de la digitación actual; guárdala para fijarla.", "Disposition déduite du doigté actuel ; enregistrez-la pour la verrouiller.", "Belegung aus dem aktuellen Griff abgeleitet; zum Festlegen speichern."],
   "Gaita activation": ["Activación de gaita", "Activation de la gaita", "Gaita-Aktivierung"],
   "T2 touch": ["Contacto T2", "Contact T2", "T2-Berührung"],
   "Breath sensor": ["Sensor de soplo", "Capteur de souffle", "Blasdrucksensor"],

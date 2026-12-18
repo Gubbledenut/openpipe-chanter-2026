@@ -44,7 +44,7 @@ Gaita Galega keeps its original B4–C7 fingerings. The added C#7–C8 patterns 
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.24** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.25** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
 [Open Configurator](https://gubbledenut.github.io/openpipe-chanter-2026/)
 
@@ -52,7 +52,7 @@ Flash the configuration-enabled sketch once. Open the configurator in desktop Ch
 
 The fingering chart follows the selected preset before it is applied. Open it at full size to see more detail. Both OHMI presets share the same notes but use different physical sensor mappings.
 
-With firmware 26.3.9, select and **Save layout** as Standard or OHMI before choosing a fingering. Standard offers the usual fingerings plus OHMI Highland (7-hole); OHMI offers the original OHMI Highland mapping. Saving a layout also saves the current compatible fingering as the startup preset; if it is incompatible, the firmware selects and saves Gaita Galega for Standard or OHMI Highland for OHMI. Earlier saved settings are preserved on upgrade until a layout is saved; until then the full list remains available. Older firmware cannot enforce layouts.
+With firmware 26.3.9, select and **Save layout** as Standard or OHMI before choosing a fingering. Standard offers the usual fingerings plus OHMI Highland (7-hole); OHMI offers the original OHMI Highland mapping. Saving a layout also saves the current compatible fingering as the startup preset; if it is incompatible, the firmware selects and saves Gaita Galega for Standard or OHMI Highland for OHMI. Earlier saved settings are preserved on upgrade until a layout is saved; until then the full list remains available. ESP32 firmware 26.3.14 displays an inferred layout based on the loaded fingering until a layout is explicitly saved. Older firmware cannot enforce layouts.
 
 Settings travel directly between the browser and chanter over USB MIDI, or BLE MIDI where supported. Teensy and XIAO RP2040 use USB MIDI. The Configurator checks connected MIDI outputs with a read-only identification request and shows verified chanters as **OpenPipe2026**; this may take a few seconds. Other devices keep their original names, and the board model and firmware remain visible after connection. Audio-capable firmware exposes its embedded sample banks; MIDI-only boards use the browser's local audio preview.
 
@@ -99,4 +99,4 @@ Open the sketch for your board in Arduino IDE and follow its build and upload in
 
 ### Firmware numbering
 
-The ESP32-S3 sketch reports firmware **26.3.13**; the other sketches report **26.3.12**, as declared in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). Firmware downloads remain paused and unchanged at 26.3.7; compile and flash the sketches to use the latest features. Where a matching download exists, the Configurator compares firmware with that download, not the latest source. Audio-capable builds embed six waveform banks; see [samples](samples) for their sources and credits.
+The ESP32-S3 sketch reports firmware **26.3.14**; the other sketches report **26.3.12**, as declared in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). Firmware downloads remain paused and unchanged at 26.3.7; compile and flash the sketches to use the latest features. Where a matching download exists, the Configurator compares firmware with that download, not the latest source. Audio-capable builds embed six waveform banks; see [samples](samples) for their sources and credits.

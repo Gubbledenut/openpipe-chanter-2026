@@ -1,7 +1,36 @@
 #include <cassert>
+#include <initializer_list>
 #include "../BreathControl.h"
+#include "../PlayingGate.h"
+#include "../../libraries/OPENPIPE2026/src/Fingerings.h"
+#include "../../libraries/OPENPIPE2026/src/FingeringMatch.h"
 
 int main() {
+  assert(!playingGate(true, false, false, true));
+  assert(playingGate(true, true, true, false));
+  assert(playingGate(true, true, false, false));
+  assert(!playingGate(false, true, true, false));
+  assert(playingGate(false, false, true, true));
+  assert(playingGate(false, false, false, false));
+  for (uint8_t preset = 0; preset < TOTAL_FINGERINGS; ++preset) {
+    for (unsigned touch = 0; touch < 2048; ++touch) {
+      const auto note = openPipeNoteForTouch(fingerings[preset].table, touch);
+      const bool touchOn = touch & (1u << 10);
+      const bool useOn = FINGERING_USES_ON_SENSOR[preset];
+      assert((playingGate(true, false, useOn, touchOn) ? note : 0xff) == 0xff);
+      assert((playingGate(true, true, useOn, touchOn) ? note : 0xff) == note);
+      assert(playingGate(false, false, useOn, touchOn) == (!useOn || touchOn));
+    }
+  }
+  for (auto preset : {FINGERING_OHMI_HIGHLAND, FINGERING_CORNEMUSE_DU_CENTRE_16_POUCES}) {
+    bool selectsNote = false;
+    for (unsigned touch = 0; touch < 1024; ++touch) {
+      const auto open = openPipeNoteForTouch(fingerings[preset].table, touch);
+      const auto touched = openPipeNoteForTouch(fingerings[preset].table, touch | (1u << 10));
+      if (open != touched && open != 0xff && touched != 0xff) selectsNote = true;
+    }
+    assert(selectsNote);
+  }
   BreathControl breath;
   for (int i = 0; i < 31; ++i) breath.update(120);
   assert(!breath.ready() && !breath.on() && breath.expression() == 0);
