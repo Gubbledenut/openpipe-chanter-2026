@@ -10,7 +10,7 @@ Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a 
 
 **Defaults:** OHMI Highland (A tonic) fingering and Great Highland Bagpipe samples.
 
-Firmware **26.3.12** supports USB MIDI with just the controller, MPR121 and touch pads. Local audio and its pots are optional. See the [A4 wiring SVG](Teensy-Audio-Pinout.svg) for the required and optional connections. Bluetooth MIDI is available on the ESP32 sketch only.
+Source version **26.3.14** adds optional MPX5010GP breath activation alongside USB MIDI and touch input. The published firmware downloads remain at **26.3.7**; this source update does not rebuild or publish them. Local audio and its pots remain optional. See the [wiring SVG](Teensy-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
 
 ## Wiring pinout
 
@@ -80,6 +80,10 @@ For adjustable headphone audio, fit two 10 kΩ linear potentiometers.
 | --- | --- | --- |
 | Master volume | A0 (pin 14) | 3.3 V and GND |
 | Drone level | A1 (pin 15) | 3.3 V and GND |
+
+### Optional MPX5010GP breath control
+
+The source supports switching between Touch and Breath activation in the Configurator. The MPX5010GP pressure sensor's VS pin uses 5 V, GND shares ground with the Teensy, and VOUT must be divided before it reaches **A2 (pin 16)**: connect VOUT through **10 kΩ** to the ADC node, then **15 kΩ** from that node to GND. Never connect the sensor's 5 V output directly to an ADC pin. This divider limits the nominal full-scale output to about 2.8 V. Use the Configurator's breath control and keep the sensor at rest while switching into Breath mode.
 
 ## Headphones with the Teensy Audio Adapter
 

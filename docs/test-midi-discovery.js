@@ -3,6 +3,9 @@
 const source = typeof readFile === "function"
   ? readFile("docs/configurator.js")
   : require("fs").readFileSync("docs/configurator.js", "utf8");
+const pageSource = typeof readFile === "function"
+  ? readFile("docs/index.html")
+  : require("fs").readFileSync("docs/index.html", "utf8");
 
 const setup = `
 const elements = new Map();
@@ -87,7 +90,32 @@ assert(port.options[2].text === "OpenPipe2026 (1)" && port.options[3].text === "
 assert(boardName(2) === "PJRC Teensy 4.0" && boardName(3) === "Seeed Studio XIAO RP2040", "board details are unchanged");
 assert(boardName(11) === "Raspberry Pi Pico 2 W" && boardName(13) === "Seeed XIAO nRF52840 Plus" &&
   hasAudio(11) && !hasAudio(13), "additional boards have the correct names and audio modes");
+assert(pageSource.includes("<span data-i18n>Six-finger tonic</span>"),
+  "the tonic control explicitly identifies the six-finger tonic");
 assert(!downloadVariants.includes(11) && !downloadVariants.includes(13), "firmware downloads remain unavailable for new boards");
+let capabilityState;
+pending = {command: GET, argument: 5, id: 53, timer: 0,
+  resolve: state => { capabilityState = state; }, reject: error => { throw error; }};
+inputId = "input";
+receive({target: {id: "input"}, data: [...prefix, GET | 0x40, 53, 0, 0, NONE, 15, 3,
+  26, 3, 14, 65, 1, 2, 1, 0xf7]});
+assert(!pending && capabilityState.breathSupported &&
+  capabilityState.versionLabel === "A26.3.14" && capabilityState.audioStatus === 2,
+  "GET capability metadata enables breath support without corrupting firmware version parsing");
+let capabilityBreathState;
+deviceState = {variantId: 3, breathSupported: true};
+pending = {command: BREATH_GET, id: 54, timer: 0,
+  resolve: state => { capabilityBreathState = state; }, reject: error => { throw error; }};
+receive({target: {id: "input"}, data: [...prefix, BREATH_GET | 0x40, 54, 0, 0, NONE, 13, 1, 1, 0xf7]});
+assert(!pending && capabilityBreathState.breathMode === 1 &&
+  capabilityBreathState.savedBreathMode === 1,
+  "XIAO breath replies support persisted modes");
+let legacyCapabilityState;
+pending = {command: GET, argument: 5, id: 55, timer: 0,
+  resolve: state => { legacyCapabilityState = state; }, reject: error => { throw error; }};
+receive({target: {id: "input"}, data: reply(55, 2)});
+assert(!pending && !legacyCapabilityState.breathSupported,
+  "boards without the capability extension remain unsupported");
 assert(hasAudio(14) && isEsp32(14) && boardName(14) === "Waveshare ESP32-S3-Zero" &&
   firmwareTargets[14] === undefined, "breath firmware is identified without offering a download");
 assert(shouldRetryAudioStatus({variantId: 9, audioStatus: 1}), "retry ESP32 audio detection during startup");
@@ -378,6 +406,10 @@ deviceState.variantId = 3;
 updateFingeringChoices();
 assert(!preset.options.some(option => option.value === "2" || option.value === "3"),
   "other boards retain their existing fingering choices");
+deviceState.breathSupported = true;
+updateFingeringChoices();
+assert(!preset.options.some(option => option.value === "2" || option.value === "3"),
+  "breath capability does not expose additional hidden fingerings on other boards");
 `;
 
 const tonicTests = `

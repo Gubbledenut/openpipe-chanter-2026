@@ -1,5 +1,5 @@
 // ohmi_2026_XIAO_Audio: OHMI USB MIDI and headphone chanter for Seeed Studio XIAO RP2040.
-// Firmware version: 26.3.12
+// Firmware version: 26.3.14
 // Revision timestamp: 2026-12-07T22:24:49+10:00 (Australia/Brisbane)
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //
@@ -97,6 +97,7 @@ All other patterns are silent.
 */
 
 #include <Arduino.h>
+#include <EEPROM.h>
 
 #if !defined(ARDUINO_SEEED_XIAO_RP2040)
 #error "Select Seeed XIAO RP2040 under Tools > Board."
@@ -112,6 +113,8 @@ All other patterns are silent.
 // Generated tables: ../libraries/OPENPIPE2026/src/Fingerings.h
 #include <OPENPIPE2026.h>
 #include <OpenPipeConfig.h>
+#include <BreathControl.h>
+#include <PlayingGate.h>
 #include "Headphones.h"
 
 constexpr uint8_t MIDI_CHANNEL = 1;
@@ -155,7 +158,40 @@ uint32_t lastValidNote = 0;
 bool hasPlayed = false;
 constexpr uint8_t MASTER_POT = 26;      // XIAO D0
 constexpr uint8_t EXPRESSION_POT = 27;  // XIAO D1
+constexpr uint8_t BREATH_PIN = 28;      // XIAO D2 / GPIO28 / ADC2
+constexpr int BREATH_STORAGE_ADDRESS = 8;
+constexpr uint8_t MIDI_EXPRESSION_CC = 2;
 uint32_t lastPotRead = 0;
+uint32_t lastBreathRead = 0;
+BreathControl breath;
+bool breathActive = false;
+uint8_t lastExpression = 255;
+
+bool sendMidi(uint8_t message, uint8_t data1, uint8_t data2);
+
+bool readBreathSetting(uint8_t &mode) {
+  mode = EEPROM.read(BREATH_STORAGE_ADDRESS);
+  if (mode == 0xff) mode = OpenPipeConfig::NONE;
+  return true;
+}
+
+bool writeBreathSetting(uint8_t mode) {
+  EEPROM.write(BREATH_STORAGE_ADDRESS, mode);
+  return EEPROM.commit() && EEPROM.read(BREATH_STORAGE_ADDRESS) == mode;
+}
+
+void serviceBreathExpression(bool active) {
+  if (!TinyUSBDevice.mounted()) {
+    lastExpression = 255;
+    return;
+  }
+  const uint8_t expression = active ? breath.expression() : 0;
+  if ((active || lastExpression != 255) && expression != lastExpression) {
+    sendMidi(0xB0, MIDI_EXPRESSION_CC, expression);
+    lastExpression = expression;
+  }
+  if (!active && lastExpression == 0) lastExpression = 255;
+}
 
 bool sendMidi(uint8_t message, uint8_t data1, uint8_t data2) {
   // USB-MIDI event packet on cable 0. For these messages the CIN matches
@@ -191,6 +227,7 @@ void setup() {
   TinyUSBDevice.attach();
   // Arduino-Pico's XIAO variant uses D4 and D5 for the default Wire bus.
   Mpr121.config();
+  OpenPipeConfig::configureBreathStorage(readBreathSetting, writeBreathSetting);
   OpenPipeConfig::begin(FINGERING, OpenPipeConfig::XIAO_AUDIO);
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
@@ -220,6 +257,15 @@ void loop() {
     Mpr121.setFingering(activeFingering);
     hasPlayed = false;
   }
+  const bool requestedBreath = OpenPipeConfig::breathMode();
+  if (requestedBreath != breathActive) {
+    breathActive = requestedBreath;
+    breath.reset();
+  }
+  if (breathActive && millis() - lastBreathRead >= 5) {
+    lastBreathRead = millis();
+    breath.update(uint32_t(analogRead(BREATH_PIN)) * 3300 / 1023);
+  }
   if (audioReady) {
     static uint8_t activeDrone = OpenPipeConfig::NONE;
     const uint8_t requestedTonic = OpenPipeConfig::audioTonic();
@@ -238,20 +284,23 @@ void loop() {
   OpenPipeConfig::setTouchMask(Mpr121.readFingers());
   const bool on = Mpr121.isON();
   const bool useOnSensor = FINGERING_USES_ON_SENSOR[activeFingering];
-  const uint8_t note = useOnSensor && !on ? NO_NOTE : Mpr121.note;
+  const bool playing = playingGate(breathActive, breath.on(), useOnSensor, on);
+  const uint8_t note = playing ? Mpr121.note : NO_NOTE;
   startHeadphonesWhenReady();
   if (audioReady) {
     if (note != NO_NOTE) {
       hasPlayed = true;
       lastValidNote = millis();
     }
-    const bool droneOn = useOnSensor ? on : hasPlayed && millis() - lastValidNote < 120;
+    const bool droneOn = breathActive || useOnSensor ? playing :
+      hasPlayed && millis() - lastValidNote < 120;
     serviceHeadphones(note, droneOn);
   }
 
   if (!TinyUSBDevice.mounted()) {
     programSent = false;
     soundingNote = NO_NOTE;
+    lastExpression = 255;
     return;
   }
 
@@ -261,6 +310,7 @@ void loop() {
       return;
     }
   }
+  serviceBreathExpression(breathActive);
 
   if (note == soundingNote) {
     return;

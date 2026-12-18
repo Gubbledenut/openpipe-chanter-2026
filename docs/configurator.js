@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.25, firmware support: 26.3.14
+// OpenPipe 2026 Configurator 26.2.26, firmware support: 26.3.14
 // Revision timestamp: 2026-12-15T16:45:29+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -38,7 +38,12 @@ function firmwareVersionStatus(installed) {
 }
 const hasAudio = variant => variant === 2 || variant === 3 || variant === 8 || variant === 9 || variant === 11 || variant === 14;
 const isEsp32 = variant => variant === 9 || variant === 14;
-const supportsAllBreathFingerings = state => state?.variantId === 14 &&
+const supportsAllBreathFingerings = state => Boolean(state?.breathSupported) ||
+  (state?.variantId === 14 && (state.versionParts?.[0] > 26 ||
+    (state.versionParts?.[0] === 26 &&
+      (state.versionParts?.[1] > 3 ||
+        (state.versionParts?.[1] === 3 && state.versionParts?.[2] >= 14)))));
+const supportsExtendedEspFingerings = state => state?.variantId === 14 &&
   (state.versionParts?.[0] > 26 || (state.versionParts?.[0] === 26 &&
     (state.versionParts?.[1] > 3 || (state.versionParts?.[1] === 3 && state.versionParts?.[2] >= 14))));
 const downloadHasAudio = variant => hasAudio(variant) && !isEsp32(variant);
@@ -153,7 +158,7 @@ function orderedFingerings(labels, includeHidden = false) {
 
 function updateFingeringChoices() {
   const layout = deviceState?.layout;
-  const choices = orderedFingerings(names, supportsAllBreathFingerings(deviceState)).filter(({label}) => {
+  const choices = orderedFingerings(names, supportsExtendedEspFingerings(deviceState)).filter(({label}) => {
     const originalOhmi = fingeringKey(label) === "OHMI HIGHLAND";
     return layout === 0 ? !originalOhmi : layout === 1 ? originalOhmi : true;
   });
@@ -285,8 +290,10 @@ function renderLive() {
   speaker.disabled = !soundState?.mask || speakerStarting;
   speaker.setAttribute("aria-pressed", String(speakerOn));
   speaker.textContent = speakerOn ? tr("🔊 Speaker on") : tr("🔇 Speaker muted");
-  const usingBreath = deviceState?.variantId === 14 && deviceState?.breathMode === 1 &&
-    (supportsAllBreathFingerings(deviceState) || fingeringKey(names[deviceState.active]) === "GAITA GALEGA");
+  const usingBreath = Boolean(deviceState?.breathSupported && deviceState?.breathMode === 1) ||
+    (deviceState?.variantId === 14 && deviceState?.breathMode === 1 &&
+      (supportsAllBreathFingerings(deviceState) ||
+        fingeringKey(names[deviceState.active]) === "GAITA GALEGA"));
   preview.update(speakerOn, soundState?.sound, played, currentDrone(tonic),
     usingBreath ? latestBreathOn : latestTouchOn,
     Number(droneLevel.value), soundName(8) === "Traverso");
@@ -423,9 +430,9 @@ function render() {
     deviceState.layoutSaved === false ? tr("Layout inferred from the current fingering; save it to lock the layout.") :
     tr("Layout saved on the chanter.");
   preset.disabled = !connected || busy;
-  const breathAvailable = connected && deviceState.variantId === 14 &&
-    (supportsAllBreathFingerings(deviceState) || fingeringKey(names[deviceState.active]) === "GAITA GALEGA") &&
-    deviceState.breathMode !== undefined;
+  const breathAvailable = connected && deviceState.breathMode !== undefined &&
+    (deviceState.breathSupported || (deviceState.variantId === 14 &&
+      (supportsAllBreathFingerings(deviceState) || fingeringKey(names[deviceState.active]) === "GAITA GALEGA")));
   byId("breath-controls").hidden = !breathAvailable;
   byId("breath-choice").disabled = !breathAvailable || busy;
   byId("apply-breath").disabled = !breathAvailable || busy ||
@@ -457,7 +464,7 @@ function receive(event) {
     return;
   }
   if (inputId && event.target.id !== inputId) return;
-  if (inputId && deviceState?.variantId === 14 && data.length === 3 &&
+  if (inputId && (deviceState?.breathSupported || deviceState?.variantId === 14) && data.length === 3 &&
       (data[0] & 0xf0) === 0xb0 && data[1] === 2) {
     latestBreathOn = data[2] > 0;
     renderLive();
@@ -481,10 +488,16 @@ function receive(event) {
       data[6] !== (pending.command | 0x40) || data[7] !== pending.id) return;
   if (data[11] < 1 || data[11] >= NONE || data[9] >= data[11] ||
       (data[10] !== NONE && data[10] >= data[11])) return;
+  const breathCapabilityReply = pending.command === GET && pending.argument >= 5;
+  const hasBreathCapability = breathCapabilityReply &&
+    [21, 22].includes(data.length) && data[data.length - 2] <= 1;
   if (pending.command === GET &&
-      ((data.length !== 17 && data.length !== 18 && data.length !== 19 && data.length !== 20 && data.length !== 21) || typeof variants[data[12]] !== "string" ||
+      ((!breathCapabilityReply && ![17, 18, 19, 20, 21].includes(data.length)) ||
+       (breathCapabilityReply && ![17, 18, 19, 20, 21, 22].includes(data.length)) ||
+       typeof variants[data[12]] !== "string" ||
        (data.length >= 20 && data[18] > 3) ||
-       (data.length === 21 && (data[19] < 65 || data[19] > 90)) ||
+       (data.length === 21 && !hasBreathCapability && (data[19] < 65 || data[19] > 90)) ||
+       (data.length === 22 && !hasBreathCapability) ||
        (data.length >= 18 && data[16] !== (hasAudio(data[12]) ? 65 : 77)))) return;
   const tonicReply = pending.command === TONIC_APPLY;
   const droneReply = pending.command === DRONE_APPLY;
@@ -496,7 +509,8 @@ function receive(event) {
   const breathReply = pending.command === BREATH_GET || pending.command === BREATH_SET || pending.command === BREATH_SAVE;
   if (breathReply && ((data.length !== 14 && data.length !== 15) ||
       ![0, 1].includes(data[12]) ||
-      (data.length === 15 && (deviceState?.variantId !== 14 || ![0, 1, NONE].includes(data[13]))))) return;
+      (data.length === 15 && (!deviceState?.breathSupported && deviceState?.variantId !== 14 ||
+        ![0, 1, NONE].includes(data[13]))))) return;
   const soundReply = pending.command === SOUND_GET || pending.command === SOUND_APPLY || tonicReply || droneReply;
   const droneSound = soundReply && data.length === 20;
   const extendedSound = soundReply && (data.length === 18 || droneSound);
@@ -523,8 +537,10 @@ function receive(event) {
       response.command === ENTER_UPDATE ? tr("The chanter rejected update mode.") : tr("The chanter rejected that fingering.")));
     return;
   }
-  const versionNumbers = [...data.slice(13, data.length === 20 && data[15] === 0 ? 15 : 16)];
-  const versionSuffix = data.length === 21 ? String.fromCharCode(data[19]) : "";
+  const versionNumbers = [...data.slice(13, 16)];
+  const getHasSuffix = response.command === GET &&
+    (data.length === 22 || (data.length === 21 && !hasBreathCapability));
+  const versionSuffix = getHasSuffix ? String.fromCharCode(data[19]) : "";
   const versionLabel = (data.length >= 18 ? String.fromCharCode(data[16]) : hasAudio(data[12]) ? "A" : "M") +
     `${versionNumbers[0]}.${versionNumbers[1]}${versionSuffix}${versionNumbers.length > 2 ? `.${versionNumbers[2]}` : ""}`;
   inputId = event.target.id;
@@ -534,6 +550,7 @@ function receive(event) {
       variantId: data[12],
       versionParts: [...data.slice(13, 16)],
       audioStatus: data.length >= 20 ? data[18] : undefined,
+      breathSupported: hasBreathCapability && Boolean(data[data.length - 2] & 1),
       versionLabel,
     }),
     ...(response.command === GET && {
@@ -561,7 +578,7 @@ function request(command, value = 0) {
       pending = undefined;
       reject(new Error(tr("No reply. Select the OpenPipe MIDI port and check that the updated firmware is installed.")));
     }, 2000);
-    pending = {command, id, resolve, reject, timer};
+    pending = {command, id, argument: value, resolve, reject, timer};
     try {
       output.send([...prefix, command, id, value, 0xf7]);
     } catch (error) {
@@ -603,9 +620,11 @@ async function selectDevice(id) {
   try {
     if (identification) await new Promise(resolve => identification.waiters.push(resolve));
     if (attempt !== generation) return;
-    let state = await request(GET, 4);
-    if (state.audioStatus === undefined) state = await request(GET, 3);
-    if (state.audioStatus === undefined) state = await request(GET, 2);
+    let state = await request(GET, 5);
+    if (state.audioStatus === undefined) {
+      const fallback = await request(GET, 3);
+      state = {...fallback, breathSupported: state.breathSupported};
+    }
     const labels = [];
     for (let i = 0; i < state.count; i++) {
       labels.push((await request(NAME, i)).name || tr("Fingering {number}", {number: i + 1}));
@@ -615,12 +634,13 @@ async function selectDevice(id) {
       // The DAC may still be held in reset when MIDI first responds.
       await new Promise(resolve => setTimeout(resolve, 1500));
       if (attempt !== generation) return;
-      state = await request(GET, 3);
+      const refreshed = await request(GET, 3);
+      state = {...refreshed, breathSupported: state.breathSupported};
       if (attempt !== generation) return;
     }
     names = labels.map(fingeringLabel);
     deviceState = state;
-    if (state.variantId === 14) {
+    if (state.breathSupported || state.variantId === 14) {
       const breath = await request(BREATH_GET);
       if (attempt !== generation) return;
       deviceState = {...deviceState, ...breath};

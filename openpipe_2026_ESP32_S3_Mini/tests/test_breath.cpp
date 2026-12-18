@@ -1,7 +1,7 @@
 #include <cassert>
 #include <initializer_list>
-#include "../BreathControl.h"
-#include "../PlayingGate.h"
+#include <BreathControl.h>
+#include <PlayingGate.h>
 #include "../../libraries/OPENPIPE2026/src/Fingerings.h"
 #include "../../libraries/OPENPIPE2026/src/FingeringMatch.h"
 
