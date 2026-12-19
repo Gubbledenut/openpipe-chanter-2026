@@ -118,7 +118,9 @@ header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-
 @media(max-width:41rem){.connection-controls .drone-level{margin-left:0}}
 
 #live-chart{padding:1rem}
-#live-chart h2{margin-bottom:.25rem}
+.chart-toggle>summary{cursor:pointer;font-size:1.05rem;font-weight:650;line-height:1.5}
+.chart-toggle>summary::marker{color:#86e4b4;font-size:.85em}
+.chart-toggle[open]>summary{margin-bottom:.4rem}
 #live-chart .hint{margin:.5rem 0 .85rem}
 #live-match{color:#86e4b4;font-weight:700}
 #live-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.65rem}

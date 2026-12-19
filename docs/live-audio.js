@@ -13,7 +13,12 @@ class ChanterPreview {
       this.samples = samples;
       this.fingerings = simulation.fingerings;
       this.traverso = {
-        notes: simulation.traverso.notes.map(sample => [sample.note, sample.pcm, sample.rootHz]),
+        notes: simulation.traverso.notes.map(({note, pcm, rootHz}) => {
+          // These specific recordings contain 16 and 32 cycles, not the tagged eight.
+          if (note === 58 && pcm.length === 1493) rootHz = 16 * samples.sampleRate / pcm.length;
+          if (note === 60 && pcm.length === 1329) rootHz = 32 * samples.sampleRate / pcm.length;
+          return [note, pcm, rootHz];
+        }),
         drone: simulation.traverso.drone.pcm,
         droneRootHz: simulation.traverso.drone.rootHz,
       };

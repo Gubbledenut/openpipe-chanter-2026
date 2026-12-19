@@ -48,7 +48,7 @@ return (async () => {
   const hz = note => 440 * 2 ** ((note - 69) / 12);
   assert(sources.length === 2 && sources[0].buffer.pcm.length === sample.pcm.length,
     "Traverso uses recorded PCM for the chanter");
-  assert(Math.abs(sources[0].playbackRate.value - hz(sample.note) / sample.rootHz) < 1e-8 &&
+  assert(Math.abs(sources[0].playbackRate.value - hz(sample.note) * sources[0].buffer.duration / 16) < 1e-8 &&
     Math.abs(sources[1].playbackRate.value - hz(43) / drone.rootHz) < 1e-8,
     "multi-cycle chanter and drone loops use their recorded root frequencies");
   audio.update(true, 8, sample.note, 45, true, 35, true);
@@ -70,6 +70,25 @@ return (async () => {
   audio.update(true,8,64,0,false,0,true,0.5);
   assert(sources.length===6 && sources[5].stopped && audio.chanter.gain.gain.value===0.135,
     "Recorder breath changes Traverso gain without restarting or droning");
+  // Measure the strongest loop frequency independently of the tuning tags.
+  for (const note of [58,59,60,61,63,64,65]) {
+    audio.update(true,8,note,0,false,0,true);
+    const source = audio.chanter.source;
+    const {pcm,duration} = source.buffer;
+    let peak = 0, cycles = 0;
+    for (let k=1; k<=64; k++) {
+      let x=0, y=0;
+      for (let i=0; i<pcm.length; i++) {
+        const phase = 2*Math.PI*k*i/pcm.length;
+        x += pcm[i]*Math.cos(phase);
+        y += pcm[i]*Math.sin(phase);
+      }
+      const power = x*x+y*y;
+      if (power>peak) { peak=power; cycles=k; }
+    }
+    const pitch = cycles / duration * source.playbackRate.value;
+    assert(Math.abs(pitch-hz(note)) < 0.1, "Traverso pitch for MIDI "+note+" was "+pitch);
+  }
 })();`;
 let finished = false, failure;
 new Function("previewData", "simulationData", source + "\n" + tests)(previewData, simulationData).then(
