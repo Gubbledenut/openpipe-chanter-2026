@@ -560,6 +560,22 @@ function monitorButtons(d) {
   for(let i=0;i<9;i++) pc("b"+i).classList.toggle("pressed",Boolean(mask & (1<<i)));
   updatePitches();
 }
+let recorderPressureFault = false;
+function updatePressure(pressure, onset, full) {
+  pc("pressure").textContent = "Breath "+pressure+" · Onset "+onset+" · Full "+full;
+  const warning = pc("pressure-warning");
+  const fault = pressure >= 4090 || pressure === 0;
+  if (fault === recorderPressureFault) return;
+  recorderPressureFault = fault;
+  warning.hidden = !fault;
+  warning.textContent = fault ? "Breath input at "+pressure+" of 4095. Browser muted. Check GP26 and the pressure sensor." : "";
+  if (fault) {
+    liveNote = null;
+    recorderBreath = 0;
+    updatePitches();
+    playRecorder();
+  }
+}
 let recorderBreath = 0;
 function playRecorder() {
   const volume = Number(pc("volume").value);
@@ -570,7 +586,7 @@ pc("volume").addEventListener("input", () => {
   if (recorderActive) playRecorder();
 });
 function recorderMidi(event) {
-  if (event.target.id !== inputId || event.data.length !== 3) return;
+  if (recorderPressureFault || event.target.id !== inputId || event.data.length !== 3) return;
   const [statusByte, key, value] = event.data;
   const kind = statusByte & 0xf0;
   if (kind === 0x90 && value) {
@@ -590,6 +606,8 @@ function recorderMidi(event) {
 }
 function recorderView(show) {
   recorderActive = show;
+  recorderPressureFault = false;
+  pc("pressure-warning").hidden = true;
   recorderShift = fingeredNote = monitorSequence = undefined;
   pc("buttons").hidden = true;
   pc("shift").textContent = "Physical buttons and transposition require Picocorder V10.";
@@ -616,6 +634,7 @@ function pcPads(mask) {
 function showRecorder(data, load) {
   const pair = i => data[i]+128*data[i+1];
   const profile = data[12], mask = pair(22);
+  updatePressure(pair(24),pair(14),pair(16));
   if (load) {
     const values = [profile,data[13],pair(14),pair(16),...data.slice(18,22)];
     pcKeys.forEach((k,i)=>pc(k).value=String(values[i]));
