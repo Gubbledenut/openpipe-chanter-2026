@@ -44,13 +44,13 @@ Gaita Galega keeps its original B4–C7 fingerings. The added C#7–C8 patterns 
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.25** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.27** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
 [Open Configurator](https://gubbledenut.github.io/openpipe-chanter-2026/)
 
 Flash the configuration-enabled sketch once. Open the configurator in desktop Chrome or Edge and allow MIDI access. Connect by USB and select **OpenPipe2026**; the ESP32 can also use its **OpenPipe** BLE MIDI port. On macOS, pair BLE MIDI from **Audio MIDI Setup → Window → Show MIDI Studio → Bluetooth Configuration** before refreshing the Configurator. **Apply** changes the active fingering; **Save as startup preset** stores it on the board.
 
-The fingering chart follows the selected preset before it is applied. Open it at full size to see more detail. Both OHMI presets share the same notes but use different physical sensor mappings.
+The live chart follows the active preset and highlights every matching column, including alternatives that overlap. It shows finger positions independently of breath or T2 activation. The reference image follows the selected preset before it is applied. Open it at full size to see more detail. Both OHMI presets share the same notes but use different physical sensor mappings.
 
 With firmware 26.3.9, select and **Save layout** as Standard or OHMI before choosing a fingering. Standard offers the usual fingerings plus OHMI Highland (7-hole); OHMI offers the original OHMI Highland mapping. Saving a layout also saves the current compatible fingering as the startup preset; if it is incompatible, the firmware selects and saves Gaita Galega for Standard or OHMI Highland for OHMI. Earlier saved settings are preserved on upgrade until a layout is saved; until then the full list remains available. ESP32 firmware 26.3.14 displays an inferred layout based on the loaded fingering until a layout is explicitly saved. Older firmware cannot enforce layouts.
 

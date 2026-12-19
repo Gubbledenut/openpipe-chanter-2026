@@ -18,11 +18,13 @@ function element(id) {
     setAttribute(name, value) { this.attributes[name] = String(value); },
     getAttribute(name) { return this[name] ?? null; },
     removeAttribute(name) { delete this[name]; },
+    appendChild(child) { this.options.push(child); },
     replaceChildren(...children) { this.options = children; this.value = children[0]?.value || ""; },
   });
   return elements.get(id);
 }
 const document = {getElementById: element, createElement: () => ({
+  children: [], appendChild(child) { this.children.push(child); },
   classList: {
     values: new Set(),
     toggle(name, enabled) { if (enabled) this.values.add(name); else this.values.delete(name); },
@@ -41,6 +43,28 @@ function setInterval() {}
 `;
 
 const tests = `
+{
+  const ga = {name:"GAITA GALEGA",rows:[{note:77,patterns:[0x80f000f8,0x80f600fe]}]};
+  names=[ga.name];
+  preview.fingerings=[ga];
+  deviceState={active:0,versionParts:[26,3,14]};
+  buildLiveChart(true);
+  const countHits=()=>chartColumns.filter(p=>p.node.classList.values.has("matching")).length;
+  for (const mask of [0xf6,0xf7,0x4f6,0x4f7]) {
+    highlightChart(mask);
+    assert(countHits()===2,"Both overlapping F5 columns must light up");
+  }
+  highlightChart(0xf0);
+  assert(countHits()===1,"Only the general F5 pattern matches");
+  highlightChart(undefined);
+  assert(countHits()===0,"Timeout clears stale highlights");
+  buildLiveChart(false);
+  assert(element("live-chart").hidden,"Disconnect hides the chart");
+  deviceState=undefined;
+  preview.fingerings=undefined;
+  names=[];
+}
+
 function assert(condition, message) { if (!condition) throw new Error(message); }
 function reply(seq, variant) {
   return [...prefix, GET | 0x40, seq, 0, 0, NONE, 15, variant, 26, 3, 7,
@@ -511,6 +535,22 @@ return (async () => {
   replyPC();
   await selection;
   check(recorderActive && !pc("panel").hidden && !deviceState,"Separate recorder mode");
+  check(pc("image").src.includes("Teensycorder_Original") && !pc("highlight").hidden,"Original fingering image");
+  pc("volume").value="75";
+  preview.start=async()=>{};
+  await speaker.listeners.click();
+  const play=(data,id="in")=>receive({target:{id},data});
+  play([0x90,64,127]);
+  check(preview.lastUpdate.join(",")==="true,8,64,0,false,0,true,0.75","Traverso with no drone");
+  play([0x91,67,100]);
+  play([0x81,64,0]);
+  play([0x90,70,120],"wrong");
+  play([0xb1,2,40]);
+  check(preview.lastUpdate[2]===67 && preview.lastUpdate[7]===30/127,"Legato, input isolation and breath");
+  play([0xb1,2,0]);
+  check(preview.lastUpdate[2]===null,"Zero breath stops playback");
+  await speaker.listeners.click();
+  check(!preview.lastUpdate[0],"Mute recorder");
   check(pc("live").textContent.includes("D5") && pc("caption").textContent.includes("44"),"Original chart");
   pollRecorder();
   replyPC("wrong",0);
@@ -521,6 +561,7 @@ return (async () => {
   check(sent.at(-1).length===22 && sent.at(-1)[11]===0,"Apply profile");
   replyPC("in",0);
   check(pc("live").textContent.includes("C♯5") && pc("caption").textContent.includes("30"),"V8 chart");
+  check(pc("image").src.includes("Picocorder_V8"),"V8 fingering image");
   writeRecorder(33);
   check(sent.at(-1)[6]===33,"Save only on explicit request");
   replyPC("in",0);

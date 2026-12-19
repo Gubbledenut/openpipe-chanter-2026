@@ -67,6 +67,9 @@ return (async () => {
   assert(Math.abs(sources[4].playbackRate.value - hz(64) / e4.rootHz) < 1e-8 &&
     Math.abs(sources[4].playbackRate.value - 0.488) < 0.01,
     "the octave-high E4 recording is played at E4 in the browser preview");
+  audio.update(true,8,64,0,false,0,true,0.5);
+  assert(sources.length===6 && sources[5].stopped && audio.chanter.gain.gain.value===0.135,
+    "Recorder breath changes Traverso gain without restarting or droning");
 })();`;
 let finished = false, failure;
 new Function("previewData", "simulationData", source + "\n" + tests)(previewData, simulationData).then(

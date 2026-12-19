@@ -11,6 +11,7 @@ class ChanterPreview {
       load("preview-samples.json"), load("simulation-data.json?v=26.2.23"),
     ]).then(([samples, simulation]) => {
       this.samples = samples;
+      this.fingerings = simulation.fingerings;
       this.traverso = {
         notes: simulation.traverso.notes.map(sample => [sample.note, sample.pcm, sample.rootHz]),
         drone: simulation.traverso.drone.pcm,
@@ -57,7 +58,7 @@ class ChanterPreview {
     return {source, gain: volume, rootHz};
   }
 
-  update(enabled, bankId, note, droneNote, touchOn, droneLevel = 35, useTraverso = false) {
+  update(enabled, bankId, note, droneNote, touchOn, droneLevel = 35, useTraverso = false, expression = 1) {
     const bank = bankId === 8 && useTraverso ? this.traverso : this.samples?.banks[bankId - 3];
     const bankKey = bankId === 8 && useTraverso ? "traverso" : bankId;
     const playing = enabled && bank && note !== null;
@@ -65,15 +66,21 @@ class ChanterPreview {
     const dronePlaying = enabled && bank && (touchOn ?? playing);
     const droneBank = dronePlaying ? bankKey : null;
     const droneGain = 0.085 * droneLevel / 35;
+    const melodyGain = 0.27 * expression;
     if (noteKey !== this.noteKey) {
       this.stopVoice(this.chanter);
       this.chanter = null;
       if (playing) {
         const [, pcm, rootHz] = bank.notes.reduce((nearest, sample) =>
           Math.abs(sample[0] - note) < Math.abs(nearest[0] - note) ? sample : nearest);
-        this.chanter = this.playVoice(pcm, note, 0.27, rootHz);
+        this.chanter = this.playVoice(pcm, note, melodyGain, rootHz);
       }
       this.noteKey = noteKey;
+    }
+    if (this.chanter && this.chanter.level !== melodyGain) {
+      if (this.chanter.level !== undefined)
+        this.chanter.gain.gain.setTargetAtTime(melodyGain, this.context.currentTime, 0.006);
+      this.chanter.level = melodyGain;
     }
     if (droneBank !== this.droneBank) {
       this.stopVoice(this.drone);

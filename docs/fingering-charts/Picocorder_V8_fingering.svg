@@ -1,0 +1,506 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="949" viewBox="0 0 1400 949">
+  <title>Picocorder V8 · Baroque</title>
+  <rect width="1400" height="949" fill="white" />
+  <text x="42" y="54" font-family="Arial, sans-serif" font-size="38" font-weight="700" text-anchor="start" fill="#18362e">Picocorder V8 · Baroque</text>
+  <text x="42" y="94" font-family="Arial, sans-serif" font-size="22" font-weight="400" text-anchor="start" fill="#18362e">Double holes   /   Left pad first     ·     Filled = covered     ·     Outline = open     ·     Repeated notes show alternatives</text>
+  <text x="70" y="187" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#18362e">Thumb</text>
+  <text x="70" y="223" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#18362e">1</text>
+  <text x="70" y="259" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#18362e">2</text>
+  <text x="70" y="295" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#18362e">3</text>
+  <text x="70" y="331" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#18362e">4</text>
+  <text x="70" y="367" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#18362e">5</text>
+  <text x="70" y="403" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#18362e">6</text>
+  <text x="70" y="439" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#18362e">7</text>
+  <text x="70" y="475" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#18362e">Bell</text>
+  <g id="fingering-1" transform="translate(165,120)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#e6f3ee" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">B3</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-2" transform="translate(247,120)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#f5f8f7" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">C4</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-3" transform="translate(329,120)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#e6f3ee" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">C♯4</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-4" transform="translate(411,120)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#f5f8f7" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">C♯4</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-5" transform="translate(493,120)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#e6f3ee" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">D4</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-6" transform="translate(575,120)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#f5f8f7" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">D♯4</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-7" transform="translate(657,120)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#e6f3ee" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">D♯4</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-8" transform="translate(739,120)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#f5f8f7" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">E4</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-9" transform="translate(821,120)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#e6f3ee" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">F4</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-10" transform="translate(903,120)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#f5f8f7" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">F♯4</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-11" transform="translate(985,120)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#e6f3ee" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">G4</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-12" transform="translate(1067,120)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#f5f8f7" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">G♯4</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-13" transform="translate(1149,120)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#e6f3ee" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">A4</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-14" transform="translate(1231,120)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#f5f8f7" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">A♯4</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-15" transform="translate(1313,120)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#e6f3ee" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">B4</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <text x="70" y="579" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#18362e">Thumb</text>
+  <text x="70" y="615" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#18362e">1</text>
+  <text x="70" y="651" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#18362e">2</text>
+  <text x="70" y="687" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#18362e">3</text>
+  <text x="70" y="723" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#18362e">4</text>
+  <text x="70" y="759" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#18362e">5</text>
+  <text x="70" y="795" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#18362e">6</text>
+  <text x="70" y="831" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#18362e">7</text>
+  <text x="70" y="867" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#18362e">Bell</text>
+  <g id="fingering-16" transform="translate(165,512)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#e6f3ee" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">C5</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-17" transform="translate(247,512)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#f5f8f7" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">C♯5</text>
+    <circle cx="-13" cy="60" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-18" transform="translate(329,512)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#e6f3ee" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">C♯5</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-19" transform="translate(411,512)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#f5f8f7" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">D5</text>
+    <circle cx="-13" cy="60" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-20" transform="translate(493,512)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#e6f3ee" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">E5</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-21" transform="translate(575,512)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#f5f8f7" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">F5</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-22" transform="translate(657,512)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#e6f3ee" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">F♯5</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-23" transform="translate(739,512)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#f5f8f7" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">G5</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-24" transform="translate(821,512)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#e6f3ee" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">G♯5</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-25" transform="translate(903,512)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#f5f8f7" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">A5</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-26" transform="translate(985,512)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#e6f3ee" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">A♯5</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-27" transform="translate(1067,512)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#f5f8f7" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">B5</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-28" transform="translate(1149,512)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#e6f3ee" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">C6</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-29" transform="translate(1231,512)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#f5f8f7" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">C♯6</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <g id="fingering-30" transform="translate(1313,512)">
+    <rect x="-39" y="0" width="78" height="376" rx="9" fill="#e6f3ee" />
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#18362e">D6</text>
+    <circle cx="-13" cy="60" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="60" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="96" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="132" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="168" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="204" r="12" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="240" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="276" r="10" fill="#18362e" stroke="#18362e" stroke-width="2" />
+    <circle cx="-13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="13" cy="312" r="10" fill="white" stroke="#18362e" stroke-width="2" />
+    <circle cx="0" cy="348" r="12" fill="white" stroke="#18362e" stroke-width="2" />
+  </g>
+  <text x="42" y="931" font-family="Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#18362e">V8 · Bell required for B3 only     /     OpenPipe 2026     /     30 fingerings</text>
+</svg>

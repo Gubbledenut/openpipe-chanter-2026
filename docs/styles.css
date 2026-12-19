@@ -116,3 +116,15 @@ header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-
 #chart-link{display:block;width:100%}
 #chart-image{display:block;width:100%;height:auto;background:white}
 @media(max-width:41rem){.connection-controls .drone-level{margin-left:0}}
+
+#live-chart{padding:1rem}
+#live-chart h2{margin-bottom:.25rem}
+#live-chart .hint{margin:.5rem 0 .85rem}
+#live-match{color:#86e4b4;font-weight:700}
+#live-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.65rem}
+.chart-bank{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));background:#101b1a;border:1px solid #364743;border-radius:.6rem;padding:.25rem}
+.chart-bank>div{display:grid;text-align:center;line-height:1.32rem;padding:.18rem 0;border-radius:.35rem;font-size:1rem}
+.chart-bank span:first-child,.chart-bank .hole-labels{font-size:.73rem;font-weight:650}
+.chart-bank .hole-labels{color:#a7c4b8}
+.chart-bank .matching{background:#86e4b4;color:#0a2921;box-shadow:inset 0 0 0 1px #163f31}
+@media(max-width:360px){.chart-bank span:first-child{font-size:.61rem}}

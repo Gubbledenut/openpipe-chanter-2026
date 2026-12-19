@@ -1,6 +1,6 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.26, firmware support: 26.3.14
-// Revision timestamp: 2026-12-15T16:45:29+10:00 (Australia/Brisbane)
+// OpenPipe 2026 Configurator 26.2.27, firmware support: 26.3.14
+// Revision timestamp: 2026-12-19T15:42:00+10:00 (Australia/Brisbane)
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
@@ -282,6 +282,13 @@ function renderStaff(note) {
 }
 
 function renderLive() {
+  if (recorderActive) {
+    speaker.disabled = speakerStarting;
+    speaker.setAttribute("aria-pressed", String(speakerOn));
+    speaker.textContent = speakerOn ? tr("🔊 Speaker on") : tr("🔇 Speaker muted");
+    playRecorder();
+    return;
+  }
   const tonic = soundState?.tonic ?? presetTonic();
   const played = liveNote === null ? null :
     Math.max(0, Math.min(127, liveNote + (preview.samples ? tonic - presetTonic() : 0)));
@@ -302,7 +309,74 @@ function renderLive() {
 const currentDrone = tonic => soundState?.selectedDrone !== undefined && soundState.selectedDrone !== NONE
   ? soundState.selectedDrone : droneFor(tonic);
 
+// Keep every alternative, including overlapping wildcards and duplicate columns.
+function chartPatterns(table, version) {
+  const legacyGaita = table.name === "GAITA GALEGA" && version?.[0] === 26 &&
+    (version[1] < 3 || (version[1] === 3 && version[2] <= 11));
+  return table.rows.filter(row => !legacyGaita || row.note <= 96)
+    .flatMap(row => row.patterns.map(code => ({
+      note: row.note, care: code & 0xffff, closed: (code >>> 16) & 0x7fff
+    }))).sort((a,b) => a.note - b.note);
+}
+function chartMatches(patterns, mask) {
+  return patterns.filter(p => (mask & p.care) === p.closed);
+}
+let chartTable, chartColumns = [], lastChartMask;
+function buildLiveChart(connected) {
+  const activeName = connected && names[deviceState.active];
+  const key = activeName && fingeringKey(activeName);
+  const table = key && fingeringCharts[key] && preview.fingerings?.find(t => fingeringKey(t.name) === key);
+  byId("live-chart").hidden = !table;
+  if (chartTable === table) return;
+  chartTable = table;
+  chartColumns = [];
+  lastChartMask = undefined;
+  const grid = byId("live-grid");
+  grid.replaceChildren();
+  if (!table) return;
+  byId("live-preset").textContent = fingeringLabel(activeName);
+  const sensors = key === "OHMI HIGHLAND" ? ohmiSensors :
+    key === "OHMI HIGHLAND (7-HOLE)" ? ohmi7HoleSensors : legacySensors.filter(([name]) => name !== "T2");
+  chartColumns = chartPatterns(table,deviceState.versionParts);
+  const labels = ["", ...sensors.map(([name]) => name)];
+  function column(values, role) {
+    const node = document.createElement("div");
+    node.className = role;
+    for (const value of values) {
+      const cell = document.createElement("span");
+      cell.textContent = value;
+      node.appendChild(cell);
+    }
+    return node;
+  }
+  // Repeat hole labels in each bank so they remain visible on narrow screens.
+  for (let i=0; i<chartColumns.length; i+=8) {
+    const bank = document.createElement("div");
+    bank.className = "chart-bank";
+    bank.appendChild(column(labels,"hole-labels"));
+    for (const p of chartColumns.slice(i,i+8)) {
+      const dots = sensors.map(([,bit]) => !(p.care & (1<<bit)) ? "–" :
+        p.closed & (1<<bit) ? "●" : "○");
+      p.node = column([pcNote(p.note), ...dots],"hole-pattern");
+      bank.appendChild(p.node);
+    }
+    grid.appendChild(bank);
+  }
+  byId("live-match").textContent = "Waiting for sensors…";
+}
+function highlightChart(mask) {
+  if (!chartTable || mask === lastChartMask) return;
+  lastChartMask = mask;
+  const matches = mask === undefined ? [] : chartMatches(chartColumns,mask);
+  for (const pattern of chartColumns) {
+    pattern.node.classList.toggle("matching",matches.includes(pattern));
+  }
+  byId("live-match").textContent = mask === undefined ? "Waiting for sensors…" :
+    !matches.length ? "No match" : matches.map(p => pcNote(p.note)).join("  ·  ");
+}
+
 function showTouches(mask) {
+  highlightChart(mask);
   const key = fingeringKey(names[deviceState.active] ?? "");
   const sensors = key === "OHMI HIGHLAND" ? ohmiSensors :
     key === "OHMI HIGHLAND (7-HOLE)" ? ohmi7HoleSensors : legacySensors;
@@ -336,6 +410,7 @@ function pollTouches() {
   }
   if (Date.now() - lastTouchReply > 900) {
     latestTouchOn = null;
+    highlightChart(undefined);
     renderLive();
     touchMarkers.hidden = true;
     byId("touch-status").textContent = tr("Sensor display requires the current firmware.");
@@ -345,6 +420,7 @@ setInterval(pollTouches, 100);
 speaker.addEventListener("click", async () => {
   if (speakerOn) {
     speakerOn = false;
+    if (recorderActive) pc("audio-status").textContent = "Turn on the speaker above, then blow to play Traverso.";
     latestTouchOn = null;
     renderLive();
     return;
@@ -355,9 +431,10 @@ speaker.addEventListener("click", async () => {
   try {
     await preview.start();
     if (attempt === generation) speakerOn = true;
+    if (attempt === generation && recorderActive) pc("audio-status").textContent = "Traverso · Blow to play. Breath controls volume.";
     byId("speaker-status").textContent = "";
   } catch (error) {
-    byId("speaker-status").textContent = error.message;
+    if (attempt === generation) byId(recorderActive ? "pc-audio-status" : "speaker-status").textContent = error.message;
   } finally {
     speakerStarting = false;
     render();
@@ -420,6 +497,7 @@ function render() {
   }
   renderLive();
   renderChart(connected);
+  buildLiveChart(connected);
   const supportsLayout = connected && deviceState.layout !== undefined;
   layoutChoice.disabled = !supportsLayout || busy;
   saveLayout.disabled = layoutChoice.disabled || layoutChoice.value === "" ||
@@ -460,11 +538,39 @@ const pc = key => byId("pc-" + key);
 const pcKeys = ["profile","touch","low","high","delay","hold","aux1","aux2"];
 const pcActions = ["Disabled","Pitch bend up","Pitch bend down","Sustain","Modulation","Portamento","Drone hold","Next program","Previous program"];
 for (const key of ["aux1","aux2"]) pc(key).replaceChildren(...pcActions.map((s,i)=>new Option(s,String(i))));
+let recorderBreath = 0;
+function playRecorder() {
+  const volume = Number(pc("volume").value);
+  preview.update(speakerOn, 8, liveNote, 0, false, 0, true, volume / 100 * recorderBreath / 127);
+}
+pc("volume").addEventListener("input", () => {
+  pc("level").textContent = pc("volume").value + "%";
+  if (recorderActive) playRecorder();
+});
+function recorderMidi(event) {
+  if (event.target.id !== inputId || event.data.length !== 3) return;
+  const [statusByte, key, value] = event.data;
+  const kind = statusByte & 0xf0;
+  if (kind === 0x90 && value) {
+    liveNote = key;
+    recorderBreath = value;
+  } else if (kind === 0x80 || kind === 0x90) {
+    if (liveNote !== key) return; // Legato sends the new note before the previous Note Off.
+    liveNote = null;
+  } else if (kind === 0xb0 && key === 2) {
+    recorderBreath = value;
+    if (!value) liveNote = null;
+  } else if (kind === 0xb0 && (key === 120 || key === 123)) {
+    liveNote = null;
+  } else return;
+  playRecorder();
+}
 function recorderView(show) {
   recorderActive = show;
   pc("panel").hidden = !show;
   byId("chanter-layout").hidden = show;
-  byId("speaker").hidden = show;
+  recorderBreath = 0;
+  pc("audio-status").textContent = "Turn on the speaker above, then blow to play Traverso.";
   byId("chanter-level").hidden = show;
   byId("chanter-guide").hidden = show;
   if (!show) {
@@ -492,6 +598,22 @@ function showRecorder(data, load) {
   const note = rows.find(row=>row[0]===key);
   pc("live").textContent = "Live · "+(note ? pcNote(note[1]) : mask ? "Unmatched" : "Open")+" · Breath "+pair(24)+" · "+pcPads(mask).join(" ");
   if (recorderMask===mask && recorderProfile===profile) return;
+  if (profile !== recorderProfile) {
+    const file = profile ? "Teensycorder_Original" : "Picocorder_V8";
+    pc("image").alt = (profile ? "Original Teensycorder" : "Picocorder V8") + " double-hole fingering chart";
+    pc("image-link").href = pc("image").src = "fingering-charts/" + file + "_fingering.svg";
+  }
+  // Editable SVGs have 15 columns per row in a 1400-unit viewBox.
+  const column = rows.indexOf(note);
+  const highlight = pc("highlight");
+  highlight.hidden = column < 0;
+  if (column >= 0) {
+    const height = 165 + 392 * Math.ceil(rows.length / 15);
+    highlight.style.left = (126 + (column % 15) * 82) / 14 + "%";
+    highlight.style.top = (120 + Math.floor(column / 15) * 392) * 100 / height + "%";
+    highlight.style.width = 78 / 14 + "%";
+    highlight.style.height = 37600 / height + "%";
+  }
   recorderMask=mask;
   recorderProfile=profile;
   pc("caption").textContent = (profile ? "Original Teensycorder" : "Picocorder V8")+" · "+rows.length+" fingerings · "+pcNote(rows[0][1])+" to "+pcNote(rows[rows.length-1][1]);
@@ -560,7 +682,8 @@ function pollRecorder() {
 setInterval(pollRecorder,125);
 
 function receive(event) {
-  if (recorderReply(event) || recorderActive) return;
+  if (recorderReply(event)) return;
+  if (recorderActive) return recorderMidi(event);
   const data = event.data;
   if (identification && data.length === 20 &&
       prefix.every((byte, i) => data[i] === byte) &&
