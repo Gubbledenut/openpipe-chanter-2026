@@ -1,6 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1341" viewBox="0 0 1400 1341">
   <title>Teensycorder · Original Baroque</title>
+  <desc>Adapted from Teensycorder by Michael Koopman, KOOP Instruments, © 2020. GPL-3.0-or-later. https://www.koopinstruments.com/instrument-projects/teensycorder</desc>
   <rect width="1400" height="1341" fill="white" />
   <text x="42" y="54" font-family="Arial, sans-serif" font-size="38" font-weight="700" text-anchor="start" fill="#18362e">Teensycorder · Original Baroque</text>
   <text x="42" y="94" font-family="Arial, sans-serif" font-size="22" font-weight="400" text-anchor="start" fill="#18362e">Double holes   /   Left pad first     ·     Filled = covered     ·     Outline = open     ·     Repeated notes show alternatives</text>

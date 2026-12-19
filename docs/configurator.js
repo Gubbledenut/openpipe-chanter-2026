@@ -530,7 +530,8 @@ function render() {
 }
 
 // PC9 is a separate SysEx reply type, never a chanter variant.
-// Tables generated from V9. Original Teensycorder by Michael Koopman (2020).
+// Tables generated from V9. Original Teensycorder sketch © 2020 Michael Koopman, KOOP Instruments.
+// GPL-3.0-or-later · https://www.koopinstruments.com/instrument-projects/teensycorder
 const recorderCharts = [[[4095, 59], [2047, 60], [1023, 61], [1535, 61], [511, 62], [255, 63], [383, 63], [127, 64], [1983, 65], [447, 66], [31, 67], [239, 68], [15, 69], [55, 70], [7, 71], [11, 72], [8, 73], [9, 73], [504, 74], [125, 76], [445, 77], [93, 78], [29, 79], [45, 80], [13, 81], [493, 82], [109, 83], [101, 84], [1973, 85], [437, 86]], [[4095, 59], [2047, 60], [1023, 61], [511, 62], [255, 63], [127, 64], [1983, 65], [479, 66], [31, 67], [239, 68], [15, 69], [471, 70], [55, 70], [27, 71], [7, 71], [11, 72], [12, 73], [2044, 74], [8, 74], [508, 75], [504, 75], [125, 76], [445, 77], [93, 78], [29, 79], [45, 80], [13, 81], [973, 82], [461, 82], [109, 83], [101, 84], [2997, 85], [2485, 85], [949, 86], [437, 86], [985, 87], [473, 87], [25, 87], [3033, 88], [2521, 88], [2157, 89], [2165, 89], [117, 90], [37, 91]]];
 const recorderPorts = new Set();
 let recorderActive = false, recorderPoll, recorderWrite, recorderLast, recorderMask, recorderProfile;

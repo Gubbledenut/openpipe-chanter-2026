@@ -6,6 +6,7 @@ David Jacobs’s continuation of the original OpenPipe project. The shared MPR12
 
 - **Xulio Coira** — original OpenPipe developer; fingering generator and original sound samples used by this continuation.
 - **Itai Weissman**, [Dgtal Revival](https://www.dgtalrevival.com/) — Traverso (ca. 1740) recordings, used with permission.
+- [Teensycorder](https://www.koopinstruments.com/instrument-projects/teensycorder) was developed by **Michael Koopman of KOOP Instruments**. The original Teensy 3.2 sketch is © 2020 Michael Koopman, licensed under the [GNU GPL version 3 or later](https://www.gnu.org/licenses/gpl-3.0.html). The Picocorder’s Original Teensycorder profile and live chart use his Baroque recorder fingerings.
 - **David Jacobs** — further development and maintenance of OpenPipe Chanter 2026.
 
 Existing source copyright notices and licences remain in place; see the library and sample licence files for their terms.
