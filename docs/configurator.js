@@ -420,7 +420,7 @@ setInterval(pollTouches, 100);
 speaker.addEventListener("click", async () => {
   if (speakerOn) {
     speakerOn = false;
-    if (recorderActive) pc("audio-status").textContent = "Turn on the speaker above, then blow to play Traverso.";
+    if (recorderActive) pc("audio-status").textContent = recorderAudioHint();
     latestTouchOn = null;
     renderLive();
     return;
@@ -431,7 +431,7 @@ speaker.addEventListener("click", async () => {
   try {
     await preview.start();
     if (attempt === generation) speakerOn = true;
-    if (attempt === generation && recorderActive) pc("audio-status").textContent = "Traverso · Blow to play. Breath controls volume.";
+    if (attempt === generation && recorderActive) pc("audio-status").textContent = recorderAudioHint();
     byId("speaker-status").textContent = "";
   } catch (error) {
     if (attempt === generation) byId(recorderActive ? "pc-audio-status" : "speaker-status").textContent = error.message;
@@ -547,7 +547,28 @@ function updatePitches() {
   pc("pitch").textContent = shifted(fingeredNote);
   pc("playing").textContent = liveNote === null ? "—" : pcNote(liveNote)+" · "+liveNote;
 }
+// PC10 flags 2 and 3 report mode support and active touch mode.
+// Keep the confirmed setting separate from an unsent edit during polling.
+let recorderMode;
+function recorderAudioHint() {
+  if (!speakerOn) return "Turn on the speaker above to play Traverso.";
+  return recorderMode === 1 ? "Traverso · Touch a fingering to play. Release all pads to stop." :
+    "Traverso · Blow to play. Breath controls volume.";
+}
+function setRecorderMode(mode) {
+  pc("mode-field").hidden = mode === undefined;
+  if (recorderMode === mode) return;
+  recorderMode = mode;
+  pc("mode").value = String(mode ?? 0);
+  pc("audio-status").textContent = recorderAudioHint();
+  if (mode === 1) {
+    recorderPressureFault = false;
+    pc("pressure-warning").hidden = true;
+    pc("pressure").textContent = "Touch mode · Fixed velocity 100";
+  }
+}
 function monitorButtons(d) {
+  if (d[17] & 4) setRecorderMode((d[17] >> 3) & 1);
   const mask = d[11] | (d[12]<<7);
   recorderShift = (d[13] | (d[14]<<7)) - 8192;
   const signed = n => n > 0 ? "+"+n : String(n);
@@ -562,13 +583,14 @@ function monitorButtons(d) {
 }
 let recorderPressureFault = false;
 function updatePressure(pressure, onset, full) {
+  if (recorderMode === 1) return;
   pc("pressure").textContent = "Breath "+pressure+" · Onset "+onset+" · Full "+full;
   const warning = pc("pressure-warning");
   const fault = pressure >= 4090 || pressure === 0;
   if (fault === recorderPressureFault) return;
   recorderPressureFault = fault;
   warning.hidden = !fault;
-  warning.textContent = fault ? "Breath input at "+pressure+" of 4095. Browser muted. Check GP26 and the pressure sensor." : "";
+  warning.textContent = fault ? "Breath input at "+pressure+" of 4095. Browser muted. Check the pressure sensor and its wiring." : "";
   if (fault) {
     liveNote = null;
     recorderBreath = 0;
@@ -606,6 +628,7 @@ function recorderMidi(event) {
 }
 function recorderView(show) {
   recorderActive = show;
+  setRecorderMode(undefined);
   recorderPressureFault = false;
   pc("pressure-warning").hidden = true;
   recorderShift = fingeredNote = monitorSequence = undefined;
@@ -615,7 +638,7 @@ function recorderView(show) {
   pc("panel").hidden = !show;
   byId("chanter-layout").hidden = show;
   recorderBreath = 0;
-  pc("audio-status").textContent = "Turn on the speaker above, then blow to play Traverso.";
+  pc("audio-status").textContent = recorderAudioHint();
   byId("chanter-level").hidden = show;
   byId("chanter-guide").hidden = show;
   if (!show) {
@@ -646,7 +669,7 @@ function showRecorder(data, load) {
   pc("b6").textContent = "Aux 1 · "+pcActions[data[20]];
   pc("b7").textContent = "Aux 2 · "+pcActions[data[21]];
   updatePitches();
-  pc("live").textContent = "Live · "+(note ? pcNote(note[1]) : mask ? "Unmatched" : "Open")+" · Breath "+pair(24)+" · "+pcPads(mask).join(" ");
+  pc("live").textContent = "Live · "+(note ? pcNote(note[1]) : mask ? "Unmatched" : "Open")+(recorderMode === 1 ? " · Touch" : " · Breath "+pair(24))+" · "+pcPads(mask).join(" ");
   if (recorderMask===mask && recorderProfile===profile) return;
   if (profile !== recorderProfile) {
     const file = profile ? "Teensycorder_Original" : "Picocorder_V8";
@@ -694,6 +717,7 @@ function recorderReply(event) {
       recorderLast=Date.now();
       showRecorder(d,false);
     } else if (recorderWrite && d[6]===recorderWrite.cmd+64 && d[7]===recorderWrite.id) {
+      if (!d[11] || d[11]===3) setRecorderMode(recorderWrite.mode);
       recorderWrite=undefined;
       recorderLast=Date.now();
       pc("apply").disabled=pc("save").disabled=false;
@@ -712,11 +736,12 @@ function writeRecorder(cmd) {
     return;
   }
   const id=sequence=(sequence+1)%128;
-  recorderWrite={cmd,id};
+  const mode = recorderMode === undefined ? undefined : Number(pc("mode").value);
+  recorderWrite={cmd,id,mode};
   recorderPoll=undefined;
   pc("apply").disabled=pc("save").disabled=true;
   pc("result").textContent="Waiting for recorder…";
-  try { output.send([...prefix,cmd,id,80,67,9,p,t,a&127,a>>7,b&127,b>>7,s,h,x,y,247]); }
+  try { output.send([...prefix,cmd,id,80,67,mode===undefined ? 9 : 11,p,t,a&127,a>>7,b&127,b>>7,s,h,x,y,...(mode===undefined ? [] : [mode]),247]); }
   catch { selectDevice(""); }
 }
 pc("apply").addEventListener("click",()=>writeRecorder(32));

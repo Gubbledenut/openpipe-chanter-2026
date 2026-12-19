@@ -562,8 +562,8 @@ return (async () => {
   replyPC("wrong",0);
   check(recorderProfile===1,"Ignore unrelated MIDI input");
   replyPC();
-  const buttons=(offset,id="in")=>receive({target:{id},data:Uint8Array.from(
-    [...prefix,98,monitorSequence,80,67,10,1,2,(8192+offset)&127,(8192+offset)>>7,2,0,0,247])});
+  const buttons=(offset,id="in",flags=0)=>receive({target:{id},data:Uint8Array.from(
+    [...prefix,98,monitorSequence,80,67,10,1,2,(8192+offset)&127,(8192+offset)>>7,2,0,flags,247])});
   buttons(12,"other");
   check(pc("buttons").hidden,"Ignore other ports");
   buttons(12);
@@ -579,6 +579,25 @@ return (async () => {
   writeRecorder(33);
   check(sent.at(-1)[6]===33,"Save only on explicit request");
   replyPC("in",0);
+  check(pc("mode-field").hidden,"Legacy mode unavailable");
+  buttons(0,"in",4);
+  check(!pc("mode-field").hidden && pc("mode").value==="0","Breath default");
+  pc("mode").value="1";
+  buttons(0,"in",4);
+  writeRecorder(33);
+  const frame=sent.at(-1);
+  check(frame.length===23 && frame[10]===11 && frame[21]===1 && frame[6]===33,"Save Touch after poll");
+  replyPC("in",0);
+  updatePressure(0,218,1050);
+  play([0x90,60,100]);
+  check(liveNote===60 && !recorderPressureFault,"Touch ignores disconnected pressure sensor");
+  play([0x80,60,0]);
+  pc("mode").value="0";
+  writeRecorder(32);
+  check(sent.at(-1)[21]===0 && sent.at(-1)[6]===32,"Apply Breath");
+  replyPC("in",0);
+  updatePressure(4095,218,1050);
+  check(recorderPressureFault,"Breath protection restored");
   out.state="disconnected";
   refreshPorts();
   const count=sent.length;
