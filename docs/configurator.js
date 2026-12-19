@@ -539,6 +539,27 @@ const pc = key => byId("pc-" + key);
 const pcKeys = ["profile","touch","low","high","delay","hold","aux1","aux2"];
 const pcActions = ["Disabled","Pitch bend up","Pitch bend down","Sustain","Modulation","Portamento","Drone hold","Next program","Previous program"];
 for (const key of ["aux1","aux2"]) pc(key).replaceChildren(...pcActions.map((s,i)=>new Option(s,String(i))));
+let monitorSequence, recorderShift, fingeredNote;
+function updatePitches() {
+  const shifted = n => recorderShift === undefined || n === undefined ? "—" :
+    pcNote(Math.max(0,Math.min(127,n+recorderShift)));
+  pc("base").textContent = shifted(60);
+  pc("pitch").textContent = shifted(fingeredNote);
+  pc("playing").textContent = liveNote === null ? "—" : pcNote(liveNote)+" · "+liveNote;
+}
+function monitorButtons(d) {
+  const mask = d[11] | (d[12]<<7);
+  recorderShift = (d[13] | (d[14]<<7)) - 8192;
+  const signed = n => n > 0 ? "+"+n : String(n);
+  pc("shift").textContent = [
+    "Octaves "+signed(Math.trunc(recorderShift/12)), "Semitones "+signed(recorderShift%12),
+    "Channel "+d[15], "Program "+(d[16]+1),
+    d[17]&1 ? "Portamento on" : "", d[17]&2 ? "Drone on" : ""
+  ].filter(Boolean).join(" · ");
+  pc("buttons").hidden = false;
+  for(let i=0;i<9;i++) pc("b"+i).classList.toggle("pressed",Boolean(mask & (1<<i)));
+  updatePitches();
+}
 let recorderBreath = 0;
 function playRecorder() {
   const volume = Number(pc("volume").value);
@@ -564,10 +585,15 @@ function recorderMidi(event) {
   } else if (kind === 0xb0 && (key === 120 || key === 123)) {
     liveNote = null;
   } else return;
+  updatePitches();
   playRecorder();
 }
 function recorderView(show) {
   recorderActive = show;
+  recorderShift = fingeredNote = monitorSequence = undefined;
+  pc("buttons").hidden = true;
+  pc("shift").textContent = "Physical buttons and transposition require Picocorder V10.";
+  if (show) updatePitches();
   pc("panel").hidden = !show;
   byId("chanter-layout").hidden = show;
   recorderBreath = 0;
@@ -597,6 +623,10 @@ function showRecorder(data, load) {
   const key = profile===0 && mask!==4095 ? mask & 2047 : mask;
   const rows = recorderCharts[profile];
   const note = rows.find(row=>row[0]===key);
+  fingeredNote = note?.[1];
+  pc("b6").textContent = "Aux 1 · "+pcActions[data[20]];
+  pc("b7").textContent = "Aux 2 · "+pcActions[data[21]];
+  updatePitches();
   pc("live").textContent = "Live · "+(note ? pcNote(note[1]) : mask ? "Unmatched" : "Open")+" · Breath "+pair(24)+" · "+pcPads(mask).join(" ");
   if (recorderMask===mask && recorderProfile===profile) return;
   if (profile !== recorderProfile) {
@@ -622,6 +652,11 @@ function showRecorder(data, load) {
 }
 function recorderReply(event) {
   const d=event.data;
+  if (d.length===19 && prefix.every((b,i)=>b===d[i]) && d[6]===98 &&
+      d[8]===80 && d[9]===67 && d[10]===10 && d[18]===247) {
+    if (recorderActive && event.target.id===inputId && d[7]===monitorSequence) monitorButtons(d);
+    return true;
+  }
   if (d.length!==27 || !prefix.every((b,i)=>b===d[i]) || d[8]!==80 || d[9]!==67 ||
       d[10]!==9 || d[12]>1 || d[26]!==247) return false;
   if (d[6]===65 && !d[11] && identification && d[7]===identification.sequence) {
@@ -677,6 +712,7 @@ function pollRecorder() {
   }
   if (recorderWrite) return;
   if (recorderPoll===undefined) recorderPoll=sequence=(sequence+1)%128;
+  monitorSequence=recorderPoll;
   try { output.send([...prefix,GET,recorderPoll,6,247]); }
   catch { selectDevice(""); }
 }
@@ -861,7 +897,7 @@ async function selectDevice(id) {
       renderPortOptions();
       recorderLast=Date.now();
       recorderView(true);
-      status.textContent="Picocorder V9 connected.";
+      status.textContent="Picocorder connected.";
       showRecorder(state.recorder,true);
       return;
     }
@@ -934,7 +970,7 @@ function renderPortOptions() {
   port.replaceChildren(new Option(tr("Choose a device"), ""),
     ...outputs.map(item => {
       const index = identified.findIndex(candidate => candidate.id === item.id);
-      const label = recorderPorts.has(item.id) ? "Picocorder V9" : index < 0 ? item.name || tr("MIDI output") :
+      const label = recorderPorts.has(item.id) ? "Picocorder" : index < 0 ? item.name || tr("MIDI output") :
         identified.length === 1 ? "OpenPipe2026" : `OpenPipe2026 (${index + 1})`;
       return new Option(label, item.id);
     }));

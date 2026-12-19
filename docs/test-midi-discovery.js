@@ -541,6 +541,7 @@ return (async () => {
   await speaker.listeners.click();
   const play=(data,id="in")=>receive({target:{id},data});
   play([0x90,64,127]);
+  check(pc("playing").textContent==="E4 · 64" && pc("buttons").hidden,"V9 still displays MIDI notes");
   check(preview.lastUpdate.join(",")==="true,8,64,0,false,0,true,0.75","Traverso with no drone");
   play([0x91,67,100]);
   play([0x81,64,0]);
@@ -556,6 +557,14 @@ return (async () => {
   replyPC("wrong",0);
   check(recorderProfile===1,"Ignore unrelated MIDI input");
   replyPC();
+  const buttons=(offset,id="in")=>receive({target:{id},data:Uint8Array.from(
+    [...prefix,98,monitorSequence,80,67,10,1,2,(8192+offset)&127,(8192+offset)>>7,2,0,0,247])});
+  buttons(12,"other");
+  check(pc("buttons").hidden,"Ignore other ports");
+  buttons(12);
+  check(!pc("buttons").hidden && pc("base").textContent==="C5" && pc("pitch").textContent==="D6","Octave up without breath");
+  buttons(-1);
+  check(pc("base").textContent==="B3" && pc("pitch").textContent==="C♯5","Semitone down");
   pc("profile").value="0";
   writeRecorder(32);
   check(sent.at(-1).length===22 && sent.at(-1)[11]===0,"Apply profile");
