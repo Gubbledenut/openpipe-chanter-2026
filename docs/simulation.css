@@ -1,0 +1,15 @@
+.simulation-notice{border-color:#86e4b4}
+#sim-status:not(:empty){margin-top:.45rem}
+#sim-sensors-title{font-size:.95rem;margin:.9rem 0 .45rem}
+#sim-sensors{display:flex;flex-wrap:wrap;gap:.25rem}
+#sim-sensors button{border:1px solid #67817a;border-radius:50%;background:#111918;color:#f1f7f3;
+  width:2.6rem;height:2.6rem;padding:0;touch-action:manipulation}
+#sim-sensors button[aria-pressed="true"]{background:#86e4b4;color:#102019}
+#sim-sensors button:disabled{opacity:1;cursor:default;border-style:dashed}
+.sim-checkbox{display:flex;gap:.5rem;align-items:center;margin-top:.85rem}
+.sim-checkbox input{width:1.15rem;height:1.15rem;accent-color:#86e4b4}
+.sim-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.sim-levels input{width:100%;accent-color:#86e4b4}
+#sim-chart-link{display:block}
+#sim-chart{display:block;width:100%;background:#fff}
+@media(pointer:coarse){#sim-sensors button{width:2.75rem;height:2.75rem}}

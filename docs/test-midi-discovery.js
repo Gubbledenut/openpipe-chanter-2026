@@ -3,6 +3,9 @@
 const source = typeof readFile === "function"
   ? readFile("docs/configurator.js")
   : require("fs").readFileSync("docs/configurator.js", "utf8");
+const pageSource = typeof readFile === "function"
+  ? readFile("docs/index.html")
+  : require("fs").readFileSync("docs/index.html", "utf8");
 
 const setup = `
 const elements = new Map();
@@ -50,7 +53,10 @@ function makeOutput(id, name) {
 const keyboard = makeOutput("keyboard", "Keyboard");
 const teensy = makeOutput("teensy", "Teensy MIDI");
 const xiao = makeOutput("xiao", "XIAO RP2040");
-midi = {outputs: new Map([[keyboard.id, keyboard], [teensy.id, teensy], [xiao.id, xiao]]),
+const pico2w = makeOutput("pico2w", "Pico 2 W");
+const nrf = makeOutput("nrf", "XIAO nRF52840 Plus");
+midi = {outputs: new Map([[keyboard.id, keyboard], [teensy.id, teensy], [xiao.id, xiao],
+                          [pico2w.id, pico2w], [nrf.id, nrf]]),
         inputs: new Map([["input", {}]])};
 refreshPorts();
 assert(messages[0].id === "keyboard" && messages[0].data[6] === GET, "first probe is read-only");
@@ -65,10 +71,56 @@ assert(port.options[1].text === "Keyboard", "unrelated MIDI device remains uncha
 assert(port.options[2].text === "OpenPipe2026" && port.options[2].value === "teensy", "verified device keeps its port ID");
 assert(messages[2].id === "xiao", "scanner checks the next output");
 receive({data: reply(identification.sequence, 3), target: {id: "input"}});
+assert(identification.id === "pico2w", "scanner probes Pico 2 W");
+receive({data: reply(identification.sequence, 10), target: {id: "input"}});
+receive({data: reply(identification.sequence, 12), target: {id: "input"}});
+assert(!identifiedPorts.has("pico2w"), "reserved board identities are rejected");
+const wrongPicoMode = reply(identification.sequence, 11);
+wrongPicoMode[16] = 77;
+receive({data: wrongPicoMode, target: {id: "input"}});
+assert(!identifiedPorts.has("pico2w"), "reject Pico responses with the wrong firmware mode");
+receive({data: reply(identification.sequence, 11), target: {id: "input"}});
+assert(identifiedPorts.has("pico2w") && identification.id === "nrf", "Pico audio firmware is identified");
+receive({data: reply(identification.sequence, 13), target: {id: "input"}});
+assert(identifiedPorts.has("nrf"), "nRF MIDI firmware is identified");
+midi.outputs.delete("pico2w");
+midi.outputs.delete("nrf");
+refreshPorts();
 assert(port.options[2].text === "OpenPipe2026 (1)" && port.options[3].text === "OpenPipe2026 (2)", "multiple chanters remain distinguishable");
 assert(boardName(2) === "PJRC Teensy 4.0" && boardName(3) === "Seeed Studio XIAO RP2040", "board details are unchanged");
+assert(boardName(11) === "Raspberry Pi Pico 2 W" && boardName(13) === "Seeed XIAO nRF52840 Plus" &&
+  hasAudio(11) && !hasAudio(13), "additional boards have the correct names and audio modes");
+assert(pageSource.includes("<span data-i18n>Six-finger tonic</span>"),
+  "the tonic control explicitly identifies the six-finger tonic");
+assert(!downloadVariants.includes(11) && !downloadVariants.includes(13), "firmware downloads remain unavailable for new boards");
+let capabilityState;
+pending = {command: GET, argument: 5, id: 53, timer: 0,
+  resolve: state => { capabilityState = state; }, reject: error => { throw error; }};
+inputId = "input";
+receive({target: {id: "input"}, data: [...prefix, GET | 0x40, 53, 0, 0, NONE, 15, 3,
+  26, 3, 14, 65, 1, 2, 1, 0xf7]});
+assert(!pending && capabilityState.breathSupported &&
+  capabilityState.versionLabel === "A26.3.14" && capabilityState.audioStatus === 2,
+  "GET capability metadata enables breath support without corrupting firmware version parsing");
+let capabilityBreathState;
+deviceState = {variantId: 3, breathSupported: true};
+pending = {command: BREATH_GET, id: 54, timer: 0,
+  resolve: state => { capabilityBreathState = state; }, reject: error => { throw error; }};
+receive({target: {id: "input"}, data: [...prefix, BREATH_GET | 0x40, 54, 0, 0, NONE, 13, 1, 1, 0xf7]});
+assert(!pending && capabilityBreathState.breathMode === 1 &&
+  capabilityBreathState.savedBreathMode === 1,
+  "XIAO breath replies support persisted modes");
+let legacyCapabilityState;
+pending = {command: GET, argument: 5, id: 55, timer: 0,
+  resolve: state => { legacyCapabilityState = state; }, reject: error => { throw error; }};
+receive({target: {id: "input"}, data: reply(55, 2)});
+assert(!pending && !legacyCapabilityState.breathSupported,
+  "boards without the capability extension remain unsupported");
+assert(hasAudio(14) && isEsp32(14) && boardName(14) === "Waveshare ESP32-S3-Zero" &&
+  firmwareTargets[14] === undefined, "breath firmware is identified without offering a download");
 assert(shouldRetryAudioStatus({variantId: 9, audioStatus: 1}), "retry ESP32 audio detection during startup");
 assert(shouldRetryAudioStatus({variantId: 3, audioStatus: 1}), "retain XIAO audio detection retry");
+assert(shouldRetryAudioStatus({variantId: 11, audioStatus: 1}), "retry Pico audio detection during startup");
 assert(!shouldRetryAudioStatus({variantId: 9, audioStatus: 2}) &&
   !shouldRetryAudioStatus({variantId: 9, audioStatus: 0}), "do not retry ready or unsupported audio");
 port.value = "xiao";
@@ -152,13 +204,13 @@ liveNote = null;
 names = ["OHMI Highland", "OHMI Highland (7-hole)", "Säckpipa", "Unknown"];
 preset.value = "0";
 renderChart(true);
-assert(!chartLink.hidden && chartImage.src === "fingering-charts/Ohmi_Highland_fingering.png?v=charts-20261211", "original OHMI chart is shown");
+assert(!chartLink.hidden && chartImage.src === "fingering-charts/Ohmi_Highland_fingering.png?v=26.2.23", "original OHMI chart is shown");
 preset.value = "1";
 renderChart(true);
-assert(chartImage.src === "fingering-charts/Ohmi_Highland_fingering.png?v=charts-20261211", "seven-hole OHMI uses the matching chart");
+assert(chartImage.src === "fingering-charts/Ohmi_Highland_fingering.png?v=26.2.23", "seven-hole OHMI uses the matching chart");
 preset.value = "2";
 renderChart(true);
-assert(chartImage.src === "fingering-charts/Sackpipa_fingering.png?v=charts-20261211", "accented preset selects its chart");
+assert(chartImage.src === "fingering-charts/Sackpipa_fingering.png?v=26.2.23", "accented preset selects its chart");
 chartImage.listeners.error();
 renderChart(true);
 assert(chartLink.hidden && !chartStatus.hidden && element("chart-help").hidden, "failed image reports an error");
@@ -209,6 +261,52 @@ pending = {command: SOUND_GET, id: 19, timer: 0, resolve(value) { soundResponse 
 receive({target: {id: "input"}, data: [...prefix, SOUND_GET | 0x40, 19, 0, 0, 0, 3, 3, 8, 0, NONE, 72, 0xf7]});
 assert(soundResponse.tonic === 72 && soundResponse.selectedDrone === undefined,
   "older tonic-only audio status remains compatible");
+for (const [variant, audioStatus] of [[11, 2], [13, 0]]) {
+  let state;
+  pending = {command: GET, id: 20, timer: 0, resolve(value) { state = value; }, reject() {}};
+  const data = reply(20, variant);
+  data[18] = audioStatus;
+  receive({target: {id: "input"}, data});
+  assert(state?.variantId === variant, "additional board GET response is decoded");
+  deviceState = state;
+  render();
+  assert(element("board-model").textContent === boardName(variant) &&
+    element("midi-mode").textContent === (variant === 11 ? "MIDI + audio" : "MIDI"),
+    "additional board displays its real mode");
+  assert(element("firmware-tools").hidden && element("update-section").hidden &&
+    downloadChoice.value === "" && element("firmware-version").textContent === "Firmware {version}",
+    "additional board offers no unrelated download or update status");
+}
+soundState = {mask: 1 << 8, sound: 8, tonic: 72, selectedTonic: NONE};
+deviceState = {active: 0, layout: 1, variantId: 3, versionLabel: "A26.3.11", versionParts: [26, 3, 11]};
+updateSoundChoices();
+render();
+assert(soundChoice.options[0].text === "Traverso" && element("sound-current").textContent === "Traverso",
+  "new audio firmware calls bank 8 Traverso in both the selector and active sound");
+for (const version of [[26, 4, 0], [27, 0, 0]]) {
+  deviceState.versionParts = version;
+  assert(soundName(8) === "Traverso", "later firmware keeps the Traverso label");
+}
+deviceState.versionParts = [26, 3, 10];
+soundState.mask |= 1 << 3;
+updateSoundChoices();
+render();
+assert(!soundChoice.options.some(option => option.text === "Sine Wave") &&
+  soundChoice.value === "3" && element("sound-current").textContent === "Sine Wave",
+  "older audio firmware hides Sine Wave from the list but labels an active Sine Wave correctly");
+assert(!element("apply-sound").disabled, "an older board can switch away from its active Sine Wave");
+deviceState.versionParts = [26, 3, 11];
+soundState.browserOnly = true;
+soundState.mask = 1 << 8;
+updateSoundChoices();
+render();
+assert(soundChoice.options[0].text === "Traverso" && element("sound-current").textContent === "Traverso" &&
+  preview.lastUpdate[6] === true, "browser-only playback selects and labels Traverso");
+deviceState.versionParts = [26, 3, 10];
+updateSoundChoices();
+render();
+assert(soundChoice.options[0].text === "Traverso" && preview.lastUpdate[6] === true,
+  "browser-only playback uses Traverso independently of firmware version");
 soundState = {mask: 8, sound: 3, tonic: 72, selectedTonic: NONE};
 deviceState = {active: 0, layout: 1, variantId: 2, versionLabel: "A26.3.9", versionParts: [26, 3, 9]};
 render();
@@ -218,6 +316,100 @@ soundState.selectedDrone = NONE;
 render();
 assert(!element("drone-controls").hidden && element("drone-unavailable").hidden,
   "new board firmware enables independent drone tuning");
+names = ["Gaita Galega", "OHMI Highland"];
+deviceState = {active: 0, breathMode: 0, variantId: 14, versionLabel: "A26.3.13", versionParts: [26, 3, 13]};
+element("breath-choice").value = "0";
+render();
+assert(!element("breath-controls").hidden && element("apply-breath").disabled,
+  "breath firmware exposes the selector for Gaita Galega");
+assert(element("save-breath").hidden, "older firmware does not offer activation persistence");
+element("breath-choice").value = "1";
+render();
+assert(!element("apply-breath").disabled, "the breath selection can be applied");
+deviceState.active = 1;
+render();
+assert(element("breath-controls").hidden, "older breath firmware limits the selector to Gaita Galega");
+deviceState.versionParts = [26, 3, 14];
+render();
+assert(!element("breath-controls").hidden, "new breath firmware exposes the selector for OHMI");
+deviceState.layout = 0;
+deviceState.layoutSaved = false;
+element("layout-choice").value = "0";
+render();
+assert(!element("save-layout").disabled, "an inferred layout may be explicitly saved");
+assert(element("layout-status").textContent.includes("inferred"), "inferred layout is not described as saved");
+deviceState.layoutSaved = true;
+render();
+assert(element("save-layout").disabled, "an unchanged saved layout does not need saving again");
+deviceState.active = 0;
+deviceState.variantId = 9;
+render();
+assert(element("breath-controls").hidden, "standard ESP32 firmware does not expose breath mode");
+let breathResponse;
+pending = {command: BREATH_GET, id: 42, timer: setTimeout(() => {}),
+  resolve: state => { breathResponse = state; }, reject: error => { throw error; }};
+inputId = "input";
+receive({target: {id: "input"}, data: [...prefix, BREATH_GET | 0x40, 42, 0, 0, NONE, 13, 2, 0xf7]});
+assert(pending && breathResponse === undefined, "invalid breath state is rejected");
+receive({target: {id: "input"}, data: [...prefix, BREATH_GET | 0x40, 42, 0, 0, NONE, 13, 1, 0xf7]});
+assert(!pending && breathResponse.breathMode === 1, "breath state is parsed from the identified firmware");
+deviceState.variantId = 14;
+pending = {command: BREATH_GET, id: 45, timer: 0,
+  resolve: state => { breathResponse = state; }, reject: error => { throw error; }};
+receive({target: {id: "input"}, data: [...prefix, BREATH_GET | 0x40, 45, 0, 0, NONE, 13, 1, NONE, 0xf7]});
+assert(!pending && breathResponse.breathMode === 1 && breathResponse.savedBreathMode === NONE,
+  "extended reply advertises persistence without a saved mode");
+deviceState = {...deviceState, ...breathResponse};
+element("breath-choice").value = "1";
+render();
+assert(!element("save-breath").hidden && !element("save-breath").disabled,
+  "current activation can be saved when persistence is available");
+element("breath-choice").value = "0";
+render();
+assert(element("save-breath").disabled, "unapplied choice cannot be saved");
+deviceState.savedBreathMode = 1;
+element("breath-choice").value = "1";
+render();
+assert(element("save-breath").disabled, "already saved activation does not need saving again");
+let saveError;
+pending = {command: BREATH_SAVE, id: 46, timer: 0,
+  resolve: () => { throw new Error("failed save resolved"); }, reject: error => { saveError = error; }};
+receive({target: {id: "input"}, data: [...prefix, BREATH_SAVE | 0x40, 46, 2, 0, NONE, 13, 1, 0, 0xf7]});
+assert(saveError.message === "The chanter could not save the activation mode.", "save failure is visible");
+pending = {command: LAYOUT_GET, id: 43, timer: 0,
+  resolve: state => { layoutResponse = state; }, reject: error => { throw error; }};
+receive({target: {id: "input"}, data: [...prefix, LAYOUT_GET | 0x40, 43, 0, 0, NONE, 13, 1, 0, 0xf7]});
+assert(!pending && layoutResponse.layout === 1 && layoutResponse.layoutSaved === false,
+  "new ESP32 firmware reports an inferred layout without claiming it was saved");
+deviceState.versionParts = [26, 3, 13];
+pending = {command: LAYOUT_GET, id: 44, timer: 0,
+  resolve: state => { layoutResponse = state; }, reject: error => { throw error; }};
+receive({target: {id: "input"}, data: [...prefix, LAYOUT_GET | 0x40, 44, 0, 0, NONE, 13, 127, 0xf7]});
+assert(!pending && layoutResponse.layout === NONE, "older ESP32 layout replies remain supported");
+deviceState.versionParts = [26, 3, 14];
+deviceState.active = 1;
+deviceState.breathMode = 1;
+receive({target: {id: "input"}, data: [0xb0, 2, 20]});
+assert(preview.lastUpdate[4] === true, "breath CC2 starts the preview drone");
+receive({target: {id: "input"}, data: [0xb0, 2, 0]});
+assert(preview.lastUpdate[4] === false, "zero breath CC2 stops the preview drone");
+deviceState.breathMode = 0;
+latestTouchOn = true;
+renderLive();
+assert(preview.lastUpdate[4] === true, "touch activation continues to use the T2 state");
+names = ["Gaita Galega", "OHMI Highland", "Cornemuse du Centre (16 pouces)", "OH 4 C"];
+deviceState.layout = 0;
+updateFingeringChoices();
+assert(preset.options.some(option => option.value === "2") &&
+  preset.options.some(option => option.value === "3"), "all standard fingerings are available on new ESP32 firmware");
+deviceState.variantId = 3;
+updateFingeringChoices();
+assert(!preset.options.some(option => option.value === "2" || option.value === "3"),
+  "other boards retain their existing fingering choices");
+deviceState.breathSupported = true;
+updateFingeringChoices();
+assert(!preset.options.some(option => option.value === "2" || option.value === "3"),
+  "breath capability does not expose additional hidden fingerings on other boards");
 `;
 
 const tonicTests = `
@@ -301,8 +493,51 @@ return (async () => {
 })();
 `;
 
+const recorderTests = `
+return (async () => {
+  function check(ok, reason) { if (!ok) throw new Error(reason); }
+  const sent=[];
+  const out={id:"rec",state:"connected",name:"Pico",send:d=>sent.push(d)};
+  const input={id:"in",state:"connected"};
+  midi={outputs:new Map([["rec",out]]),inputs:new Map([["in",input]])};
+  const replyPC=(id="in",profile=1)=>{
+    const msg=sent[sent.length-1];
+    receive({target:{id},data:Uint8Array.from([...prefix,msg[6]|64,msg[7],80,67,9,0,
+      profile,5,82,1,26,8,4,30,2,4,8,0,22,1,247])});
+  };
+  port.value="rec";
+  const selection=selectDevice("rec");
+  check(pc("panel").hidden && sent[0][6]===GET,"No recorder controls before identification");
+  replyPC();
+  await selection;
+  check(recorderActive && !pc("panel").hidden && !deviceState,"Separate recorder mode");
+  check(pc("live").textContent.includes("D5") && pc("caption").textContent.includes("44"),"Original chart");
+  pollRecorder();
+  replyPC("wrong",0);
+  check(recorderProfile===1,"Ignore unrelated MIDI input");
+  replyPC();
+  pc("profile").value="0";
+  writeRecorder(32);
+  check(sent.at(-1).length===22 && sent.at(-1)[11]===0,"Apply profile");
+  replyPC("in",0);
+  check(pc("live").textContent.includes("C♯5") && pc("caption").textContent.includes("30"),"V8 chart");
+  writeRecorder(33);
+  check(sent.at(-1)[6]===33,"Save only on explicit request");
+  replyPC("in",0);
+  out.state="disconnected";
+  refreshPorts();
+  const count=sent.length;
+  pollRecorder();
+  writeRecorder(33);
+  check(pc("panel").hidden && !byId("chanter-layout").hidden && sent.length===count,"Disconnect clears recorder controls");
+})();
+`;
+
 let finished = false, failure;
-const completion = new Function(setup + source + "\n" + tests + "\n" + tonicTests)().then(
+const completion = Promise.all([
+  new Function("pageSource",setup + source + "\n" + tests + "\n" + tonicTests)(pageSource),
+  new Function(setup + source + "\n" + recorderTests)(),
+]).then(
   () => { finished = true; },
   error => { failure = error; finished = true; },
 );

@@ -5,23 +5,31 @@
 
 namespace OpenPipeConfig {
 enum Variant : uint8_t { TEENSY_MIDI = 0, XIAO_MIDI, TEENSY_AUDIO, XIAO_AUDIO, TEENSY_LC_MIDI,
-  TEENSY_35_MIDI, TEENSY_36_MIDI, TEENSY_41_MIDI, TEENSY_41_AUDIO, ESP32S3_AUDIO, ESP32S3_MIDI
+  TEENSY_35_MIDI, TEENSY_36_MIDI, TEENSY_41_MIDI, TEENSY_41_AUDIO, ESP32S3_AUDIO, ESP32S3_MIDI,
+  PICO2W_AUDIO, XIAO_NRF52840_PLUS_AUDIO, XIAO_NRF52840_PLUS_MIDI, ESP32S3_BREATH_AUDIO
 };
-enum Command : uint8_t { GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9, LAYOUT_GET = 10, LAYOUT_SET = 11, DRONE_APPLY = 12 };
+enum Command : uint8_t { GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9, LAYOUT_GET = 10, LAYOUT_SET = 11, DRONE_APPLY = 12, BREATH_GET = 13, BREATH_SET = 14, BREATH_SAVE = 15 };
+constexpr uint8_t FEATURE_BREATH_CONTROL = 1;
 enum Layout : uint8_t { STANDARD = 0, OHMI = 1 };
 enum AudioStatus : uint8_t { AUDIO_UNSUPPORTED, AUDIO_NOT_DETECTED, AUDIO_READY, AUDIO_SETUP_FAILED };
 constexpr uint8_t NONE = 127;
 constexpr uint8_t MAX_FRAME = 64;
-constexpr uint8_t FIRMWARE_VERSION[] = {26, 3, 10};
+constexpr uint8_t FIRMWARE_VERSION[] = {26, 3, 12};
+constexpr uint8_t BREATH_FIRMWARE_VERSION[] = {26, 3, 14};
 constexpr char FIRMWARE_VERSION_SUFFIX = '\0';
 
 // MIDI 0x7D is the non-commercial manufacturer ID.
 constexpr uint8_t PREFIX[] = {0xF0, 0x7D, 'O', 'P', 0x26, 1};
 
 void begin(uint8_t defaultPreset, Variant sketch);
+#if defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
+bool settingsStorageReady();
+#endif
 uint8_t current();
+bool breathMode();
+void configureBreathStorage(bool (*read)(uint8_t &), bool (*write)(uint8_t));
 void poll();
-#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO)
+#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO) || defined(ARDUINO_RASPBERRY_PI_PICO_2W) || defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
 bool processBleSysEx(const uint8_t *data, size_t length, uint8_t *response,
                      size_t capacity, size_t &responseLength);
 #endif

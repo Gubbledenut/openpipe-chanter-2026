@@ -1,10 +1,10 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.20, firmware support: 26.3.10
-// Revision timestamp: 2026-12-07T16:55:41+10:00 (Australia/Brisbane)
+// OpenPipe 2026 Configurator 26.2.26, firmware support: 26.3.14
+// Revision timestamp: 2026-12-15T16:45:29+10:00 (Australia/Brisbane)
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
-const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9, LAYOUT_GET = 10, LAYOUT_SET = 11, DRONE_APPLY = 12, NONE = 127;
+const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9, LAYOUT_GET = 10, LAYOUT_SET = 11, DRONE_APPLY = 12, BREATH_GET = 13, BREATH_SET = 14, BREATH_SAVE = 15, NONE = 127;
 const byId = id => document.getElementById(id);
 const connect = byId("connect");
 const ports = byId("ports");
@@ -19,7 +19,7 @@ const firmware = byId("firmware");
 const variants = [
   "Teensy 4.0 MIDI", "XIAO MIDI", "Teensy 4.0 Audio", "XIAO Audio",
   "Teensy LC MIDI", "Teensy 3.5 MIDI", "Teensy 3.6 MIDI", "Teensy 4.1 MIDI", "Teensy 4.1 Audio",
-  "ESP32-S3-Zero Audio",
+  "ESP32-S3-Zero Audio", null, "Pico 2 W Audio", null, "XIAO nRF52840 Plus MIDI", "ESP32-S3-Zero Breath Audio",
 ];
 const firmwareTargets = [
   "teensy-4.0", "xiao-rp2040", "teensy-4.0", "xiao-rp2040",
@@ -36,15 +36,25 @@ function firmwareVersionStatus(installed) {
   }
   return tr("Up to date");
 }
-const hasAudio = variant => variant === 2 || variant === 3 || variant === 8 || variant === 9;
-const isEsp32 = variant => variant === 9;
+const hasAudio = variant => variant === 2 || variant === 3 || variant === 8 || variant === 9 || variant === 11 || variant === 14;
+const isEsp32 = variant => variant === 9 || variant === 14;
+const supportsAllBreathFingerings = state => Boolean(state?.breathSupported) ||
+  (state?.variantId === 14 && (state.versionParts?.[0] > 26 ||
+    (state.versionParts?.[0] === 26 &&
+      (state.versionParts?.[1] > 3 ||
+        (state.versionParts?.[1] === 3 && state.versionParts?.[2] >= 14)))));
+const supportsExtendedEspFingerings = state => state?.variantId === 14 &&
+  (state.versionParts?.[0] > 26 || (state.versionParts?.[0] === 26 &&
+    (state.versionParts?.[1] > 3 || (state.versionParts?.[1] === 3 && state.versionParts?.[2] >= 14))));
 const downloadHasAudio = variant => hasAudio(variant) && !isEsp32(variant);
 const isXiao = variant => variant === 1 || variant === 3;
 const shouldRetryAudioStatus = state =>
-  (state.variantId === 3 || isEsp32(state.variantId)) && state.audioStatus === 1;
+  (state.variantId === 3 || state.variantId === 11 || isEsp32(state.variantId)) && state.audioStatus === 1;
 const downloadVariants = [4, 5, 6, 2, 8, 3, 9];
 
 function boardName(id) {
+  if (id === 11) return "Raspberry Pi Pico 2 W";
+  if (id === 13) return "Seeed XIAO nRF52840 Plus";
   if (isEsp32(id)) return "Waveshare ESP32-S3-Zero";
   return isXiao(id) ? "Seeed Studio XIAO RP2040" :
     `PJRC ${variants[id].replace(/ (MIDI|Audio)$/, "")}`;
@@ -118,7 +128,8 @@ function renderChart(connected) {
     return;
   }
   if (failedChart) return;
-  const path = `fingering-charts/${file}?v=charts-20261211`;
+  const revision = name === "GAITA GALEGA" ? "&rev=2" : "";
+  const path = `fingering-charts/${file}?v=26.2.23${revision}`;
   if (chartImage.getAttribute("src") !== path) chartImage.src = path;
   chartImage.alt = tr("Fingering chart for {name}", {name});
   chartLink.href = path;
@@ -135,19 +146,19 @@ chartImage.addEventListener("error", () => {
 const hiddenFingerings = new Set([
   "OH C", "OH D", "OH 4 C", "OH 4 D", "ONE HAND 4 HOLE", "ONE HAND 4 HOLE D", "CORNEMUSE DU CENTRE (16 POUCES)",
 ]);
-function orderedFingerings(labels) {
+function orderedFingerings(labels, includeHidden = false) {
   const rank = name => {
     const i = fingeringOrder.indexOf(fingeringKey(name));
     return i < 0 ? fingeringOrder.length : i;
   };
   return labels.map((label, id) => ({label, id}))
-    .filter(({label}) => !hiddenFingerings.has(fingeringKey(label)))
+    .filter(({label}) => includeHidden || !hiddenFingerings.has(fingeringKey(label)))
     .sort((a, b) => rank(a.label) - rank(b.label));
 }
 
 function updateFingeringChoices() {
   const layout = deviceState?.layout;
-  const choices = orderedFingerings(names).filter(({label}) => {
+  const choices = orderedFingerings(names, supportsExtendedEspFingerings(deviceState)).filter(({label}) => {
     const originalOhmi = fingeringKey(label) === "OHMI HIGHLAND";
     return layout === 0 ? !originalOhmi : layout === 1 ? originalOhmi : true;
   });
@@ -158,6 +169,23 @@ function updateFingeringChoices() {
 const soundNames = ["Smallpipes", "Tenor Recorder", "Legacy bank 2",
   "Great Highland Bagpipe", "Gaita Galega", "Gaita Asturiana", "Uilleann Pipes",
   "Säckpipa", "Sine Wave"];
+
+function soundName(id) {
+  const version = deviceState?.versionParts;
+  const traverso = version && (version[0] > 26 || (version[0] === 26 &&
+    (version[1] > 3 || (version[1] === 3 && version[2] >= 11))));
+  return id === 8 && (soundState?.browserOnly || traverso) ? "Traverso" : soundNames[id];
+}
+
+function updateSoundChoices() {
+  const soundOrder = [3, 4, 5, 6, 7, 0, 1, 2, 8];
+  soundChoice.replaceChildren(...soundOrder.flatMap(id =>
+    soundState.mask & (1 << id) && soundName(id) !== "Sine Wave"
+      ? [new Option(soundName(id), String(id))] : []));
+  if ([...soundChoice.options].some(option => option.value === String(soundState.sound))) {
+    soundChoice.value = String(soundState.sound);
+  }
+}
 
 const downloadChoice = byId("download-choice");
 const downloadLink = byId("download-firmware");
@@ -212,7 +240,7 @@ droneLevel.addEventListener("input", () => {
   renderLive();
 });
 const touchMarkers = byId("touch-markers");
-let lastTouchReply = 0, touchSequence = 0, latestTouchOn = null;
+let lastTouchReply = 0, touchSequence = 0, latestTouchOn = null, latestBreathOn = false;
 let displayedTouches;
 const legacySensors = [["T1", 7], ["1", 6], ["2", 5], ["3", 4], ["4", 3], ["5", 2],
   ["T2", 10], ["6", 1], ["7", 0]];
@@ -262,7 +290,13 @@ function renderLive() {
   speaker.disabled = !soundState?.mask || speakerStarting;
   speaker.setAttribute("aria-pressed", String(speakerOn));
   speaker.textContent = speakerOn ? tr("🔊 Speaker on") : tr("🔇 Speaker muted");
-  preview.update(speakerOn, soundState?.sound, played, currentDrone(tonic), latestTouchOn, Number(droneLevel.value));
+  const usingBreath = Boolean(deviceState?.breathSupported && deviceState?.breathMode === 1) ||
+    (deviceState?.variantId === 14 && deviceState?.breathMode === 1 &&
+      (supportsAllBreathFingerings(deviceState) ||
+        fingeringKey(names[deviceState.active]) === "GAITA GALEGA"));
+  preview.update(speakerOn, soundState?.sound, played, currentDrone(tonic),
+    usingBreath ? latestBreathOn : latestTouchOn,
+    Number(droneLevel.value), soundName(8) === "Traverso");
 }
 
 const currentDrone = tonic => soundState?.selectedDrone !== undefined && soundState.selectedDrone !== NONE
@@ -332,14 +366,15 @@ speaker.addEventListener("click", async () => {
 
 function render() {
   const connected = Boolean(deviceState && output);
-  connect.textContent = connected ? tr("Chanter connected") : tr("Connect MIDI");
+  connect.textContent = recorderActive ? "Picocorder connected" : connected ? tr("Chanter connected") : tr("Connect MIDI");
   firmware.hidden = !connected;
   if (connected) {
     const id = deviceState.variantId;
+    const hasDownload = firmwareTargets[id] !== undefined;
     const version = deviceState.versionLabel.replace(/^[AM]/, "");
     byId("board-model").textContent = boardName(id);
     byId("firmware-version").textContent =
-      firmwareDownloadsEnabled
+      firmwareDownloadsEnabled && hasDownload
         ? tr("Firmware {version} · {status}", {version, status: firmwareVersionStatus(deviceState.versionParts)})
         : tr("Firmware {version}", {version});
     const hardware = deviceState.audioStatus;
@@ -350,21 +385,23 @@ function render() {
   }
   if (connected && firmwareDownloadsEnabled) {
     const target = firmwareTargets[deviceState.variantId];
-    downloadChoice.value = String(downloadVariants.find(id => firmwareTargets[id] === target));
+    const matchingDownload = target === undefined ? undefined : downloadVariants.find(id => firmwareTargets[id] === target);
+    downloadChoice.value = matchingDownload === undefined ? "" : String(matchingDownload);
   }
   downloadChoice.disabled = connected;
   renderDownload();
-  byId("firmware-tools").hidden = !firmwareDownloadsEnabled;
-  updateSection.hidden = !firmwareDownloadsEnabled || !connected || !deviceState.updateSupported;
+  const downloadableBoard = !connected || firmwareTargets[deviceState.variantId] !== undefined;
+  byId("firmware-tools").hidden = !firmwareDownloadsEnabled || !downloadableBoard;
+  updateSection.hidden = !firmwareDownloadsEnabled || !connected || !downloadableBoard || !deviceState.updateSupported;
   enterUpdate.disabled = updateSection.hidden || busy;
   updateInstructions.textContent = updateSection.hidden ? "" : deviceState.updateInstructions;
   soundSection.hidden = !connected || !soundState?.mask;
-  const mask = soundState?.mask || 0;
-  const canChooseSound = Boolean(mask & (mask - 1));
+  const canChooseSound = soundChoice.options.length > 1 ||
+    (soundChoice.options.length === 1 && Number(soundChoice.value) !== soundState?.sound);
   byId("sample-controls").hidden = !canChooseSound;
   soundChoice.disabled = soundSection.hidden || !canChooseSound || busy;
   applySound.disabled = soundChoice.disabled || Number(soundChoice.value) === soundState?.sound;
-  byId("sound-current").textContent = soundNames[soundState?.sound] || "—";
+  byId("sound-current").textContent = soundName(soundState?.sound) || "—";
   const tonicAvailable = !soundSection.hidden && soundState?.tonic !== undefined;
   byId("tonic-controls").hidden = !tonicAvailable;
   byId("tonic-unavailable").hidden = soundSection.hidden || tonicAvailable;
@@ -386,12 +423,27 @@ function render() {
   const supportsLayout = connected && deviceState.layout !== undefined;
   layoutChoice.disabled = !supportsLayout || busy;
   saveLayout.disabled = layoutChoice.disabled || layoutChoice.value === "" ||
-    Number(layoutChoice.value) === deviceState.layout;
+    (Number(layoutChoice.value) === deviceState.layout && deviceState.layoutSaved !== false);
   byId("layout-status").textContent = !connected ? tr("Connect your chanter first.") :
     !supportsLayout ? tr("Layout selection requires firmware 26.3.9 or later.") :
     deviceState.layout === NONE ? tr("Choose and save the layout that matches your chanter.") :
+    deviceState.layoutSaved === false ? tr("Layout inferred from the current fingering; save it to lock the layout.") :
     tr("Layout saved on the chanter.");
   preset.disabled = !connected || busy;
+  const breathAvailable = connected && deviceState.breathMode !== undefined &&
+    (deviceState.breathSupported || (deviceState.variantId === 14 &&
+      (supportsAllBreathFingerings(deviceState) || fingeringKey(names[deviceState.active]) === "GAITA GALEGA")));
+  byId("breath-controls").hidden = !breathAvailable;
+  byId("breath-choice").disabled = !breathAvailable || busy;
+  byId("apply-breath").disabled = !breathAvailable || busy ||
+    Number(byId("breath-choice").value) === deviceState.breathMode;
+  const breathSaveAvailable = breathAvailable && deviceState.savedBreathMode !== undefined;
+  byId("save-breath").hidden = !breathSaveAvailable;
+  byId("save-breath").disabled = !breathSaveAvailable || busy ||
+    Number(byId("breath-choice").value) !== deviceState.breathMode ||
+    deviceState.breathMode === deviceState.savedBreathMode;
+  byId("breath-save-hint").hidden = !breathSaveAvailable;
+  byId("breath-legacy-hint").hidden = breathSaveAvailable;
   apply.disabled = !connected || busy || preset.value === "" || Number(preset.value) === deviceState?.active;
   save.disabled = !connected || busy || deviceState?.active === deviceState?.saved;
   byId("current").textContent = connected ? names[deviceState.active] : "—";
@@ -399,19 +451,134 @@ function render() {
     deviceState.saved === NONE ? tr("Firmware default") : names[deviceState.saved];
 }
 
+// PC9 is a separate SysEx reply type, never a chanter variant.
+// Tables generated from V9. Original Teensycorder by Michael Koopman (2020).
+const recorderCharts = [[[4095, 59], [2047, 60], [1023, 61], [1535, 61], [511, 62], [255, 63], [383, 63], [127, 64], [1983, 65], [447, 66], [31, 67], [239, 68], [15, 69], [55, 70], [7, 71], [11, 72], [8, 73], [9, 73], [504, 74], [125, 76], [445, 77], [93, 78], [29, 79], [45, 80], [13, 81], [493, 82], [109, 83], [101, 84], [1973, 85], [437, 86]], [[4095, 59], [2047, 60], [1023, 61], [511, 62], [255, 63], [127, 64], [1983, 65], [479, 66], [31, 67], [239, 68], [15, 69], [471, 70], [55, 70], [27, 71], [7, 71], [11, 72], [12, 73], [2044, 74], [8, 74], [508, 75], [504, 75], [125, 76], [445, 77], [93, 78], [29, 79], [45, 80], [13, 81], [973, 82], [461, 82], [109, 83], [101, 84], [2997, 85], [2485, 85], [949, 86], [437, 86], [985, 87], [473, 87], [25, 87], [3033, 88], [2521, 88], [2157, 89], [2165, 89], [117, 90], [37, 91]]];
+const recorderPorts = new Set();
+let recorderActive = false, recorderPoll, recorderWrite, recorderLast, recorderMask, recorderProfile;
+const pc = key => byId("pc-" + key);
+const pcKeys = ["profile","touch","low","high","delay","hold","aux1","aux2"];
+const pcActions = ["Disabled","Pitch bend up","Pitch bend down","Sustain","Modulation","Portamento","Drone hold","Next program","Previous program"];
+for (const key of ["aux1","aux2"]) pc(key).replaceChildren(...pcActions.map((s,i)=>new Option(s,String(i))));
+function recorderView(show) {
+  recorderActive = show;
+  pc("panel").hidden = !show;
+  byId("chanter-layout").hidden = show;
+  byId("speaker").hidden = show;
+  byId("chanter-level").hidden = show;
+  byId("chanter-guide").hidden = show;
+  if (!show) {
+    recorderPoll = recorderWrite = recorderMask = recorderProfile = undefined;
+    pc("apply").disabled = pc("save").disabled = false;
+    pc("result").textContent = "Apply until restart or save all settings to the recorder.";
+  }
+}
+function pcNote(n) {
+  return ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"][n%12]+(Math.floor(n/12)-1);
+}
+function pcPads(mask) {
+  return [[0,1],[2],[3],[4],[5],[6],[7,8],[9,10],[11]].map(group =>
+    group.map(i => mask & (1<<i) ? "●" : "○").join(""));
+}
+function showRecorder(data, load) {
+  const pair = i => data[i]+128*data[i+1];
+  const profile = data[12], mask = pair(22);
+  if (load) {
+    const values = [profile,data[13],pair(14),pair(16),...data.slice(18,22)];
+    pcKeys.forEach((k,i)=>pc(k).value=String(values[i]));
+  }
+  const key = profile===0 && mask!==4095 ? mask & 2047 : mask;
+  const rows = recorderCharts[profile];
+  const note = rows.find(row=>row[0]===key);
+  pc("live").textContent = "Live · "+(note ? pcNote(note[1]) : mask ? "Unmatched" : "Open")+" · Breath "+pair(24)+" · "+pcPads(mask).join(" ");
+  if (recorderMask===mask && recorderProfile===profile) return;
+  recorderMask=mask;
+  recorderProfile=profile;
+  pc("caption").textContent = (profile ? "Original Teensycorder" : "Picocorder V8")+" · "+rows.length+" fingerings · "+pcNote(rows[0][1])+" to "+pcNote(rows[rows.length-1][1]);
+  pc("chart").innerHTML = rows.map(([m,n])=>'<tr class="'+(m===key?"pc-hit":"")+'"><th scope="row">'+pcNote(n)+'</th><td>'+pcPads(m).join("</td><td>")+"</td></tr>").join("");
+}
+function recorderReply(event) {
+  const d=event.data;
+  if (d.length!==27 || !prefix.every((b,i)=>b===d[i]) || d[8]!==80 || d[9]!==67 ||
+      d[10]!==9 || d[12]>1 || d[26]!==247) return false;
+  if (d[6]===65 && !d[11] && identification && d[7]===identification.sequence) {
+    recorderPorts.add(identification.id);
+    finishIdentification(false);
+    renderPortOptions();
+  } else if (d[6]===65 && !d[11] && pending?.command===GET && pending.argument===5 && d[7]===pending.id && !inputId) {
+    const job=pending;
+    pending=undefined;
+    clearTimeout(job.timer);
+    inputId=event.target.id;
+    job.resolve({recorder:d});
+  } else if (recorderActive && event.target.id===inputId) {
+    if (d[6]===65 && d[7]===recorderPoll && !d[11]) {
+      recorderPoll=undefined;
+      recorderLast=Date.now();
+      showRecorder(d,false);
+    } else if (recorderWrite && d[6]===recorderWrite.cmd+64 && d[7]===recorderWrite.id) {
+      recorderWrite=undefined;
+      recorderLast=Date.now();
+      pc("apply").disabled=pc("save").disabled=false;
+      pc("result").textContent = d[11] ? ["","Check settings.","Stop playing, release Aux and turn off drone and portamento.","Applied, but flash save failed."][d[11]] || "Rejected." :
+        d[6]===97 ? "Saved to the recorder." : "Applied until restart.";
+      showRecorder(d,!d[11]);
+    }
+  }
+  return true;
+}
+function writeRecorder(cmd) {
+  if (!recorderActive || recorderWrite || !output) return;
+  const [p,t,a,b,s,h,x,y]=pcKeys.map(k=>Number(pc(k).value));
+  if (pcKeys.some(k=>!pc(k).value || pc(k).checkValidity?.()===false) || a>=b || h<s+4) {
+    pc("result").textContent="Check ranges. Full breath must exceed onset and hold must exceed delay by at least 4 ms.";
+    return;
+  }
+  const id=sequence=(sequence+1)%128;
+  recorderWrite={cmd,id};
+  recorderPoll=undefined;
+  pc("apply").disabled=pc("save").disabled=true;
+  pc("result").textContent="Waiting for recorder…";
+  try { output.send([...prefix,cmd,id,80,67,9,p,t,a&127,a>>7,b&127,b>>7,s,h,x,y,247]); }
+  catch { selectDevice(""); }
+}
+pc("apply").addEventListener("click",()=>writeRecorder(32));
+pc("save").addEventListener("click",()=>writeRecorder(33));
+function pollRecorder() {
+  if (!recorderActive || !output || document.hidden) return;
+  if (Date.now()-recorderLast>3500 && (recorderPoll!==undefined || recorderWrite)) {
+    port.value="";
+    selectDevice("");
+    status.textContent="Picocorder did not reply. Select the device again.";
+    return;
+  }
+  if (recorderWrite) return;
+  if (recorderPoll===undefined) recorderPoll=sequence=(sequence+1)%128;
+  try { output.send([...prefix,GET,recorderPoll,6,247]); }
+  catch { selectDevice(""); }
+}
+setInterval(pollRecorder,125);
+
 function receive(event) {
+  if (recorderReply(event) || recorderActive) return;
   const data = event.data;
   if (identification && data.length === 20 &&
       prefix.every((byte, i) => data[i] === byte) &&
       data[6] === (GET | 0x40) && data[7] === identification.sequence &&
       data[8] === 0 && data[11] > 0 && data[11] < NONE &&
       data[9] < data[11] && (data[10] === NONE || data[10] < data[11]) &&
-      data[12] < variants.length && data[16] === (hasAudio(data[12]) ? 65 : 77) &&
+      typeof variants[data[12]] === "string" && data[16] === (hasAudio(data[12]) ? 65 : 77) &&
       data[17] <= 1 && data[18] <= 3 && data[19] === 0xf7) {
     finishIdentification(true);
     return;
   }
   if (inputId && event.target.id !== inputId) return;
+  if (inputId && (deviceState?.breathSupported || deviceState?.variantId === 14) && data.length === 3 &&
+      (data[0] & 0xf0) === 0xb0 && data[1] === 2) {
+    latestBreathOn = data[2] > 0;
+    renderLive();
+    return;
+  }
   if (inputId && deviceState && data.length === 3 && ((data[0] & 0xf0) === 0x90 || (data[0] & 0xf0) === 0x80)) {
     if ((data[0] & 0xf0) === 0x90 && data[2]) liveNote = data[1];
     else if (liveNote === data[1]) liveNote = null;
@@ -430,15 +597,29 @@ function receive(event) {
       data[6] !== (pending.command | 0x40) || data[7] !== pending.id) return;
   if (data[11] < 1 || data[11] >= NONE || data[9] >= data[11] ||
       (data[10] !== NONE && data[10] >= data[11])) return;
+  const breathCapabilityReply = pending.command === GET && pending.argument >= 5;
+  const hasBreathCapability = breathCapabilityReply &&
+    [21, 22].includes(data.length) && data[data.length - 2] <= 1;
   if (pending.command === GET &&
-      ((data.length !== 17 && data.length !== 18 && data.length !== 19 && data.length !== 20 && data.length !== 21) || data[12] >= variants.length ||
+      ((!breathCapabilityReply && ![17, 18, 19, 20, 21].includes(data.length)) ||
+       (breathCapabilityReply && ![17, 18, 19, 20, 21, 22].includes(data.length)) ||
+       typeof variants[data[12]] !== "string" ||
        (data.length >= 20 && data[18] > 3) ||
-       (data.length === 21 && (data[19] < 65 || data[19] > 90)) ||
+       (data.length === 21 && !hasBreathCapability && (data[19] < 65 || data[19] > 90)) ||
+       (data.length === 22 && !hasBreathCapability) ||
        (data.length >= 18 && data[16] !== (hasAudio(data[12]) ? 65 : 77)))) return;
   const tonicReply = pending.command === TONIC_APPLY;
   const droneReply = pending.command === DRONE_APPLY;
   const layoutReply = pending.command === LAYOUT_GET || pending.command === LAYOUT_SET;
-  if (layoutReply && (data.length !== 14 || ![0, 1, NONE].includes(data[12]))) return;
+  if (layoutReply && ((data.length !== 14 && data.length !== 15) ||
+      ![0, 1, NONE].includes(data[12]) ||
+      (data.length === 15 && (!supportsAllBreathFingerings(deviceState) ||
+        ![0, 1].includes(data[12]) || ![0, 1].includes(data[13]))))) return;
+  const breathReply = pending.command === BREATH_GET || pending.command === BREATH_SET || pending.command === BREATH_SAVE;
+  if (breathReply && ((data.length !== 14 && data.length !== 15) ||
+      ![0, 1].includes(data[12]) ||
+      (data.length === 15 && (!deviceState?.breathSupported && deviceState?.variantId !== 14 ||
+        ![0, 1, NONE].includes(data[13]))))) return;
   const soundReply = pending.command === SOUND_GET || pending.command === SOUND_APPLY || tonicReply || droneReply;
   const droneSound = soundReply && data.length === 20;
   const extendedSound = soundReply && (data.length === 18 || droneSound);
@@ -455,16 +636,20 @@ function receive(event) {
   pending = undefined;
   clearTimeout(response.timer);
   if (data[8]) {
-    response.reject(new Error(data[8] === 2 ? tr(layoutReply ? "The chanter could not save the layout." : "The chanter could not save the preset.") :
+    response.reject(new Error(data[8] === 2 ? tr(layoutReply ? "The chanter could not save the layout." :
+      breathReply ? "The chanter could not save the activation mode." : "The chanter could not save the preset.") :
       layoutReply ? tr("The chanter rejected that layout.") :
+      breathReply ? tr("The chanter rejected that activation mode.") :
       tonicReply ? tr("The chanter rejected that audio tonic.") :
       droneReply ? tr("The chanter rejected that drone note.") :
       soundReply ? tr("The chanter rejected that sample set.") :
       response.command === ENTER_UPDATE ? tr("The chanter rejected update mode.") : tr("The chanter rejected that fingering.")));
     return;
   }
-  const versionNumbers = [...data.slice(13, data.length === 20 && data[15] === 0 ? 15 : 16)];
-  const versionSuffix = data.length === 21 ? String.fromCharCode(data[19]) : "";
+  const versionNumbers = [...data.slice(13, 16)];
+  const getHasSuffix = response.command === GET &&
+    (data.length === 22 || (data.length === 21 && !hasBreathCapability));
+  const versionSuffix = getHasSuffix ? String.fromCharCode(data[19]) : "";
   const versionLabel = (data.length >= 18 ? String.fromCharCode(data[16]) : hasAudio(data[12]) ? "A" : "M") +
     `${versionNumbers[0]}.${versionNumbers[1]}${versionSuffix}${versionNumbers.length > 2 ? `.${versionNumbers[2]}` : ""}`;
   inputId = event.target.id;
@@ -474,6 +659,7 @@ function receive(event) {
       variantId: data[12],
       versionParts: [...data.slice(13, 16)],
       audioStatus: data.length >= 20 ? data[18] : undefined,
+      breathSupported: hasBreathCapability && Boolean(data[data.length - 2] & 1),
       versionLabel,
     }),
     ...(response.command === GET && {
@@ -487,6 +673,9 @@ function receive(event) {
     ...(extendedSound && {selectedTonic: data[15], tonic: data[16]}),
     ...(droneSound && {selectedDrone: data[17], drone: data[18]}),
     ...(layoutReply && {layout: data[12]}),
+    ...(layoutReply && data.length === 15 && {layoutSaved: Boolean(data[13])}),
+    ...(breathReply && {breathMode: data[12]}),
+    ...(breathReply && data.length === 15 && {savedBreathMode: data[13]}),
     name: String.fromCharCode(...data.slice(12, -1)),
   });
 }
@@ -498,7 +687,7 @@ function request(command, value = 0) {
       pending = undefined;
       reject(new Error(tr("No reply. Select the OpenPipe MIDI port and check that the updated firmware is installed.")));
     }, 2000);
-    pending = {command, id, resolve, reject, timer};
+    pending = {command, id, argument: value, resolve, reject, timer};
     try {
       output.send([...prefix, command, id, value, 0xf7]);
     } catch (error) {
@@ -510,6 +699,7 @@ function request(command, value = 0) {
 }
 
 async function selectDevice(id) {
+  recorderView(false);
   const attempt = ++generation;
   if (pending) {
     clearTimeout(pending.timer);
@@ -522,6 +712,7 @@ async function selectDevice(id) {
   soundState = undefined;
   liveNote = null;
   latestTouchOn = null;
+  latestBreathOn = false;
   speakerOn = false;
   touchMarkers.hidden = true;
   displayedTouches = undefined;
@@ -539,9 +730,22 @@ async function selectDevice(id) {
   try {
     if (identification) await new Promise(resolve => identification.waiters.push(resolve));
     if (attempt !== generation) return;
-    let state = await request(GET, 4);
-    if (state.audioStatus === undefined) state = await request(GET, 3);
-    if (state.audioStatus === undefined) state = await request(GET, 2);
+    let state = await request(GET, 5);
+    if (attempt !== generation) return;
+    if (state.recorder) {
+      recorderPorts.add(id);
+      renderPortOptions();
+      recorderLast=Date.now();
+      recorderView(true);
+      status.textContent="Picocorder V9 connected.";
+      showRecorder(state.recorder,true);
+      return;
+    }
+    recorderPorts.delete(id);
+    if (state.audioStatus === undefined) {
+      const fallback = await request(GET, 3);
+      state = {...fallback, breathSupported: state.breathSupported};
+    }
     const labels = [];
     for (let i = 0; i < state.count; i++) {
       labels.push((await request(NAME, i)).name || tr("Fingering {number}", {number: i + 1}));
@@ -551,11 +755,18 @@ async function selectDevice(id) {
       // The DAC may still be held in reset when MIDI first responds.
       await new Promise(resolve => setTimeout(resolve, 1500));
       if (attempt !== generation) return;
-      state = await request(GET, 3);
+      const refreshed = await request(GET, 3);
+      state = {...refreshed, breathSupported: state.breathSupported};
       if (attempt !== generation) return;
     }
     names = labels.map(fingeringLabel);
     deviceState = state;
+    if (state.breathSupported || state.variantId === 14) {
+      const breath = await request(BREATH_GET);
+      if (attempt !== generation) return;
+      deviceState = {...deviceState, ...breath};
+      byId("breath-choice").value = String(breath.breathMode);
+    }
     identifiedPorts.add(id);
     renderPortOptions();
     if (state.versionParts[0] > 26 || (state.versionParts[0] === 26 &&
@@ -573,16 +784,13 @@ async function selectDevice(id) {
     if (attempt !== generation) return;
     if (sounds && sounds.tonic === undefined) sounds = await request(SOUND_GET, 1);
     if (attempt !== generation) return;
-    soundState = sounds ?? {mask: 0x1f8, sound: 3, browserOnly: true};
+    soundState = sounds ?? {mask: 0x1f8, sound: state.variantId === 14 ? 4 : 3, browserOnly: true};
     await preview.loadSamples().catch(error => {
       if (attempt === generation) byId("speaker-status").textContent = error.message;
     });
     if (attempt !== generation) return;
     if (soundState.browserOnly) soundState.tonic = presetTonic();
-    const soundOrder = [3, 4, 5, 6, 7, 0, 1, 2, 8];
-    soundChoice.replaceChildren(...soundOrder.flatMap(id =>
-      soundState.mask & (1 << id) ? [new Option(soundNames[id], String(id))] : []));
-    soundChoice.value = String(soundState.sound);
+    updateSoundChoices();
     if (soundState.tonic !== undefined) {
       updateTonicChoice(soundState.tonic);
       updateDroneChoice();
@@ -601,7 +809,7 @@ function renderPortOptions() {
   port.replaceChildren(new Option(tr("Choose a device"), ""),
     ...outputs.map(item => {
       const index = identified.findIndex(candidate => candidate.id === item.id);
-      const label = index < 0 ? item.name || tr("MIDI output") :
+      const label = recorderPorts.has(item.id) ? "Picocorder V9" : index < 0 ? item.name || tr("MIDI output") :
         identified.length === 1 ? "OpenPipe2026" : `OpenPipe2026 (${index + 1})`;
       return new Option(label, item.id);
     }));
@@ -648,6 +856,12 @@ function refreshPorts() {
   for (const input of midi.inputs.values()) input.onmidimessage = receive;
   const outputs = [...midi.outputs.values()].filter(item => item.state === "connected");
   const connectedIds = new Set(outputs.map(item => item.id));
+  for (const id of recorderPorts) if (!connectedIds.has(id)) recorderPorts.delete(id);
+  if (recorderActive && midi.inputs.get(inputId)?.state === "disconnected") {
+    port.value="";
+    selectDevice("");
+    return;
+  }
   for (const id of identifiedPorts) if (!connectedIds.has(id)) identifiedPorts.delete(id);
   for (const id of checkedPorts) if (!connectedIds.has(id)) checkedPorts.delete(id);
   renderPortOptions();
@@ -740,10 +954,19 @@ async function change(command, override) {
     deviceState = {...deviceState, ...state};
     if (command === APPLY) latestTouchOn = null;
     if (command === APPLY) {
+      if (supportsAllBreathFingerings(deviceState)) {
+        const layoutState = await request(LAYOUT_GET);
+        if (attempt !== generation) return;
+        deviceState = {...deviceState, ...layoutState};
+        layoutChoice.value = String(layoutState.layout);
+        updateFingeringChoices();
+      }
       await updateTonicAfterFingering(previousPreset, attempt);
       if (attempt !== generation) return;
     }
-    status.textContent = command === APPLY ? tr("Fingering applied.") : tr("Startup fingering saved.");
+    status.textContent = command === BREATH_SAVE ? tr("Startup activation mode saved.") :
+      command === BREATH_SET ? tr("Activation mode applied.") :
+      command === APPLY ? tr("Fingering applied.") : tr("Startup fingering saved.");
   } catch (error) {
     if (attempt === generation) status.textContent = error.message;
   } finally {
@@ -793,6 +1016,9 @@ saveLayout.addEventListener("click", async () => {
 });
 preset.addEventListener("change", render);
 apply.addEventListener("click", () => change(APPLY));
+byId("breath-choice").addEventListener("change", render);
+byId("apply-breath").addEventListener("click", () => change(BREATH_SET, Number(byId("breath-choice").value)));
+byId("save-breath").addEventListener("click", () => change(BREATH_SAVE));
 save.addEventListener("click", () => change(SAVE));
 soundChoice.addEventListener("change", render);
 downloadChoice.addEventListener("change", renderDownload);

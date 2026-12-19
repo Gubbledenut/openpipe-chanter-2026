@@ -10,7 +10,7 @@ Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a 
 
 **Defaults:** OHMI Highland (A tonic) fingering and Great Highland Bagpipe samples.
 
-Firmware **26.3.10** supports USB MIDI with just the controller, MPR121 and touch pads. Local audio and its pots are optional. See the [A4 wiring SVG](Teensy-Audio-Pinout.svg) for the required and optional connections. Bluetooth MIDI is available on the ESP32 sketch only.
+Source version **26.3.14** adds optional MPX5010GP breath activation alongside USB MIDI and touch input. The published firmware downloads remain at **26.3.7**; this source update does not rebuild or publish them. Local audio and its pots remain optional. See the [wiring SVG](Teensy-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
 
 ## Wiring pinout
 
@@ -26,7 +26,7 @@ Set the MPR121 I²C address to `0x5A`. Connect the controller to the computer wi
 | GND | GND |
 | IRQ | Leave unconnected |
 
-See the [fingering charts](../README.md#fingering-charts) for note patterns. **Low G Chanter (Seven-Finger Tonic)** covers G4–G6 with forked lower-register accidentals. Hold T2 (ON) and lift T1 for A5–G6.
+See the [fingering charts](../README.md#fingering-charts) for note patterns.
 
 ### One-hand touch pads
 
@@ -81,6 +81,10 @@ For adjustable headphone audio, fit two 10 kΩ linear potentiometers.
 | Master volume | A0 (pin 14) | 3.3 V and GND |
 | Drone level | A1 (pin 15) | 3.3 V and GND |
 
+### Optional MPX5010GP breath control
+
+The source supports switching between Touch and Breath activation in the Configurator. The MPX5010GP pressure sensor's VS pin uses 5 V, GND shares ground with the Teensy, and VOUT must be divided before it reaches **A2 (pin 16)**: connect VOUT through **10 kΩ** to the ADC node, then **15 kΩ** from that node to GND. Never connect the sensor's 5 V output directly to an ADC pin. This divider limits the nominal full-scale output to about 2.8 V. Use the Configurator's breath control and keep the sensor at rest while switching into Breath mode.
+
 ## Headphones with the Teensy Audio Adapter
 
 Use a Teensy 4.x Audio Adapter marked **Rev D** or **Rev D2** and plug headphones into its onboard 3.5 mm socket. The same USB connection powers the setup and carries MIDI. A USB power bank can power standalone headphone playback.
@@ -119,14 +123,14 @@ The top D6 uses the separate pattern shown in the chart.
 | Sound bank | Instrument | Chanter sample range | Reference tonic | Drone source |
 |---|---|---|---|---|
 | Great Highland Bagpipe | Scottish Highland pipes | G4–A5 | A4, the Highland low A | A4 chanter loop |
-| Gaita Galega | Galician bagpipe from northwestern Spain | C4–F♯6 | C5 | C3 drone loop |
+| Gaita Galega | Galician bagpipe from northwestern Spain | B4–C8 | C5 | C3 drone loop |
 | Gaita Asturiana | Asturian bagpipe from northern Spain | B4–G6 | C5 | C3 drone loop |
 | Uilleann Pipes | Irish bellows-blown pipes | E4–C6 | D4 | Low D4 loop |
 | Säckpipa | Swedish bagpipe | D4–F5 | A4 | A2 drone loop |
 
 The ranges show the lowest and highest **embedded chanter samples**. The firmware pitch-shifts the nearest available sample to play the requested note. The **sounding drone** sounds two octaves below the active tonic, so A4 gives A2, C5 gives C3, and G5 gives G3. Use the drone pot to set its level or turn it off.
 
-Sine Wave is also available as a plain electronic sound.
+Select **Traverso** for board audio in firmware 26.3.11 and later. The Configurator's browser audio preview also uses the Traverso recordings, regardless of board firmware. Firmware 26.3.12 corrects the E4 sample's octave; earlier firmware only offers **Sine Wave** for board audio. Traverso samples are by Itai Weissman, [Dgtal Revival](https://www.dgtalrevival.com/), used with permission.
 
 Switching banks applies immediately and lasts until restart. See the waveform source notice in `OpenPipeSamples.cpp`.
 

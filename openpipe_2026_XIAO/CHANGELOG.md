@@ -1,5 +1,23 @@
 # OpenPipe 2026 XIAO changelog
 
+## 26.3.14 · source update (not published)
+
+- Add optional MPX5010GP breath activation on XIAO D2/GPIO28, USB MIDI CC2 expression, and saved Touch/Breath mode.
+- Add GET capability discovery so the Configurator shows breath controls only on compatible source firmware.
+- Update Configurator 26.2.26 to discover the capability and label the tonic selector "Six-finger tonic".
+- Firmware binaries and published downloads are unchanged.
+
+## 26.3.12 · 16 December 2026
+
+- Correct the octave-high E4 recording's playback pitch in the shared Traverso bank.
+- Published firmware downloads remain unchanged at 26.3.7.
+
+## 26.3.11 · 14 December 2026
+
+- Replace the sine bank with Traverso loops by Itai Weissman of Dgtal Revival, used with permission.
+- Remove Low G Chanter (Seven-Finger Tonic) and Grande Cornemuse (20 pouces).
+- Firmware downloads remain paused.
+
 ## 26.3.10 · 13 December 2026
 
 - Add independent local drone tuning and reset both tonic and drone together.

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenPipe 2026 Simulator</title>
+  <link rel="stylesheet" href="styles.css?v=26.2.21">
+  <link rel="stylesheet" href="simulation.css?v=1">
+  <script defer src="simulation-core.js?v=1"></script>
+  <script defer src="simulation.js?v=2"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="header-title">
+      <h1>OpenPipe 2026 Simulator</h1>
+      <p>Play on screen — no chanter or MIDI connection required.</p>
+    </div>
+  </header>
+  <section class="simulation-notice">
+    <strong>Simulation only</strong>
+    <p>Tap or click a sensor to cover it; tap again to uncover it. Choose a fingering and sample set below. No settings are sent to a chanter.</p>
+    <p id="sim-status" role="status" aria-live="polite">Loading simulation…</p>
+  </section>
+  <div class="playing-layout">
+    <div>
+      <section>
+        <h2>Playing now</h2>
+        <div class="live-header">
+          <div class="live-pitch">
+            <output id="live-note" aria-live="polite">—</output>
+            <svg id="live-staff" viewBox="0 0 140 104" aria-hidden="true">
+              <path class="staff-lines" d="M35 32h94 M35 42h94 M35 52h94 M35 62h94 M35 72h94"/>
+              <text class="staff-clef" x="4" y="77">𝄞</text>
+              <g id="staff-note" visibility="hidden">
+                <path id="staff-ledgers" class="staff-lines"/>
+                <text id="staff-accidental" class="staff-accidental" x="68"></text>
+                <ellipse id="staff-notehead" cx="98" rx="7" ry="4.5"/>
+                <path id="staff-stem" class="staff-lines"/>
+              </g>
+            </svg>
+          </div>
+          <dl id="tonic-readouts">
+            <div><dt>Chanter tuning</dt><dd id="tonic-current">—</dd></div>
+            <div><dt>Drone note</dt><dd id="drone-current">—</dd></div>
+          </dl>
+        </div>
+        <div class="actions">
+          <button type="button" id="sim-audio" disabled>Enable sound</button>
+        </div>
+        <p class="hint">A sensor tap also enables sound. Adjust your device volume before playing.</p>
+        <div id="sound-section">
+          <h2>Audio</h2>
+          <label for="sim-sound">Sample set</label>
+          <select id="sim-sound" disabled></select>
+          <div class="tuning-row">
+            <div><label for="sim-tonic">Chanter tonic</label><select id="sim-tonic" disabled></select></div>
+            <div><label for="sim-drone">Drone note</label><select id="sim-drone" disabled></select></div>
+          </div>
+          <div class="actions"><button type="button" class="secondary" id="sim-reset-tuning" disabled>Reset tuning</button></div>
+          <div class="sim-levels">
+            <div><label for="sim-volume">Volume <output id="sim-volume-value">50%</output></label>
+              <input id="sim-volume" type="range" min="0" max="100" value="50"></div>
+            <div><label for="sim-drone-level">Drone level <output id="sim-drone-value">35%</output></label>
+              <input id="sim-drone-level" type="range" min="0" max="100" value="35"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div>
+      <section class="settings-panel">
+        <h2>Fingering</h2>
+        <label for="sim-preset">Choose a fingering</label>
+        <select id="sim-preset" disabled></select>
+        <h3 id="sim-sensors-title">Toneholes / sensors</h3>
+        <div id="sim-sensors" role="group" aria-labelledby="sim-sensors-title"></div>
+        <label id="sim-auto-on-label" class="sim-checkbox">
+          <input type="checkbox" id="sim-auto-on" checked> Keep T2 on automatically
+        </label>
+        <p class="hint" id="sim-touch-help"></p>
+        <div class="actions"><button type="button" class="secondary" id="sim-clear" disabled>Open all toneholes</button></div>
+      </section>
+      <section>
+        <h2>Fingering chart</h2>
+        <p id="sim-chart-status" class="hint">Choose a fingering to see its chart.</p>
+        <a id="sim-chart-link" class="chart-preview" target="_blank" rel="noopener" hidden>
+          <img id="sim-chart" alt="">
+        </a>
+      </section>
+    </div>
+  </div>
+  <footer>
+    <p>Original OpenPipe by Xulio Coira; OpenPipe 2026 continued by David Jacobs.</p>
+    <p>Traverso recordings by Itai Weissman, <a href="https://www.dgtalrevival.com/">Dgtal Revival</a>, used with permission.</p>
+  </footer>
+</main>
+</body>
+</html>

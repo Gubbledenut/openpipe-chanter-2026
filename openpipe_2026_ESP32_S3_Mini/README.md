@@ -2,12 +2,28 @@
 
 For the Waveshare ESP32-S3-Zero development board (Core Electronics WS-25081). Capacitive touch uses an MPR121 at I²C address `0x5A` and the shared fingering driver used by the Teensy and XIAO sketches. The ESP32 sends MIDI simultaneously over USB-C and Bluetooth Low Energy (BLE MIDI). An optional Adafruit TLV320DAC3100 breakout adds 3.5 mm headphone audio and two optional potentiometers, like the XIAO. Without the DAC, USB and BLE MIDI still work; the Configurator's computer-speaker preview remains available. The default fingering is Gaita Galega.
 
-This sketch reports firmware **26.3.10**. The previously published 26.3.7 download is MIDI-only and does not include audio, independent drone tuning or layout selection.
+This sketch reports firmware **26.3.14**. The previously published 26.3.7 download is MIDI-only and does not include audio, independent drone tuning, layout selection or breath control.
+
+Select **Traverso** for board audio in firmware 26.3.11 and later. The Configurator's browser audio preview also uses the Traverso recordings, regardless of board firmware. Firmware 26.3.12 corrects the E4 sample's octave; earlier firmware only offers **Sine Wave** for board audio. Traverso samples are by Itai Weissman, [Dgtal Revival](https://www.dgtalrevival.com/), used with permission.
 
 ## Build and upload
 
 1. Install **esp32 by Espressif Systems** 4.0.0, **Adafruit TLV320 I2S**, **Adafruit BusIO**, and the repository's [OPENPIPE2026 library](../libraries/OPENPIPE2026).
-2. Select **Waveshare ESP32-S3-Zero**, **USB Mode → USB-OTG (TinyUSB)**, and **USB CDC On Boot → Disabled**. Open [openpipe_2026_ESP32_S3_Mini.ino](openpipe_2026_ESP32_S3_Mini.ino) and upload over USB. If needed, hold **BOOT**, tap **RESET**, release **BOOT**, then select the programming port and retry.
+2. In Arduino IDE, choose these **Tools** settings:
+
+   | Setting | Value |
+   | --- | --- |
+   | Board | Waveshare ESP32-S3-Zero |
+   | USB Mode | USB-OTG (TinyUSB) |
+   | USB CDC On Boot | Disabled |
+   | USB Firmware MSC On Boot | Disabled |
+   | USB DFU On Boot | Disabled |
+   | Upload Speed | 921600 |
+   | Port | Select the ESP32's current USB port |
+
+   Keep the other board settings at their defaults. All three USB On Boot options must be disabled: otherwise USB may start before the sketch registers MIDI, and the chanter won't appear in the Configurator.
+
+   Open [openpipe_2026_ESP32_S3_Mini.ino](openpipe_2026_ESP32_S3_Mini.ino) and upload over USB. If needed, hold **BOOT**, tap **RESET**, release **BOOT**, then select the current programming port and retry. Close Serial Monitor before uploading.
 3. Power the MPR121 and ESP32, then connect to the Configurator over USB MIDI (**OpenPipe2026**) or BLE MIDI (**OpenPipe**). Allow SysEx MIDI access when prompted. Firmware uploads use Arduino IDE and the board's bootloader.
 4. To use BLE MIDI, connect to **OpenPipe** from a compatible app or instrument. On macOS, connect through **Audio MIDI Setup → Window → Show MIDI Studio → Bluetooth Configuration**, not System Settings → Bluetooth. Refresh the Configurator after pairing.
 
@@ -58,3 +74,13 @@ See the wiring diagram as [SVG](ESP32-S3-Audio-Pinout.svg) or [PDF](ESP32-S3-Aud
 Use two optional 10 kΩ linear potentiometers: connect both outer terminals to **3V3** and GND, the master-volume wiper to **GPIO1**, and the drone-level wiper to **GPIO2**. Never connect either wiper to 5V. If the DAC is fitted without pots, tie GPIO1 to 3V3 and GPIO2 to GND. All grounds must be common. The DAC VIN is powered from USB 5V; the MPR121 and potentiometers use 3V3. Turn volume down before connecting headphones.
 
 On startup the firmware checks for the DAC; if absent or setup fails, it continues with MIDI and touch. If fitted, allow about two seconds before connecting the Configurator so it can report the audio status. The headphone mix is mono on both channels; the two controls adjust master and drone levels. Sample set and tonic follow the XIAO's Configurator controls. MIDI pitches are unchanged.
+
+## Optional MPX5010GP breath control
+
+The [combined wiring diagram](ESP32-S3-Audio-Pinout.pdf) shows the optional MPX5010GP sensor, DAC and touch wiring. Power the MPX5010GP from 5 V and join its ground to the ESP32 ground. Connect sensor pin 1 (VOUT) through **10 kΩ** to GPIO3, with **15 kΩ** from GPIO3 to ground (or 10 kΩ and 4.7 kΩ in series, as shown). Do not connect VOUT directly to GPIO3. GPIO3 is a strapping pin: verify the divided voltage and board startup before use. The circuit, ADC readings and sensitivity need further hardware verification.
+
+In the updated Configurator choose **Touch** or **Breath** for any fingering and either layout. **Apply activation** changes the current mode; **Save activation** separately saves the applied mode for startup. With no valid saved mode, startup uses Touch. Older firmware without the Save control still resets to Touch. Breath gates all fingerings independently of the touch pads, which continue to select notes normally. In Touch mode, fingerings with a dedicated T2 ON sensor use T2 as before; OHMI Highland and Cornemuse use E5 to select notes, while OHMI Highland (7-hole) has no separate ON sensor. These fingerings retain their existing touch-playing behavior rather than requiring an additional pad. Leave the sensor at rest for the initial 32 readings (about 160 ms) when entering Breath, including startup with saved Breath; an invalid baseline disables breath notes and reports a serial diagnostic. Return to Touch and select Breath again to retry. Gaita Galega is the default fingering unless a different startup fingering was saved; Gaita Galega is also the default DAC sample bank.
+
+Breath gates MIDI notes and the optional DAC chanter and drone; MIDI CC2 carries pressure on USB and BLE. DAC volume is not pressure-controlled. On returning to Touch, CC2 is restored to full scale. Provisional thresholds are 25 mV above the baseline for on, 12 mV for off and 500 mV for maximum CC2, after smoothing. Sensitivity has been reported as low and these values have not been calibrated for every sensor or player.
+
+The Configurator shows Standard or OHMI based on the loaded fingering when no layout was saved, without changing stored settings. **Save layout** makes the selection persistent and restricts fingerings to that layout. Standard includes OHMI Highland (7-hole); OHMI uses the original five-pad OHMI Highland. Existing explicitly saved layouts remain in effect.

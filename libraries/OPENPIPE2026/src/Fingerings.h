@@ -11,6 +11,18 @@
 const char fingering_name_0[] = {"GAITA GALEGA"};
 const unsigned long fingering_table_0[] = {
     71, 72, 48,
+    0x801000FF, 0x801100FF, 0x1A000000,
+    0x801200FF, 0x801300FF, 0x1B000000,
+    0x801400FF, 0x801500FF, 0x1C000000,
+    0x801800FF, 0x801900FF, 0x1D000000,
+    0x803000FF, 0x803100FF, 0x1E000000,
+    0x801600FF, 0x801700FF, 0x1F000000,
+    0x801A00FF, 0x801B00FF, 0x20000000,
+    0x801C00FF, 0x801D00FF, 0x21000000,
+    0x803200FF, 0x803300FF, 0x22000000,
+    0x803400FF, 0x803500FF, 0x23000000,
+    0x803800FF, 0x803900FF, 0x24000000,
+    0x801E00FF, 0x801F00FF, 0x25000000,
     0x80FF00FF, 0x00000000,
     0x80FE00FF, 0x01000000,
     0x80FD00FF, 0x02000000,
@@ -246,69 +258,9 @@ const unsigned long fingering_table_9[] = {
     0xFFFFFFFF
 };
 
-// Grande Cornemuse (20 pouces)
-const char fingering_name_10[] = {"Grande Cornemuse (20 pouces)"};
-const unsigned long fingering_table_10[] = {
-    60, 62, 38,
-    0x84FF04FF, 0x00000000,
-    0x84FE04FF, 0x02000000,
-    0x84FD04FF, 0x03000000,
-    0x84FC04FF, 0x04000000,
-    0x80F804FF, 0x05000000,
-    0x84F804FF, 0x06000000,
-    0x84F604FF, 0x07000000,
-    0x84F204FF, 0x08000000,
-    0x84E604FF, 0x09000000,
-    0x84EA04FF, 0x0A000000,
-    0x84C604FF, 0x0B000000,
-    0x848604FF, 0x0C000000,
-    0x849604FF, 0x0D000000,
-    0x847E04FF, 0x0E000000,
-    0x847A04FF, 0x0F000000,
-    0x847C04FF, 0x10000000,
-    0x807804FF, 0x11000000,
-    0x847804FF, 0x12000000,
-    0x847604FF, 0x13000000,
-    0x847204FF, 0x14000000,
-    0x846604FF, 0x15000000,
-    0x846A04FF, 0x16000000,
-    0x844604FF, 0x17000000,
-    0xFFFFFFFF
-};
-
-// Low G Chanter (Seven-Finger Tonic)
-const char fingering_name_11[] = {"Low G Chanter (Seven-Finger Tonic)"};
-const unsigned long fingering_table_11[] = {
-    67, 67, 43,
-    0x80FF00FF, 0x00000000,
-    0x80FD00FF, 0x01000000,
-    0x80FE00FF, 0x02000000,
-    0x80FA00FF, 0x03000000,
-    0x80FC00FF, 0x04000000,
-    0x80F800FF, 0x05000000,
-    0x80F400FF, 0x06000000,
-    0x80F600FF, 0x07000000,
-    0x80EA00FF, 0x08000000,
-    0x80E600FF, 0x09000000,
-    0x80D600FF, 0x0A000000,
-    0x80C600FF, 0x0B000000,
-    0x808600FF, 0x0C000000,
-    0x807E00FF, 0x0E000000,
-    0x807C00FF, 0x10000000,
-    0x807800FF, 0x11000000,
-    0x807600FF, 0x13000000,
-    0x806600FF, 0x15000000,
-    0x804600FF, 0x17000000,
-    0x800600FF, 0x18000000,
-    0x800200FF, 0x1A000000,
-    0x800400FF, 0x1C000000,
-    0x800000FF, 0x1D000000,
-    0xFFFFFFFF
-};
-
 // Northumbrian Smallpipes (High G)
-const char fingering_name_12[] = {"Northumbrian Smallpipes (High G)"};
-const unsigned long fingering_table_12[] = {
+const char fingering_name_10[] = {"Northumbrian Smallpipes (High G)"};
+const unsigned long fingering_table_10[] = {
     79, 79, 43,
     0x80FE00FF, 0x00000000,
     0x80FD00FF, 0x02000000,
@@ -328,8 +280,8 @@ const unsigned long fingering_table_12[] = {
 };
 
 // Musette de Cour (Six-Finger Tonic)
-const char fingering_name_13[] = {"Musette de Cour (Six-Finger Tonic)"};
-const unsigned long fingering_table_13[] = {
+const char fingering_name_11[] = {"Musette de Cour (Six-Finger Tonic)"};
+const unsigned long fingering_table_11[] = {
     65, 67, 43,
     0x80FF00FF, 0x00000000,
     0x80FE00FF, 0x02000000,
@@ -351,8 +303,8 @@ const unsigned long fingering_table_13[] = {
 };
 
 // OHMI HIGHLAND (7-HOLE)
-const char fingering_name_14[] = {"OHMI HIGHLAND (7-HOLE)"};
-const unsigned long fingering_table_14[] = {
+const char fingering_name_12[] = {"OHMI HIGHLAND (7-HOLE)"};
+const unsigned long fingering_table_12[] = {
     67, 69, 57,
     0x80F800F8, 0x00000000,
     0x80F000F8, 0x807000F8, 0x02000000,
@@ -376,20 +328,18 @@ const unsigned long fingering_table_14[] = {
 #define FINGERING_SACKPIPA 7  // E5 = ON
 #define FINGERING_UILLEANN_PIPES 8  // E5 = ON
 #define FINGERING_CORNEMUSE_DU_CENTRE_16_POUCES 9  // E5 = note (lower thumb T2)
-#define FINGERING_GRANDE_CORNEMUSE_20_POUCES 10  // E5 = note (lower thumb T2)
-#define FINGERING_LOW_G_CHANTER_SEVEN_FINGER_TONIC 11  // E5 = ON
-#define FINGERING_NORTHUMBRIAN_SMALLPIPES_HIGH_G 12  // E5 = ON
-#define FINGERING_MUSETTE_DE_COUR_SIX_FINGER_TONIC 13  // E5 = ON
-#define FINGERING_OHMI_HIGHLAND_7_HOLE 14  // E5 = unused (T1 and holes 1-4)
+#define FINGERING_NORTHUMBRIAN_SMALLPIPES_HIGH_G 10  // E5 = ON
+#define FINGERING_MUSETTE_DE_COUR_SIX_FINGER_TONIC 11  // E5 = ON
+#define FINGERING_OHMI_HIGHLAND_7_HOLE 12  // E5 = unused (T1 and holes 1-4)
 
 typedef struct {
     char* name;
     unsigned long* table;
 } fingering_t;
 
-#define TOTAL_FINGERINGS 15
+#define TOTAL_FINGERINGS 13
 constexpr bool FINGERING_USES_ON_SENSOR[TOTAL_FINGERINGS] = {
-    true, true, true, true, true, false, true, true, true, false, false, true, true, true, false
+    true, true, true, true, true, false, true, true, true, false, true, true, false
 };
 const fingering_t fingerings[TOTAL_FINGERINGS] = {
     {(char*)fingering_name_0, (unsigned long*)fingering_table_0},
@@ -405,6 +355,4 @@ const fingering_t fingerings[TOTAL_FINGERINGS] = {
     {(char*)fingering_name_10, (unsigned long*)fingering_table_10},
     {(char*)fingering_name_11, (unsigned long*)fingering_table_11},
     {(char*)fingering_name_12, (unsigned long*)fingering_table_12},
-    {(char*)fingering_name_13, (unsigned long*)fingering_table_13},
-    {(char*)fingering_name_14, (unsigned long*)fingering_table_14},
 };

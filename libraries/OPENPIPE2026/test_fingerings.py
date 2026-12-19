@@ -1,6 +1,5 @@
 # Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 import unittest
-
 import fingerings
 
 
@@ -43,6 +42,83 @@ class OhmiSevenHoleTest(unittest.TestCase):
             (fingerings.Path(fingerings.__file__).parent / "src" / "Fingerings.h").read_text(),
             fingerings.generate_header(),
         )
+
+
+class GaitaGalegaExtendedTest(unittest.TestCase):
+    def test_original_two_octaves_are_preserved(self):
+        preset = fingerings.galician_mastergaita
+        self.assertEqual(preset[0], "GAITA GALEGA")
+        self.assertEqual(preset[1:4], (71, 72, 48))
+        self.assertTrue(fingerings.PRESETS[0][1])
+        expected = (
+            (0, ("-C CCC CCCC",)),
+            (1, ("-C CCC CCCO",)),
+            (2, ("-C CCC CCOC",)),
+            (3, ("-C CCC CCOO",)),
+            (4, ("-C CCC COCO",)),
+            (5, ("-C CCC COO-", "-C CCC COCC")),
+            (6, ("-C CCC O---", "-C CCC OCC-")),
+            (7, ("-C CCO C-OO", "-C CCO CCCC")),
+            (8, ("-C CCO O---", "-C CCO CCCO")),
+            (9, ("-C COC ----",)),
+            (10, ("-C COO ----",)),
+            (11, ("-C OCO ----",)),
+            (12, ("-C OOO ----", "-O CCC CCCC", "-C OCC CCCC")),
+            (13, ("-O OOO ----", "-O CCC CCCO", "-C OCC ---O")),
+            (14, ("-O CCC CCOC",)),
+            (15, ("-O CCC CCOO",)),
+            (16, ("-O CCC COCO",)),
+            (17, ("-O CCC COO-", "-O CCC COCC")),
+            (18, ("-O CCC O---",)),
+            (19, ("-O CCO C-OO", "-O CCO CCCC")),
+            (20, ("-O CCO O---", "-O CCO CCCO")),
+            (21, ("-O COC ----",)),
+            (22, ("-O COO ----",)),
+            (23, ("-O OCO ----",)),
+            (24, ("-O OCC CCCC",)),
+            (25, ("-O OCC CCCO",)),
+        )
+        base_rows = tuple((offset, patterns) for offset, patterns in preset[4:] if offset < 26)
+        self.assertEqual(base_rows, expected)
+
+    def test_extended_notes_use_unused_patterns_without_collisions(self):
+        preset = fingerings.galician_mastergaita
+        rows = [
+            (offset, [fingerings.encode_pattern(pattern, True) for pattern in patterns])
+            for offset, patterns in preset[4:]
+        ]
+        extensions = [(offset, patterns) for offset, patterns in preset[4:] if offset >= 26]
+        self.assertEqual({offset for offset, _ in extensions}, set(range(26, 38)))
+        self.assertTrue(all(len(patterns) == 2 for _, patterns in extensions))
+        extension_patterns = [pattern for _, patterns in extensions for pattern in patterns]
+        self.assertEqual(len(set(extension_patterns)), 24)
+        self.assertTrue(all(
+            pattern[0] == "-" and pattern[1] == "O" and pattern[3] == "O"
+            for pattern in extension_patterns
+        ))
+
+        def note_for(touch, ordered_rows):
+            for offset, patterns in ordered_rows:
+                for encoded in patterns:
+                    mask = encoded & 0xFFFF
+                    value = (encoded >> 16) & 0x7FFF
+                    if touch & mask == value:
+                        return preset[1] + offset
+            return None
+
+        base_rows = [(offset, patterns) for offset, patterns in rows if offset < 26]
+        for touch in range(1 << 11):
+            if touch & (1 << 10):
+                base_note = note_for(touch, base_rows)
+                if base_note is not None:
+                    self.assertEqual(note_for(touch, rows), base_note)
+
+        for offset, patterns in extensions:
+            for encoded in (fingerings.encode_pattern(pattern, True) for pattern in patterns):
+                value = (encoded >> 16) & 0x7FFF
+                for e11 in (0, 1):
+                    touch = value | (1 << 10) | (e11 << 8)
+                    self.assertEqual(note_for(touch, rows), preset[1] + offset)
 
 
 if __name__ == "__main__":

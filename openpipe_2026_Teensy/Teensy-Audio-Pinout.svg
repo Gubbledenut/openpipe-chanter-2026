@@ -1,16 +1,16 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" aria-labelledby="title description" width="210mm" height="297mm" viewBox="0 0 210 297" role="img">
   <title id="title">OpenPipe 2026 Teensy wiring pinout</title>
-  <desc id="description">Required USB MIDI and MPR121 wiring, optional audio module and volume pots, and touch sensor mappings.</desc>
+  <desc id="description">Required USB MIDI and MPR121 wiring, optional MPX5010GP breath sensor, audio module and volume pots, and touch sensor mappings.</desc>
   <style>text{font-family:Arial,sans-serif;fill:#192638;font-size:3.4px}.title{font-size:7px;font-weight:700}.sub{font-size:3.5px;fill:#405365}.heading{font-size:4.25px;font-weight:700}.small{font-size:3px;fill:#405365}.pin{font-size:3.35px;font-weight:600}</style>
   <rect width="210" height="297" fill="#fff" />
   <path d="M9 10H201" stroke="#246175" stroke-width="1.2" />
   <text x="9" y="21" text-anchor="start" class="title">OpenPipe 2026 Teensy</text>
-  <text x="9" y="28" text-anchor="start" class="sub">Wiring pinout  |  Firmware 26.2.5  |  8 December 2026</text>
+  <text x="9" y="28" text-anchor="start" class="sub">Wiring pinout  |  Source version 26.3.14</text>
   <text x="9" y="34" text-anchor="start" class="sub">USB MIDI boards: LC, 3.5, 3.6, 4.0 and 4.1</text>
   <rect x="9" y="40" width="192" height="45" rx="2.5" fill="#f2f5f8" stroke="#aabac8" stroke-width=".3" />
   <text x="14" y="47" text-anchor="start" class="heading">Required  |  USB MIDI and touch sensing</text>
-  <text x="14" y="53" text-anchor="start" class="small">Connect USB data and power to the controller. Set the MPR121 to I²C address 0x5A.</text>
+  <text x="14" y="53" text-anchor="start" class="small">Connect USB power and data. Set MPR121 I²C address to 0x5A.</text>
   <text x="14" y="59.15" text-anchor="start" class="pin">3.3 V</text>
   <path d="M66 58H95" fill="none" stroke="#a62f42" stroke-width=".45" />
   <circle cx="66" cy="58" r=".85" fill="#a62f42" />
@@ -110,6 +110,7 @@
   <text x="14" y="267" text-anchor="start" class="small" transform="translate(0 -131)">E5 selects notes. No separate ON pad.</text>
   <text x="14" y="274" text-anchor="start" class="small" transform="translate(0 -131)">For OH 4 C / D, E5 is the ON pad instead.</text>
   <text x="14" y="281" text-anchor="start" class="small" transform="translate(0 -131)">The seven-finger layout also covers Soprano Recorder.</text>
+  <text x="14" y="160" text-anchor="start" class="small" style="font-size:2.5px">Optional MPX5010GP: VS → 5V, shared GND; VOUT → 10 kΩ → A2/pin 16 node → 15 kΩ → GND. Never connect VOUT directly to ADC.</text>
   <path d="M9 162H201" stroke="#246175" stroke-width=".65" />
   <rect x="9" y="90" width="192" height="76" rx="2.5" fill="#eef5fa" stroke="#aabac8" stroke-width=".3" transform="translate(0 78)" />
   <text x="14" y="97" text-anchor="start" class="heading" transform="translate(0 78)">Optional  |  Local headphone audio</text>

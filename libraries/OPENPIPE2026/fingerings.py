@@ -46,42 +46,54 @@ Use 1 for touched and 0 for released. E5 is T2 and selects notes.
 
 # For board selection and firmware upload, see the README in each sketch folder.
 
+from itertools import product
 from pathlib import Path
 
 
 #GAITA GALEGA
 galician_mastergaita=(
     ("GAITA GALEGA"), #FINGERING NAME
-    (71), #BASE MIDI NOTE (THE LOWEST IN THE TABLE)
-    (72), #TONIC MIDI NOTE
-    (48), #DRONE MIDI NOTES
-    #FINGERINGS (SEMITONES FROM BASE NOTE, (FINGERINGS,))
-    (0,("-C CCC CCCC",)), # B3
-    (1,("-C CCC CCCO",)), # C4
-    (2,("-C CCC CCOC",)), # C#4
-    (3,("-C CCC CCOO",)), # D4
-    (4,("-C CCC COCO",)), # Eb4
-    (5,("-C CCC COO-", "-C CCC COCC")), # E4
-    (6,("-C CCC O---", "-C CCC OCC-")), # F4
-    (7,("-C CCO C-OO", "-C CCO CCCC")), # F#4
-    (8,("-C CCO O---", "-C CCO CCCO")), # G4
-    (9,("-C COC ----",)), # Ab4
-    (10,("-C COO ----",)), # A4
-    (11,("-C OCO ----",)), # Bb4
-    (12,("-C OOO ----", "-O CCC CCCC", "-C OCC CCCC")), # B4
-    (13,("-O OOO ----", "-O CCC CCCO", "-C OCC ---O")), # C5
-    (14,("-O CCC CCOC",)), # C#5
-    (15,("-O CCC CCOO",)), # D5
-    (16,("-O CCC COCO",)), # Eb5
-    (17,("-O CCC COO-", "-O CCC COCC")), # E5
-    (18,("-O CCC O---",)), # F5
-    (19,("-O CCO C-OO", "-O CCO CCCC")), # F#5
-    (20,("-O CCO O---", "-O CCO CCCO")), # G5
-    (21,("-O COC ----",)), # Ab5
-    (22,("-O COO ----",)), # A5
-    (23,("-O OCO ----",)), # Bb5
-    (24,("-O OCC CCCC",)), # B5
-    (25,("-O OCC CCCO",)), # C6
+    71, 72, 48,  # B4 base, C5 tonic, C3 drone
+    # Third-octave patterns use unused T1-open/hole-1-open combinations.
+    (26, ("-O OOC OOOO", "-O OOC OOOC")),  # C#7 alternatives
+    (27, ("-O OOC OOCO", "-O OOC OOCC")),  # D7 alternatives
+    (28, ("-O OOC OCOO", "-O OOC OCOC")),  # Eb7 alternatives
+    (29, ("-O OOC COOO", "-O OOC COOC")),  # E7 alternatives
+    (30, ("-O OCC OOOO", "-O OCC OOOC")),  # F7 alternatives
+    (31, ("-O OOC OCCO", "-O OOC OCCC")),  # F#7 alternatives
+    (32, ("-O OOC COCO", "-O OOC COCC")),  # G7 alternatives
+    (33, ("-O OOC CCOO", "-O OOC CCOC")),  # Ab7 alternatives
+    (34, ("-O OCC OOCO", "-O OCC OOCC")),  # A7 alternatives
+    (35, ("-O OCC OCOO", "-O OCC OCOC")),  # Bb7 alternatives
+    (36, ("-O OCC COOO", "-O OCC COOC")),  # B7 alternatives
+    (37, ("-O OOC CCCO", "-O OOC CCCC")),  # C8 alternatives
+    # Original B4-C7 fingering patterns, unchanged.
+    (0,("-C CCC CCCC",)), # B4
+    (1,("-C CCC CCCO",)), # C5
+    (2,("-C CCC CCOC",)), # C#5
+    (3,("-C CCC CCOO",)), # D5
+    (4,("-C CCC COCO",)), # Eb5
+    (5,("-C CCC COO-", "-C CCC COCC")), # E5
+    (6,("-C CCC O---", "-C CCC OCC-")), # F5
+    (7,("-C CCO C-OO", "-C CCO CCCC")), # F#5
+    (8,("-C CCO O---", "-C CCO CCCO")), # G5
+    (9,("-C COC ----",)), # Ab5
+    (10,("-C COO ----",)), # A5
+    (11,("-C OCO ----",)), # Bb5
+    (12,("-C OOO ----", "-O CCC CCCC", "-C OCC CCCC")), # B5
+    (13,("-O OOO ----", "-O CCC CCCO", "-C OCC ---O")), # C6
+    (14,("-O CCC CCOC",)), # C#6
+    (15,("-O CCC CCOO",)), # D6
+    (16,("-O CCC COCO",)), # Eb6
+    (17,("-O CCC COO-", "-O CCC COCC")), # E6
+    (18,("-O CCC O---",)), # F6
+    (19,("-O CCO C-OO", "-O CCO CCCC")), # F#6
+    (20,("-O CCO O---", "-O CCO CCCO")), # G6
+    (21,("-O COC ----",)), # Ab6
+    (22,("-O COO ----",)), # A6
+    (23,("-O OCO ----",)), # Bb6
+    (24,("-O OCC CCCC",)), # B6
+    (25,("-O OCC CCCO",)), # C7
 )
 
 #GAITA ASTURIANA (thanks to Juan Pablo <gaiterujp@gmail.com>)
@@ -316,66 +328,6 @@ cornemuse_du_centre = (
     (23, ("011000000",)),  # E6
 )
 
-# Half-closed digital fingering for a 20-pouces instrument in D.
-# T2 selects the flattened third. Cover hole 7 only for C4 and Eb4.
-# https://www.cornemuses-galleazzi.com/collections/cornemuses-20-26-pouces
-grande_cornemuse = (
-    "Grande Cornemuse (20 pouces)",
-    60, 62, 38,
-    (0, ("111111111",)),  # C4
-    (2, ("111111110",)),  # D4
-    (3, ("111111101",)),  # E♭4
-    (4, ("111111100",)),  # E4
-    (5, ("101111000",)),  # F4
-    (6, ("111111000",)),  # F♯4
-    (7, ("111110110",)),  # G4
-    (8, ("111110010",)),  # G♯4
-    (9, ("111100110",)),  # A4
-    (10, ("111101010",)),  # B♭4
-    (11, ("111000110",)),  # B4
-    (12, ("110000110",)),  # C5
-    (13, ("110010110",)),  # C♯5
-    (14, ("011111110",)),  # D5
-    (15, ("011111010",)),  # E♭5
-    (16, ("011111100",)),  # E5
-    (17, ("001111000",)),  # F5
-    (18, ("011111000",)),  # F♯5
-    (19, ("011110110",)),  # G5
-    (20, ("011110010",)),  # G♯5
-    (21, ("011100110",)),  # A5
-    (22, ("011101010",)),  # B♭5
-    (23, ("011000110",)),  # B5
-)
-
-# Half-open G fingering. Cover hole 7 only for G4 and Ab4.
-low_g_chanter = (
-    "Low G Chanter (Seven-Finger Tonic)",
-    67, 67, 43,
-    (0, ("CCCCCCCC",)),  # G4
-    (1, ("CCCCCCOC",)),  # A♭4
-    (2, ("CCCCCCCO",)),  # A4
-    (3, ("CCCCCOCO",)),  # B♭4
-    (4, ("CCCCCCOO",)),  # B4
-    (5, ("CCCCCOOO",)),  # C5
-    (6, ("CCCCOCOO",)),  # C♯5
-    (7, ("CCCCOCCO",)),  # D5
-    (8, ("CCCOCOCO",)),  # E♭5
-    (9, ("CCCOOCCO",)),  # E5
-    (10, ("CCOCOCCO",)),  # F5
-    (11, ("CCOOOCCO",)),  # F♯5
-    (12, ("COOOOCCO",)),  # G5
-    (14, ("OCCCCCCO",)),  # A5
-    (16, ("OCCCCCOO",)),  # B5
-    (17, ("OCCCCOOO",)),  # C6
-    (19, ("OCCCOCCO",)),  # D6
-    (21, ("OCCOOCCO",)),  # E6
-    (23, ("OCOOOCCO",)),  # F♯6
-    (24, ("OOOOOCCO",)),  # G6
-    (26, ("OOOOOOCO",)),  # A6
-    (28, ("OOOOOCOO",)),  # B6
-    (29, ("OOOOOOOO",)),  # C7
-)
-
 # Single-open-hole fingering. Fully closed is silent.
 northumbrian_high_g = (
     "Northumbrian Smallpipes (High G)",
@@ -432,8 +384,6 @@ PRESETS = (
     (sackpipa, True),
     (uilleann_pipes, True),
     (cornemuse_du_centre, False),
-    (grande_cornemuse, False),
-    (low_g_chanter, True),
     (northumbrian_high_g, True),
     (musette_de_cour, True),
     (ohmi_highland_7_hole, False, (7, 6, 5, 4, 3)),
@@ -470,6 +420,33 @@ def encode_pattern(pattern, e5_is_on, five_position_bits=(7, 3, 2, 1, 10)):
         if state == closed:
             value |= 1 << bit
     return 0x80000000 | (value << 16) | mask
+
+
+def ordered_expanded_rows(rows):
+    """Expand nine-position either-states; explicit matches precede wildcards."""
+    candidates = []
+    for row_index, (offset, patterns) in enumerate(rows):
+        for pattern_index, pattern in enumerate(patterns):
+            if len(pattern) == 9 and "-" in pattern:
+                specificity = len(pattern) - pattern.count("-")
+                variants = product(*("01" if state == "-" else state for state in pattern))
+            else:
+                specificity = len(pattern)
+                variants = (pattern,)
+            for variant_index, variant in enumerate(variants):
+                candidates.append((
+                    -specificity, row_index, pattern_index, variant_index,
+                    offset, "".join(variant),
+                ))
+
+    candidates.sort()
+    seen = set()
+    ordered = []
+    for _, _, _, _, offset, pattern in candidates:
+        if pattern not in seen:
+            seen.add(pattern)
+            ordered.append((offset, pattern))
+    return ordered
 
 
 def generate_header():
@@ -510,9 +487,19 @@ def generate_header():
         for offset, patterns in rows:
             if not 0 <= offset <= 127 - base or not patterns or isinstance(patterns, str):
                 raise ValueError(f"{name}: invalid pitch or pattern tuple: {(offset, patterns)!r}")
-            encoded = [encode_pattern(pattern, e5_is_on, five_position_bits) for pattern in patterns]
-            encoded.append(offset << 24)
-            lines.append("    " + ", ".join(f"0x{word:08X}" for word in encoded) + ",")
+        wildcard_rows = any(
+            len(pattern) == 9 and "-" in pattern
+            for _, patterns in rows for pattern in patterns
+        )
+        if wildcard_rows:
+            for offset, pattern in ordered_expanded_rows(rows):
+                encoded = encode_pattern(pattern, e5_is_on, five_position_bits)
+                lines.append(f"    0x{encoded:08X}, 0x{offset << 24:08X},")
+        else:
+            for offset, patterns in rows:
+                encoded = [encode_pattern(pattern, e5_is_on, five_position_bits) for pattern in patterns]
+                encoded.append(offset << 24)
+                lines.append("    " + ", ".join(f"0x{word:08X}" for word in encoded) + ",")
         lines += ["    0xFFFFFFFF", "};", ""]
 
     for index, (symbol, role) in enumerate(definitions.items()):

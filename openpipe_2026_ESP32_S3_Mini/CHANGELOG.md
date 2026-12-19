@@ -1,5 +1,29 @@
 # ESP32-S3 changelog
 
+## 26.3.14 · 18 December 2026
+
+- Add a separate Save activation control for remembering Touch or Breath at startup; Apply alone remains temporary.
+- Extend Touch/Breath selection to all fingerings and both chanter layouts; preserve note-selecting touch pads.
+- Report the layout inferred from the loaded fingering until a layout is explicitly saved.
+- Leave other boards and published firmware downloads unchanged.
+
+## 26.3.13 · 17 December 2026
+
+- Add optional MPX5010GP breath activation for Gaita Galega, with MIDI CC2 over USB and BLE.
+- Default to T2 activation and the Gaita Galega audio sample bank; keep saved fingering settings.
+- Published firmware downloads remain unchanged at 26.3.7. Breath thresholds and wiring need further hardware validation.
+
+## 26.3.12 · 16 December 2026
+
+- Correct the octave-high E4 recording's playback pitch in the shared Traverso bank.
+- Published firmware downloads remain unchanged at 26.3.7.
+
+## 26.3.11 · 14 December 2026
+
+- Replace the sine bank with Traverso loops by Itai Weissman of Dgtal Revival, used with permission.
+- Remove Low G Chanter (Seven-Finger Tonic) and Grande Cornemuse (20 pouces).
+- Firmware downloads remain paused.
+
 ## 26.3.10 · 13 December 2026
 
 - Add independent local drone tuning and reset both tonic and drone together.

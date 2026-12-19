@@ -1,6 +1,6 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 // OpenPipe 2026 ESP32 S3 Mini for Waveshare ESP32-S3-Zero (WS-25081).
-// Firmware version: 26.3.10
+// Firmware version: 26.3.14
 // Revision timestamp: 2026-12-10 (Australia/Brisbane)
 // Developed by David Jacobs with ChatGPT, 7 December 2026.
 // Uses OpenPipe fingering tables. See LICENSE.
@@ -20,10 +20,13 @@
 #include <USBCDC.h>
 #include <tusb.h>
 #include <Wire.h>
+#include <Preferences.h>
 #include <OPENPIPE2026.h>
 #include <OpenPipeConfig.h>
 #include "BleMidi.h"
 #include "Headphones.h"
+#include <BreathControl.h>
+#include <PlayingGate.h>
 
 // Fingering: comment out the active #define and uncomment your choice.
 // Keep one active as the startup default. The USB Configurator can override it.
@@ -36,11 +39,9 @@
 #define FINGERING FINGERING_GAITA_GALEGA                       // Default. T2 = ON
 //#define FINGERING FINGERING_GAITA_ASTURIANA                    // T2 = ON
 //#define FINGERING FINGERING_SACKPIPA                           // T2 = ON
-//#define FINGERING FINGERING_LOW_G_CHANTER_SEVEN_FINGER_TONIC   // T2 = ON
 //#define FINGERING FINGERING_NORTHUMBRIAN_SMALLPIPES_HIGH_G      // T2 = ON
 //#define FINGERING FINGERING_MUSETTE_DE_COUR_SIX_FINGER_TONIC    // T2 = ON
 //#define FINGERING FINGERING_CORNEMUSE_DU_CENTRE_16_POUCES       // T2 selects notes
-//#define FINGERING FINGERING_GRANDE_CORNEMUSE_20_POUCES         // T2 selects notes
 //#define FINGERING FINGERING_SOPRANO_RECORDER_SINGLE_HOLES      // T2 = ON
 //#define FINGERING FINGERING_OH_4_C                             // Legacy; T2 = ON
 //#define FINGERING FINGERING_OH_4_D                             // Legacy; T2 = ON
@@ -58,6 +59,7 @@ constexpr uint8_t MPR121_SDA_PIN = 8;
 constexpr uint8_t MPR121_SCL_PIN = 9;
 constexpr uint8_t MASTER_POT_PIN = 1;
 constexpr uint8_t DRONE_POT_PIN = 2;
+constexpr uint8_t BREATH_PIN = 3;
 constexpr uint32_t DAC_START_DELAY_MS = 1200;
 static_assert(FINGERING < TOTAL_FINGERINGS, "Select a fingering from Fingerings.h.");
 
@@ -75,6 +77,52 @@ uint8_t activeAudioTonic = 0;
 bool audioReady = false;
 bool audioStartupPending = true;
 bool hasPlayed = false;
+BreathControl breath;
+bool breathActive = false;
+bool reportedBreathFault = false;
+uint32_t lastBreathRead = 0;
+uint8_t usbExpression = 255;
+uint8_t bleExpression = 255;
+
+void reportBreathFault() {
+#if ARDUINO_USB_CDC_ON_BOOT
+  Serial.println("OpenPipe: breath sensor baseline invalid; switch back to touch and check wiring.");
+#else
+  usbSerial.println("OpenPipe: breath sensor baseline invalid; switch back to touch and check wiring.");
+#endif
+}
+
+bool readBreathSetting(uint8_t &mode) {
+  Preferences settings;
+  if (!settings.begin("op-breath")) {
+#if ARDUINO_USB_CDC_ON_BOOT
+    Serial.println("OpenPipe: breath settings storage unavailable; using Touch.");
+#else
+    usbSerial.println("OpenPipe: breath settings storage unavailable; using Touch.");
+#endif
+    return false;
+  }
+  const bool exists = settings.isKey("mode");
+  mode = exists ? settings.getUChar("mode", OpenPipeConfig::NONE) : OpenPipeConfig::NONE;
+  settings.end();
+  if (exists && mode > 1) {
+#if ARDUINO_USB_CDC_ON_BOOT
+    Serial.println("OpenPipe: invalid breath setting; using Touch.");
+#else
+    usbSerial.println("OpenPipe: invalid breath setting; using Touch.");
+#endif
+    mode = OpenPipeConfig::NONE;
+  }
+  return true;
+}
+
+bool writeBreathSetting(uint8_t mode) {
+  Preferences settings;
+  if (!settings.begin("op-breath")) return false;
+  const bool success = settings.putUChar("mode", mode) == sizeof(mode);
+  settings.end();
+  return success;
+}
 
 bool sendMidi(uint8_t status, uint8_t first, uint8_t second) {
   midiEventPacket_t packet{uint8_t(status >> 4), status, first, second};
@@ -85,36 +133,54 @@ void serviceUsbMidi(uint8_t note) {
   if (!tud_mounted()) {
     programSent = false;
     soundingNote = NO_NOTE;
+    usbExpression = 255;
     return;
   }
   if (!programSent) {
     programSent = sendMidi(0xC0, MIDI_PROGRAM, 0);
     if (!programSent) return;
   }
-  if (note == soundingNote) return;
-  if (soundingNote != NO_NOTE) {
-    if (!sendMidi(0x80, soundingNote, 0)) return;
-    soundingNote = NO_NOTE;
+  if (note != soundingNote) {
+    if (soundingNote != NO_NOTE) {
+      if (!sendMidi(0x80, soundingNote, 0)) return;
+      soundingNote = NO_NOTE;
+    }
+    if (note != NO_NOTE) {
+      if (!sendMidi(0x90, note, 127)) return;
+      soundingNote = note;
+    }
   }
-  if (note != NO_NOTE && sendMidi(0x90, note, 127)) soundingNote = note;
+  const uint8_t expression = breathActive ? breath.expression() : 127;
+  if ((breathActive || usbExpression != 255) && usbExpression != expression &&
+      sendMidi(0xB0, 2, expression)) usbExpression = expression;
+  if (!breathActive && usbExpression == 127) usbExpression = 255;
 }
 
 void serviceBleMidi(uint8_t note) {
   if (!bleMidiReady() || !bleMidiSubscribed()) {
     bleProgramSent = false;
     bleSoundingNote = NO_NOTE;
+    bleExpression = 255;
     return;
   }
   if (!bleProgramSent) {
     if (!sendBleMidi(0xC0, MIDI_PROGRAM, 0)) return;
     bleProgramSent = true;
   }
-  if (note == bleSoundingNote) return;
-  if (bleSoundingNote != NO_NOTE) {
-    if (!sendBleMidi(0x80, bleSoundingNote, 0)) return;
-    bleSoundingNote = NO_NOTE;
+  if (note != bleSoundingNote) {
+    if (bleSoundingNote != NO_NOTE) {
+      if (!sendBleMidi(0x80, bleSoundingNote, 0)) return;
+      bleSoundingNote = NO_NOTE;
+    }
+    if (note != NO_NOTE) {
+      if (!sendBleMidi(0x90, note, 127)) return;
+      bleSoundingNote = note;
+    }
   }
-  if (note != NO_NOTE && sendBleMidi(0x90, note, 127)) bleSoundingNote = note;
+  const uint8_t expression = breathActive ? breath.expression() : 127;
+  if ((breathActive || bleExpression != 255) && bleExpression != expression &&
+      sendBleMidi(0xB0, 2, expression)) bleExpression = expression;
+  if (!breathActive && bleExpression == 127) bleExpression = 255;
 }
 
 void serviceBleConfigurator() {
@@ -133,6 +199,7 @@ void serviceBleConfigurator() {
 void setup() {
   holdHeadphonesInReset();
   analogReadResolution(10);
+  analogSetPinAttenuation(BREATH_PIN, ADC_11db);
   USB.productName(USB_MIDI_NAME);
   usbMidi.begin();
 #if !ARDUINO_USB_CDC_ON_BOOT
@@ -141,7 +208,8 @@ void setup() {
   USB.begin();
   Wire.setPins(MPR121_SDA_PIN, MPR121_SCL_PIN);
   Mpr121.config();
-  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::ESP32S3_AUDIO);
+  OpenPipeConfig::configureBreathStorage(readBreathSetting, writeBreathSetting);
+  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::ESP32S3_BREATH_AUDIO);
   OpenPipeConfig::setAudioStatus(OpenPipeConfig::AUDIO_NOT_DETECTED);
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
@@ -177,6 +245,20 @@ void loop() {
     Mpr121.setFingering(activeFingering);
     hasPlayed = false;
   }
+  const bool wantedBreath = OpenPipeConfig::breathMode();
+  if (wantedBreath != breathActive) {
+    breathActive = wantedBreath;
+    breath.reset();
+    reportedBreathFault = false;
+  }
+  if (breathActive && millis() - lastBreathRead >= 5) {
+    lastBreathRead = millis();
+    breath.update(analogReadMilliVolts(BREATH_PIN));
+    if (breath.ready() && !breath.valid() && !reportedBreathFault) {
+      reportBreathFault();
+      reportedBreathFault = true;
+    }
+  }
   if (audioReady) {
     static uint8_t activeDrone = OpenPipeConfig::NONE;
     const uint8_t requestedTonic = OpenPipeConfig::audioTonic();
@@ -201,8 +283,8 @@ void loop() {
     const uint16_t touch = Mpr121.readFingers();
     OpenPipeConfig::setTouchMask(touch);
     const bool useOn = FINGERING_USES_ON_SENSOR[activeFingering];
-    const bool on = Mpr121.isON();
-    note = useOn && !on ? NO_NOTE : Mpr121.note;
+    const bool on = playingGate(breathActive, breath.on(), useOn, Mpr121.isON());
+    note = on ? Mpr121.note : NO_NOTE;
   }
 
   serviceUsbMidi(note);
@@ -213,8 +295,10 @@ void loop() {
       hasPlayed = true;
       lastValidNote = millis();
     }
-    const bool droneOn = FINGERING_USES_ON_SENSOR[activeFingering]
-        ? Mpr121.isON() : hasPlayed && millis() - lastValidNote < 120;
+    const bool useOn = FINGERING_USES_ON_SENSOR[activeFingering];
+    const bool droneOn = breathActive || useOn
+        ? playingGate(breathActive, breath.on(), useOn, Mpr121.isON())
+        : hasPlayed && millis() - lastValidNote < 120;
     if (!serviceHeadphones(note, droneOn)) {
       audioReady = false;
       holdHeadphonesInReset();

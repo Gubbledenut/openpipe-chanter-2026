@@ -1,6 +1,7 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 #include <cassert>
 #include <cstring>
+#include <initializer_list>
 #include <EEPROM.h>
 #include <Adafruit_TinyUSB.h>
 FakeEEPROM EEPROM;
@@ -9,12 +10,159 @@ Adafruit_USBD_MIDI usbMidi;
 #include "../src/OpenPipeConfig.cpp"
 
 using namespace OpenPipeConfig;
+uint8_t storedBreath = NONE;
+bool readBreathOk = true;
+bool writeBreathOk = true;
+int breathWrites = 0;
+bool readTestBreath(uint8_t &mode) {
+  if (!readBreathOk) return false;
+  mode = storedBreath;
+  return true;
+}
+bool writeTestBreath(uint8_t mode) {
+  ++breathWrites;
+  if (!writeBreathOk) return false;
+  storedBreath = mode;
+  return true;
+}
 void command(uint8_t type, uint8_t argument = 0) {
   const uint8_t data[] = {0xf0, 0x7d, 'O', 'P', 0x26, 1, type, 1, argument, 0xf7};
   receive(data, sizeof(data));
 }
 
 int main() {
+  static_assert(PICO2W_AUDIO == 11, "Keep the Pico 2 W Configurator variant ID stable");
+  static_assert(XIAO_NRF52840_PLUS_MIDI == 13, "Keep the XIAO nRF52840 Plus Configurator variant ID stable");
+  static_assert(ESP32S3_BREATH_AUDIO == 14, "Keep the ESP32 breath firmware variant ID stable");
+  begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
+  command(GET, 3);
+  assert(reply[12] == ESP32S3_BREATH_AUDIO && reply[13] == 26 && reply[14] == 3 &&
+         reply[15] == 14 && reply[16] == 'A' && reply[17] == 0);
+  command(LAYOUT_GET);
+  assert(replyLength == 15 && reply[12] == STANDARD && reply[13] == 0 && layout == NONE);
+  for (uint8_t byte : EEPROM.data) assert(byte == 0);
+  command(APPLY, FINGERING_OHMI_HIGHLAND);
+  command(LAYOUT_GET);
+  assert(reply[12] == OHMI && reply[13] == 0 && layout == NONE);
+  command(APPLY, FINGERING_OHMI_HIGHLAND_7_HOLE);
+  command(LAYOUT_GET);
+  assert(reply[12] == STANDARD && reply[13] == 0 && layout == NONE);
+  command(APPLY, FINGERING_OHMI_HIGHLAND);
+  command(LAYOUT_SET, OHMI);
+  assert(reply[12] == OHMI && reply[13] == 1 && layout == OHMI);
+  command(APPLY, FINGERING_GAITA_GALEGA);
+  assert(reply[8] == 1 && current() == FINGERING_OHMI_HIGHLAND);
+  begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
+  command(LAYOUT_GET);
+  assert(reply[12] == OHMI && reply[13] == 1 && current() == FINGERING_OHMI_HIGHLAND);
+  EEPROM = FakeEEPROM{};
+  begin(FINGERING_OHMI_HIGHLAND, ESP32S3_BREATH_AUDIO);
+  command(LAYOUT_GET);
+  assert(reply[12] == OHMI && reply[13] == 0 && current() == FINGERING_OHMI_HIGHLAND);
+  const SavedPreset legacyOhmi{STORAGE_MAGIC, nameHash(fingerings[FINGERING_OHMI_HIGHLAND].name)};
+  EEPROM.put(0, legacyOhmi);
+  begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
+  command(LAYOUT_GET);
+  assert(reply[12] == OHMI && reply[13] == 0 && current() == FINGERING_OHMI_HIGHLAND);
+  EEPROM = FakeEEPROM{};
+  command(BREATH_GET);
+  assert(reply[8] == 0 && reply[12] == 0 && !breathMode());
+  command(BREATH_SET, 1);
+  assert(reply[8] == 0 && reply[12] == 1 && breathMode());
+  command(BREATH_SET, 2);
+  assert(reply[8] == 1 && breathMode());
+  begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
+  assert(!breathMode());
+  for (Variant board : {ESP32S3_AUDIO, XIAO_AUDIO, TEENSY_AUDIO}) {
+    begin(FINGERING_GAITA_GALEGA, board);
+    command(BREATH_SET, 1);
+    const bool supportsBreath = board != ESP32S3_AUDIO;
+    assert(reply[8] == (supportsBreath ? 0 : 1) && breathMode() == supportsBreath);
+    command(GET, 3);
+    assert(reply[13] == 26 && reply[14] == 3 &&
+           reply[15] == (board == ESP32S3_AUDIO ? 12 : 14));
+    command(GET, 5);
+    assert(reply[19] == 0);
+  }
+  EEPROM = FakeEEPROM{};
+  configureBreathStorage(readTestBreath, writeTestBreath);
+  for (Variant board : {TEENSY_MIDI, XIAO_MIDI, TEENSY_AUDIO, XIAO_AUDIO,
+                        TEENSY_LC_MIDI, TEENSY_35_MIDI, TEENSY_36_MIDI,
+                        TEENSY_41_MIDI, TEENSY_41_AUDIO}) {
+    storedBreath = 0;
+    begin(FINGERING_GAITA_GALEGA, board);
+    command(GET, 5);
+    assert(replyLength == 21 && reply[12] == board && reply[13] == 26 &&
+           reply[14] == 3 && reply[15] == 14 && reply[19] == FEATURE_BREATH_CONTROL);
+    command(BREATH_SET, 1);
+    assert(reply[8] == 0 && breathMode());
+    command(BREATH_SAVE);
+    assert(reply[8] == 0 && storedBreath == 1);
+    begin(FINGERING_GAITA_GALEGA, board);
+    assert(breathMode());
+  }
+  storedBreath = NONE;
+  breathWrites = 0;
+  begin(FINGERING_GAITA_GALEGA, ESP32S3_AUDIO);
+  command(GET, 5);
+  assert(replyLength == 21 && reply[19] == 0);
+  begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
+  command(BREATH_GET);
+  assert(replyLength == 15 && reply[12] == 0 && reply[13] == NONE);
+  command(LAYOUT_SET, OHMI);
+  SavedPreset before{};
+  EEPROM.get(0, before);
+  command(BREATH_SET, 1);
+  assert(reply[12] == 1 && reply[13] == NONE && breathWrites == 0);
+  begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
+  assert(!breathMode() && current() == FINGERING_OHMI_HIGHLAND && layout == OHMI);
+  command(BREATH_SET, 1);
+  writeBreathOk = false;
+  command(BREATH_SAVE);
+  assert(reply[8] == 2 && reply[12] == 1 && reply[13] == NONE && breathMode());
+  writeBreathOk = true;
+  command(BREATH_SAVE);
+  assert(reply[8] == 0 && reply[13] == 1 && storedBreath == 1);
+  SavedPreset after{};
+  EEPROM.get(0, after);
+  assert(memcmp(&before, &after, sizeof(before)) == 0);
+  const int writes = breathWrites;
+  command(BREATH_SAVE);
+  assert(breathWrites == writes);
+  begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
+  assert(breathMode() && current() == FINGERING_OHMI_HIGHLAND && layout == OHMI);
+  command(BREATH_SET, 0);
+  assert(reply[12] == 0 && reply[13] == 1);
+  command(BREATH_SAVE);
+  begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
+  assert(!breathMode() && savedBreathMode == 0);
+  storedBreath = 42;
+  begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
+  assert(!breathMode() && savedBreathMode == NONE);
+  storedBreath = 1;
+  readBreathOk = false;
+  begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
+  assert(!breathMode() && savedBreathMode == NONE);
+  readBreathOk = true;
+  begin(FINGERING_GAITA_GALEGA, XIAO_AUDIO);
+  replyLength = 0;
+  command(BREATH_SAVE);
+  assert(replyLength == 15 && reply[8] == 0 && reply[12] == 1 && breathMode());
+  configureBreathStorage(nullptr, nullptr);
+  EEPROM = FakeEEPROM{};
+  assert(TOTAL_FINGERINGS == 13);
+  for (uint8_t i = 0; i < TOTAL_FINGERINGS; ++i) {
+    assert(strcmp(fingerings[i].name, "Grande Cornemuse (20 pouces)") != 0);
+    assert(strcmp(fingerings[i].name, "Low G Chanter (Seven-Finger Tonic)") != 0);
+  }
+  for (const char *name : {"Grande Cornemuse (20 pouces)", "Low G Chanter (Seven-Finger Tonic)"}) {
+    const SavedPreset removed{STANDARD_MAGIC, nameHash(name)};
+    EEPROM.put(0, removed);
+    begin(FINGERING_GAITA_GALEGA, XIAO_MIDI);
+    assert(current() == FINGERING_GAITA_GALEGA && savedPreset == NONE);
+    command(GET);
+    assert(reply[11] == 13 && reply[13] == 26 && reply[14] == 3 && reply[15] == 14);
+  }
   const SavedPreset old{STORAGE_MAGIC, nameHash(fingerings[FINGERING_OHMI_HIGHLAND].name)};
   EEPROM.put(0, old);
   begin(FINGERING_GAITA_GALEGA, XIAO_MIDI);

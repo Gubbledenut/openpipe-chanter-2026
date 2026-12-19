@@ -1,0 +1,78 @@
+// Run with JavaScriptCore: jsc docs/test-live-audio.js
+const source = readFile("docs/live-audio.js");
+const previewData = JSON.parse(readFile("docs/preview-samples.json"));
+const simulationData = JSON.parse(readFile("docs/simulation-data.json"));
+const tests = `
+function assert(ok, message) { if (!ok) throw new Error(message); }
+const document = {baseURI: "https://example.test/"};
+const tr = text => text;
+class URL {
+  constructor(path) { this.pathname = path.split("?")[0]; }
+}
+let fail = true;
+function fetch(url) {
+  if (fail && url.pathname.endsWith("simulation-data.json")) return Promise.resolve({ok: false});
+  return Promise.resolve({ok: true, json: () => Promise.resolve(
+    url.pathname.endsWith("preview-samples.json") ? previewData : simulationData)});
+}
+const sources = [];
+class Param {
+  setValueAtTime(value) { this.value = value; }
+  setTargetAtTime(value) { this.value = value; }
+  linearRampToValueAtTime(value) { this.value = value; }
+}
+class AudioContext {
+  constructor() { this.currentTime = 0; this.destination = {}; }
+  resume() { return Promise.resolve(); }
+  createBuffer(channels, length, rate) {
+    return {duration: length / rate, copyToChannel(pcm) { this.pcm = pcm; }};
+  }
+  createBufferSource() {
+    const source = {playbackRate: new Param(), connect() { return this; },
+      start() {}, stop() { this.stopped = true; }};
+    sources.push(source);
+    return source;
+  }
+  createGain() { return {gain: new Param(), connect() { return this; }}; }
+}
+return (async () => {
+  const audio = new ChanterPreview();
+  let failed = false;
+  try { await audio.start(); } catch (error) { failed = error.message === "Could not load the sample banks."; }
+  assert(failed, "sample loading errors are reported");
+  fail = false;
+  await audio.start();
+  const sample = simulationData.traverso.notes[0];
+  const drone = simulationData.traverso.drone;
+  audio.update(true, 8, sample.note, 43, true, 35, true);
+  const hz = note => 440 * 2 ** ((note - 69) / 12);
+  assert(sources.length === 2 && sources[0].buffer.pcm.length === sample.pcm.length,
+    "Traverso uses recorded PCM for the chanter");
+  assert(Math.abs(sources[0].playbackRate.value - hz(sample.note) / sample.rootHz) < 1e-8 &&
+    Math.abs(sources[1].playbackRate.value - hz(43) / drone.rootHz) < 1e-8,
+    "multi-cycle chanter and drone loops use their recorded root frequencies");
+  audio.update(true, 8, sample.note, 45, true, 35, true);
+  assert(Math.abs(sources[1].playbackRate.value - hz(45) / drone.rootHz) < 1e-8,
+    "retuning retains the drone's root frequency");
+
+  audio.update(true, 8, sample.note, 45, true, 35, false);
+  assert(sources[0].stopped && sources[1].stopped && sources.length === 4,
+    "switching to legacy audio replaces both voices");
+  assert(Math.abs(sources[2].playbackRate.value - hz(sample.note) * sources[2].buffer.duration) < 1e-8,
+    "legacy single-cycle audio keeps its original pitch");
+  audio.update(false, 8, null, 45, false, 35, false);
+  assert(sources[2].stopped && sources[3].stopped, "muting stops both voices");
+  const e4 = simulationData.traverso.notes.find(note => note.note === 64);
+  audio.update(true, 8, 64, 45, true, 35, true);
+  assert(Math.abs(sources[4].playbackRate.value - hz(64) / e4.rootHz) < 1e-8 &&
+    Math.abs(sources[4].playbackRate.value - 0.488) < 0.01,
+    "the octave-high E4 recording is played at E4 in the browser preview");
+})();`;
+let finished = false, failure;
+new Function("previewData", "simulationData", source + "\n" + tests)(previewData, simulationData).then(
+  () => { finished = true; }, error => { failure = error; finished = true; }
+);
+drainMicrotasks();
+if (!finished) throw new Error("Audio test did not finish");
+if (failure) throw failure;
+print("Configurator browser audio tests passed");
