@@ -742,6 +742,7 @@ async function selectDevice(id) {
       return;
     }
     recorderPorts.delete(id);
+
     if (state.audioStatus === undefined) {
       const fallback = await request(GET, 3);
       state = {...fallback, breathSupported: state.breathSupported};
