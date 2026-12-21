@@ -1,5 +1,7 @@
 # OpenPipe 2026 Teensy
 
+Gaita Galega adds C6 with only hole 2 covered among the upper holes and holes 4–7 optional. For B♭6 cover holes 2–5 only. Both use an open thumb and the normal T2 activation. Note names assume a C5 tonic.
+
 Local Teensy 4.0 and 4.1 version with simultaneous USB MIDI and standalone headphone playback. It uses the shared OPENPIPE2026 MPR121 driver and fingering tables.
 
 USB MIDI runs on Teensy LC, 3.5, 3.6, 4.0 and 4.1. Local audio is optional on Teensy 4.0 and 4.1 with a Rev D or D2 shield. The firmware checks for the audio module at startup. Local playback and its optional volume controls are enabled after successful audio setup.
@@ -10,7 +12,7 @@ Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a 
 
 **Defaults:** OHMI Highland (A tonic) fingering and Great Highland Bagpipe samples.
 
-Source version **26.3.14** adds optional MPX5010GP breath activation alongside USB MIDI and touch input. The published firmware downloads remain at **26.3.7**; this source update does not rebuild or publish them. Local audio and its pots remain optional. See the [wiring SVG](Teensy-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
+Source version **26.3.15** supports optional MPX5010GP breath activation alongside USB MIDI and touch input. The published firmware downloads remain at **26.3.7**; this source update does not rebuild or publish them. Local audio and its pots remain optional. See the [wiring SVG](Teensy-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
 
 ## Wiring pinout
 

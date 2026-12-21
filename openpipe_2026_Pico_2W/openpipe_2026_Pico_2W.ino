@@ -1,5 +1,5 @@
 // OpenPipe USB/BLE MIDI and headphone chanter for Raspberry Pi Pico 2 W.
-// Firmware version: 26.3.12
+// Firmware version: 26.3.15
 // Revision timestamp: 2026-12-07T22:24:49+10:00 (Australia/Brisbane)
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //

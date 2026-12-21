@@ -1,5 +1,7 @@
 # OpenPipe 2026 XIAO
 
+Gaita Galega adds C6 with only hole 2 covered among the upper holes and holes 4–7 optional. For B♭6 cover holes 2–5 only. Both use an open thumb and the normal T2 activation. Note names assume a C5 tonic.
+
 The sketches share the local [OPENPIPE2026 Arduino library](../libraries/OPENPIPE2026). Arduino IDE loads it via the OPENPIPE2026 link in the sketchbook libraries folder. On another computer, install that library folder in the Arduino sketchbook’s `libraries` directory. For CLI builds, pass `--libraries ../libraries` from this sketch folder. To edit the fingering tables, update the shared `fingerings.py` and run `python3 ../libraries/OPENPIPE2026/fingerings.py` before compiling.
 
 USB MIDI and standalone stereo headphone playback from the same fingering events. USB-C powers the XIAO from a computer or a power bank. The local headphone mix does not require a connected MIDI host.
@@ -12,7 +14,7 @@ Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a 
 
 **Defaults:** Gaita Galega fingering and Great Highland Bagpipe samples.
 
-Source version **26.3.14** adds optional MPX5010GP breath activation alongside USB MIDI and touch input. The published firmware downloads remain at **26.3.7**; this source update does not rebuild or publish them. Local audio and its pots remain optional. See the [wiring SVG](XIAO-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
+Source version **26.3.15** supports optional MPX5010GP breath activation alongside USB MIDI and touch input. The published firmware downloads remain at **26.3.7**; this source update does not rebuild or publish them. Local audio and its pots remain optional. See the [wiring SVG](XIAO-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
 
 ## Wiring pinout
 

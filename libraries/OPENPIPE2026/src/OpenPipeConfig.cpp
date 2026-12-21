@@ -242,7 +242,7 @@ void receive(const uint8_t *data, size_t length) {
     // Keep the ESP32-S3 wire ID stable; older Configurators use audioStatus
     // to distinguish MIDI-only firmware from an installed audio module.
     reply[replyLength++] = variant == ESP32S3_MIDI ? ESP32S3_AUDIO : variant;
-    const auto &version = supportsBreathVariant(variant) ? BREATH_FIRMWARE_VERSION : FIRMWARE_VERSION;
+    const auto &version = FIRMWARE_VERSION;
     for (uint8_t part : version) {
       reply[replyLength++] = part;
     }

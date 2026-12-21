@@ -1,6 +1,6 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 // OpenPipe 2026 ESP32 S3 Mini for Waveshare ESP32-S3-Zero (WS-25081).
-// Firmware version: 26.3.14
+// Firmware version: 26.3.15
 // Revision timestamp: 2026-12-10 (Australia/Brisbane)
 // Developed by David Jacobs with ChatGPT, 7 December 2026.
 // Uses OpenPipe fingering tables. See LICENSE.

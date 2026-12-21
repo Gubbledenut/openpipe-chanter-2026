@@ -1,5 +1,9 @@
 # OpenPipe 2026 Teensy changelog
 
+## 26.3.15 · source only
+
+Gaita Galega adds C6 with only hole 2 covered among the upper holes and holes 4–7 optional. For B♭6 cover holes 2–5 only. Both use an open thumb and the normal T2 activation. Note names assume a C5 tonic.
+
 ## 26.3.14 · source update (not published)
 
 - Add optional MPX5010GP breath activation on A2/pin 16, USB MIDI CC2 expression, and saved Touch/Breath mode.

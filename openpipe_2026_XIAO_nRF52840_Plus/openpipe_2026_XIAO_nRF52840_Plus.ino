@@ -1,4 +1,4 @@
-// OpenPipe 26.3.12 USB and Bluetooth MIDI for XIAO nRF52840 Plus.
+// OpenPipe 26.3.15 USB and Bluetooth MIDI for XIAO nRF52840 Plus.
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see bundled LICENSE.
 // MIDI-only: no DAC, sample playback, or onboard audio.
 #include <Arduino.h>

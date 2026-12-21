@@ -37,7 +37,7 @@ int main() {
   begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
   command(GET, 3);
   assert(reply[12] == ESP32S3_BREATH_AUDIO && reply[13] == 26 && reply[14] == 3 &&
-         reply[15] == 14 && reply[16] == 'A' && reply[17] == 0);
+         reply[15] == 15 && reply[16] == 'A' && reply[17] == 0);
   command(LAYOUT_GET);
   assert(replyLength == 15 && reply[12] == STANDARD && reply[13] == 0 && layout == NONE);
   for (uint8_t byte : EEPROM.data) assert(byte == 0);
@@ -80,7 +80,7 @@ int main() {
     assert(reply[8] == (supportsBreath ? 0 : 1) && breathMode() == supportsBreath);
     command(GET, 3);
     assert(reply[13] == 26 && reply[14] == 3 &&
-           reply[15] == (board == ESP32S3_AUDIO ? 12 : 14));
+           reply[15] == 15);
     command(GET, 5);
     assert(reply[19] == 0);
   }
@@ -93,7 +93,7 @@ int main() {
     begin(FINGERING_GAITA_GALEGA, board);
     command(GET, 5);
     assert(replyLength == 21 && reply[12] == board && reply[13] == 26 &&
-           reply[14] == 3 && reply[15] == 14 && reply[19] == FEATURE_BREATH_CONTROL);
+           reply[14] == 3 && reply[15] == 15 && reply[19] == FEATURE_BREATH_CONTROL);
     command(BREATH_SET, 1);
     assert(reply[8] == 0 && breathMode());
     command(BREATH_SAVE);
@@ -161,7 +161,7 @@ int main() {
     begin(FINGERING_GAITA_GALEGA, XIAO_MIDI);
     assert(current() == FINGERING_GAITA_GALEGA && savedPreset == NONE);
     command(GET);
-    assert(reply[11] == 13 && reply[13] == 26 && reply[14] == 3 && reply[15] == 14);
+    assert(reply[11] == 13 && reply[13] == 26 && reply[14] == 3 && reply[15] == 15);
   }
   const SavedPreset old{STORAGE_MAGIC, nameHash(fingerings[FINGERING_OHMI_HIGHLAND].name)};
   EEPROM.put(0, old);

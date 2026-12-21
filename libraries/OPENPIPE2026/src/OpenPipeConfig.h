@@ -14,8 +14,7 @@ enum Layout : uint8_t { STANDARD = 0, OHMI = 1 };
 enum AudioStatus : uint8_t { AUDIO_UNSUPPORTED, AUDIO_NOT_DETECTED, AUDIO_READY, AUDIO_SETUP_FAILED };
 constexpr uint8_t NONE = 127;
 constexpr uint8_t MAX_FRAME = 64;
-constexpr uint8_t FIRMWARE_VERSION[] = {26, 3, 12};
-constexpr uint8_t BREATH_FIRMWARE_VERSION[] = {26, 3, 14};
+constexpr uint8_t FIRMWARE_VERSION[] = {26, 3, 15};
 constexpr char FIRMWARE_VERSION_SUFFIX = '\0';
 
 // MIDI 0x7D is the non-commercial manufacturer ID.

@@ -49,6 +49,16 @@ function setInterval() {}
 
 const tests = `
 {
+  const mapping={name:"GAITA GALEGA",rows:[
+    {note:84,patterns:[0x800000f0,0x802000f0]}, {note:94,patterns:[0x803c00ff]}]};
+  for (const patch of [11,12,14,15,16]) {
+    const columns=chartPatterns(mapping,[26,3,patch]);
+    for (let lower=0;lower<16;lower++) {
+      const hits=chartMatches(columns,0x420|lower);
+      assert(hits.length===1 && hits[0].note===(patch>=15?84:94),"Gaita hole 2 by version");
+    }
+    assert(chartMatches(columns,0x43c)[0]?.note===(patch>=15?94:undefined),"Gaita replacement Bb6");
+  }
   const ga = {name:"GAITA GALEGA",rows:[{note:77,patterns:[0x80f000f8,0x80f600fe]}]};
   names=[ga.name];
   preview.fingerings=[ga];

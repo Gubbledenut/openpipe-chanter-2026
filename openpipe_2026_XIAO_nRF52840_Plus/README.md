@@ -1,6 +1,8 @@
 # OpenPipe 2026 XIAO nRF52840 Plus
 
-Firmware source **26.3.12** for Seeed XIAO nRF52840 Plus. It provides MPR121
+Gaita Galega adds C6 with only hole 2 covered among the upper holes and holes 4–7 optional. For B♭6 cover holes 2–5 only. Both use an open thumb and the normal T2 activation. Note names assume a C5 tonic.
+
+Firmware source **26.3.15** for Seeed XIAO nRF52840 Plus. It provides MPR121
 touch input, USB MIDI and Bluetooth MIDI. This board is MIDI-only; audio is
 provided by the connected computer or instrument.
 

@@ -67,7 +67,7 @@ galician_mastergaita=(
     (35, ("-O OCC OCOO", "-O OCC OCOC")),  # Bb7 alternatives
     (36, ("-O OCC COOO", "-O OCC COOC")),  # B7 alternatives
     (37, ("-O OOC CCCO", "-O OOC CCCC")),  # C8 alternatives
-    # Original B4-C7 fingering patterns, unchanged.
+    # B4-C7 patterns. From 26.3.15, hole 2 with 4-7 optional also plays C6.
     (0,("-C CCC CCCC",)), # B4
     (1,("-C CCC CCCO",)), # C5
     (2,("-C CCC CCOC",)), # C#5
@@ -81,7 +81,7 @@ galician_mastergaita=(
     (10,("-C COO ----",)), # A5
     (11,("-C OCO ----",)), # Bb5
     (12,("-C OOO ----", "-O CCC CCCC", "-C OCC CCCC")), # B5
-    (13,("-O OOO ----", "-O CCC CCCO", "-C OCC ---O")), # C6
+    (13,("-O OOO ----", "-O CCC CCCO", "-C OCC ---O", "-O OCO ----")), # C6
     (14,("-O CCC CCOC",)), # C#6
     (15,("-O CCC CCOO",)), # D6
     (16,("-O CCC COCO",)), # Eb6
@@ -91,7 +91,7 @@ galician_mastergaita=(
     (20,("-O CCO O---", "-O CCO CCCO")), # G6
     (21,("-O COC ----",)), # Ab6
     (22,("-O COO ----",)), # A6
-    (23,("-O OCO ----",)), # Bb6
+    (23,("-O OCC CCOO",)), # Bb6
     (24,("-O OCC CCCC",)), # B6
     (25,("-O OCC CCCO",)), # C7
 )

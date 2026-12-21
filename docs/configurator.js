@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.29, firmware support: 26.3.14
+// OpenPipe 2026 Configurator 26.2.30, firmware support: 26.3.15
 // Revision timestamp: 2026-12-19T15:42:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -110,9 +110,15 @@ const chartImage = byId("chart-image");
 const chartLink = byId("chart-link");
 const chartStatus = byId("chart-status");
 let displayedChart, failedChart;
+function revisedGaita(version) {
+  if (!version) return false;
+  const [major,minor,patch] = version;
+  return major>26 || (major===26 && (minor>3 || (minor===3 && patch>=15)));
+}
 function renderChart(connected) {
   const name = connected && preset.value !== "" ? names[Number(preset.value)] : "";
-  const file = name && fingeringCharts[fingeringKey(name)];
+  const file = name && fingeringKey(name)==="GAITA GALEGA" && !revisedGaita(deviceState?.versionParts)
+    ? "Gaita_Galega_pre_26_3_15.png" : name && fingeringCharts[fingeringKey(name)];
   if (file !== displayedChart) {
     displayedChart = file;
     failedChart = false;
@@ -128,7 +134,7 @@ function renderChart(connected) {
     return;
   }
   if (failedChart) return;
-  const revision = name === "GAITA GALEGA" ? "&rev=2" : "";
+  const revision = name && fingeringKey(name)==="GAITA GALEGA" ? "&rev=3" : "";
   const path = `fingering-charts/${file}?v=26.2.23${revision}`;
   if (chartImage.getAttribute("src") !== path) chartImage.src = path;
   chartImage.alt = tr("Fingering chart for {name}", {name});
@@ -319,7 +325,12 @@ const currentDrone = tonic => soundState?.selectedDrone !== undefined && soundSt
 function chartPatterns(table, version) {
   const legacyGaita = table.name === "GAITA GALEGA" && version?.[0] === 26 &&
     (version[1] < 3 || (version[1] === 3 && version[2] <= 11));
-  return table.rows.filter(row => !legacyGaita || row.note <= 96)
+  // Simulation data describes the latest source. Restore the former Bb6 on older boards.
+  const rows = table.name==="GAITA GALEGA" && !revisedGaita(version)
+    ? table.rows.map(row => row.note===84 ? {...row,patterns:row.patterns.filter(code=>code!==0x802000f0)}
+      : row.note===94 ? {...row,patterns:[0x802000f0]} : row)
+    : table.rows;
+  return rows.filter(row => !legacyGaita || row.note <= 96)
     .flatMap(row => row.patterns.map(code => ({
       note: row.note, care: code & 0xffff, closed: (code >>> 16) & 0x7fff
     }))).sort((a,b) => a.note - b.note);

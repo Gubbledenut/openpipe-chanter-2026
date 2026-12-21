@@ -1,6 +1,8 @@
 # OpenPipe 2026 Pico 2 W
 
-Firmware source **26.3.12** for Raspberry Pi Pico 2 W. It provides MPR121
+Gaita Galega adds C6 with only hole 2 covered among the upper holes and holes 4–7 optional. For B♭6 cover holes 2–5 only. Both use an open thumb and the normal T2 activation. Note names assume a C5 tonic.
+
+Firmware source **26.3.15** for Raspberry Pi Pico 2 W. It provides MPR121
 touch input, USB MIDI, Bluetooth MIDI and optional TLV320DAC3100 headphone
 audio. The Gaita Galega preset uses the shared B4–C8 fingering map.
 
