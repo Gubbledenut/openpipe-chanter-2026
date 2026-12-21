@@ -598,6 +598,25 @@ return (async () => {
   replyPC("in",0);
   updatePressure(4095,218,1050);
   check(recorderPressureFault,"Breath protection restored");
+  const assignments=(id="in")=>receive({target:{id},data:Uint8Array.from(
+    [...prefix,99,monitorSequence,80,67,12,9,10,16,17,18,19,247])});
+  assignments("wrong");
+  check(pc("switch3").hidden,"Ignore assignments from another port");
+  assignments();
+  check(!pc("switch3").hidden && pc("b4").textContent==="SW5 · CC 18" &&
+    pc("b5").textContent==="SW6 · MIDI Panic","Map SW5 and SW6");
+  pc("cc3").value="120";
+  const beforeInvalid=sent.length;
+  writeRecorder(33);
+  check(sent.length===beforeInvalid,"Reject channel mode CC");
+  pc("cc3").value="0";
+  pc("aux1").value="10";
+  pc("aux2").value="9";
+  assignments();
+  writeRecorder(33);
+  const packet=sent.at(-1);
+  check(packet.length===29 && packet[10]===12 && packet.slice(19).join(",")==="10,9,0,9,10,16,17,0,19,247","Preserve edits and save all four switches");
+  replyPC("in",0);
   out.state="disconnected";
   refreshPorts();
   const count=sent.length;

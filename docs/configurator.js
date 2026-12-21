@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.28, firmware support: 26.3.14
+// OpenPipe 2026 Configurator 26.2.29, firmware support: 26.3.14
 // Revision timestamp: 2026-12-19T15:42:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -538,7 +538,47 @@ let recorderActive = false, recorderPoll, recorderWrite, recorderLast, recorderM
 const pc = key => byId("pc-" + key);
 const pcKeys = ["profile","touch","low","high","delay","hold","aux1","aux2"];
 const pcActions = ["Disabled","Pitch bend up","Pitch bend down","Sustain","Modulation","Portamento","Drone hold","Next program","Previous program"];
-for (const key of ["aux1","aux2"]) pc(key).replaceChildren(...pcActions.map((s,i)=>new Option(s,String(i))));
+pcActions.push("MIDI CC (momentary)", "MIDI Panic");
+const switchNumbers = [7,8,5,6]; // Preserve Aux 1 and 2 in the legacy packet.
+let extendedSwitches = false;
+let confirmedAux = [0,0];
+function showCC(i) {
+  pc("ccfield"+i).hidden = !extendedSwitches || pc("aux"+i).value !== "9";
+}
+function configureSwitches(enabled) {
+  extendedSwitches = enabled;
+  pc("cchelp").hidden = pc("switch3").hidden = pc("switch4").hidden = !enabled;
+  if (!enabled) {
+    pc("b4").textContent = "Channel +";
+    pc("b5").textContent = "Channel −";
+  }
+  for (let i=1;i<=4;i++) {
+    const select=pc("aux"+i);
+    const value=select.value || "0";
+    select.replaceChildren(...pcActions.slice(0,enabled ? 11 : 9).map((s,j)=>new Option(s,String(j))));
+    select.value=enabled ? (value || "0") : "0";
+    showCC(i);
+  }
+}
+for (let i=1;i<=4;i++) pc("aux"+i).addEventListener("change",()=>showCC(i));
+configureSwitches(false);
+function monitorAssignments(d) {
+  if (!extendedSwitches) {
+    const original=confirmedAux.slice();
+    configureSwitches(true);
+    for (let i=1;i<=4;i++) {
+      if (i>2) pc("aux"+i).value=String(d[8+i]);
+      else if (original[i-1]>8) pc("aux"+i).value=String(original[i-1]);
+      pc("cc"+i).value=String(d[12+i]);
+      showCC(i);
+    }
+  }
+  const modes=[...confirmedAux,d[11],d[12]];
+  switchNumbers.forEach((n,i)=>{
+    const action=modes[i]===9 ? "CC "+d[13+i] : pcActions[modes[i]];
+    pc("b"+(n-1)).textContent="SW"+n+" · "+action;
+  });
+}
 let monitorSequence, recorderShift, fingeredNote;
 function updatePitches() {
   const shifted = n => recorderShift === undefined || n === undefined ? "—" :
@@ -628,6 +668,7 @@ function recorderMidi(event) {
 }
 function recorderView(show) {
   recorderActive = show;
+  configureSwitches(false);
   setRecorderMode(undefined);
   recorderPressureFault = false;
   pc("pressure-warning").hidden = true;
@@ -666,8 +707,11 @@ function showRecorder(data, load) {
   const rows = recorderCharts[profile];
   const note = rows.find(row=>row[0]===key);
   fingeredNote = note?.[1];
-  pc("b6").textContent = "Aux 1 · "+pcActions[data[20]];
-  pc("b7").textContent = "Aux 2 · "+pcActions[data[21]];
+  confirmedAux=[data[20],data[21]];
+  if (!extendedSwitches) {
+    pc("b6").textContent = "SW7 · "+pcActions[data[20]];
+    pc("b7").textContent = "SW8 · "+pcActions[data[21]];
+  }
   updatePitches();
   pc("live").textContent = "Live · "+(note ? pcNote(note[1]) : mask ? "Unmatched" : "Open")+(recorderMode === 1 ? " · Touch" : " · Breath "+pair(24))+" · "+pcPads(mask).join(" ");
   if (recorderMask===mask && recorderProfile===profile) return;
@@ -694,6 +738,13 @@ function showRecorder(data, load) {
 }
 function recorderReply(event) {
   const d=event.data;
+  if (d.length===18 && prefix.every((b,i)=>b===d[i]) && d[6]===99 &&
+      d[8]===80 && d[9]===67 && d[10]===12 && d[17]===247) {
+    if (recorderActive && event.target.id===inputId && d[7]===monitorSequence &&
+        recorderMode!==undefined && d[11]<=10 && d[12]<=10 && d.slice(13,17).every(v=>v<120))
+      monitorAssignments(d);
+    return true;
+  }
   if (d.length===19 && prefix.every((b,i)=>b===d[i]) && d[6]===98 &&
       d[8]===80 && d[9]===67 && d[10]===10 && d[18]===247) {
     if (recorderActive && event.target.id===inputId && d[7]===monitorSequence) monitorButtons(d);
@@ -730,6 +781,21 @@ function recorderReply(event) {
 }
 function writeRecorder(cmd) {
   if (!recorderActive || recorderWrite || !output) return;
+  const extra=[];
+  if (extendedSwitches) {
+    extra.push(Number(pc("aux3").value),Number(pc("aux4").value));
+    for (let i=1;i<=4;i++) {
+      const field=pc("cc"+i);
+      const cc=Number(field.value);
+      if (field.value==="" || !Number.isInteger(cc) || cc<0 || cc>119) {
+        if (pc("aux"+i).value==="9") {
+          pc("result").textContent="Choose a CC number from 0 to 119 for SW"+switchNumbers[i-1]+".";
+          return;
+        }
+        extra.push(15+i);
+      } else extra.push(cc);
+    }
+  }
   const [p,t,a,b,s,h,x,y]=pcKeys.map(k=>Number(pc(k).value));
   if (pcKeys.some(k=>!pc(k).value || pc(k).checkValidity?.()===false) || a>=b || h<s+4) {
     pc("result").textContent="Check ranges. Full breath must exceed onset and hold must exceed delay by at least 4 ms.";
@@ -741,7 +807,7 @@ function writeRecorder(cmd) {
   recorderPoll=undefined;
   pc("apply").disabled=pc("save").disabled=true;
   pc("result").textContent="Waiting for recorder…";
-  try { output.send([...prefix,cmd,id,80,67,mode===undefined ? 9 : 11,p,t,a&127,a>>7,b&127,b>>7,s,h,x,y,...(mode===undefined ? [] : [mode]),247]); }
+  try { output.send([...prefix,cmd,id,80,67,extendedSwitches ? 12 : mode===undefined ? 9 : 11,p,t,a&127,a>>7,b&127,b>>7,s,h,x,y,...(mode===undefined ? [] : [mode]),...extra,247]); }
   catch { selectDevice(""); }
 }
 pc("apply").addEventListener("click",()=>writeRecorder(32));
