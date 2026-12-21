@@ -7,6 +7,11 @@ const pageSource = typeof readFile === "function"
   ? readFile("docs/index.html")
   : require("fs").readFileSync("docs/index.html", "utf8");
 
+const recorderImages = ["Picocorder_V8","Teensycorder_Original"].map(name=>{
+  const path="docs/fingering-charts/"+name+"_fingering.svg";
+  return typeof readFile==="function" ? readFile(path) : require("fs").readFileSync(path,"utf8");
+});
+
 const setup = `
 const elements = new Map();
 function element(id) {
@@ -54,6 +59,23 @@ const tests = `
     highlightChart(mask);
     assert(countHits()===2,"Both overlapping F5 columns must light up");
   }
+  preview.samples={tonics:{[ga.name]:69}};
+  soundState={tonic:71};
+  liveNote=77;
+  renderLive();
+  buildLiveChart(true);
+  assert(countHits()===2 && chartColumns.every(p=>p.node.children[0].textContent==="G5") &&
+    element("live-match").textContent==="G5  ·  G5" && preview.lastUpdate[2]===79,
+    "Applied tonic shifts playback and both held fingering labels together");
+  soundState.tonic=57;
+  buildLiveChart(true);
+  assert(element("live-match").textContent==="F4  ·  F4","Downward octave follows absolute tonic");
+  soundState.tonic=69;
+  buildLiveChart(true);
+  assert(chartColumns.every(p=>p.node.children[0].textContent==="F5") && countHits()===2,
+    "Default tonic restores labels without losing matches");
+  soundState=preview.samples=undefined;
+  liveNote=null;
   highlightChart(0xf0);
   assert(countHits()===1,"Only the general F5 pattern matches");
   highlightChart(undefined);
@@ -566,7 +588,15 @@ return (async () => {
     [...prefix,98,monitorSequence,80,67,10,1,2,(8192+offset)&127,(8192+offset)>>7,2,0,flags,247])});
   buttons(12,"other");
   check(pc("buttons").hidden,"Ignore other ports");
+  for (const [profile,svg] of recorderImages.entries()) {
+    check(shiftedRecorderSVG(svg,profile,0)===svg,"Original chart labels match the fingering table");
+    const shifted=shiftedRecorderSVG(svg,profile,12);
+    check(shifted.includes(">C5</text>") && !shifted.includes(">C4</text>"),"Full-size chart shifts by an octave");
+  }
+  const marker=pc("highlight").style.left;
   buttons(12);
+  check(pc("live").textContent.includes("D6") && pc("chart").innerHTML.includes('class="pc-hit"><th scope="row">D6<') &&
+    pc("highlight").style.left===marker,"Held fingering transposes without moving the marker");
   check(!pc("buttons").hidden && pc("base").textContent==="C5" && pc("pitch").textContent==="D6","Octave up without breath");
   buttons(-1);
   check(pc("base").textContent==="B3" && pc("pitch").textContent==="C♯5","Semitone down");
@@ -574,8 +604,10 @@ return (async () => {
   writeRecorder(32);
   check(sent.at(-1).length===22 && sent.at(-1)[11]===0,"Apply profile");
   replyPC("in",0);
-  check(pc("live").textContent.includes("C♯5") && pc("caption").textContent.includes("30"),"V8 chart");
-  check(pc("image").src.includes("Picocorder_V8"),"V8 fingering image");
+  check(pc("live").textContent.includes("C5") && pc("caption").textContent.includes("30"),"V8 chart");
+  buttons(0);
+  check(pc("image").src.includes("Picocorder_V8") && pc("live").textContent.includes("C♯5") &&
+    pc("base").textContent==="C4","SW9 restores unshifted V8 labels and C4");
   writeRecorder(33);
   check(sent.at(-1)[6]===33,"Save only on explicit request");
   replyPC("in",0);
@@ -629,7 +661,7 @@ return (async () => {
 let finished = false, failure;
 const completion = Promise.all([
   new Function("pageSource",setup + source + "\n" + tests + "\n" + tonicTests)(pageSource),
-  new Function(setup + source + "\n" + recorderTests)(),
+  new Function("recorderImages","fetch",setup + source + "\n" + recorderTests)(recorderImages, async path=>({ok:true,text:async()=>recorderImages[path.includes("Original")?1:0]})),
 ]).then(
   () => { finished = true; },
   error => { failure = error; finished = true; },

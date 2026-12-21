@@ -281,6 +281,13 @@ function renderStaff(note) {
   accidental.setAttribute("y", y + 7);
 }
 
+function playbackShift() {
+  return preview.samples && soundState?.tonic !== undefined ? soundState.tonic - presetTonic() : 0;
+}
+function soundingNote(note, shift) {
+  return Math.max(0, Math.min(127, note + shift));
+}
+
 function renderLive() {
   if (recorderActive) {
     speaker.disabled = speakerStarting;
@@ -290,8 +297,7 @@ function renderLive() {
     return;
   }
   const tonic = soundState?.tonic ?? presetTonic();
-  const played = liveNote === null ? null :
-    Math.max(0, Math.min(127, liveNote + (preview.samples ? tonic - presetTonic() : 0)));
+  const played = liveNote === null ? null : soundingNote(liveNote, playbackShift());
   byId("live-note").textContent = played === null ? "—" : noteLabel(played);
   renderStaff(played === null ? null : played - 12 * (Math.floor(tonic / 12) - 5));
   speaker.disabled = !soundState?.mask || speakerStarting;
@@ -321,13 +327,26 @@ function chartPatterns(table, version) {
 function chartMatches(patterns, mask) {
   return patterns.filter(p => (mask & p.care) === p.closed);
 }
-let chartTable, chartColumns = [], lastChartMask;
+let chartTable, chartColumns = [], lastChartMask, chartShift;
+function chartPitch(pattern) {
+  return pcNote(soundingNote(pattern.note, chartShift));
+}
 function buildLiveChart(connected) {
   const activeName = connected && names[deviceState.active];
   const key = activeName && fingeringKey(activeName);
   const table = key && fingeringCharts[key] && preview.fingerings?.find(t => fingeringKey(t.name) === key);
   byId("live-chart").hidden = !table;
-  if (chartTable === table) return;
+  const shift = table ? playbackShift() : 0;
+  if (chartTable === table) {
+    if (table && shift !== chartShift) {
+      // A held fingering may never send a new mask after a tuning change.
+      chartShift = shift;
+      for (const pattern of chartColumns) pattern.node.children[0].textContent = chartPitch(pattern);
+      updateMatchLabel(lastChartMask);
+    }
+    return;
+  }
+  chartShift = shift;
   chartTable = table;
   chartColumns = [];
   lastChartMask = undefined;
@@ -357,7 +376,7 @@ function buildLiveChart(connected) {
     for (const p of chartColumns.slice(i,i+8)) {
       const dots = sensors.map(([,bit]) => !(p.care & (1<<bit)) ? "–" :
         p.closed & (1<<bit) ? "●" : "○");
-      p.node = column([pcNote(p.note), ...dots],"hole-pattern");
+      p.node = column([chartPitch(p), ...dots],"hole-pattern");
       bank.appendChild(p.node);
     }
     grid.appendChild(bank);
@@ -371,8 +390,11 @@ function highlightChart(mask) {
   for (const pattern of chartColumns) {
     pattern.node.classList.toggle("matching",matches.includes(pattern));
   }
+  updateMatchLabel(mask, matches);
+}
+function updateMatchLabel(mask, matches = mask === undefined ? [] : chartMatches(chartColumns,mask)) {
   byId("live-match").textContent = mask === undefined ? "Waiting for sensors…" :
-    !matches.length ? "No match" : matches.map(p => pcNote(p.note)).join("  ·  ");
+    !matches.length ? "No match" : matches.map(p => chartPitch(p)).join("  ·  ");
 }
 
 function showTouches(mask) {
@@ -610,6 +632,7 @@ function setRecorderMode(mode) {
 function monitorButtons(d) {
   if (d[17] & 4) setRecorderMode((d[17] >> 3) & 1);
   const mask = d[11] | (d[12]<<7);
+  const previousShift = recorderShift ?? 0;
   recorderShift = (d[13] | (d[14]<<7)) - 8192;
   const signed = n => n > 0 ? "+"+n : String(n);
   pc("shift").textContent = [
@@ -620,6 +643,8 @@ function monitorButtons(d) {
   pc("buttons").hidden = false;
   for(let i=0;i<9;i++) pc("b"+i).classList.toggle("pressed",Boolean(mask & (1<<i)));
   updatePitches();
+  if (previousShift !== recorderShift && recorderProfile !== undefined)
+    renderRecorderChart(recorderProfile, recorderMask, chartPressure);
 }
 let recorderPressureFault = false;
 function updatePressure(pressure, onset, full) {
@@ -667,6 +692,7 @@ function recorderMidi(event) {
   playRecorder();
 }
 function recorderView(show) {
+  clearRecorderImage();
   recorderActive = show;
   configureSwitches(false);
   setRecorderMode(undefined);
@@ -703,23 +729,74 @@ function showRecorder(data, load) {
     const values = [profile,data[13],pair(14),pair(16),...data.slice(18,22)];
     pcKeys.forEach((k,i)=>pc(k).value=String(values[i]));
   }
-  const key = profile===0 && mask!==4095 ? mask & 2047 : mask;
-  const rows = recorderCharts[profile];
-  const note = rows.find(row=>row[0]===key);
-  fingeredNote = note?.[1];
   confirmedAux=[data[20],data[21]];
   if (!extendedSwitches) {
     pc("b6").textContent = "SW7 · "+pcActions[data[20]];
     pc("b7").textContent = "SW8 · "+pcActions[data[21]];
   }
-  updatePitches();
-  pc("live").textContent = "Live · "+(note ? pcNote(note[1]) : mask ? "Unmatched" : "Open")+(recorderMode === 1 ? " · Touch" : " · Breath "+pair(24))+" · "+pcPads(mask).join(" ");
-  if (recorderMask===mask && recorderProfile===profile) return;
-  if (profile !== recorderProfile) {
-    const file = profile ? "Teensycorder_Original" : "Picocorder_V8";
-    pc("image").alt = (profile ? "Original Teensycorder" : "Picocorder V8") + " double-hole fingering chart";
-    pc("image-link").href = pc("image").src = "fingering-charts/" + file + "_fingering.svg";
+  renderRecorderChart(profile,mask,pair(24));
+}
+
+let chartPressure, chartOffset, chartURL, imageRequest = 0;
+const chartSources = new Map();
+function clearRecorderImage() {
+  imageRequest++;
+  if (chartURL) URL.revokeObjectURL(chartURL);
+  chartURL = undefined;
+  chartOffset = undefined;
+}
+function shiftedRecorderSVG(source, profile, offset) {
+  const rows = recorderCharts[profile];
+  let index=0;
+  // The editable charts contain one centred heading per fingering, including duplicates.
+  const svg=source.replace(/(<text x="0" y="28"[^>]*>)[^<]+/g, (_, tag) =>
+    tag + pcNote(soundingNote(rows[index++][1], offset)));
+  if (index!==rows.length) throw new Error("Unexpected fingering chart layout");
+  return svg;
+}
+async function setRecorderImage(profile, offset) {
+  clearRecorderImage();
+  const request=imageRequest;
+  const file=profile ? "Teensycorder_Original" : "Picocorder_V8";
+  const path="fingering-charts/"+file+"_fingering.svg";
+  const img=pc("image"), link=pc("image-link"), hint=pc("image-hint");
+  img.alt=(profile ? "Original Teensycorder" : "Picocorder V8")+" double-hole fingering chart";
+  hint.textContent="Select the image to open the full-size chart.";
+  if (!offset) {
+    link.href=img.src=path;
+    link.hidden=false;
+    return;
   }
+  link.hidden=true;
+  try {
+    if (!chartSources.has(path)) chartSources.set(path,fetch(path).then(response=>{
+      if (!response.ok) throw new Error("Chart unavailable");
+      return response.text();
+    }).catch(error=>{chartSources.delete(path);throw error;}));
+    const source=await chartSources.get(path);
+    if (request!==imageRequest) return;
+    const svg=shiftedRecorderSVG(source,profile,offset);
+    chartURL=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));
+    link.href=img.src=chartURL;
+    link.hidden=false;
+  } catch {
+    if (request===imageRequest) hint.textContent="Chart image unavailable. See the transposed live fingering table below.";
+  }
+}
+function renderRecorderChart(profile,mask,pressure) {
+  chartPressure=pressure;
+  const offset=recorderShift ?? 0;
+  const pitch=n=>pcNote(soundingNote(n,offset));
+  const key = profile===0 && mask!==4095 ? mask & 2047 : mask;
+  const rows = recorderCharts[profile];
+  const note = rows.find(row=>row[0]===key);
+  fingeredNote = note?.[1];
+  updatePitches();
+  pc("live").textContent = "Live · "+(note ? pitch(note[1]) : mask ? "Unmatched" : "Open")+(recorderMode === 1 ? " · Touch" : " · Breath "+pressure)+" · "+pcPads(mask).join(" ");
+  if (profile!==recorderProfile || offset!==chartOffset) {
+    setRecorderImage(profile,offset);
+    chartOffset=offset;
+  } else if (mask===recorderMask) return;
   // Editable SVGs have 15 columns per row in a 1400-unit viewBox.
   const column = rows.indexOf(note);
   const highlight = pc("highlight");
@@ -733,8 +810,8 @@ function showRecorder(data, load) {
   }
   recorderMask=mask;
   recorderProfile=profile;
-  pc("caption").textContent = (profile ? "Original Teensycorder" : "Picocorder V8")+" · "+rows.length+" fingerings · "+pcNote(rows[0][1])+" to "+pcNote(rows[rows.length-1][1]);
-  pc("chart").innerHTML = rows.map(([m,n])=>'<tr class="'+(m===key?"pc-hit":"")+'"><th scope="row">'+pcNote(n)+'</th><td>'+pcPads(m).join("</td><td>")+"</td></tr>").join("");
+  pc("caption").textContent = (profile ? "Original Teensycorder" : "Picocorder V8")+" · "+rows.length+" fingerings · "+pitch(rows[0][1])+" to "+pitch(rows[rows.length-1][1]);
+  pc("chart").innerHTML = rows.map(([m,n])=>'<tr class="'+(m===key?"pc-hit":"")+'"><th scope="row">'+pitch(n)+'</th><td>'+pcPads(m).join("</td><td>")+"</td></tr>").join("");
 }
 function recorderReply(event) {
   const d=event.data;
