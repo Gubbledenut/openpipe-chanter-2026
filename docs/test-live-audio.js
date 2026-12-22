@@ -70,6 +70,11 @@ return (async () => {
   audio.update(true,8,64,0,false,0,true,0.5);
   assert(sources.length===6 && sources[5].stopped && audio.chanter.gain.gain.value===0.135,
     "Recorder breath changes Traverso gain without restarting or droning");
+  audio.update(true,8,64,0,false,0,true,0.5,1);
+  assert(sources.length===6 && Math.abs(sources[4].playbackRate.value-hz(65)/e4.rootHz)<1e-8,
+    "WARBL bends a sustained note without restarting the sample");
+  audio.update(true,8,64,0,false,0,true,0.5,0);
+  assert(Math.abs(sources[4].playbackRate.value-hz(64)/e4.rootHz)<1e-8,"Bend returns to centre");
   // Measure the strongest loop frequency independently of the tuning tags.
   for (const note of [58,59,60,61,63,64,65]) {
     audio.update(true,8,note,0,false,0,true);

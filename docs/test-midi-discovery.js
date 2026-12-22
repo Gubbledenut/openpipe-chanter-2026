@@ -74,6 +74,7 @@ const tests = `
   liveNote=77;
   renderLive();
   buildLiveChart(true);
+  assert(element("live-sounding").innerHTML.includes("G5 · Sol") && element("live-sounding").innerHTML.includes("Drone B2"),"Transposed fixed do and drone");
   assert(countHits()===2 && chartColumns.every(p=>p.node.children[0].textContent==="G5") &&
     element("live-match").textContent==="G5  ·  G5" && preview.lastUpdate[2]===79,
     "Applied tonic shifts playback and both held fingering labels together");
@@ -82,7 +83,7 @@ const tests = `
   assert(element("live-match").textContent==="F4  ·  F4","Downward octave follows absolute tonic");
   soundState.tonic=69;
   buildLiveChart(true);
-  assert(chartColumns.every(p=>p.node.children[0].textContent==="F5") && countHits()===2,
+  assert(chartColumns.every(p=>p.node.children[0].textContent==="F5" && p.node.children[1].innerHTML===miniStaff(77)) && countHits()===2,
     "Default tonic restores labels without losing matches");
   soundState=preview.samples=undefined;
   liveNote=null;
@@ -584,12 +585,13 @@ return (async () => {
   play([0x81,64,0]);
   play([0x90,70,120],"wrong");
   play([0xb1,2,40]);
+  check(pc("sounding").innerHTML.includes("G4 · Sol") && !pc("sounding").innerHTML.includes("Drone"),"Recorder fixed do without drone");
   check(preview.lastUpdate[2]===67 && preview.lastUpdate[7]===30/127,"Legato, input isolation and breath");
   play([0xb1,2,0]);
   check(preview.lastUpdate[2]===null,"Zero breath stops playback");
   await speaker.listeners.click();
   check(!preview.lastUpdate[0],"Mute recorder");
-  check(pc("live").textContent.includes("D5") && pc("caption").textContent.includes("44"),"Original chart");
+  check(pc("live").textContent.includes("D5") && pc("caption").textContent.includes("45"),"Original chart");
   pollRecorder();
   replyPC("wrong",0);
   check(recorderProfile===1,"Ignore unrelated MIDI input");
@@ -601,8 +603,16 @@ return (async () => {
   for (const [profile,svg] of recorderImages.entries()) {
     check(shiftedRecorderSVG(svg,profile,0)===svg,"Original chart labels match the fingering table");
     const shifted=shiftedRecorderSVG(svg,profile,12);
+    check(svg.includes(chartStaff(59)) && shifted.includes(chartStaff(71)) && !shifted.includes(chartStaff(59)), "Staff follows recorder transpose");
     check(shifted.includes(">C5</text>") && !shifted.includes(">C4</text>"),"Full-size chart shifts by an octave");
   }
+  for (const profile of [0,1]) {
+    renderRecorderChart(profile,3,0);
+    check(pc("live").textContent.includes("C♯5") && !pc("highlight").hidden,"Both thumb pads alone give C sharp 5");
+    renderRecorderChart(profile,0x803,0);
+    check(pc("highlight").hidden,"Thumb-only alternate requires bell open");
+  }
+  renderRecorderChart(1,8,150);
   const marker=pc("highlight").style.left;
   buttons(12);
   check(pc("live").textContent.includes("D6") && pc("chart").innerHTML.includes('class="pc-hit"><th scope="row">D6<') &&
@@ -614,7 +624,7 @@ return (async () => {
   writeRecorder(32);
   check(sent.at(-1).length===22 && sent.at(-1)[11]===0,"Apply profile");
   replyPC("in",0);
-  check(pc("live").textContent.includes("C5") && pc("caption").textContent.includes("30"),"V8 chart");
+  check(pc("live").textContent.includes("C5") && pc("caption").textContent.includes("31"),"V8 chart");
   buttons(0);
   check(pc("image").src.includes("Picocorder_V8") && pc("live").textContent.includes("C♯5") &&
     pc("base").textContent==="C4","SW9 restores unshifted V8 labels and C4");
@@ -665,6 +675,37 @@ return (async () => {
   pollRecorder();
   writeRecorder(33);
   check(pc("panel").hidden && !byId("chanter-layout").hidden && sent.length===count,"Disconnect clears recorder controls");
+  const win={id:"wi",state:"connected",name:"WARBL"};
+  const wout={id:"wo",state:"connected",name:"WARBL",send:d=>sent.push(d)};
+  midi={inputs:new Map([[win.id,win]]),outputs:new Map([[wout.id,wout]])};
+  byId("warbl-volume").value="75";
+  refreshPorts();
+  check(warblActive && !byId("warbl-panel").hidden && !output && sent.length===count,"WARBL listens without sending setup commands");
+  await speaker.listeners.click();
+  const sendWarbl=data=>win.onmidimessage({target:win,data});
+  sendWarbl([0x92,74,100]);
+  check(preview.lastUpdate[0] && preview.lastUpdate[2]===74 && preview.lastUpdate[6],"WARBL Traverso");
+  sendWarbl([0xb2,2,64]);
+  check(preview.lastUpdate[7]===0.75*64/127,"WARBL breath");
+  wb("shift").value="1";
+  wb("drone").value="48";
+  wb("cc").value="64";
+  sendWarbl([0xe2,0,96]);
+  check(preview.lastUpdate[8]===1 && preview.lastUpdate[3]===48 && preview.lastUpdate[4],"WARBL drone and bend");
+  check(wb("sounding").innerHTML.includes("D♯5 · Re♯") && wb("sounding").innerHTML.includes("Drone C3"),"WARBL fixed do and drone");
+  check(wb("staff").innerHTML===miniStaff(75) && wb("drone-display").innerHTML.includes(miniStaff(48)),"WARBL notation");
+  sendWarbl([0xb2,64,127]);
+  check(!preview.lastUpdate[4],"WARBL CC drone toggle");
+  wb("shift").value="0";
+  sendWarbl([0x92,76,99]);
+  sendWarbl([0x82,74,0]);
+  check(preview.lastUpdate[2]===76,"WARBL legato");
+  sendWarbl([0x92,76,0]);
+  check(preview.lastUpdate[2]===null,"WARBL note off");
+  sendWarbl([0x92,69,100]);
+  midi.inputs.clear();
+  refreshPorts();
+  check(!warblActive && byId("warbl-panel").hidden && !preview.lastUpdate[0] && sent.length===count,"WARBL unplug stops playback");
 })();
 `;
 

@@ -63,7 +63,7 @@ class ChanterPreview {
     return {source, gain: volume, rootHz};
   }
 
-  update(enabled, bankId, note, droneNote, touchOn, droneLevel = 35, useTraverso = false, expression = 1) {
+  update(enabled, bankId, note, droneNote, touchOn, droneLevel = 35, useTraverso = false, expression = 1, bend = 0) {
     const bank = bankId === 8 && useTraverso ? this.traverso : this.samples?.banks[bankId - 3];
     const bankKey = bankId === 8 && useTraverso ? "traverso" : bankId;
     const playing = enabled && bank && note !== null;
@@ -81,6 +81,10 @@ class ChanterPreview {
         this.chanter = this.playVoice(pcm, note, melodyGain, rootHz);
       }
       this.noteKey = noteKey;
+    }
+    if (this.chanter && (this.chanter.bend ?? 0) !== bend) {
+      this.tuneVoice(this.chanter.source, note + bend, this.chanter.rootHz);
+      this.chanter.bend = bend;
     }
     if (this.chanter && this.chanter.level !== melodyGain) {
       if (this.chanter.level !== undefined)

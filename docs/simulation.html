@@ -49,8 +49,8 @@
           <button type="button" id="sim-audio" disabled>Enable sound</button>
         </div>
         <p class="hint">A sensor tap also enables sound. Adjust your device volume before playing.</p>
-        <div id="sound-section">
-          <h2>Audio</h2>
+        <details id="sound-section" class="chart-toggle" open>
+          <summary>Audio</summary>
           <label for="sim-sound">Sample set</label>
           <select id="sim-sound" disabled></select>
           <div class="tuning-row">
@@ -64,7 +64,7 @@
             <div><label for="sim-drone-level">Drone level <output id="sim-drone-value">35%</output></label>
               <input id="sim-drone-level" type="range" min="0" max="100" value="35"></div>
           </div>
-        </div>
+        </details>
       </section>
     </div>
     <div>

@@ -139,3 +139,19 @@ header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-
 #pc-buttons span,.pc-notes>div{padding:.5rem;border-radius:.45rem;background:#101b1a;text-align:center}
 #pc-buttons .pressed{background:#86e4b4;color:#102823;font-weight:700}
 #pc-b8{grid-column:1/-1}
+
+/* Live pitch and fingering notation */
+.mini-staff{display:block;width:3rem;max-width:100%;height:auto;margin:auto}
+.chart-bank>div{grid-template-rows:auto clamp(3rem,10vw,5.6rem);min-width:0}
+.chart-bank span:nth-child(2){display:grid;place-items:center;min-width:0}
+.chart-bank .mini-staff{width:100%;height:100%;min-height:0}
+.chart-bank .hole-labels span:nth-child(2){font-size:1.8rem}
+.pitch-strip{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.pitch-strip .mini-staff{margin:0}
+.pitch-strip:empty{display:none}
+#warbl-panel details+details,#pc-panel details+details{margin-top:.75rem;border-top:1px solid #364743;padding-top:.65rem}
+.warbl-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:.8rem}
+.warbl-options input,.warbl-options select,#warbl-reference,#warbl-cc{display:block;width:100%;margin-top:.4rem}
+#warbl-drone-display{display:flex;align-items:center;gap:.5rem;color:#86e4b4}
+#warbl-event{font-variant-numeric:tabular-nums}
+#warbl-grid{display:grid;gap:.45rem}

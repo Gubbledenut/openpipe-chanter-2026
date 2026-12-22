@@ -294,16 +294,158 @@ function soundingNote(note, shift) {
   return Math.max(0, Math.min(127, note + shift));
 }
 
+// WARBL is a MIDI input only. Never send discovery or settings to its output.
+const isWarbl = item => /warbl/i.test(item.name || "");
+function playablePorts() {
+  const connected = item => item.state==="connected";
+  return [...Array.from(midi.outputs.values()).filter(item=>connected(item) && !isWarbl(item)),
+    ...Array.from(midi.inputs.values()).filter(item=>connected(item) && isWarbl(item))
+      .map(input=>({id:"warbl:"+input.id, input, name:input.name}))];
+}
+let warblActive=false, warblError="";
+const heldNotes=new Map(), expressionByChannel=new Map();
+// Treble staff, C4 = step zero. Keep the same sharp spelling as pcNote.
+function miniStaff(n) {
+  const raw=7*(Math.floor(n/12)-5)+[0,0,1,1,2,3,3,4,4,5,5,6][n%12];
+  const octaves=raw>15 ? Math.ceil((raw-15)/7) : raw < -2 ? Math.floor((raw+2)/7) : 0;
+  const step=raw-7*octaves, y=83-step*5, up=step<6;
+  let lines="M3 33h66 M3 43h66 M3 53h66 M3 63h66 M3 73h66";
+  for(let i=0;i>=step;i-=2) lines+=" M27 "+(83-i*5)+"h24";
+  for(let i=12;i<=step;i+=2) lines+=" M27 "+(83-i*5)+"h24";
+  const octave=octaves ? '<text x="5" y="'+(octaves>0?14:101)+'" font-size="13">'+
+    (7*Math.abs(octaves)+1)+(Math.abs(octaves)===1 ? (octaves>0?"va":"vb") : (octaves>0?"ma":"mb"))+'</text>' : "";
+  const sharp=pcNote(n).includes("♯") ? '<text x="10" y="'+(y+7)+'" font-size="23">♯</text>' : "";
+  return '<svg class="mini-staff" aria-hidden="true" viewBox="0 0 72 108" fill="currentColor">'+
+    '<path d="'+lines+'" stroke="currentColor" stroke-width="1.4"/>'+octave+sharp+
+    '<ellipse cx="39" cy="'+y+'" rx="7" ry="5" transform="rotate(-22 39 '+y+')"/>'+
+    '<path d="M'+(up?45:33)+' '+y+'v'+(up?-31:31)+'" stroke="currentColor" stroke-width="2"/></svg>';
+}
+const fixedDo=["Do","Do♯","Re","Re♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Ti"];
+function showSoundingPitch(view,note,drone=null) {
+  const row=byId(view+"-sounding");
+  if(row.pitch===note && row.drone===drone) return;
+  row.pitch=note;
+  row.drone=drone;
+  row.innerHTML=(note==null ? "Playing —" : "<strong>"+pcNote(note)+" · "+fixedDo[note%12]+"</strong>")+
+    (drone==null ? "" : "<span>Drone "+pcNote(drone)+"</span>"+miniStaff(drone));
+}
+function chartStaff(n) {
+  return miniStaff(n).replace('<svg ','<svg x="-36" y="31" width="72" height="108" color="#18362e" ');
+}
+const wb=id=>byId("warbl-"+id);
+const bends=new Map(), buttonDown=new Set();
+let droneMuted=false, suggestionKey, displayedPitch;
+const seq=(start,count)=>Array.from({length:count},(_,i)=>start+i);
+function choices(id,values,label,initial) {
+  wb(id).replaceChildren(...values.map(v=>new Option(label(v),String(v))));
+  wb(id).value=String(initial);
+}
+choices("bank",[8,3,4,5,6,7],n=>n===8?"Traverso":soundNames[n],8);
+choices("shift",seq(-24,49),n=>n>0?"+"+n:String(n),0);
+choices("range",[0,1,2,3,5,7,12,24,48],n=>n?"±"+n+" semitones":"Off",2);
+choices("drone",[0,...seq(24,49)],n=>n?pcNote(n):"Off",0);
+choices("cc",[-1,...seq(0,120).filter(n=>![2,7,11].includes(n))],n=>n<0?"Off":"CC "+n,-1);
+const wbSettings=["bank","shift","range","drone","volume","mix","cc","reference"];
+function restoreWarbl(id) {
+  try {
+    const v=window.localStorage.getItem("warbl."+id);
+    if (v!==null && (["volume","mix"].includes(id) || Array.from(wb(id).options).some(o=>o.value===v))) wb(id).value=v;
+  } catch {}
+}
+for(const id of wbSettings) {
+  restoreWarbl(id);
+  wb(id).addEventListener("input",()=>{
+    try { window.localStorage.setItem("warbl."+id,wb(id).value); } catch {}
+    if(id==="drone" || id==="cc") { droneMuted=false; buttonDown.clear(); }
+    if(warblActive) playWarbl();
+  });
+}
+async function loadReferences() {
+  try { await preview.loadSamples?.(); }
+  catch { wb("grid").textContent="Reference charts unavailable."; return; }
+  if(!warblActive || !preview.fingerings?.length) return;
+  choices("reference",seq(0,preview.fingerings.length),i=>preview.fingerings[i].name+" · "+pcNote(preview.fingerings[i].tonic),0);
+  restoreWarbl("reference");
+  suggestionKey=undefined;
+  playWarbl();
+}
+function suggestions(note,pitch) {
+  const table=preview.fingerings?.[wb("reference").value];
+  const key=[table?.name,note,pitch].join("/");
+  if(key===suggestionKey) return;
+  suggestionKey=key;
+  const grid=wb("grid");
+  if(!table || note==null) { grid.textContent="Play a note to see suggested fingerings."; return; }
+  const sensors=chartSensors(fingeringKey(table.name));
+  const patterns=chartPatterns(table,[26,3,15]).filter(p=>p.note===note);
+  grid.textContent=patterns.length?"":"No matching pitch in this chart.";
+  for(let i=0;i<patterns.length;i+=8) {
+    const bank=document.createElement("div");
+    bank.className="chart-bank";
+    bank.appendChild(chartColumn(["",null,...sensors.map(s=>s[0])],"hole-labels"));
+    for(const pattern of patterns.slice(i,i+8)) bank.appendChild(patternColumn(pattern,sensors,pitch));
+    grid.appendChild(bank);
+  }
+}
+function playWarbl() {
+  const last=Array.from(heldNotes.values()).pop();
+  const strength=last ? expressionByChannel.get(last.channel) ?? last.velocity : 0;
+  const pitch=last ? soundingNote(last.note,Number(wb("shift").value)) : null;
+  const bank=Number(wb("bank").value), drone=droneMuted?0:Number(wb("drone").value);
+  const bend=(bends.get(last?.channel) || 0)*Number(wb("range").value);
+  const key=[pitch,drone,last?.note].join("/");
+  if(displayedPitch!==key) {
+    displayedPitch=key;
+    wb("note").textContent=last ? pcNote(pitch)+" · MIDI "+last.note : "—";
+    wb("staff").innerHTML=last?miniStaff(pitch):"";
+    wb("drone-display").innerHTML=drone?"Drone "+pcNote(drone)+miniStaff(drone):"";
+  }
+  showSoundingPitch("warbl",pitch,drone || null);
+  suggestions(last?.note,pitch);
+  wb("pressure").value=strength;
+  wb("strength").textContent=strength+" / 127";
+  wb("bend").textContent="Bend "+Math.round(bend*100)+" cents";
+  wb("level").textContent=wb("volume").value+"%";
+  wb("mix-label").textContent=wb("mix").value+"%";
+  wb("help").textContent=warblError || (speakerOn ? "Play your WARBL to hear "+(bank===8?"Traverso":soundNames[bank])+"." : "Turn on the computer speaker above, then play.");
+  preview.update(speakerOn,bank,pitch,drone,Boolean(drone && last && strength),Number(wb("mix").value),bank===8,
+    Number(wb("volume").value)/100 * strength/127,bend);
+}
+function warblMidi(event) {
+  if (event.target.id!==inputId) return;
+  const [code,key,value]=event.data, kind=code&240, channel=code&15;
+  if(kind<128 || kind>=240) return;
+  const type=["Off","On","Poly pressure","CC","Program","Pressure","Bend"][(kind-128)/16];
+  wb("event").textContent="Channel "+(channel+1)+" · "+type+" "+key+" "+(value??"");
+  const id=channel*128+key;
+  if(kind===224) bends.set(channel,((value*128+key)-8192)/8192);
+  else if(kind===176 && key===Number(wb("cc").value)) {
+    if(value && !buttonDown.has(id)) droneMuted=!droneMuted;
+    if(value) buttonDown.add(id); else buttonDown.delete(id);
+  } else if (kind===144 && value) {
+    heldNotes.delete(id);
+    heldNotes.set(id,{channel,note:key,velocity:value});
+  } else if (kind===128 || kind===144) heldNotes.delete(id);
+  else if (kind===176 && [2,7,11].includes(key)) expressionByChannel.set(channel,value);
+  else if (kind===208) expressionByChannel.set(channel,key);
+  else if (kind===176 && key===121) { expressionByChannel.delete(channel); bends.delete(channel); }
+  else if (kind===176 && (key===120 || key===123)) {
+    for (const [k,n] of heldNotes) if (n.channel===channel) heldNotes.delete(k);
+  } else return;
+  playWarbl();
+}
+
 function renderLive() {
-  if (recorderActive) {
+  if (recorderActive || warblActive) {
     speaker.disabled = speakerStarting;
     speaker.setAttribute("aria-pressed", String(speakerOn));
     speaker.textContent = speakerOn ? tr("🔊 Speaker on") : tr("🔇 Speaker muted");
-    playRecorder();
+    if (warblActive) playWarbl(); else playRecorder();
     return;
   }
   const tonic = soundState?.tonic ?? presetTonic();
   const played = liveNote === null ? null : soundingNote(liveNote, playbackShift());
+  showSoundingPitch("live",played,soundState?.tonic===undefined ? null : currentDrone(tonic));
   byId("live-note").textContent = played === null ? "—" : noteLabel(played);
   renderStaff(played === null ? null : played - 12 * (Math.floor(tonic / 12) - 5));
   speaker.disabled = !soundState?.mask || speakerStarting;
@@ -342,6 +484,25 @@ let chartTable, chartColumns = [], lastChartMask, chartShift;
 function chartPitch(pattern) {
   return pcNote(soundingNote(pattern.note, chartShift));
 }
+function chartSensors(key) {
+  return key === "OHMI HIGHLAND" ? ohmiSensors :
+    key === "OHMI HIGHLAND (7-HOLE)" ? ohmi7HoleSensors : legacySensors.filter(([name]) => name !== "T2");
+}
+function chartColumn(values,role,n) {
+  const node=document.createElement("div");
+  node.className=role;
+  for(const value of values) {
+    const cell=document.createElement("span");
+    if(value===null) cell.innerHTML=n===undefined?"𝄞":miniStaff(n);
+    else cell.textContent=value;
+    node.appendChild(cell);
+  }
+  return node;
+}
+function patternColumn(p,sensors,n) {
+  const dots=sensors.map(([,bit])=>!(p.care & (1<<bit)) ? "–" : p.closed & (1<<bit) ? "●" : "○");
+  return chartColumn([pcNote(n),null,...dots],"hole-pattern",n);
+}
 function buildLiveChart(connected) {
   const activeName = connected && names[deviceState.active];
   const key = activeName && fingeringKey(activeName);
@@ -352,7 +513,10 @@ function buildLiveChart(connected) {
     if (table && shift !== chartShift) {
       // A held fingering may never send a new mask after a tuning change.
       chartShift = shift;
-      for (const pattern of chartColumns) pattern.node.children[0].textContent = chartPitch(pattern);
+      for (const pattern of chartColumns) {
+        pattern.node.children[0].textContent=chartPitch(pattern);
+        pattern.node.children[1].innerHTML=miniStaff(soundingNote(pattern.note,chartShift));
+      }
       updateMatchLabel(lastChartMask);
     }
     return;
@@ -365,29 +529,16 @@ function buildLiveChart(connected) {
   grid.replaceChildren();
   if (!table) return;
   byId("live-preset").textContent = fingeringLabel(activeName);
-  const sensors = key === "OHMI HIGHLAND" ? ohmiSensors :
-    key === "OHMI HIGHLAND (7-HOLE)" ? ohmi7HoleSensors : legacySensors.filter(([name]) => name !== "T2");
-  chartColumns = chartPatterns(table,deviceState.versionParts);
-  const labels = ["", ...sensors.map(([name]) => name)];
-  function column(values, role) {
-    const node = document.createElement("div");
-    node.className = role;
-    for (const value of values) {
-      const cell = document.createElement("span");
-      cell.textContent = value;
-      node.appendChild(cell);
-    }
-    return node;
-  }
+  const sensors=chartSensors(key);
+  chartColumns=chartPatterns(table,deviceState.versionParts);
+  const labels=["",null,...sensors.map(([name])=>name)];
   // Repeat hole labels in each bank so they remain visible on narrow screens.
   for (let i=0; i<chartColumns.length; i+=8) {
     const bank = document.createElement("div");
     bank.className = "chart-bank";
-    bank.appendChild(column(labels,"hole-labels"));
+    bank.appendChild(chartColumn(labels,"hole-labels"));
     for (const p of chartColumns.slice(i,i+8)) {
-      const dots = sensors.map(([,bit]) => !(p.care & (1<<bit)) ? "–" :
-        p.closed & (1<<bit) ? "●" : "○");
-      p.node = column([chartPitch(p), ...dots],"hole-pattern");
+      p.node=patternColumn(p,sensors,soundingNote(p.note,chartShift));
       bank.appendChild(p.node);
     }
     grid.appendChild(bank);
@@ -459,6 +610,7 @@ speaker.addEventListener("click", async () => {
     return;
   }
   const attempt = generation;
+  warblError="";
   speakerStarting = true;
   renderLive();
   try {
@@ -467,7 +619,8 @@ speaker.addEventListener("click", async () => {
     if (attempt === generation && recorderActive) pc("audio-status").textContent = recorderAudioHint();
     byId("speaker-status").textContent = "";
   } catch (error) {
-    if (attempt === generation) byId(recorderActive ? "pc-audio-status" : "speaker-status").textContent = error.message;
+    if (attempt === generation && warblActive) warblError=error.message;
+    else if (attempt === generation) byId(recorderActive ? "pc-audio-status" : "speaker-status").textContent = error.message;
   } finally {
     speakerStarting = false;
     render();
@@ -476,7 +629,7 @@ speaker.addEventListener("click", async () => {
 
 function render() {
   const connected = Boolean(deviceState && output);
-  connect.textContent = recorderActive ? "Picocorder connected" : connected ? tr("Chanter connected") : tr("Connect MIDI");
+  connect.textContent = warblActive ? "WARBL connected" : recorderActive ? "Picocorder connected" : connected ? tr("Chanter connected") : tr("Connect MIDI");
   firmware.hidden = !connected;
   if (connected) {
     const id = deviceState.variantId;
@@ -565,7 +718,7 @@ function render() {
 // PC9 is a separate SysEx reply type, never a chanter variant.
 // Tables generated from V9. Original Teensycorder sketch © 2020 Michael Koopman, KOOP Instruments.
 // GPL-3.0-or-later · https://www.koopinstruments.com/instrument-projects/teensycorder
-const recorderCharts = [[[4095, 59], [2047, 60], [1023, 61], [1535, 61], [511, 62], [255, 63], [383, 63], [127, 64], [1983, 65], [447, 66], [31, 67], [239, 68], [15, 69], [55, 70], [7, 71], [11, 72], [8, 73], [9, 73], [504, 74], [125, 76], [445, 77], [93, 78], [29, 79], [45, 80], [13, 81], [493, 82], [109, 83], [101, 84], [1973, 85], [437, 86]], [[4095, 59], [2047, 60], [1023, 61], [511, 62], [255, 63], [127, 64], [1983, 65], [479, 66], [31, 67], [239, 68], [15, 69], [471, 70], [55, 70], [27, 71], [7, 71], [11, 72], [12, 73], [2044, 74], [8, 74], [508, 75], [504, 75], [125, 76], [445, 77], [93, 78], [29, 79], [45, 80], [13, 81], [973, 82], [461, 82], [109, 83], [101, 84], [2997, 85], [2485, 85], [949, 86], [437, 86], [985, 87], [473, 87], [25, 87], [3033, 88], [2521, 88], [2157, 89], [2165, 89], [117, 90], [37, 91]]];
+const recorderCharts = [[[4095, 59], [2047, 60], [1023, 61], [1535, 61], [511, 62], [255, 63], [383, 63], [127, 64], [1983, 65], [447, 66], [31, 67], [239, 68], [15, 69], [55, 70], [7, 71], [11, 72], [8, 73], [9, 73], [3, 73], [504, 74], [125, 76], [445, 77], [93, 78], [29, 79], [45, 80], [13, 81], [493, 82], [109, 83], [101, 84], [1973, 85], [437, 86]], [[4095, 59], [2047, 60], [1023, 61], [511, 62], [255, 63], [127, 64], [1983, 65], [479, 66], [31, 67], [239, 68], [15, 69], [471, 70], [55, 70], [27, 71], [7, 71], [11, 72], [12, 73], [3, 73], [2044, 74], [8, 74], [508, 75], [504, 75], [125, 76], [445, 77], [93, 78], [29, 79], [45, 80], [13, 81], [973, 82], [461, 82], [109, 83], [101, 84], [2997, 85], [2485, 85], [949, 86], [437, 86], [985, 87], [473, 87], [25, 87], [3033, 88], [2521, 88], [2157, 89], [2165, 89], [117, 90], [37, 91]]];
 const recorderPorts = new Set();
 let recorderActive = false, recorderPoll, recorderWrite, recorderLast, recorderMask, recorderProfile;
 const pc = key => byId("pc-" + key);
@@ -618,6 +771,11 @@ function updatePitches() {
     pcNote(Math.max(0,Math.min(127,n+recorderShift)));
   pc("base").textContent = shifted(60);
   pc("pitch").textContent = shifted(fingeredNote);
+  if (pc("staff").pitch!==liveNote) {
+    pc("staff").pitch=liveNote;
+    pc("staff").innerHTML=liveNote===null?"":miniStaff(liveNote);
+  }
+  showSoundingPitch("pc",liveNote);
   pc("playing").textContent = liveNote === null ? "—" : pcNote(liveNote)+" · "+liveNote;
 }
 // PC10 flags 2 and 3 report mode support and active touch mode.
@@ -763,13 +921,14 @@ function shiftedRecorderSVG(source, profile, offset) {
   const svg=source.replace(/(<text x="0" y="28"[^>]*>)[^<]+/g, (_, tag) =>
     tag + pcNote(soundingNote(rows[index++][1], offset)));
   if (index!==rows.length) throw new Error("Unexpected fingering chart layout");
-  return svg;
+  index=0;
+  return svg.replace(/<svg x="-36"[^>]*class="mini-staff".*?<\/svg>/g,()=>chartStaff(soundingNote(rows[index++][1],offset)));
 }
 async function setRecorderImage(profile, offset) {
   clearRecorderImage();
   const request=imageRequest;
   const file=profile ? "Teensycorder_Original" : "Picocorder_V8";
-  const path="fingering-charts/"+file+"_fingering.svg";
+  const path="fingering-charts/"+file+"_fingering.svg?thumb=1&staff=1";
   const img=pc("image"), link=pc("image-link"), hint=pc("image-hint");
   img.alt=(profile ? "Original Teensycorder" : "Picocorder V8")+" double-hole fingering chart";
   hint.textContent="Select the image to open the full-size chart.";
@@ -798,7 +957,7 @@ function renderRecorderChart(profile,mask,pressure) {
   chartPressure=pressure;
   const offset=recorderShift ?? 0;
   const pitch=n=>pcNote(soundingNote(n,offset));
-  const key = profile===0 && mask!==4095 ? mask & 2047 : mask;
+  const key = profile===0 && mask!==4095 && mask!==0x803 ? mask & 2047 : mask;
   const rows = recorderCharts[profile];
   const note = rows.find(row=>row[0]===key);
   fingeredNote = note?.[1];
@@ -813,16 +972,16 @@ function renderRecorderChart(profile,mask,pressure) {
   const highlight = pc("highlight");
   highlight.hidden = column < 0;
   if (column >= 0) {
-    const height = 165 + 392 * Math.ceil(rows.length / 15);
+    const height = 165 + 500 * Math.ceil(rows.length / 15);
     highlight.style.left = (126 + (column % 15) * 82) / 14 + "%";
-    highlight.style.top = (120 + Math.floor(column / 15) * 392) * 100 / height + "%";
+    highlight.style.top = (120 + Math.floor(column / 15) * 500) * 100 / height + "%";
     highlight.style.width = 78 / 14 + "%";
-    highlight.style.height = 37600 / height + "%";
+    highlight.style.height = 48400 / height + "%";
   }
   recorderMask=mask;
   recorderProfile=profile;
   pc("caption").textContent = (profile ? "Original Teensycorder" : "Picocorder V8")+" · "+rows.length+" fingerings · "+pitch(rows[0][1])+" to "+pitch(rows[rows.length-1][1]);
-  pc("chart").innerHTML = rows.map(([m,n])=>'<tr class="'+(m===key?"pc-hit":"")+'"><th scope="row">'+pitch(n)+'</th><td>'+pcPads(m).join("</td><td>")+"</td></tr>").join("");
+  pc("chart").innerHTML = rows.map(([m,n])=>'<tr class="'+(m===key?"pc-hit":"")+'"><th scope="row">'+pitch(n)+miniStaff(soundingNote(n,offset))+'</th><td>'+pcPads(m).join("</td><td>")+"</td></tr>").join("");
 }
 function recorderReply(event) {
   const d=event.data;
@@ -917,6 +1076,8 @@ function pollRecorder() {
 setInterval(pollRecorder,125);
 
 function receive(event) {
+  if (warblActive && event.target.id===inputId) return warblMidi(event);
+  if (isWarbl(event.target)) return;
   if (recorderReply(event)) return;
   if (recorderActive) return recorderMidi(event);
   const data = event.data;
@@ -1064,8 +1225,21 @@ async function selectDevice(id) {
     pending.reject(new Error(tr("MIDI device changed.")));
     pending = undefined;
   }
-  output = midi.outputs.get(id);
-  inputId = undefined;
+  const warbl = playablePorts().find(item=>item.id===id)?.input;
+  warblActive=Boolean(warbl);
+  warblError="";
+  heldNotes.clear();
+  expressionByChannel.clear();
+  bends.clear();
+  buttonDown.clear();
+  droneMuted=false;
+  wb("event").textContent="Waiting for MIDI…";
+  byId("warbl-panel").hidden=!warblActive;
+  if (warblActive) {
+    for (const name of ["chanter-layout","chanter-guide","chanter-level"]) byId(name).hidden=true;
+  }
+  output = warblActive ? undefined : midi.outputs.get(id);
+  inputId = warbl?.id;
   deviceState = undefined;
   soundState = undefined;
   liveNote = null;
@@ -1081,6 +1255,7 @@ async function selectDevice(id) {
   preset.replaceChildren(new Option(output ? tr("Reading presets…") : tr("Connect your chanter first"), ""));
   render();
   status.textContent = output ? tr("Reading fingering presets from the chanter…") : tr("Choose an OpenPipe MIDI device.");
+  if (warblActive) { loadReferences(); status.textContent="WARBL connected · Playback only."; return; }
   if (!output) {
     identifyNextPort();
     return;
@@ -1163,7 +1338,7 @@ async function selectDevice(id) {
 
 function renderPortOptions() {
   const selected = port.value;
-  const outputs = [...midi.outputs.values()].filter(item => item.state === "connected");
+  const outputs = playablePorts();
   const identified = outputs.filter(item => identifiedPorts.has(item.id));
   port.replaceChildren(new Option(tr("Choose a device"), ""),
     ...outputs.map(item => {
@@ -1189,9 +1364,9 @@ function finishIdentification(found) {
 }
 
 function identifyNextPort() {
-  if (identification || !midi || output) return;
+  if (identification || !midi || output || warblActive) return;
   const item = [...midi.outputs.values()].find(candidate =>
-    candidate.state === "connected" && !checkedPorts.has(candidate.id));
+    candidate.state === "connected" && !isWarbl(candidate) && !checkedPorts.has(candidate.id));
   if (!item) {
     if (!port.value && midi.outputs.size) status.textContent = tr("Choose an OpenPipe MIDI device.");
     return;
@@ -1213,7 +1388,7 @@ function identifyNextPort() {
 function refreshPorts() {
   const selected = port.value;
   for (const input of midi.inputs.values()) input.onmidimessage = receive;
-  const outputs = [...midi.outputs.values()].filter(item => item.state === "connected");
+  const outputs = playablePorts();
   const connectedIds = new Set(outputs.map(item => item.id));
   for (const id of recorderPorts) if (!connectedIds.has(id)) recorderPorts.delete(id);
   if (recorderActive && midi.inputs.get(inputId)?.state === "disconnected") {
