@@ -321,13 +321,14 @@ function miniStaff(n) {
     '<path d="M'+(up?45:33)+' '+y+'v'+(up?-31:31)+'" stroke="currentColor" stroke-width="2"/></svg>';
 }
 const fixedDo=["Do","Do♯","Re","Re♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Ti"];
+const pitchNames=n=>pcNote(n)+" · "+fixedDo[n%12]+(Math.floor(n/12)-1);
 function showSoundingPitch(view,note,drone=null) {
   const row=byId(view+"-sounding");
   if(row.pitch===note && row.drone===drone) return;
   row.pitch=note;
   row.drone=drone;
-  row.innerHTML=(note==null ? "Playing —" : "<strong>"+pcNote(note)+" · "+fixedDo[note%12]+"</strong>")+
-    (drone==null ? "" : "<span>Drone "+pcNote(drone)+"</span>"+miniStaff(drone));
+  row.innerHTML=(note==null ? "Playing —" : "<strong>"+pitchNames(note)+"</strong>"+miniStaff(note))+
+    (drone==null ? "" : "<span>Drone "+pitchNames(drone)+"</span>");
 }
 function chartStaff(n) {
   return miniStaff(n).replace('<svg ','<svg x="-36" y="31" width="72" height="108" color="#18362e" ');
@@ -398,7 +399,7 @@ function playWarbl() {
     displayedPitch=key;
     wb("note").textContent=last ? pcNote(pitch)+" · MIDI "+last.note : "—";
     wb("staff").innerHTML=last?miniStaff(pitch):"";
-    wb("drone-display").innerHTML=drone?"Drone "+pcNote(drone)+miniStaff(drone):"";
+    wb("drone-display").textContent=drone?"Drone "+pitchNames(drone):"";
   }
   showSoundingPitch("warbl",pitch,drone || null);
   suggestions(last?.note,pitch);

@@ -75,6 +75,11 @@ const tests = `
   renderLive();
   buildLiveChart(true);
   assert(element("live-sounding").innerHTML.includes("G5 · Sol") && element("live-sounding").innerHTML.includes("Drone B2"),"Transposed fixed do and drone");
+  assert(element("live-sounding").innerHTML.includes(miniStaff(79)) && !element("live-sounding").innerHTML.includes(miniStaff(47)),"Only melody on staff");
+  assert(pitchNames(62)==="D4 · Re4","Matching octave labels");
+  showSoundingPitch("live",null,50);
+  assert(!element("live-sounding").innerHTML.includes("<svg") && element("live-sounding").innerHTML.includes("Drone D3 · Re3"),"Text-only drone at rest");
+  renderLive();
   assert(countHits()===2 && chartColumns.every(p=>p.node.children[0].textContent==="G5") &&
     element("live-match").textContent==="G5  ·  G5" && preview.lastUpdate[2]===79,
     "Applied tonic shifts playback and both held fingering labels together");
@@ -585,7 +590,7 @@ return (async () => {
   play([0x81,64,0]);
   play([0x90,70,120],"wrong");
   play([0xb1,2,40]);
-  check(pc("sounding").innerHTML.includes("G4 · Sol") && !pc("sounding").innerHTML.includes("Drone"),"Recorder fixed do without drone");
+  check(pc("sounding").innerHTML.includes(miniStaff(67)) && pc("sounding").innerHTML.includes("G4 · Sol4") && !pc("sounding").innerHTML.includes("Drone"),"Recorder fixed do without drone");
   check(preview.lastUpdate[2]===67 && preview.lastUpdate[7]===30/127,"Legato, input isolation and breath");
   play([0xb1,2,0]);
   check(preview.lastUpdate[2]===null,"Zero breath stops playback");
@@ -692,8 +697,8 @@ return (async () => {
   wb("cc").value="64";
   sendWarbl([0xe2,0,96]);
   check(preview.lastUpdate[8]===1 && preview.lastUpdate[3]===48 && preview.lastUpdate[4],"WARBL drone and bend");
-  check(wb("sounding").innerHTML.includes("D♯5 · Re♯") && wb("sounding").innerHTML.includes("Drone C3"),"WARBL fixed do and drone");
-  check(wb("staff").innerHTML===miniStaff(75) && wb("drone-display").innerHTML.includes(miniStaff(48)),"WARBL notation");
+  check(wb("sounding").innerHTML.includes(miniStaff(75)) && wb("sounding").innerHTML.includes("D♯5 · Re♯5") && wb("sounding").innerHTML.includes("Drone C3"),"WARBL fixed do and drone");
+  check(wb("staff").innerHTML===miniStaff(75) && wb("drone-display").textContent==="Drone C3 · Do3","WARBL notation");
   sendWarbl([0xb2,64,127]);
   check(!preview.lastUpdate[4],"WARBL CC drone toggle");
   wb("shift").value="0";
