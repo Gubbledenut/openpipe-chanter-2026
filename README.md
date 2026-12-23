@@ -23,17 +23,27 @@ Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `l
 
 ## Fingering charts
 
-| Preset | PNG | PDF |
-| --- | --- | --- |
-| OHMI Highland | [PNG](fingering%20charts/Ohmi_Highland_fingering.png) | [PDF](fingering%20charts/Ohmi_Highland_fingering.pdf) |
-| Great Highland Bagpipe | [PNG](fingering%20charts/Great_Highland_Bagpipe_fingering.png) | [PDF](fingering%20charts/Great_Highland_Bagpipe_fingering.pdf) |
-| Uilleann Pipes | [PNG](fingering%20charts/Uilleann_Pipes_fingering.png) | [PDF](fingering%20charts/Uilleann_Pipes_fingering.pdf) |
-| Gaita Galega | [PNG](fingering%20charts/Gaita_Galega_fingering.png?rev=2) | [PDF](fingering%20charts/Gaita_Galega_fingering.pdf) |
-| Gaita Asturiana | [PNG](fingering%20charts/Gaita_Asturiana_fingering.png) | [PDF](fingering%20charts/Gaita_Asturiana_fingering.pdf) |
-| Säckpipa | [PNG](fingering%20charts/Sackpipa_fingering.png) | [PDF](fingering%20charts/Sackpipa_fingering.pdf) |
-| Northumbrian Smallpipes (High G) | [PNG](fingering%20charts/Northumbrian_Smallpipes_High_G_fingering.png) | [PDF](fingering%20charts/Northumbrian_Smallpipes_High_G_fingering.pdf) |
-| Musette de Cour (Six-Finger Tonic) | [PNG](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.png) | [PDF](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.pdf) |
-| Soprano Recorder (Single Holes) | [PNG](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.png) | [PDF](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.pdf) |
+● Closed · ○ Open · ⊖ Either. The note and treble staff appear above the holes. Repeated pitches show alternate fingerings.
+
+| Preset | SVG | PNG | PDF |
+| --- | --- | --- | --- |
+| Gaita Galega | [SVG](fingering%20charts/Gaita_Galega_fingering.svg) | [PNG](fingering%20charts/Gaita_Galega_fingering.png) | [PDF](fingering%20charts/Gaita_Galega_fingering.pdf) |
+| Gaita Galega · 26.3.12–14 | [SVG](fingering%20charts/Gaita_Galega_pre_26_3_15.svg) | [PNG](fingering%20charts/Gaita_Galega_pre_26_3_15.png) | [PDF](fingering%20charts/Gaita_Galega_pre_26_3_15.pdf) |
+| Gaita Galega · through 26.3.11 | [SVG](fingering%20charts/Gaita_Galega_through_26_3_11.svg) | [PNG](fingering%20charts/Gaita_Galega_through_26_3_11.png) | [PDF](fingering%20charts/Gaita_Galega_through_26_3_11.pdf) |
+| Gaita Asturiana | [SVG](fingering%20charts/Gaita_Asturiana_fingering.svg) | [PNG](fingering%20charts/Gaita_Asturiana_fingering.png) | [PDF](fingering%20charts/Gaita_Asturiana_fingering.pdf) |
+| Great Highland Bagpipe | [SVG](fingering%20charts/Great_Highland_Bagpipe_fingering.svg) | [PNG](fingering%20charts/Great_Highland_Bagpipe_fingering.png) | [PDF](fingering%20charts/Great_Highland_Bagpipe_fingering.pdf) |
+| OH 4 C | [SVG](fingering%20charts/OH_4_C_fingering.svg) | [PNG](fingering%20charts/OH_4_C_fingering.png) | [PDF](fingering%20charts/OH_4_C_fingering.pdf) |
+| OH 4 D | [SVG](fingering%20charts/OH_4_D_fingering.svg) | [PNG](fingering%20charts/OH_4_D_fingering.png) | [PDF](fingering%20charts/OH_4_D_fingering.pdf) |
+| OHMI Highland | [SVG](fingering%20charts/Ohmi_Highland_fingering.svg) | [PNG](fingering%20charts/Ohmi_Highland_fingering.png) | [PDF](fingering%20charts/Ohmi_Highland_fingering.pdf) |
+| Soprano Recorder (Single Holes) | [SVG](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.svg) | [PNG](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.png) | [PDF](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.pdf) |
+| Säckpipa | [SVG](fingering%20charts/Sackpipa_fingering.svg) | [PNG](fingering%20charts/Sackpipa_fingering.png) | [PDF](fingering%20charts/Sackpipa_fingering.pdf) |
+| Uilleann Pipes | [SVG](fingering%20charts/Uilleann_Pipes_fingering.svg) | [PNG](fingering%20charts/Uilleann_Pipes_fingering.png) | [PDF](fingering%20charts/Uilleann_Pipes_fingering.pdf) |
+| Northumbrian Smallpipes (High G) | [SVG](fingering%20charts/Northumbrian_Smallpipes_High_G_fingering.svg) | [PNG](fingering%20charts/Northumbrian_Smallpipes_High_G_fingering.png) | [PDF](fingering%20charts/Northumbrian_Smallpipes_High_G_fingering.pdf) |
+| Musette de Cour (Six-Finger Tonic) | [SVG](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.svg) | [PNG](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.png) | [PDF](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.pdf) |
+| OHMI Highland (7-hole) | [SVG](fingering%20charts/Ohmi_Highland_7_Hole_fingering.svg) | [PNG](fingering%20charts/Ohmi_Highland_7_Hole_fingering.png) | [PDF](fingering%20charts/Ohmi_Highland_7_Hole_fingering.pdf) |
+| Picocorder V8 | [SVG](fingering%20charts/Picocorder_V8_fingering.svg) | [PNG](fingering%20charts/Picocorder_V8_fingering.png) | [PDF](fingering%20charts/Picocorder_V8_fingering.pdf) |
+| Original Teensycorder | [SVG](fingering%20charts/Teensycorder_Original_fingering.svg) | [PNG](fingering%20charts/Teensycorder_Original_fingering.png) | [PDF](fingering%20charts/Teensycorder_Original_fingering.pdf) |
+| Single Hole Recorder | [SVG](fingering%20charts/Teensycorder_single_fingering.svg) | [PNG](fingering%20charts/Teensycorder_single_fingering.png) | [PDF](fingering%20charts/Teensycorder_single_fingering.pdf) |
 
 Gaita Galega keeps its original B4–C7 fingerings. The added C#7–C8 patterns use T1 and hole 1 open; T2 remains the ON switch.
 
@@ -45,9 +55,9 @@ Gaita Galega keeps its original B4–C7 fingerings. The added C#7–C8 patterns 
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.30** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.31** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
-Recorder firmware v13 uses MIDI channel 1. In recorder settings, assign SW5 through SW8 to the existing actions, momentary MIDI CC or MIDI Panic. Choose Save as startup to keep assignments after power down. Earlier recorder firmware keeps its original controls.
+Recorder firmware v14 adds Single Hole Recorder. Each lower hole accepts either pad or both. The recorder uses MIDI channel 1. In recorder settings, assign SW5 through SW8 to the existing actions, momentary MIDI CC or MIDI Panic. Choose Save as startup to keep assignments after power down. Earlier recorder firmware keeps its original controls.
 
 [Open Configurator](https://gubbledenut.github.io/openpipe-chanter-2026/)
 

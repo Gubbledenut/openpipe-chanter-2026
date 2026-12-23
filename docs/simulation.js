@@ -13,16 +13,18 @@ const standardSensors = [["T1", 7], ["1", 6], ["2", 5], ["3", 4], ["4", 3],
 const ohmiSensors = [["T1", 7], ["1", 3], ["2", 2], ["3", 1], ["4", 10]];
 const ohmi7Sensors = [["T1", 7], ["1", 6], ["2", 5], ["3", 4], ["4", 3]];
 const charts = {
-  "GAITA GALEGA": "Gaita_Galega_fingering.png",
-  "GAITA ASTURIANA": "Gaita_Asturiana_fingering.png",
-  "GREAT HIGHLAND BAGPIPE": "Great_Highland_Bagpipe_fingering.png",
-  "OHMI HIGHLAND": "Ohmi_Highland_fingering.png",
-  "OHMI HIGHLAND (7-HOLE)": "Ohmi_Highland_fingering.png",
-  "Soprano Recorder (Single Holes)": "Soprano_Recorder_Single_Holes_fingering.png",
-  "Sackpipa": "Sackpipa_fingering.png",
-  "Uilleann Pipes": "Uilleann_Pipes_fingering.png",
-  "Northumbrian Smallpipes (High G)": "Northumbrian_Smallpipes_High_G_fingering.png",
-  "Musette de Cour (Six-Finger Tonic)": "Musette_de_Cour_Six_Finger_Tonic_fingering.png",
+  "GAITA GALEGA": "Gaita_Galega_fingering.svg",
+  "GAITA ASTURIANA": "Gaita_Asturiana_fingering.svg",
+  "GREAT HIGHLAND BAGPIPE": "Great_Highland_Bagpipe_fingering.svg",
+  "OHMI HIGHLAND": "Ohmi_Highland_fingering.svg",
+  "OHMI HIGHLAND (7-HOLE)": "Ohmi_Highland_7_Hole_fingering.svg",
+  "OH 4 C": "OH_4_C_fingering.svg",
+  "OH 4 D": "OH_4_D_fingering.svg",
+  "Soprano Recorder (Single Holes)": "Soprano_Recorder_Single_Holes_fingering.svg",
+  "Sackpipa": "Sackpipa_fingering.svg",
+  "Uilleann Pipes": "Uilleann_Pipes_fingering.svg",
+  "Northumbrian Smallpipes (High G)": "Northumbrian_Smallpipes_High_G_fingering.svg",
+  "Musette de Cour (Six-Finger Tonic)": "Musette_de_Cour_Six_Finger_Tonic_fingering.svg",
 };
 const labels = {
   "GAITA GALEGA": "Gaita Galega", "GAITA ASTURIANA": "Gaita Asturiana",
@@ -124,8 +126,7 @@ function renderChart() {
   sim("sim-chart-status").textContent = "No chart is available for this fingering.";
   sim("sim-chart-link").hidden = !file;
   if (file) {
-    const revision = name === "GAITA GALEGA" ? "&rev=3" : "";
-    const path = `fingering-charts/${file}?v=26.2.23${revision}`;
+    const path = `fingering-charts/${file}?v=26.2.31`;
     sim("sim-chart").src = path;
     sim("sim-chart").alt = `Fingering chart for ${labels[name] || name}`;
     sim("sim-chart-link").href = path;
@@ -150,9 +151,9 @@ async function loadJSON(path) {
 async function initialize() {
   try {
     const [data, preview] = await Promise.all([
-      loadJSON("simulation-data.json?v=26.2.30"), loadJSON("preview-samples.json"),
+      loadJSON("simulation-data.json?v=26.2.31"), loadJSON("preview-samples.json"),
     ]);
-    presets = data.fingerings;
+    presets = data.fingerings.filter(item=>charts[item.name]);
     banks = simulationBanks(preview, data.traverso);
     if (!presets.length || banks.some(bank => !bank.notes.length || !bank.drone.pcm.length)) {
       throw new Error("Simulation data is incomplete.");

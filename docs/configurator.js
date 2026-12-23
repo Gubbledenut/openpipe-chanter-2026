@@ -1,6 +1,6 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.30, firmware support: 26.3.15
-// Revision timestamp: 2026-12-19T15:42:00+10:00 (Australia/Brisbane)
+// OpenPipe 2026 Configurator 26.2.31, firmware support: 26.3.15
+// Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
@@ -83,8 +83,7 @@ droneChoice.replaceChildren(...Array.from({length: 48}, (_, i) =>
 const fingeringLabels = [
   "OHMI Highland", "OHMI Highland (7-hole)", "Great Highland Bagpipe", "Uilleann Pipes",
   "Gaita Galega", "Gaita Asturiana", "Säckpipa",
-  "Grande Cornemuse (20 pouces)",
-  "Low G Chanter (Seven-Finger Tonic)", "Northumbrian Smallpipes (High G)", "Musette de Cour (Six-Finger Tonic)", "Soprano Recorder (Single Holes)",
+  "Northumbrian Smallpipes (High G)", "Musette de Cour (Six-Finger Tonic)", "Soprano Recorder (Single Holes)",
 ];
 const fingeringKey = label => label.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
 const fingeringOrder = fingeringLabels.map(fingeringKey);
@@ -93,23 +92,26 @@ function fingeringLabel(label) {
 }
 
 const fingeringCharts = {
-  "OHMI HIGHLAND": "Ohmi_Highland_fingering.png",
-  "OHMI HIGHLAND (7-HOLE)": "Ohmi_Highland_fingering.png",
-  "GREAT HIGHLAND BAGPIPE": "Great_Highland_Bagpipe_fingering.png",
-  "UILLEANN PIPES": "Uilleann_Pipes_fingering.png",
-  "GAITA GALEGA": "Gaita_Galega_fingering.png",
-  "GAITA ASTURIANA": "Gaita_Asturiana_fingering.png",
-  "SACKPIPA": "Sackpipa_fingering.png",
-  "GRANDE CORNEMUSE (20 POUCES)": "Grande_Cornemuse_20_pouces.png",
-  "LOW G CHANTER (SEVEN-FINGER TONIC)": "Low_G_Chanter_Seven_Finger_Tonic_fingering.png",
-  "NORTHUMBRIAN SMALLPIPES (HIGH G)": "Northumbrian_Smallpipes_High_G_fingering.png",
-  "MUSETTE DE COUR (SIX-FINGER TONIC)": "Musette_de_Cour_Six_Finger_Tonic_fingering.png",
-  "SOPRANO RECORDER (SINGLE HOLES)": "Soprano_Recorder_Single_Holes_fingering.png",
+  "OHMI HIGHLAND": "Ohmi_Highland_fingering.svg",
+  "OHMI HIGHLAND (7-HOLE)": "Ohmi_Highland_7_Hole_fingering.svg",
+  "OH 4 C": "OH_4_C_fingering.svg",
+  "OH 4 D": "OH_4_D_fingering.svg",
+  "GREAT HIGHLAND BAGPIPE": "Great_Highland_Bagpipe_fingering.svg",
+  "UILLEANN PIPES": "Uilleann_Pipes_fingering.svg",
+  "GAITA GALEGA": "Gaita_Galega_fingering.svg",
+  "GAITA ASTURIANA": "Gaita_Asturiana_fingering.svg",
+  "SACKPIPA": "Sackpipa_fingering.svg",
+  "NORTHUMBRIAN SMALLPIPES (HIGH G)": "Northumbrian_Smallpipes_High_G_fingering.svg",
+  "MUSETTE DE COUR (SIX-FINGER TONIC)": "Musette_de_Cour_Six_Finger_Tonic_fingering.svg",
+  "SOPRANO RECORDER (SINGLE HOLES)": "Soprano_Recorder_Single_Holes_fingering.svg",
 };
 const chartImage = byId("chart-image");
 const chartLink = byId("chart-link");
 const chartStatus = byId("chart-status");
 let displayedChart, failedChart;
+function shortGaita(version) {
+  return version?.[0] === 26 && (version[1] < 3 || (version[1] === 3 && version[2] <= 11));
+}
 function revisedGaita(version) {
   if (!version) return false;
   const [major,minor,patch] = version;
@@ -118,7 +120,7 @@ function revisedGaita(version) {
 function renderChart(connected) {
   const name = connected && preset.value !== "" ? names[Number(preset.value)] : "";
   const file = name && fingeringKey(name)==="GAITA GALEGA" && !revisedGaita(deviceState?.versionParts)
-    ? "Gaita_Galega_pre_26_3_15.png" : name && fingeringCharts[fingeringKey(name)];
+    ? (shortGaita(deviceState?.versionParts) ? "Gaita_Galega_through_26_3_11.svg" : "Gaita_Galega_pre_26_3_15.svg") : name && fingeringCharts[fingeringKey(name)];
   if (file !== displayedChart) {
     displayedChart = file;
     failedChart = false;
@@ -134,8 +136,7 @@ function renderChart(connected) {
     return;
   }
   if (failedChart) return;
-  const revision = name && fingeringKey(name)==="GAITA GALEGA" ? "&rev=3" : "";
-  const path = `fingering-charts/${file}?v=26.2.23${revision}`;
+  const path = `fingering-charts/${file}?v=26.2.31`;
   if (chartImage.getAttribute("src") !== path) chartImage.src = path;
   chartImage.alt = tr("Fingering chart for {name}", {name});
   chartLink.href = path;
@@ -149,8 +150,11 @@ chartImage.addEventListener("error", () => {
   chartStatus.textContent = tr("The fingering chart could not be loaded.");
 });
 
+const retiredFingerings = new Set([
+  "LOW G CHANTER (SEVEN-FINGER TONIC)", "GRANDE CORNEMUSE (20 POUCES)", "CORNEMUSE DU CENTRE (16 POUCES)",
+]);
 const hiddenFingerings = new Set([
-  "OH C", "OH D", "OH 4 C", "OH 4 D", "ONE HAND 4 HOLE", "ONE HAND 4 HOLE D", "CORNEMUSE DU CENTRE (16 POUCES)",
+  "OH C", "OH D", "OH 4 C", "OH 4 D", "ONE HAND 4 HOLE", "ONE HAND 4 HOLE D",
 ]);
 function orderedFingerings(labels, includeHidden = false) {
   const rank = name => {
@@ -158,6 +162,7 @@ function orderedFingerings(labels, includeHidden = false) {
     return i < 0 ? fingeringOrder.length : i;
   };
   return labels.map((label, id) => ({label, id}))
+    .filter(({label}) => !retiredFingerings.has(fingeringKey(label)))
     .filter(({label}) => includeHidden || !hiddenFingerings.has(fingeringKey(label)))
     .sort((a, b) => rank(a.label) - rank(b.label));
 }
@@ -312,10 +317,10 @@ function miniStaff(n) {
   let lines="M3 33h66 M3 43h66 M3 53h66 M3 63h66 M3 73h66";
   for(let i=0;i>=step;i-=2) lines+=" M27 "+(83-i*5)+"h24";
   for(let i=12;i<=step;i+=2) lines+=" M27 "+(83-i*5)+"h24";
-  const octave=octaves ? '<text x="5" y="'+(octaves>0?14:101)+'" font-size="13">'+
+  const octave=octaves ? '<text x="5" y="'+(octaves>0?0:115)+'" font-size="13">'+
     (7*Math.abs(octaves)+1)+(Math.abs(octaves)===1 ? (octaves>0?"va":"vb") : (octaves>0?"ma":"mb"))+'</text>' : "";
   const sharp=pcNote(n).includes("♯") ? '<text x="10" y="'+(y+7)+'" font-size="23">♯</text>' : "";
-  return '<svg class="mini-staff" aria-hidden="true" viewBox="0 0 72 108" fill="currentColor">'+
+  return '<svg class="mini-staff" aria-hidden="true" viewBox="0 -12 72 132" preserveAspectRatio="none" fill="currentColor">'+
     '<path d="'+lines+'" stroke="currentColor" stroke-width="1.4"/>'+octave+sharp+
     '<ellipse cx="39" cy="'+y+'" rx="7" ry="5" transform="rotate(-22 39 '+y+')"/>'+
     '<path d="M'+(up?45:33)+' '+y+'v'+(up?-31:31)+'" stroke="currentColor" stroke-width="2"/></svg>';
@@ -365,7 +370,7 @@ async function loadReferences() {
   try { await preview.loadSamples?.(); }
   catch { wb("grid").textContent="Reference charts unavailable."; return; }
   if(!warblActive || !preview.fingerings?.length) return;
-  choices("reference",seq(0,preview.fingerings.length),i=>preview.fingerings[i].name+" · "+pcNote(preview.fingerings[i].tonic),0);
+  choices("reference",seq(0,preview.fingerings.length).filter(i=>!retiredFingerings.has(fingeringKey(preview.fingerings[i].name))),i=>preview.fingerings[i].name+" · "+pcNote(preview.fingerings[i].tonic),0);
   restoreWarbl("reference");
   suggestionKey=undefined;
   playWarbl();
@@ -466,8 +471,7 @@ const currentDrone = tonic => soundState?.selectedDrone !== undefined && soundSt
 
 // Keep every alternative, including overlapping wildcards and duplicate columns.
 function chartPatterns(table, version) {
-  const legacyGaita = table.name === "GAITA GALEGA" && version?.[0] === 26 &&
-    (version[1] < 3 || (version[1] === 3 && version[2] <= 11));
+  const legacyGaita = table.name === "GAITA GALEGA" && shortGaita(version);
   // Simulation data describes the latest source. Restore the former Bb6 on older boards.
   const rows = table.name==="GAITA GALEGA" && !revisedGaita(version)
     ? table.rows.map(row => row.note===84 ? {...row,patterns:row.patterns.filter(code=>code!==0x802000f0)}
@@ -486,6 +490,7 @@ function chartPitch(pattern) {
   return pcNote(soundingNote(pattern.note, chartShift));
 }
 function chartSensors(key) {
+  if (key==="OH 4 C" || key==="OH 4 D") return ohmiSensors.slice(0,4);
   return key === "OHMI HIGHLAND" ? ohmiSensors :
     key === "OHMI HIGHLAND (7-HOLE)" ? ohmi7HoleSensors : legacySensors.filter(([name]) => name !== "T2");
 }
@@ -495,13 +500,17 @@ function chartColumn(values,role,n) {
   for(const value of values) {
     const cell=document.createElement("span");
     if(value===null) cell.innerHTML=n===undefined?"𝄞":miniStaff(n);
-    else cell.textContent=value;
+    else {
+      cell.textContent=value;
+      if (value==="⊖" || value==="●" || value==="○")
+        cell.setAttribute("aria-label",value==="⊖"?"Either":value==="●"?"Closed":"Open");
+    }
     node.appendChild(cell);
   }
   return node;
 }
 function patternColumn(p,sensors,n) {
-  const dots=sensors.map(([,bit])=>!(p.care & (1<<bit)) ? "–" : p.closed & (1<<bit) ? "●" : "○");
+  const dots=sensors.map(([,bit])=>holeSymbol(1<<bit,p.closed,~p.care));
   return chartColumn([pcNote(n),null,...dots],"hole-pattern",n);
 }
 function buildLiveChart(connected) {
@@ -720,6 +729,61 @@ function render() {
 // Tables generated from V9. Original Teensycorder sketch © 2020 Michael Koopman, KOOP Instruments.
 // GPL-3.0-or-later · https://www.koopinstruments.com/instrument-projects/teensycorder
 const recorderCharts = [[[4095, 59], [2047, 60], [1023, 61], [1535, 61], [511, 62], [255, 63], [383, 63], [127, 64], [1983, 65], [447, 66], [31, 67], [239, 68], [15, 69], [55, 70], [7, 71], [11, 72], [8, 73], [9, 73], [3, 73], [504, 74], [125, 76], [445, 77], [93, 78], [29, 79], [45, 80], [13, 81], [493, 82], [109, 83], [101, 84], [1973, 85], [437, 86]], [[4095, 59], [2047, 60], [1023, 61], [511, 62], [255, 63], [127, 64], [1983, 65], [479, 66], [31, 67], [239, 68], [15, 69], [471, 70], [55, 70], [27, 71], [7, 71], [11, 72], [12, 73], [3, 73], [2044, 74], [8, 74], [508, 75], [504, 75], [125, 76], [445, 77], [93, 78], [29, 79], [45, 80], [13, 81], [973, 82], [461, 82], [109, 83], [101, 84], [2997, 85], [2485, 85], [949, 86], [437, 86], [985, 87], [473, 87], [25, 87], [3033, 88], [2521, 88], [2157, 89], [2165, 89], [117, 90], [37, 91]]];
+// [closed pads, MIDI pitch, optional pads]. Keep in sync with singleTable.
+recorderCharts.push([
+  [0xfff, 59, 0x000],
+  [0x7ff, 60, 0x000],
+  [0x9ff, 61, 0x000],
+  [0x1ff, 62, 0x000],
+  [0x87f, 63, 0x000],
+  [0x07f, 64, 0x000],
+  [0x7bf, 65, 0x000],
+  [0x1df, 66, 0x600],
+  [0x01f, 67, 0x000],
+  [0x06f, 68, 0x180],
+  [0x00f, 69, 0x000],
+  [0x1d7, 70, 0x000],
+  [0x017, 70, 0x060],
+  [0x01b, 71, 0x000],
+  [0x007, 71, 0x000],
+  [0x00b, 72, 0x000],
+  [0x003, 73, 0x000],
+  [0x00c, 73, 0x000],
+  [0x7fc, 74, 0x000],
+  [0x008, 74, 0x000],
+  [0x1f8, 75, 0x004],
+  [0x07d, 76, 0x000],
+  [0x1bd, 77, 0x600],
+  [0x05d, 78, 0x780],
+  [0x01d, 79, 0x000],
+  [0x02d, 80, 0x000],
+  [0x00d, 81, 0x000],
+  [0x1cd, 82, 0x000],
+  [0x06d, 83, 0x000],
+  [0x065, 84, 0x000],
+  [0x9b5, 85, 0x000],
+  [0x1b5, 86, 0x000],
+  [0x019, 87, 0x1c0],
+  [0x9d9, 88, 0x000],
+  [0x86d, 89, 0x000],
+  [0x875, 89, 0x000],
+  [0x075, 90, 0x000],
+  [0x025, 91, 0x000],
+]);
+const profileNames=["Picocorder V8","Original Teensycorder","Single Hole Recorder"];
+function recorderKey(profile,mask) {
+  if (profile===0 && mask!==4095 && mask!==0x803) return mask & 2047;
+  if (profile===2) {
+    if (mask & 0x180) mask |= 0x180;
+    if (mask & 0x600) mask |= 0x600;
+  }
+  return mask;
+}
+function recorderMatch(profile,mask) {
+  const key=recorderKey(profile,mask);
+  return recorderCharts[profile].find(([closed,,either=0])=>(key & ~either)===closed);
+}
+
 const recorderPorts = new Set();
 let recorderActive = false, recorderPoll, recorderWrite, recorderLast, recorderMask, recorderProfile;
 const pc = key => byId("pc-" + key);
@@ -887,9 +951,17 @@ function recorderView(show) {
 function pcNote(n) {
   return ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"][n%12]+(Math.floor(n/12)-1);
 }
-function pcPads(mask) {
-  return [[0,1],[2],[3],[4],[5],[6],[7,8],[9,10],[11]].map(group =>
-    group.map(i => mask & (1<<i) ? "●" : "○").join(""));
+function holeSymbol(bits,closed,either) {
+  return either & bits ? "⊖" : closed & bits ? "●" : "○";
+}
+function recorderOptional(profile,closed,either=0) {
+  // V8 ignores the bell except for B3/C4 and the open-bell thumb-only C#5.
+  return profile===0 && ![4095,2047,3].includes(closed) ? 2048 : either;
+}
+function pcPads(mask,profile,either=0) {
+  const lower=profile===2 ? [[384],[1536]] : [[128,256],[512,1024]];
+  return [[1,2],[4],[8],[16],[32],[64],...lower,[2048]].map(group =>
+    group.map(bits=>holeSymbol(bits,mask,either)).join(""));
 }
 function showRecorder(data, load) {
   const pair = i => data[i]+128*data[i+1];
@@ -928,10 +1000,10 @@ function shiftedRecorderSVG(source, profile, offset) {
 async function setRecorderImage(profile, offset) {
   clearRecorderImage();
   const request=imageRequest;
-  const file=profile ? "Teensycorder_Original" : "Picocorder_V8";
-  const path="fingering-charts/"+file+"_fingering.svg?thumb=1&staff=1";
+  const file=["Picocorder_V8","Teensycorder_Original","Teensycorder_single"][profile];
+  const path="fingering-charts/"+file+"_fingering.svg?v=26.2.31";
   const img=pc("image"), link=pc("image-link"), hint=pc("image-hint");
-  img.alt=(profile ? "Original Teensycorder" : "Picocorder V8")+" double-hole fingering chart";
+  img.alt=profileNames[profile]+" fingering chart";
   hint.textContent="Select the image to open the full-size chart.";
   if (!offset) {
     link.href=img.src=path;
@@ -958,13 +1030,17 @@ function renderRecorderChart(profile,mask,pressure) {
   chartPressure=pressure;
   const offset=recorderShift ?? 0;
   const pitch=n=>pcNote(soundingNote(n,offset));
-  const key = profile===0 && mask!==4095 && mask!==0x803 ? mask & 2047 : mask;
+
   const rows = recorderCharts[profile];
-  const note = rows.find(row=>row[0]===key);
+  const note = recorderMatch(profile,mask);
+  const key = note?.[0];
   fingeredNote = note?.[1];
   updatePitches();
-  pc("live").textContent = "Live · "+(note ? pitch(note[1]) : mask ? "Unmatched" : "Open")+(recorderMode === 1 ? " · Touch" : " · Breath "+pressure)+" · "+pcPads(mask).join(" ");
+  pc("live").textContent = "Live · "+(note ? pitch(note[1]) : mask ? "Unmatched" : "Open")+(recorderMode === 1 ? " · Touch" : " · Breath "+pressure)+" · "+pcPads(mask,profile).join(" ");
   if (profile!==recorderProfile || offset!==chartOffset) {
+    pc("pad-help").textContent=profile===2 ?
+      "Thumb pads read left to right. For holes 6 and 7, left, right or both count as closed." :
+      "Paired pads read left to right.";
     setRecorderImage(profile,offset);
     chartOffset=offset;
   } else if (mask===recorderMask) return;
@@ -981,8 +1057,8 @@ function renderRecorderChart(profile,mask,pressure) {
   }
   recorderMask=mask;
   recorderProfile=profile;
-  pc("caption").textContent = (profile ? "Original Teensycorder" : "Picocorder V8")+" · "+rows.length+" fingerings · "+pitch(rows[0][1])+" to "+pitch(rows[rows.length-1][1]);
-  pc("chart").innerHTML = rows.map(([m,n])=>'<tr class="'+(m===key?"pc-hit":"")+'"><th scope="row">'+pitch(n)+miniStaff(soundingNote(n,offset))+'</th><td>'+pcPads(m).join("</td><td>")+"</td></tr>").join("");
+  pc("caption").textContent = profileNames[profile]+" · "+rows.length+" fingerings · "+pitch(rows[0][1])+" to "+pitch(rows[rows.length-1][1]);
+  pc("chart").innerHTML = rows.map(([m,n,either])=>'<tr class="'+(m===key?"pc-hit":"")+'"><th scope="row">'+pitch(n)+miniStaff(soundingNote(n,offset))+'</th><td>'+pcPads(m,profile,recorderOptional(profile,m,either)).join("</td><td>")+"</td></tr>").join("");
 }
 function recorderReply(event) {
   const d=event.data;
@@ -999,7 +1075,7 @@ function recorderReply(event) {
     return true;
   }
   if (d.length!==27 || !prefix.every((b,i)=>b===d[i]) || d[8]!==80 || d[9]!==67 ||
-      d[10]!==9 || d[12]>1 || d[26]!==247) return false;
+      d[10]!==9 || d[12]>2 || d[26]!==247) return false;
   if (d[6]===65 && !d[11] && identification && d[7]===identification.sequence) {
     recorderPorts.add(identification.id);
     finishIdentification(false);
@@ -1020,7 +1096,7 @@ function recorderReply(event) {
       recorderWrite=undefined;
       recorderLast=Date.now();
       pc("apply").disabled=pc("save").disabled=false;
-      pc("result").textContent = d[11] ? ["","Check settings.","Stop playing, release Aux and turn off drone and portamento.","Applied, but flash save failed."][d[11]] || "Rejected." :
+      pc("result").textContent = d[11]===1 && pc("profile").value==="2" ? "Check settings and ensure the recorder firmware supports Single Hole Recorder." : d[11] ? ["","Check settings.","Stop playing, release Aux and turn off drone and portamento.","Applied, but flash save failed."][d[11]] || "Rejected." :
         d[6]===97 ? "Saved to the recorder." : "Applied until restart.";
       showRecorder(d,!d[11]);
     }

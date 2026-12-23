@@ -7,11 +7,19 @@ const pageSource = typeof readFile === "function"
   ? readFile("docs/index.html")
   : require("fs").readFileSync("docs/index.html", "utf8");
 
-const recorderImages = ["Picocorder_V8","Teensycorder_Original"].map(name=>{
+const chartExists = filename => {
+  const path="docs/fingering-charts/"+filename;
+  const svg=typeof readFile==="function" ? readFile(path) : require("fs").readFileSync(path,"utf8");
+  return svg.includes('id="fingering-1"') && svg.includes(">Either</text>");
+};
+const recorderImages = ["Picocorder_V8","Teensycorder_Original","Teensycorder_single"].map(name=>{
   const path="docs/fingering-charts/"+name+"_fingering.svg";
   return typeof readFile==="function" ? readFile(path) : require("fs").readFileSync(path,"utf8");
 });
 
+for (const [,file] of source.matchAll(/"([A-Z][A-Za-z0-9_]+[.]svg)"/g)) {
+  if (!chartExists(file)) throw new Error("Missing chart or legend "+file);
+}
 const setup = `
 const elements = new Map();
 function element(id) {
@@ -266,13 +274,13 @@ liveNote = null;
 names = ["OHMI Highland", "OHMI Highland (7-hole)", "Säckpipa", "Unknown"];
 preset.value = "0";
 renderChart(true);
-assert(!chartLink.hidden && chartImage.src === "fingering-charts/Ohmi_Highland_fingering.png?v=26.2.23", "original OHMI chart is shown");
+assert(!chartLink.hidden && chartImage.src === "fingering-charts/Ohmi_Highland_fingering.svg?v=26.2.31", "original OHMI chart is shown");
 preset.value = "1";
 renderChart(true);
-assert(chartImage.src === "fingering-charts/Ohmi_Highland_fingering.png?v=26.2.23", "seven-hole OHMI uses the matching chart");
+assert(chartImage.src === "fingering-charts/Ohmi_Highland_7_Hole_fingering.svg?v=26.2.31", "seven-hole OHMI uses the matching chart");
 preset.value = "2";
 renderChart(true);
-assert(chartImage.src === "fingering-charts/Sackpipa_fingering.png?v=26.2.23", "accented preset selects its chart");
+assert(chartImage.src === "fingering-charts/Sackpipa_fingering.svg?v=26.2.31", "accented preset selects its chart");
 chartImage.listeners.error();
 renderChart(true);
 assert(chartLink.hidden && !chartStatus.hidden && element("chart-help").hidden, "failed image reports an error");
@@ -462,8 +470,9 @@ assert(preview.lastUpdate[4] === true, "touch activation continues to use the T2
 names = ["Gaita Galega", "OHMI Highland", "Cornemuse du Centre (16 pouces)", "OH 4 C"];
 deviceState.layout = 0;
 updateFingeringChoices();
-assert(preset.options.some(option => option.value === "2") &&
-  preset.options.some(option => option.value === "3"), "all standard fingerings are available on new ESP32 firmware");
+assert(!preset.options.some(option => option.value === "2") &&
+  preset.options.some(option => option.value === "3"), "Retired presets hidden without renumbering ESP32 choices");
+assert(orderedFingerings(["Grande Cornemuse (20 pouces)","Low G Chanter (Seven-Finger Tonic)"],true).length===0,"Obsolete presets excluded");
 deviceState.variantId = 3;
 updateFingeringChoices();
 assert(!preset.options.some(option => option.value === "2" || option.value === "3"),
@@ -611,12 +620,30 @@ return (async () => {
     check(svg.includes(chartStaff(59)) && shifted.includes(chartStaff(71)) && !shifted.includes(chartStaff(59)), "Staff follows recorder transpose");
     check(shifted.includes(">C5</text>") && !shifted.includes(">C4</text>"),"Full-size chart shifts by an octave");
   }
-  for (const profile of [0,1]) {
+  for (const profile of [0,1,2]) {
     renderRecorderChart(profile,3,0);
     check(pc("live").textContent.includes("C♯5") && !pc("highlight").hidden,"Both thumb pads alone give C sharp 5");
     renderRecorderChart(profile,0x803,0);
     check(pc("highlight").hidden,"Thumb-only alternate requires bell open");
   }
+  check(pcPads(0,2,384)[6]==="⊖" && pcPads(256,2)[6]==="●" && pcPads(0,2)[6]==="○","Three chart states");
+  check(recorderOptional(0,511)===2048 && recorderOptional(0,3)===0 && recorderOptional(0,2047)===0,"V8 bell rules");
+  const single=recorderCharts[2];
+  check(single.length===38 && new Set(single.map(row=>row[1])).size===33,"Single Hole Recorder note range");
+  let matches=0;
+  for(let raw=0;raw<4096;raw++) {
+    const key=(raw&0x87f) | (raw&384?384:0) | (raw&1536?1536:0);
+    const hits=single.filter(([closed,,optional])=>(key & ~optional)===closed);
+    check(hits.length<=1 && recorderMatch(2,raw)===hits[0],"Ambiguous or incorrect single-hole mask "+raw);
+    matches+=hits.length;
+  }
+  check(matches===139 && recorderMatch(2,45)[1]===80 && recorderMatch(2,109)[1]===83,"Hole 5 separates G sharp and B");
+  for(const six of [128,256,384]) for(const seven of [512,1024,1536]) {
+    renderRecorderChart(2,127|six|seven,0);
+    check(pc("live").textContent.includes("C4") && !pc("highlight").hidden,"Either pad on 6 and 7");
+  }
+  renderRecorderChart(2,93|256|512,0);
+  check(pc("live").textContent.includes("F♯5") && pc("chart").innerHTML.includes('class="pc-hit"><th scope="row">F♯5<'),"Wildcard table highlight");
   renderRecorderChart(1,8,150);
   const marker=pc("highlight").style.left;
   buttons(12);
@@ -635,6 +662,14 @@ return (async () => {
     pc("base").textContent==="C4","SW9 restores unshifted V8 labels and C4");
   writeRecorder(33);
   check(sent.at(-1)[6]===33,"Save only on explicit request");
+  replyPC("in",0);
+  pc("profile").value="2";
+  writeRecorder(33);
+  check(sent.at(-1)[11]===2,"Single Hole Recorder save");
+  replyPC("in",2);
+  check(recorderProfile===2 && pc("image").src.includes("Teensycorder_single") && pc("caption").textContent.includes("38"),"Single-hole reply and chart");
+  pc("profile").value="0";
+  writeRecorder(32);
   replyPC("in",0);
   check(pc("mode-field").hidden,"Legacy mode unavailable");
   buttons(0,"in",4);
@@ -717,7 +752,7 @@ return (async () => {
 let finished = false, failure;
 const completion = Promise.all([
   new Function("pageSource",setup + source + "\n" + tests + "\n" + tonicTests)(pageSource),
-  new Function("recorderImages","fetch",setup + source + "\n" + recorderTests)(recorderImages, async path=>({ok:true,text:async()=>recorderImages[path.includes("Original")?1:0]})),
+  new Function("recorderImages","fetch",setup + source + "\n" + recorderTests)(recorderImages, async path=>({ok:true,text:async()=>recorderImages[path.includes("single")?2:path.includes("Original")?1:0]})),
 ]).then(
   () => { finished = true; },
   error => { failure = error; finished = true; },

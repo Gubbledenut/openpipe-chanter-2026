@@ -155,3 +155,8 @@ header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-
 #warbl-drone-display{display:flex;align-items:center;gap:.5rem;color:#86e4b4}
 #warbl-event{font-variant-numeric:tabular-nums}
 #warbl-grid{display:grid;gap:.45rem}
+
+/* Alternate columns like the printable recorder charts. Keep highlights prominent. */
+.chart-bank .hole-pattern:nth-child(even):not(.matching){background:#203831}
+.chart-bank .hole-pattern:not(.matching) span:nth-child(n+3){color:#b9ebd5}
+.chart-bank .hole-pattern span:nth-child(n+3),#pc-chart td{font-family:Arial,sans-serif;font-size:1.12em}
