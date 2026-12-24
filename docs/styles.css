@@ -132,10 +132,10 @@ header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-
 @media(max-width:360px){.chart-bank span:first-child{font-size:.61rem}}
 
 #pc-monitor{margin-bottom:1rem}
-.pc-notes,#pc-buttons{display:grid;gap:.4rem}
+.pc-notes,.pc-button-grid{display:grid;gap:.4rem}
 .pc-notes{grid-template-columns:repeat(3,1fr);color:#bdcec6;font-size:.85rem}
 .pc-notes strong{display:block;font-size:clamp(1rem,4vw,1.4rem);color:#86e4b4}
-#pc-buttons{grid-template-columns:repeat(2,minmax(0,1fr));font-size:.86rem}
+.pc-button-grid{grid-template-columns:repeat(2,minmax(0,1fr));font-size:.86rem}
 #pc-buttons span,.pc-notes>div{padding:.5rem;border-radius:.45rem;background:#101b1a;text-align:center}
 #pc-buttons .pressed{background:#86e4b4;color:#102823;font-weight:700}
 #pc-b8{grid-column:1/-1}

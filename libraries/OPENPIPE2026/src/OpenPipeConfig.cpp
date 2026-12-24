@@ -88,6 +88,19 @@ bool (*writeBreathMode)(uint8_t) = nullptr;
 uint8_t layout = NONE;
 uint16_t touchMask = 0;
 Variant variant;
+bool supportsLatency() {
+  return variant <= ESP32S3_MIDI || variant == ESP32S3_BREATH_AUDIO;
+}
+
+// Equivalent intervals at 44.1 kHz, rounded to the nearest microsecond.
+constexpr uint16_t delayUs[] = {726, 1088, 1451, 2902, 5805};
+constexpr uint8_t suggestedHold[] = {20, 25, 30, 40, 55};
+struct NoteFilter {
+  uint8_t preset = 2, hold = suggestedHold[2];
+  uint8_t current = 255, candidate = 255, fingering = NONE;
+  uint32_t changed = 0, lastGood = 0;
+};
+NoteFilter timing;
 AudioStatus audioStatus = AUDIO_UNSUPPORTED;
 uint16_t soundMask = 0;
 uint8_t activeSound = NONE;
@@ -167,13 +180,23 @@ void receive(const uint8_t *data, size_t length) {
   const uint8_t command = data[sizeof(PREFIX)];
   const uint8_t sequence = data[sizeof(PREFIX) + 1];
   const uint8_t argument = data[sizeof(PREFIX) + 2];
-  if (command < GET || command > BREATH_SAVE || sequence > 127 || argument > 127) {
+  if (command < GET || command > HOLD_SET || sequence > 127 || argument > 127) {
     return;
   }
+  if (command >= LATENCY && !supportsLatency()) return;
   if (command == BREATH_SAVE && !supportsBreathVariant(variant)) return;
 
   uint8_t status = 0;
-  if (command == ENTER_UPDATE) {
+  if (command == LATENCY) {
+    // NONE reads both settings. A preset change also restores its suggested hold.
+    if (argument < 5) {
+      timing.preset = argument;
+      timing.hold = suggestedHold[argument];
+    } else if (argument != NONE) status = 1;
+  } else if (command == HOLD_SET) {
+    if (argument < 4 || argument > 120) status = 1;
+    else timing.hold = argument;
+  } else if (command == ENTER_UPDATE) {
     // Require the explicit confirmation argument before scheduling a reboot.
     if (argument != 0x55 || variant == ESP32S3_AUDIO || variant == ESP32S3_MIDI || variant == ESP32S3_BREATH_AUDIO ||
         variant == XIAO_NRF52840_PLUS_MIDI) {
@@ -238,11 +261,14 @@ void receive(const uint8_t *data, size_t length) {
   reply[replyLength++] = activePreset;
   reply[replyLength++] = savedPreset;
   reply[replyLength++] = TOTAL_FINGERINGS;
-  if (command == GET) {
+  if (command == LATENCY || command == HOLD_SET) {
+    reply[replyLength++] = timing.preset;
+    reply[replyLength++] = timing.hold;
+  } else if (command == GET) {
     // Keep the ESP32-S3 wire ID stable; older Configurators use audioStatus
     // to distinguish MIDI-only firmware from an installed audio module.
     reply[replyLength++] = variant == ESP32S3_MIDI ? ESP32S3_AUDIO : variant;
-    const auto &version = FIRMWARE_VERSION;
+    const auto &version = supportsLatency() ? FIRMWARE_VERSION : LEGACY_VERSION;
     for (uint8_t part : version) {
       reply[replyLength++] = part;
     }
@@ -383,7 +409,28 @@ void flushReply() {
 #endif
 }
 
+uint8_t filterNote(uint8_t raw, bool gate, uint32_t now) {
+  auto &f = timing;
+  if (!gate || f.fingering != activePreset) {
+    f.fingering = activePreset;
+    f.current = f.candidate = 255;
+    if (!gate) return 255;
+  }
+  if (raw != f.candidate) {
+    f.candidate = raw;
+    f.changed = now;
+  }
+  if (raw != 255) {
+    if (now - f.changed >= delayUs[f.preset]) f.current = raw;
+    if (raw == f.current) f.lastGood = now;
+  }
+  // Bound the hold even if unmatched and short-lived notes alternate.
+  if (now - f.lastGood >= uint32_t(f.hold) * 1000) f.current = 255;
+  return f.current;
+}
+
 void begin(uint8_t defaultPreset, Variant sketch) {
+  timing = NoteFilter{};
   variant = sketch;
   breathSelected = false;
   savedBreathMode = NONE;

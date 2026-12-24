@@ -126,7 +126,7 @@ function renderChart() {
   sim("sim-chart-status").textContent = "No chart is available for this fingering.";
   sim("sim-chart-link").hidden = !file;
   if (file) {
-    const path = `fingering-charts/${file}?v=26.2.31`;
+    const path = `fingering-charts/${file}?v=26.2.32`;
     sim("sim-chart").src = path;
     sim("sim-chart").alt = `Fingering chart for ${labels[name] || name}`;
     sim("sim-chart-link").href = path;
@@ -151,7 +151,7 @@ async function loadJSON(path) {
 async function initialize() {
   try {
     const [data, preview] = await Promise.all([
-      loadJSON("simulation-data.json?v=26.2.31"), loadJSON("preview-samples.json"),
+      loadJSON("simulation-data.json?v=26.2.32"), loadJSON("preview-samples.json"),
     ]);
     presets = data.fingerings.filter(item=>charts[item.name]);
     banks = simulationBanks(preview, data.traverso);

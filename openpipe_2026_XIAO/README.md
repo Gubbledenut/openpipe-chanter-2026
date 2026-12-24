@@ -14,7 +14,7 @@ Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a 
 
 **Defaults:** Gaita Galega fingering and Great Highland Bagpipe samples.
 
-Source version **26.3.15** supports optional MPX5010GP breath activation alongside USB MIDI and touch input. The published firmware downloads remain at **26.3.7**; this source update does not rebuild or publish them. Local audio and its pots remain optional. See the [wiring SVG](XIAO-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
+Source version **26.3.16** supports optional MPX5010GP breath activation alongside USB MIDI and touch input. The published firmware downloads remain at **26.3.7**; this source update does not rebuild or publish them. Local audio and its pots remain optional. See the [wiring SVG](XIAO-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
 
 ## Wiring pinout
 

@@ -55,7 +55,7 @@ Gaita Galega keeps its original B4–C7 fingerings. The added C#7–C8 patterns 
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.31** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.32** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
 Recorder firmware v14 adds Single Hole Recorder. Each lower hole accepts either pad or both. The recorder uses MIDI channel 1. In recorder settings, assign SW5 through SW8 to the existing actions, momentary MIDI CC or MIDI Panic. Choose Save as startup to keep assignments after power down. Earlier recorder firmware keeps its original controls.
 
@@ -116,4 +116,6 @@ Open the sketch for your board in Arduino IDE and follow its build and upload in
 
 Gaita Galega adds C6 with only hole 2 covered among the upper holes and holes 4–7 optional. For B♭6 cover holes 2–5 only. Both use an open thumb and the normal T2 activation. Note names assume a C5 tonic.
 
-All five sketch projects report **26.3.15**, as declared in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). Firmware downloads remain paused and unchanged at 26.3.7; compile and flash the sketches to use the latest features. Where a matching download exists, the Configurator compares firmware with that download, not the latest source. Audio-capable builds embed six waveform banks; see [samples](samples) for their sources and credits.
+Teensy, XIAO RP2040 and ESP32-S3 report **26.3.16**. In Configurator 26.2.32, expand Latency to set the note stability interval to 32, 48, 64, 128 or 256 sample equivalents at 44.1 kHz. Each selection resets the transition hold to 20, 25, 30, 40 or 55 ms respectively. Changes apply immediately until restart (default 64 and 30 ms). Sensor polling and audio output add time. Gate release bypasses the hold.
+
+Pico 2 W and XIAO nRF52840 Plus remain on **26.3.15**, as declared in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). Firmware downloads remain paused and unchanged at 26.3.7; compile and flash the sketches to use the latest features. Where a matching download exists, the Configurator compares firmware with that download, not the latest source. Audio-capable builds embed six waveform banks; see [samples](samples) for their sources and credits.

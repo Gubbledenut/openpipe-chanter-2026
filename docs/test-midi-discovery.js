@@ -136,7 +136,9 @@ const wrong = reply(identification.sequence, 2);
 wrong[8] = 1;
 receive({data: wrong, target: {id: "input"}});
 assert(!identifiedPorts.has("teensy"), "reject unsuccessful responses");
-receive({data: reply(identification.sequence, 2), target: {id: "input"}});
+const teensy11 = reply(identification.sequence, 2);
+teensy11[15] = 11;
+receive({data: teensy11, target: {id: "input"}});
 assert(port.options[1].text === "Keyboard", "unrelated MIDI device remains unchanged");
 assert(port.options[2].text === "OpenPipe2026" && port.options[2].value === "teensy", "verified device keeps its port ID");
 assert(messages[2].id === "xiao", "scanner checks the next output");
@@ -180,6 +182,23 @@ receive({target: {id: "input"}, data: [...prefix, BREATH_GET | 0x40, 54, 0, 0, N
 assert(!pending && capabilityBreathState.breathMode === 1 &&
   capabilityBreathState.savedBreathMode === 1,
   "XIAO breath replies support persisted modes");
+for (const variant of [0, 2, 7, 8, 3, 9, 11, 13, 14]) {
+  for (const patch of [11, 16]) {
+    let parsed;
+    pending = {command: GET, argument: 5, id: 60, timer: 0,
+      resolve: state => { parsed = state; }, reject: error => { throw error; }};
+    const frame = reply(60, variant);
+    frame[15] = patch;
+    if (patch === 16) frame.splice(-1, 0, 1);
+    receive({target: {id: "input"}, data: frame});
+    assert(parsed && supportsLatency(parsed) === (patch === 16 && ![11,13].includes(variant)),
+      "Latency is restricted to updated boards");
+  }
+}
+let timingState;
+pending = {command: LATENCY, id: 61, timer: 0, resolve: state => { timingState = state; }};
+receive({target: {id: "input"}, data: [...prefix, LATENCY | 0x40, 61, 0, 0, NONE, 13, 2, 30, 0xf7]});
+assert(timingState.latency === 2 && timingState.hold === 30, "Latency readback");
 let legacyCapabilityState;
 pending = {command: GET, argument: 5, id: 55, timer: 0,
   resolve: state => { legacyCapabilityState = state; }, reject: error => { throw error; }};
@@ -274,13 +293,13 @@ liveNote = null;
 names = ["OHMI Highland", "OHMI Highland (7-hole)", "Säckpipa", "Unknown"];
 preset.value = "0";
 renderChart(true);
-assert(!chartLink.hidden && chartImage.src === "fingering-charts/Ohmi_Highland_fingering.svg?v=26.2.31", "original OHMI chart is shown");
+assert(!chartLink.hidden && chartImage.src === "fingering-charts/Ohmi_Highland_fingering.svg?v=26.2.32", "original OHMI chart is shown");
 preset.value = "1";
 renderChart(true);
-assert(chartImage.src === "fingering-charts/Ohmi_Highland_7_Hole_fingering.svg?v=26.2.31", "seven-hole OHMI uses the matching chart");
+assert(chartImage.src === "fingering-charts/Ohmi_Highland_7_Hole_fingering.svg?v=26.2.32", "seven-hole OHMI uses the matching chart");
 preset.value = "2";
 renderChart(true);
-assert(chartImage.src === "fingering-charts/Sackpipa_fingering.svg?v=26.2.31", "accented preset selects its chart");
+assert(chartImage.src === "fingering-charts/Sackpipa_fingering.svg?v=26.2.32", "accented preset selects its chart");
 chartImage.listeners.error();
 renderChart(true);
 assert(chartLink.hidden && !chartStatus.hidden && element("chart-help").hidden, "failed image reports an error");

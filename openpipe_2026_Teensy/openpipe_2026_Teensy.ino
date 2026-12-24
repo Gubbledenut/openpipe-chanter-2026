@@ -1,5 +1,5 @@
 // openpipe_2026_Teensy: Teensy 4.0 or 4.1 USB MIDI and standalone headphone audio.
-// Firmware version: 26.3.15
+// Firmware version: 26.3.16
 // Revision timestamp: 2026-12-07T22:24:49+10:00 (Australia/Brisbane)
 // Audio adaptation: David Jacobs with ChatGPT, 1 December 2026.
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
@@ -290,7 +290,7 @@ void loop() {
   const bool on = Mpr121.isON();
   const bool useOnSensor = FINGERING_USES_ON_SENSOR[activeFingering];
   const bool playing = playingGate(breathActive, breath.on(), useOnSensor, on);
-  const uint8_t note = playing ? Mpr121.note : NO_NOTE;
+  const uint8_t note = OpenPipeConfig::filterNote(Mpr121.note, playing, micros());
 #if defined(OPENPIPE_TEENSY_AUDIO)
   if (audioReady) {
     const uint32_t now = millis();

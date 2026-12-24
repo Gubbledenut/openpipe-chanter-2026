@@ -1,5 +1,9 @@
 # ESP32-S3 changelog
 
+## 26.3.16 · source only
+
+- Added five note stability presets and adjustable transition hold in Configurator 26.2.32. Settings reset on restart. Closing the playing gate releases the note immediately.
+
 ## 26.3.15 · source only
 
 Gaita Galega adds C6 with only hole 2 covered among the upper holes and holes 4–7 optional. For B♭6 cover holes 2–5 only. Both use an open thumb and the normal T2 activation. Note names assume a C5 tonic.

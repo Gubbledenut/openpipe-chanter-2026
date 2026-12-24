@@ -34,10 +34,36 @@ int main() {
   static_assert(PICO2W_AUDIO == 11, "Keep the Pico 2 W Configurator variant ID stable");
   static_assert(XIAO_NRF52840_PLUS_MIDI == 13, "Keep the XIAO nRF52840 Plus Configurator variant ID stable");
   static_assert(ESP32S3_BREATH_AUDIO == 14, "Keep the ESP32 breath firmware variant ID stable");
+  for (Variant board : {PICO2W_AUDIO, XIAO_NRF52840_PLUS_MIDI, XIAO_NRF52840_PLUS_AUDIO}) {
+    begin(FINGERING_GAITA_GALEGA, board);
+    command(GET, 3);
+    assert(reply[15] == 15 && !supportsLatency());
+  }
   begin(FINGERING_GAITA_GALEGA, ESP32S3_BREATH_AUDIO);
+  command(LATENCY, NONE);
+  assert(replyLength == 15 && reply[12] == 2 && reply[13] == 30);
+  for (uint8_t i = 0; i < 5; ++i) {
+    command(LATENCY, i);
+    assert(reply[12] == i && reply[13] == suggestedHold[i]);
+    uint32_t t = 0xffffff00;
+    assert(filterNote(60, true, t) == 255);
+    t += delayUs[i];
+    assert(filterNote(60, true, t-1) == 255);
+    assert(filterNote(60, true, t) == 60);
+    assert(filterNote(61, true, t+1) == 60);
+    assert(filterNote(255, true, t+2) == 60);
+    assert(filterNote(255, true, t+suggestedHold[i]*1000) == 255);
+    assert(filterNote(60, true, t+200000) == 255);
+    assert(filterNote(60, true, t+210000) == 60);
+    assert(filterNote(60, false, t+210001) == 255);
+  }
+  command(HOLD_SET, 40);
+  assert(reply[13] == 40);
+  command(HOLD_SET, 121);
+  assert(reply[8] == 1 && reply[13] == 40);
   command(GET, 3);
   assert(reply[12] == ESP32S3_BREATH_AUDIO && reply[13] == 26 && reply[14] == 3 &&
-         reply[15] == 15 && reply[16] == 'A' && reply[17] == 0);
+         reply[15] == 16 && reply[16] == 'A' && reply[17] == 0);
   command(LAYOUT_GET);
   assert(replyLength == 15 && reply[12] == STANDARD && reply[13] == 0 && layout == NONE);
   for (uint8_t byte : EEPROM.data) assert(byte == 0);
@@ -80,7 +106,7 @@ int main() {
     assert(reply[8] == (supportsBreath ? 0 : 1) && breathMode() == supportsBreath);
     command(GET, 3);
     assert(reply[13] == 26 && reply[14] == 3 &&
-           reply[15] == 15);
+           reply[15] == 16);
     command(GET, 5);
     assert(reply[19] == 0);
   }
@@ -93,7 +119,7 @@ int main() {
     begin(FINGERING_GAITA_GALEGA, board);
     command(GET, 5);
     assert(replyLength == 21 && reply[12] == board && reply[13] == 26 &&
-           reply[14] == 3 && reply[15] == 15 && reply[19] == FEATURE_BREATH_CONTROL);
+           reply[14] == 3 && reply[15] == 16 && reply[19] == FEATURE_BREATH_CONTROL);
     command(BREATH_SET, 1);
     assert(reply[8] == 0 && breathMode());
     command(BREATH_SAVE);
@@ -161,7 +187,7 @@ int main() {
     begin(FINGERING_GAITA_GALEGA, XIAO_MIDI);
     assert(current() == FINGERING_GAITA_GALEGA && savedPreset == NONE);
     command(GET);
-    assert(reply[11] == 13 && reply[13] == 26 && reply[14] == 3 && reply[15] == 15);
+    assert(reply[11] == 13 && reply[13] == 26 && reply[14] == 3 && reply[15] == 16);
   }
   const SavedPreset old{STORAGE_MAGIC, nameHash(fingerings[FINGERING_OHMI_HIGHLAND].name)};
   EEPROM.put(0, old);

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OpenPipe 2026 Configurator</title>
   <meta name="description" content="Select and save your OpenPipe chanter fingering over USB or BLE MIDI.">
-  <link rel="stylesheet" href="styles.css?staff=1&amp;v=26.2.31&amp;buttons=1">
-  <script defer src="i18n.js?v=26.2.31"></script>
-  <script defer src="live-audio.js?bend=1&amp;v=26.2.31"></script>
-  <script defer src="configurator.js?v=26.2.31&amp;buttons=1&amp;breath=2&amp;tonic=2&amp;thumb=1&amp;warbl=2&amp;solfege=2&amp;single=1"></script>
+  <link rel="stylesheet" href="styles.css?staff=1&amp;v=26.2.32&amp;buttons=2">
+  <script defer src="i18n.js?v=26.2.32"></script>
+  <script defer src="live-audio.js?bend=1&amp;v=26.2.32"></script>
+  <script defer src="configurator.js?latency=1&amp;v=26.2.32&amp;buttons=1&amp;breath=2&amp;tonic=2&amp;thumb=1&amp;warbl=2&amp;solfege=2&amp;single=1"></script>
 
 </head>
 <body>
@@ -16,7 +16,7 @@
     <header>
       <div class="header-title">
         <h1>OpenPipe 2026 Configurator</h1>
-        <small class="configurator-version">26.2.31</small>
+        <small class="configurator-version">26.2.32</small>
       </div>
       <div class="language-picker">
         <label for="language-choice"><span data-i18n>Language</span></label>
@@ -103,14 +103,17 @@
         <p id="pc-pressure"></p>
         <p id="pc-pressure-warning" role="alert" hidden style="color:#ffd38a"></p>
         <details class="chart-toggle" id="pc-monitor" open>
-          <summary>Notes and buttons</summary>
+          <summary>Notes</summary>
           <div class="pc-notes">
             <div>Low C4 becomes<strong id="pc-base">—</strong></div>
             <div>Fingered pitch<strong id="pc-pitch">—</strong></div>
             <div>Playing<strong id="pc-playing">—</strong><span id="pc-staff"></span></div>
           </div>
           <p class="hint" id="pc-shift"></p>
-          <div id="pc-buttons" hidden>
+        </details>
+        <details class="chart-toggle" id="pc-buttons" hidden>
+          <summary>Buttons</summary>
+          <div class="pc-button-grid">
             <span id="pc-b0">Octave +</span><span id="pc-b1">Octave −</span>
             <span id="pc-b2">Semitone +</span><span id="pc-b3">Semitone −</span>
             <span id="pc-b4">Channel +</span><span id="pc-b5">Channel −</span>
@@ -130,12 +133,29 @@
           </select>
         </label>
         <label>Fingering<select id="pc-profile"><option value="1">Original Teensycorder · Michael Koopman</option><option value="0">Picocorder V8 · Baroque</option><option value="2">Single Hole Recorder</option></select></label>
+        <details class="chart-toggle" id="pc-latency"><summary>Latency</summary>
+          <label id="pc-samples-field" hidden>Configured delay at 44.1 kHz
+            <select id="pc-samples">
+              <option value="0">32 samples · 0.726 ms</option>
+              <option value="1">48 samples · 1.088 ms</option>
+              <option value="2">64 samples · 1.451 ms</option>
+              <option value="3">128 samples · 2.902 ms</option>
+              <option value="4">256 samples · 5.805 ms</option>
+            </select>
+          </label>
+          <label id="pc-ms-field">Fingering delay (ms)<input id="pc-delay" type="number" min="0" max="30"></label>
+          <p class="hint">Sensor scanning and audio output add time. This setting leaves the audio buffer unchanged.</p>
+          <details class="chart-toggle"><summary>Advanced settings</summary>
+          <label>Transition hold (ms)<input id="pc-hold" type="number" min="4" max="120"></label>
+          <p class="hint">Hold the previous note through brief unclear fingerings. Selecting a preset also sets a suggested hold.</p>
+          </details>
+        </details>
         <div class="pc-grid">
           <label>Touch threshold (counts)<input id="pc-touch" type="number" min="3" max="40"></label>
-          <label>Fingering delay (ms)<input id="pc-delay" type="number" min="0" max="30"></label>
+
           <label>Breath onset (ADC)<input id="pc-low" type="number" min="1" max="4094"></label>
           <label>Full breath (ADC)<input id="pc-high" type="number" min="2" max="4095"></label>
-          <label>Transition hold (ms)<input id="pc-hold" type="number" min="4" max="120"></label>
+
           <div id="pc-switch3" hidden>
             <label>SW5<select id="pc-aux3"></select></label>
             <label id="pc-ccfield3" hidden>SW5 CC number<input id="pc-cc3" type="number" min="0" max="119" step="1"></label>
@@ -293,6 +313,22 @@
         <button type="button" id="save" class="secondary" disabled><span data-i18n>Save as startup preset</span></button>
       </div>
       <p class="hint"><span data-i18n>Apply changes the playing preset immediately. Save remembers the applied preset after power-off.</span></p>
+        <details class="chart-toggle" id="op-latency" hidden><summary>Latency</summary>
+          <label id="op-samples-field">Configured delay at 44.1 kHz
+            <select id="op-samples">
+              <option value="0">32 samples · 0.726 ms</option>
+              <option value="1">48 samples · 1.088 ms</option>
+              <option value="2">64 samples · 1.451 ms</option>
+              <option value="3">128 samples · 2.902 ms</option>
+              <option value="4">256 samples · 5.805 ms</option>
+            </select>
+          </label>
+          <p class="hint">Changes apply until restart. Each preset resets the transition hold. Sensor scans and audio output add time.</p>
+          <details class="chart-toggle"><summary>Advanced settings</summary>
+            <label>Transition hold (ms)<input id="op-hold" type="number" required min="4" max="120"></label>
+            <p class="hint">Keep the previous note through brief unclear fingerings.</p>
+          </details>
+        </details>
       <div id="breath-controls" hidden>
         <label for="breath-choice"><span data-i18n>Activation</span></label>
         <select id="breath-choice">

@@ -1,10 +1,10 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.31, firmware support: 26.3.15
+// OpenPipe 2026 Configurator 26.2.32, firmware support: 26.3.16
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
-const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9, LAYOUT_GET = 10, LAYOUT_SET = 11, DRONE_APPLY = 12, BREATH_GET = 13, BREATH_SET = 14, BREATH_SAVE = 15, NONE = 127;
+const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9, LAYOUT_GET = 10, LAYOUT_SET = 11, DRONE_APPLY = 12, BREATH_GET = 13, BREATH_SET = 14, BREATH_SAVE = 15, LATENCY = 16, HOLD_SET = 17, NONE = 127;
 const byId = id => document.getElementById(id);
 const connect = byId("connect");
 const ports = byId("ports");
@@ -109,6 +109,11 @@ const chartImage = byId("chart-image");
 const chartLink = byId("chart-link");
 const chartStatus = byId("chart-status");
 let displayedChart, failedChart;
+function supportsLatency(state) {
+  const [major, minor, patch] = state.versionParts;
+  return (state.variantId <= 10 || state.variantId === 14) &&
+    (major > 26 || (major === 26 && (minor > 3 || (minor === 3 && patch >= 16))));
+}
 function shortGaita(version) {
   return version?.[0] === 26 && (version[1] < 3 || (version[1] === 3 && version[2] <= 11));
 }
@@ -136,7 +141,7 @@ function renderChart(connected) {
     return;
   }
   if (failedChart) return;
-  const path = `fingering-charts/${file}?v=26.2.31`;
+  const path = `fingering-charts/${file}?v=26.2.32`;
   if (chartImage.getAttribute("src") !== path) chartImage.src = path;
   chartImage.alt = tr("Fingering chart for {name}", {name});
   chartLink.href = path;
@@ -707,6 +712,13 @@ function render() {
   const breathAvailable = connected && deviceState.breathMode !== undefined &&
     (deviceState.breathSupported || (deviceState.variantId === 14 &&
       (supportsAllBreathFingerings(deviceState) || fingeringKey(names[deviceState.active]) === "GAITA GALEGA")));
+  const timingAvailable = connected && deviceState.latency !== undefined;
+  byId("op-latency").hidden = !timingAvailable;
+  byId("op-samples").disabled = byId("op-hold").disabled = !timingAvailable || busy;
+  if (timingAvailable && !busy) {
+    byId("op-samples").value = String(deviceState.latency);
+    byId("op-hold").value = String(deviceState.hold);
+  }
   byId("breath-controls").hidden = !breathAvailable;
   byId("breath-choice").disabled = !breathAvailable || busy;
   byId("apply-breath").disabled = !breathAvailable || busy ||
@@ -863,7 +875,29 @@ function setRecorderMode(mode) {
     pc("pressure").textContent = "Touch mode · Fixed velocity 100";
   }
 }
+// SH1106 v15.7 advertises its preset in the upper three monitor bits.
+// Older recorders continue sending and accepting whole milliseconds.
+const latencyMs=[1,1,2,3,6], latencyHold=[20,25,30,40,55];
+let latencyPreset=-1, latencyDirty=false;
+function setLatencyPreset(index) {
+  latencyPreset=index;
+  pc("ms-field").hidden=index>=0;
+  pc("samples-field").hidden=index<0;
+  if(index>=0) {
+    pc("samples").value=String(index);
+    pc("delay").value=String(latencyMs[index]);
+  }
+}
+pc("samples").addEventListener("change",()=>{
+  const index=Number(pc("samples").value);
+  setLatencyPreset(index);
+  pc("hold").value=String(latencyHold[index]);
+  latencyDirty=true;
+});
+pc("hold").addEventListener("input",()=>{latencyDirty=true;});
 function monitorButtons(d) {
+  const preset=(d[17]>>4)-1;
+  if(!latencyDirty && preset>=0 && preset<5) setLatencyPreset(preset);
   if (d[17] & 4) setRecorderMode((d[17] >> 3) & 1);
   const mask = d[11] | (d[12]<<7);
   const previousShift = recorderShift ?? 0;
@@ -928,6 +962,9 @@ function recorderMidi(event) {
 function recorderView(show) {
   clearRecorderImage();
   recorderActive = show;
+  latencyDirty=false;
+  setLatencyPreset(-1);
+  pc("latency").open=false;
   configureSwitches(false);
   setRecorderMode(undefined);
   recorderPressureFault = false;
@@ -967,7 +1004,9 @@ function showRecorder(data, load) {
   const pair = i => data[i]+128*data[i+1];
   const profile = data[12], mask = pair(22);
   updatePressure(pair(24),pair(14),pair(16));
+  if(!load && latencyPreset>=0 && !latencyDirty) pc("hold").value=String(data[19]);
   if (load) {
+    latencyDirty=false;
     const values = [profile,data[13],pair(14),pair(16),...data.slice(18,22)];
     pcKeys.forEach((k,i)=>pc(k).value=String(values[i]));
   }
@@ -1001,7 +1040,7 @@ async function setRecorderImage(profile, offset) {
   clearRecorderImage();
   const request=imageRequest;
   const file=["Picocorder_V8","Teensycorder_Original","Teensycorder_single"][profile];
-  const path="fingering-charts/"+file+"_fingering.svg?v=26.2.31";
+  const path="fingering-charts/"+file+"_fingering.svg?v=26.2.32";
   const img=pc("image"), link=pc("image-link"), hint=pc("image-hint");
   img.alt=profileNames[profile]+" fingering chart";
   hint.textContent="Select the image to open the full-size chart.";
@@ -1131,7 +1170,7 @@ function writeRecorder(cmd) {
   recorderPoll=undefined;
   pc("apply").disabled=pc("save").disabled=true;
   pc("result").textContent="Waiting for recorder…";
-  try { output.send([...prefix,cmd,id,80,67,extendedSwitches ? 12 : mode===undefined ? 9 : 11,p,t,a&127,a>>7,b&127,b>>7,s,h,x,y,...(mode===undefined ? [] : [mode]),...extra,247]); }
+  try { output.send([...prefix,cmd,id,80,67,extendedSwitches ? 12 : mode===undefined ? 9 : 11,p,t,a&127,a>>7,b&127,b>>7,latencyPreset<0?s:64+latencyPreset,h,x,y,...(mode===undefined ? [] : [mode]),...extra,247]); }
   catch { selectDevice(""); }
 }
 pc("apply").addEventListener("click",()=>writeRecorder(32));
@@ -1211,6 +1250,8 @@ function receive(event) {
       ![0, 1, NONE].includes(data[12]) ||
       (data.length === 15 && (!supportsAllBreathFingerings(deviceState) ||
         ![0, 1].includes(data[12]) || ![0, 1].includes(data[13]))))) return;
+  const timingReply = pending.command === LATENCY || pending.command === HOLD_SET;
+  if (timingReply && (data.length !== 15 || data[12] > 4 || data[13] < 4 || data[13] > 120)) return;
   const breathReply = pending.command === BREATH_GET || pending.command === BREATH_SET || pending.command === BREATH_SAVE;
   if (breathReply && ((data.length !== 14 && data.length !== 15) ||
       ![0, 1].includes(data[12]) ||
@@ -1270,6 +1311,7 @@ function receive(event) {
     ...(droneSound && {selectedDrone: data[17], drone: data[18]}),
     ...(layoutReply && {layout: data[12]}),
     ...(layoutReply && data.length === 15 && {layoutSaved: Boolean(data[13])}),
+    ...(timingReply && {latency: data[12], hold: data[13]}),
     ...(breathReply && {breathMode: data[12]}),
     ...(breathReply && data.length === 15 && {savedBreathMode: data[13]}),
     name: String.fromCharCode(...data.slice(12, -1)),
@@ -1372,6 +1414,12 @@ async function selectDevice(id) {
     }
     names = labels.map(fingeringLabel);
     deviceState = state;
+    byId("op-latency").open = false;
+    if (supportsLatency(state)) {
+      const timing = await request(LATENCY, NONE);
+      if (attempt !== generation) return;
+      deviceState = {...deviceState, ...timing};
+    }
     if (state.breathSupported || state.variantId === 14) {
       const breath = await request(BREATH_GET);
       if (attempt !== generation) return;
@@ -1523,6 +1571,11 @@ async function updateTonicAfterFingering(previousPreset, attempt) {
   }
 }
 
+byId("op-samples").addEventListener("change", event => change(LATENCY, Number(event.target.value)));
+byId("op-hold").addEventListener("change", event => {
+  if (event.target.reportValidity()) change(HOLD_SET, Number(event.target.value));
+});
+
 async function change(command, override) {
   const attempt = generation;
   busy = true;
@@ -1563,6 +1616,10 @@ async function change(command, override) {
       return;
     }
     deviceState = {...deviceState, ...state};
+    if (command === LATENCY || command === HOLD_SET) {
+      status.textContent = "Latency applied until restart.";
+      return;
+    }
     if (command === APPLY) latestTouchOn = null;
     if (command === APPLY) {
       if (supportsAllBreathFingerings(deviceState)) {
