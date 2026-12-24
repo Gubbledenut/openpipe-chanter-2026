@@ -939,7 +939,11 @@ function playRecorder() {
   const volume = Number(pc("volume").value);
   // Traverso peaks at 12000/32768. With no recorder drone, 1.62 leaves
   // over 4 dB of single-voice headroom even at maximum breath and volume.
-  preview.update(speakerOn, 8, liveNote, 0, false, 0, true, volume / 100 * recorderBreath / 127, 0, 1.62);
+  // Lift gentle blowing while preserving silence and full scale. Keep the
+  // volume slider linear and leave Touch and unidentified modes unchanged.
+  const level = recorderBreath / 127;
+  const expression = recorderMode === 0 ? Math.pow(level, 0.4) : level;
+  preview.update(speakerOn, 8, liveNote, 0, false, 0, true, volume / 100 * expression, 0, 1.62);
 }
 pc("volume").addEventListener("input", () => {
   pc("level").textContent = pc("volume").value + "%";

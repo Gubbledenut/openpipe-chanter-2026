@@ -702,6 +702,18 @@ return (async () => {
   check(pc("mode-field").hidden,"Legacy mode unavailable");
   buttons(0,"in",4);
   check(!pc("mode-field").hidden && pc("mode").value==="0","Breath default");
+  play([0x90,60,16]);
+  check(preview.lastUpdate[7]>0.3,"Gentle breath lifts the attack");
+  let previousLevel=0;
+  for (let cc=1;cc<=127;cc++) {
+    play([0xb0,2,cc]);
+    const level=preview.lastUpdate[7];
+    check(level>previousLevel && level<=0.75,"Breath rises smoothly within slider range");
+    previousLevel=level;
+  }
+  check(previousLevel===0.75,"Full breath retains its original level");
+  play([0xb0,2,0]);
+  check(preview.lastUpdate[7]===0 && liveNote===null,"Breath release is silent");
   pc("mode").value="1";
   buttons(0,"in",4);
   writeRecorder(33);
@@ -710,6 +722,7 @@ return (async () => {
   replyPC("in",0);
   updatePressure(0,218,1050);
   play([0x90,60,100]);
+  check(preview.lastUpdate[7]===0.75*(100/127),"Touch retains its original level");
   check(liveNote===60 && !recorderPressureFault,"Touch ignores disconnected pressure sensor");
   play([0x80,60,0]);
   pc("mode").value="0";
