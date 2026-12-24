@@ -724,7 +724,21 @@ return (async () => {
   assignments();
   check(!pc("switch3").hidden && pc("b4").textContent==="SW5 · CC 18" &&
     pc("b5").textContent==="SW6 · MIDI Panic","Map SW5 and SW6");
+  buttons(0,"in",4 | (2<<4));
+  pc("profile").value="2";
+  pc("mode").value="1";
   pc("cc3").value="120";
+  writeRecorderMode(32);
+  const modeFrame=sent.at(-1);
+  check(modeFrame[6]===32 && modeFrame[11]===0 && modeFrame[17]===65 && modeFrame[21]===1 &&
+    modeFrame.slice(22).join(",")==="9,10,16,17,18,19,247","Mode Apply preserves applied profile, latency and switches");
+  replyPC("in",0);
+  check(pc("profile").value==="2" && pc("cc3").value==="120","Keep unrelated edits");
+  pc("mode").value="0";
+  writeRecorderMode(33);
+  check(sent.at(-1)[6]===33 && sent.at(-1)[21]===0,"Set Breath as default");
+  replyPC("in",0);
+  pc("profile").value="0";
   const beforeInvalid=sent.length;
   writeRecorder(33);
   check(sent.length===beforeInvalid,"Reject channel mode CC");

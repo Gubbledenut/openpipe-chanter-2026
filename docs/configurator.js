@@ -827,6 +827,7 @@ function configureSwitches(enabled) {
 for (let i=1;i<=4;i++) pc("aux"+i).addEventListener("change",()=>showCC(i));
 configureSwitches(false);
 function monitorAssignments(d) {
+  appliedExtra = [...d.slice(11,17)];
   if (!extendedSwitches) {
     const original=confirmedAux.slice();
     configureSwitches(true);
@@ -858,7 +859,7 @@ function updatePitches() {
 }
 // PC10 flags 2 and 3 report mode support and active touch mode.
 // Keep the confirmed setting separate from an unsent edit during polling.
-let recorderMode;
+let recorderMode, appliedConfig, appliedPreset, appliedExtra;
 function recorderAudioHint() {
   if (!speakerOn) return "Turn on the speaker above to play Traverso.";
   return recorderMode === 1 ? "Traverso · Touch a fingering to play. Release all pads to stop." :
@@ -898,6 +899,7 @@ pc("samples").addEventListener("change",()=>{
 pc("hold").addEventListener("input",()=>{latencyDirty=true;});
 function monitorButtons(d) {
   const preset=(d[17]>>4)-1;
+  appliedPreset = preset>=0 && preset<5 ? preset : undefined;
   if(!latencyDirty && preset>=0 && preset<5) setLatencyPreset(preset);
   if (d[17] & 4) setRecorderMode((d[17] >> 3) & 1);
   const mask = d[11] | (d[12]<<7);
@@ -963,6 +965,9 @@ function recorderMidi(event) {
 function recorderView(show) {
   clearRecorderImage();
   recorderActive = show;
+  appliedConfig = appliedPreset = appliedExtra = undefined;
+  pc("mode-result").textContent = "";
+  setRecorderBusy(false);
   recorderVersionSequence = undefined;
   pc("firmware").textContent = "Firmware version unavailable";
   latencyDirty=false;
@@ -984,7 +989,6 @@ function recorderView(show) {
   byId("chanter-guide").hidden = show;
   if (!show) {
     recorderPoll = recorderWrite = recorderMask = recorderProfile = undefined;
-    pc("apply").disabled = pc("save").disabled = false;
     pc("result").textContent = "Apply until restart or save all settings to the recorder.";
   }
 }
@@ -1004,6 +1008,7 @@ function pcPads(mask,profile,either=0) {
     group.map(bits=>holeSymbol(bits,mask,either)).join(""));
 }
 function showRecorder(data, load) {
+  appliedConfig = [...data.slice(12,22)];
   const pair = i => data[i]+128*data[i+1];
   const profile = data[12], mask = pair(22);
   updatePressure(pair(24),pair(14),pair(16));
@@ -1144,12 +1149,18 @@ function recorderReply(event) {
       showRecorder(d,false);
     } else if (recorderWrite && d[6]===recorderWrite.cmd+64 && d[7]===recorderWrite.id) {
       if (!d[11] || d[11]===3) setRecorderMode(recorderWrite.mode);
+      const {modeOnly, preset, extra} = recorderWrite;
+      if (!d[11] || d[11]===3) {
+        appliedPreset = preset;
+        if (extra.length) appliedExtra = extra;
+      }
       recorderWrite=undefined;
       recorderLast=Date.now();
-      pc("apply").disabled=pc("save").disabled=false;
-      pc("result").textContent = d[11]===1 && pc("profile").value==="2" ? "Check settings and ensure the recorder firmware supports Single Hole Recorder." : d[11] ? ["","Check settings.","Stop playing, release Aux and turn off drone and portamento.","Applied, but flash save failed."][d[11]] || "Rejected." :
+      setRecorderBusy(false);
+      pc(modeOnly ? "mode-result" : "result").textContent = !modeOnly && d[11]===1 && pc("profile").value==="2" ? "Check settings and ensure the recorder firmware supports Single Hole Recorder." : d[11] ? ["","Check settings.","Stop playing, release Aux and turn off drone and portamento.","Applied, but flash save failed."][d[11]] || "Rejected." :
+        modeOnly && d[6]===97 ? "Mode and currently applied settings saved as defaults." :
         d[6]===97 ? "Saved to the recorder." : "Applied until restart.";
-      showRecorder(d,!d[11]);
+      showRecorder(d,!modeOnly && !d[11]);
     }
   }
   return true;
@@ -1176,15 +1187,31 @@ function writeRecorder(cmd) {
     pc("result").textContent="Check ranges. Full breath must exceed onset and hold must exceed delay by at least 4 ms.";
     return;
   }
+  sendRecorder(cmd,[p,t,a&127,a>>7,b&127,b>>7,s,h,x,y],latencyPreset<0 ? undefined : latencyPreset,extra,false);
+}
+function setRecorderBusy(busy) {
+  for (const key of ["apply","save","mode","mode-apply","mode-save"]) pc(key).disabled=busy;
+}
+function writeRecorderMode(cmd) {
+  if (!recorderActive || recorderWrite || !output || recorderMode===undefined || !appliedConfig) return;
+  // PC11/12 require a whole configuration. Never include pending form edits.
+  sendRecorder(cmd,appliedConfig,appliedPreset,appliedExtra ?? [],true);
+}
+function sendRecorder(cmd,config,preset,extra,modeOnly) {
   const id=sequence=(sequence+1)%128;
   const mode = recorderMode === undefined ? undefined : Number(pc("mode").value);
-  recorderWrite={cmd,id,mode};
+  const values = [...config];
+  if (preset!==undefined) values[6]=64+preset;
+  recorderWrite={cmd,id,mode,modeOnly,preset,extra};
   recorderPoll=undefined;
-  pc("apply").disabled=pc("save").disabled=true;
-  pc("result").textContent="Waiting for recorder…";
-  try { output.send([...prefix,cmd,id,80,67,extendedSwitches ? 12 : mode===undefined ? 9 : 11,p,t,a&127,a>>7,b&127,b>>7,latencyPreset<0?s:64+latencyPreset,h,x,y,...(mode===undefined ? [] : [mode]),...extra,247]); }
+  setRecorderBusy(true);
+  pc("mode-result").textContent="";
+  pc(modeOnly ? "mode-result" : "result").textContent="Waiting for recorder…";
+  try { output.send([...prefix,cmd,id,80,67,extra.length ? 12 : mode===undefined ? 9 : 11,...values,...(mode===undefined ? [] : [mode]),...extra,247]); }
   catch { selectDevice(""); }
 }
+pc("mode-apply").addEventListener("click",()=>writeRecorderMode(32));
+pc("mode-save").addEventListener("click",()=>writeRecorderMode(33));
 pc("apply").addEventListener("click",()=>writeRecorder(32));
 pc("save").addEventListener("click",()=>writeRecorder(33));
 function pollRecorder() {
