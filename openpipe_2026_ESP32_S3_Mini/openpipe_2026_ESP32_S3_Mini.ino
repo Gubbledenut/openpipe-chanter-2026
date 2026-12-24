@@ -1,12 +1,23 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 // OpenPipe 2026 ESP32 S3 Mini for Waveshare ESP32-S3-Zero (WS-25081).
-// Firmware version: 26.3.16
+// Firmware version: 26.3.17
+
+// Hardware options. Change the numbers here before compiling.
+// 1 = MPX5010GP, 2 = XGZP6847A (5 V, 0-5 kPa, 0.5-4.5 V).
+// Open Wiring.h in the Arduino tab list for connections. No settings there.
+// Select Breath in Configurator at rest. Use Touch if no sensor is fitted.
+#define PRESSURE_SENSOR 2
+// 0 = MIDI only, 1 = detect TLV320DAC3100 breakout.
+#define USE_DAC 1
+#if PRESSURE_SENSOR != 1 && PRESSURE_SENSOR != 2
+#error "Select PRESSURE_SENSOR 1 or 2"
+#endif
+#if USE_DAC != 0 && USE_DAC != 1
+#error "Select USE_DAC 0 or 1"
+#endif
 // Revision timestamp: 2026-12-10 (Australia/Brisbane)
 // Developed by David Jacobs with ChatGPT, 7 December 2026.
 // Uses OpenPipe fingering tables. See LICENSE.
-//
-// Touch pads connect to an MPR121 at I2C address 0x5A, using the same
-// electrode assignments and fingering driver as the Teensy and XIAO sketches.
 // USB and BLE MIDI work without audio hardware. An optional TLV320DAC3100
 // provides headphone audio and two potentiometers control master and drone.
 
@@ -41,7 +52,6 @@
 //#define FINGERING FINGERING_SACKPIPA                           // T2 = ON
 //#define FINGERING FINGERING_NORTHUMBRIAN_SMALLPIPES_HIGH_G      // T2 = ON
 //#define FINGERING FINGERING_MUSETTE_DE_COUR_SIX_FINGER_TONIC    // T2 = ON
-//#define FINGERING FINGERING_CORNEMUSE_DU_CENTRE_16_POUCES       // T2 selects notes
 //#define FINGERING FINGERING_SOPRANO_RECORDER_SINGLE_HOLES      // T2 = ON
 //#define FINGERING FINGERING_OH_4_C                             // Legacy; T2 = ON
 //#define FINGERING FINGERING_OH_4_D                             // Legacy; T2 = ON
@@ -77,7 +87,7 @@ uint8_t activeAudioTonic = 0;
 bool audioReady = false;
 bool audioStartupPending = true;
 bool hasPlayed = false;
-BreathControl breath;
+BreathControl breath{PRESSURE_SENSOR};
 bool breathActive = false;
 bool reportedBreathFault = false;
 uint32_t lastBreathRead = 0;
@@ -197,7 +207,7 @@ void serviceBleConfigurator() {
 }
 
 void setup() {
-  holdHeadphonesInReset();
+  if (USE_DAC) holdHeadphonesInReset();
   analogReadResolution(10);
   analogSetPinAttenuation(BREATH_PIN, ADC_11db);
   USB.productName(USB_MIDI_NAME);
@@ -210,7 +220,7 @@ void setup() {
   Mpr121.config();
   OpenPipeConfig::configureBreathStorage(readBreathSetting, writeBreathSetting);
   OpenPipeConfig::begin(FINGERING, OpenPipeConfig::ESP32S3_BREATH_AUDIO);
-  OpenPipeConfig::setAudioStatus(OpenPipeConfig::AUDIO_NOT_DETECTED);
+  OpenPipeConfig::setAudioStatus(USE_DAC ? OpenPipeConfig::AUDIO_NOT_DETECTED : OpenPipeConfig::AUDIO_UNSUPPORTED);
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
   touchStartedAt = millis();
@@ -224,7 +234,7 @@ void startHeadphonesWhenReady() {
   const auto status = beginHeadphones(activeAudioTonic, audioBank(activeSound));
   audioReady = status == OpenPipeConfig::AUDIO_READY;
   OpenPipeConfig::setAudioStatus(status);
-  if (audioReady) {
+  if (USE_DAC && audioReady) {
     const int8_t transpose = int16_t(activeAudioTonic) - int16_t(fingerings[activeFingering].table[1]);
     setHeadphoneBank(activeAudioTonic, audioBank(activeSound), transpose);
     OpenPipeConfig::registerSounds(AUDIO_BANK_MASK, DEFAULT_SOUND_BANK);
@@ -259,7 +269,7 @@ void loop() {
       reportedBreathFault = true;
     }
   }
-  if (audioReady) {
+  if (USE_DAC && audioReady) {
     static uint8_t activeDrone = OpenPipeConfig::NONE;
     const uint8_t requestedTonic = OpenPipeConfig::audioTonic();
     const uint8_t requestedDrone = OpenPipeConfig::audioDrone();
@@ -289,8 +299,8 @@ void loop() {
 
   serviceUsbMidi(note);
   serviceBleMidi(note);
-  startHeadphonesWhenReady();
-  if (audioReady) {
+  if (USE_DAC) startHeadphonesWhenReady();
+  if (USE_DAC && audioReady) {
     if (note != NO_NOTE) {
       hasPlayed = true;
       lastValidNote = millis();

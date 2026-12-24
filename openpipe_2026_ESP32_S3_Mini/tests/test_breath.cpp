@@ -49,4 +49,24 @@ int main() {
   assert(breath.ready() && !breath.valid() && !breath.on() && breath.expression() == 0);
   for (int i = 0; i < 40; ++i) breath.update(1000);
   assert(!breath.on() && breath.expression() == 0);
+  BreathControl xgz{2};
+  for (int i = 0; i < 32; ++i) xgz.update(300);
+  assert(xgz.valid() && !xgz.on());
+  breath.reset();
+  for (int i = 0; i < 32; ++i) breath.update(120);
+  for (int i = 0; i < 40; ++i) {
+    breath.update(390);
+    xgz.update(780);
+  }
+  const int difference = int(xgz.expression()) - breath.expression();
+  assert(xgz.on() && breath.on() && difference >= -1 && difference <= 1);
+  for (int i = 0; i < 40; ++i) xgz.update(2700);
+  assert(xgz.expression() == 127);
+  for (int i = 0; i < 40; ++i) xgz.update(300);
+  assert(!xgz.on() && xgz.expression() == 0);
+  for (int idle : {0, 120, 2700}) {
+    xgz.reset();
+    for (int i = 0; i < 32; ++i) xgz.update(idle);
+    assert(!xgz.valid() && !xgz.on());
+  }
 }

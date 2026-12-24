@@ -1,5 +1,19 @@
 // openpipe_2026_Teensy: Teensy 4.0 or 4.1 USB MIDI and standalone headphone audio.
-// Firmware version: 26.3.16
+// Firmware version: 26.3.17
+
+// Hardware options. Change the numbers here before compiling.
+// 1 = MPX5010GP, 2 = XGZP6847A (5 V, 0-5 kPa, 0.5-4.5 V).
+// Open Wiring.h in the Arduino tab list for connections. No settings there.
+// Select Breath in Configurator at rest. Use Touch if no sensor is fitted.
+#define PRESSURE_SENSOR 2
+// 0 = MIDI only, 1 = detect SGTL5000 shield on 4.0/4.1 only (LC/3.x always MIDI only).
+#define USE_DAC 1
+#if PRESSURE_SENSOR != 1 && PRESSURE_SENSOR != 2
+#error "Select PRESSURE_SENSOR 1 or 2"
+#endif
+#if USE_DAC != 0 && USE_DAC != 1
+#error "Select USE_DAC 0 or 1"
+#endif
 // Revision timestamp: 2026-12-07T22:24:49+10:00 (Australia/Brisbane)
 // Audio adaptation: David Jacobs with ChatGPT, 1 December 2026.
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
@@ -11,104 +25,15 @@
 // Upstream: https://github.com/openpipelabs/OpenPipeLibrary
 // Adapted for ohmi_2026_Teensy, 2026-11-28. The reused code is GPL-3.0-or-later.
 // See the original notices in Mpr121.h and fingerings.py and the LICENSE file.
-//
-// One-hand OHMI chanter: touch pads to MPR121
-// Presets: OHMI Highland and legacy OH 4 C and OH 4 D.
-// Touch pad              MPR121       Wire colour
-// Thumb (rear)          -> E9         Blue
-// Finger 1 (top front)  -> E4         Yellow
-// Finger 2              -> E2         Orange
-// Finger 3              -> E1         Red
-// Finger 4 (bottom)     -> E5         Green
-// E5 selects notes in OHMI Highland.
-// OHMI Highland (7-hole): T1 and holes 1-4 use E9, E10, E6, E7, E4.
-// E5 is the ON switch for the legacy OH 4 C and OH 4 D presets.
-//
-// Legacy standard chanter: touch pads to MPR121
-// Presets: Gaita Galega, Gaita Asturiana, and Great Highland Bagpipe.
-// Touch pad              MPR121       Wire colour
-// Left thumb (rear)     -> E9         Grey
-// Left finger 1         -> E10        White
-// Left finger 2         -> E6         Violet
-// Left finger 3         -> E7         Blue
-// Right finger 1        -> E4         Yellow
-// Right thumb (ON)      -> E5         Green
-// Right finger 2        -> E2         Orange
-// Right finger 3        -> E1         Red
-// Right finger 4        -> E0         Brown
-//
-// MPR121 to Teensy, all presets (I2C address 0x5A)
-// MPR121 pin             Teensy pin   Wire colour
-// SDA                   -> 18 (A4)    Yellow
-// SCL                   -> 19 (A5)    Blue
-// 3.3 V power input     -> 3.3V       Red
-// GND                   -> GND        Black
-// IRQ                   -> Leave unconnected (the sketch polls over I2C).
-// A2 (pin 16) is reserved for the optional breath sensor; A3 remains free.
-//
 // USB MIDI: Teensy LC, 3.5, 3.6, 4.0 and 4.1.
 // Optional local audio: Teensy 4.0/4.1 with PJRC Audio Adapter Rev D or D2.
 // Select the exact board and USB Type MIDI in Arduino IDE.
 // Dependencies: Teensy board package with USB Type set to MIDI.
 // Wire and USB MIDI come with the board package.
-/*
-OHMI Highland (A tonic)
-
-Pattern order: rear thumb, index, middle, ring, little finger
-0 = open    1 = touched
-
-Note          Pattern   MPR121 sensors touched
-G4 (low G)    11111     E9 E4 E2 E1 E5
-A4 (low A)    11110     E9 E4 E2 E1
-A4 (low A)    01110     E4 E2 E1
-B4            11100     E9 E4 E2
-C5            11001     E9 E4 E5
-D5            10001     E9 E5
-D5            10100     E9 E2
-D5            11010     E9 E4 E1
-E5            01100     E4 E2
-E5            00001     E5
-E5            11011     E9 E4 E1 E5
-F5            11000     E9 E4
-F5            01000     E4
-G5 (high G)   10000     E9
-G5 (high G)   00100     E2
-G5 (high G)   01001     E4 E5
-G5 (high G)   01111     E4 E2 E1 E5
-A5 (high A)   00010     E1
-
-Advanced fingerings from Digital chanter finger mapping.pdf, in table order
-
-Note          Pattern   MPR121 sensors touched
-E5            00001     E5
-G5 (high G)   00100     E2
-F5            01000     E4
-G5 (high G)   01001     E4 E5
-A4 (low A)    01110     E4 E2 E1
-G5 (high G)   01111     E4 E2 E1 E5
-D5            10100     E9 E2
-D5            11010     E9 E4 E1
-E5            11011     E9 E4 E1 E5
-
-All other patterns are silent.
-*/
-
-// Headphone output: Teensy Audio Adapter Rev D or D2, using its 3.5 mm jack.
-// For wired mounting: 7 -> DIN, 20 -> LRCLK, 21 -> BCLK, 23 -> MCLK,
-// 18 -> SDA, 19 -> SCL, plus 3.3 V and GND. SDA/SCL are shared with the MPR121.
-// Keep the headphone jack sleeve isolated from Teensy GND.
-//
-// Optional local-audio pots: two B10K (10 kOhm linear) potentiometers.
-// Pot                 Outer terminal 1    Center wiper       Outer terminal 3
-// Master volume       Teensy 3.3 V        A0 (pin 14)        Teensy GND
-// Drone level      Teensy 3.3 V        A1 (pin 15)        Teensy GND
-// Use Teensy GND for both pots. Swap the two outer wires if a knob turns backwards.
-// Master sets headphone level. A1 sets drone level.
-// With the audio board and no pots, tie A0 to 3.3 V and A1 to GND.
 
 #include <Arduino.h>
 #include <EEPROM.h>
-#if defined(ARDUINO_TEENSY40) || defined(ARDUINO_TEENSY41)
+#if USE_DAC && (defined(ARDUINO_TEENSY40) || defined(ARDUINO_TEENSY41))
 #define OPENPIPE_TEENSY_AUDIO 1
 #include "ChanterAudio.h"
 #endif
@@ -151,7 +76,6 @@ constexpr uint8_t MIDI_EXPRESSION_CC = 2;
 //#define FINGERING FINGERING_SACKPIPA                   // E5 = ON, A tonic
 //#define FINGERING FINGERING_NORTHUMBRIAN_SMALLPIPES_HIGH_G // E5 = ON, G5 tonic
 //#define FINGERING FINGERING_MUSETTE_DE_COUR_SIX_FINGER_TONIC // E5 = ON, G4 tonic
-//#define FINGERING FINGERING_CORNEMUSE_DU_CENTRE_16_POUCES // E5 = T2, G tonic
 //#define FINGERING FINGERING_SOPRANO_RECORDER_SINGLE_HOLES // E5 = ON; partial holes open
 //#define FINGERING FINGERING_OH_4_C            // E5 = ON, C tonic
 //#define FINGERING FINGERING_OH_4_D          // E5 = ON, D tonic
@@ -169,7 +93,7 @@ uint8_t activeFingering = FINGERING;
 
 uint8_t soundingNote = NO_NOTE;
 bool programSent = false;
-BreathControl breath;
+BreathControl breath{PRESSURE_SENSOR};
 bool breathActive = false;
 uint32_t lastBreathRead = 0;
 uint8_t lastExpression = 255;
@@ -227,9 +151,9 @@ void setup() {
   Mpr121.config();
   OpenPipeConfig::configureBreathStorage(readBreathSetting, writeBreathSetting);
 #if defined(ARDUINO_TEENSY41)
-  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_41_AUDIO);
+  OpenPipeConfig::begin(FINGERING, USE_DAC ? OpenPipeConfig::TEENSY_41_AUDIO : OpenPipeConfig::TEENSY_41_MIDI);
 #elif defined(ARDUINO_TEENSY40)
-  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_AUDIO);
+  OpenPipeConfig::begin(FINGERING, USE_DAC ? OpenPipeConfig::TEENSY_AUDIO : OpenPipeConfig::TEENSY_MIDI);
 #elif defined(ARDUINO_TEENSY35)
   OpenPipeConfig::begin(FINGERING, OpenPipeConfig::TEENSY_35_MIDI);
 #elif defined(ARDUINO_TEENSY36)

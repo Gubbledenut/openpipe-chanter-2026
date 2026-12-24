@@ -15,9 +15,7 @@ Existing source copyright notices and licences remain in place; see the library 
 | --- | --- |
 | [OpenPipe 2026 Teensy](openpipe_2026_Teensy) | USB MIDI on Teensy LC, 3.5, 3.6, 4.0 and 4.1. Optional Rev D/D2 audio on 4.0 and 4.1. |
 | [OpenPipe 2026 XIAO](openpipe_2026_XIAO) | USB MIDI on Seeed Studio XIAO RP2040, with optional TLV320DAC3100 audio. |
-| [OpenPipe 2026 ESP32 S3 Mini](openpipe_2026_ESP32_S3_Mini) | USB and BLE MIDI on Waveshare ESP32-S3-Zero (WS-25081), with MPR121 touch, optional MPX5010GP breath sensor and optional TLV320DAC3100 headphone audio. |
-| [OpenPipe 2026 Pico 2 W](openpipe_2026_Pico_2W) | USB and BLE MIDI on Raspberry Pi Pico 2 W, with optional TLV320DAC3100 audio. |
-| [OpenPipe 2026 XIAO nRF52840 Plus](openpipe_2026_XIAO_nRF52840_Plus) | USB and BLE MIDI on Seeed XIAO nRF52840 Plus; MIDI-only, no onboard audio. |
+| [OpenPipe 2026 ESP32 S3 Mini](openpipe_2026_ESP32_S3_Mini) | USB and BLE MIDI on Waveshare ESP32-S3-Zero (WS-25081), with MPR121 touch, optional XGZP6847A or MPX5010GP breath sensor and optional TLV320DAC3100 headphone audio. |
 
 Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `libraries` directory. Follow the README for the sketch you’re building.
 
@@ -25,25 +23,25 @@ Install [OPENPIPE2026](libraries/OPENPIPE2026) in your Arduino sketchbook’s `l
 
 ● Closed · ○ Open · ⊖ Either. The note and treble staff appear above the holes. Repeated pitches show alternate fingerings.
 
-| Preset | SVG | PNG | PDF |
-| --- | --- | --- | --- |
-| Gaita Galega | [SVG](fingering%20charts/Gaita_Galega_fingering.svg) | [PNG](fingering%20charts/Gaita_Galega_fingering.png) | [PDF](fingering%20charts/Gaita_Galega_fingering.pdf) |
-| Gaita Galega · 26.3.12–14 | [SVG](fingering%20charts/Gaita_Galega_pre_26_3_15.svg) | [PNG](fingering%20charts/Gaita_Galega_pre_26_3_15.png) | [PDF](fingering%20charts/Gaita_Galega_pre_26_3_15.pdf) |
-| Gaita Galega · through 26.3.11 | [SVG](fingering%20charts/Gaita_Galega_through_26_3_11.svg) | [PNG](fingering%20charts/Gaita_Galega_through_26_3_11.png) | [PDF](fingering%20charts/Gaita_Galega_through_26_3_11.pdf) |
-| Gaita Asturiana | [SVG](fingering%20charts/Gaita_Asturiana_fingering.svg) | [PNG](fingering%20charts/Gaita_Asturiana_fingering.png) | [PDF](fingering%20charts/Gaita_Asturiana_fingering.pdf) |
-| Great Highland Bagpipe | [SVG](fingering%20charts/Great_Highland_Bagpipe_fingering.svg) | [PNG](fingering%20charts/Great_Highland_Bagpipe_fingering.png) | [PDF](fingering%20charts/Great_Highland_Bagpipe_fingering.pdf) |
-| OH 4 C | [SVG](fingering%20charts/OH_4_C_fingering.svg) | [PNG](fingering%20charts/OH_4_C_fingering.png) | [PDF](fingering%20charts/OH_4_C_fingering.pdf) |
-| OH 4 D | [SVG](fingering%20charts/OH_4_D_fingering.svg) | [PNG](fingering%20charts/OH_4_D_fingering.png) | [PDF](fingering%20charts/OH_4_D_fingering.pdf) |
-| OHMI Highland | [SVG](fingering%20charts/Ohmi_Highland_fingering.svg) | [PNG](fingering%20charts/Ohmi_Highland_fingering.png) | [PDF](fingering%20charts/Ohmi_Highland_fingering.pdf) |
-| Soprano Recorder (Single Holes) | [SVG](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.svg) | [PNG](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.png) | [PDF](fingering%20charts/Soprano_Recorder_Single_Holes_fingering.pdf) |
-| Säckpipa | [SVG](fingering%20charts/Sackpipa_fingering.svg) | [PNG](fingering%20charts/Sackpipa_fingering.png) | [PDF](fingering%20charts/Sackpipa_fingering.pdf) |
-| Uilleann Pipes | [SVG](fingering%20charts/Uilleann_Pipes_fingering.svg) | [PNG](fingering%20charts/Uilleann_Pipes_fingering.png) | [PDF](fingering%20charts/Uilleann_Pipes_fingering.pdf) |
-| Northumbrian Smallpipes (High G) | [SVG](fingering%20charts/Northumbrian_Smallpipes_High_G_fingering.svg) | [PNG](fingering%20charts/Northumbrian_Smallpipes_High_G_fingering.png) | [PDF](fingering%20charts/Northumbrian_Smallpipes_High_G_fingering.pdf) |
-| Musette de Cour (Six-Finger Tonic) | [SVG](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.svg) | [PNG](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.png) | [PDF](fingering%20charts/Musette_de_Cour_Six_Finger_Tonic_fingering.pdf) |
-| OHMI Highland (7-hole) | [SVG](fingering%20charts/Ohmi_Highland_7_Hole_fingering.svg) | [PNG](fingering%20charts/Ohmi_Highland_7_Hole_fingering.png) | [PDF](fingering%20charts/Ohmi_Highland_7_Hole_fingering.pdf) |
-| Picocorder V8 | [SVG](fingering%20charts/Picocorder_V8_fingering.svg) | [PNG](fingering%20charts/Picocorder_V8_fingering.png) | [PDF](fingering%20charts/Picocorder_V8_fingering.pdf) |
-| Original Teensycorder | [SVG](fingering%20charts/Teensycorder_Original_fingering.svg) | [PNG](fingering%20charts/Teensycorder_Original_fingering.png) | [PDF](fingering%20charts/Teensycorder_Original_fingering.pdf) |
-| Single Hole Recorder | [SVG](fingering%20charts/Teensycorder_single_fingering.svg) | [PNG](fingering%20charts/Teensycorder_single_fingering.png) | [PDF](fingering%20charts/Teensycorder_single_fingering.pdf) |
+| Preset | SVG | PDF |
+| --- | --- | --- |
+| Gaita Galega | [SVG](docs/fingering-charts/Gaita_Galega_fingering.svg) | [PDF](docs/fingering-charts/Gaita_Galega_fingering.pdf) |
+| Gaita Galega · 26.3.12–14 | [SVG](docs/fingering-charts/Gaita_Galega_pre_26_3_15.svg) | [PDF](docs/fingering-charts/Gaita_Galega_pre_26_3_15.pdf) |
+| Gaita Galega · through 26.3.11 | [SVG](docs/fingering-charts/Gaita_Galega_through_26_3_11.svg) | [PDF](docs/fingering-charts/Gaita_Galega_through_26_3_11.pdf) |
+| Gaita Asturiana | [SVG](docs/fingering-charts/Gaita_Asturiana_fingering.svg) | [PDF](docs/fingering-charts/Gaita_Asturiana_fingering.pdf) |
+| Great Highland Bagpipe | [SVG](docs/fingering-charts/Great_Highland_Bagpipe_fingering.svg) | [PDF](docs/fingering-charts/Great_Highland_Bagpipe_fingering.pdf) |
+| OH 4 C | [SVG](docs/fingering-charts/OH_4_C_fingering.svg) | [PDF](docs/fingering-charts/OH_4_C_fingering.pdf) |
+| OH 4 D | [SVG](docs/fingering-charts/OH_4_D_fingering.svg) | [PDF](docs/fingering-charts/OH_4_D_fingering.pdf) |
+| OHMI Highland | [SVG](docs/fingering-charts/Ohmi_Highland_fingering.svg) | [PDF](docs/fingering-charts/Ohmi_Highland_fingering.pdf) |
+| Soprano Recorder (Single Holes) | [SVG](docs/fingering-charts/Soprano_Recorder_Single_Holes_fingering.svg) | [PDF](docs/fingering-charts/Soprano_Recorder_Single_Holes_fingering.pdf) |
+| Säckpipa | [SVG](docs/fingering-charts/Sackpipa_fingering.svg) | [PDF](docs/fingering-charts/Sackpipa_fingering.pdf) |
+| Uilleann Pipes | [SVG](docs/fingering-charts/Uilleann_Pipes_fingering.svg) | [PDF](docs/fingering-charts/Uilleann_Pipes_fingering.pdf) |
+| Northumbrian Smallpipes (High G) | [SVG](docs/fingering-charts/Northumbrian_Smallpipes_High_G_fingering.svg) | [PDF](docs/fingering-charts/Northumbrian_Smallpipes_High_G_fingering.pdf) |
+| Musette de Cour (Six-Finger Tonic) | [SVG](docs/fingering-charts/Musette_de_Cour_Six_Finger_Tonic_fingering.svg) | [PDF](docs/fingering-charts/Musette_de_Cour_Six_Finger_Tonic_fingering.pdf) |
+| OHMI Highland (7-hole) | [SVG](docs/fingering-charts/Ohmi_Highland_7_Hole_fingering.svg) | [PDF](docs/fingering-charts/Ohmi_Highland_7_Hole_fingering.pdf) |
+| Picocorder V8 | [SVG](docs/fingering-charts/Picocorder_V8_fingering.svg) | [PDF](docs/fingering-charts/Picocorder_V8_fingering.pdf) |
+| Original Teensycorder | [SVG](docs/fingering-charts/Teensycorder_Original_fingering.svg) | [PDF](docs/fingering-charts/Teensycorder_Original_fingering.pdf) |
+| Single Hole Recorder | [SVG](docs/fingering-charts/Teensycorder_single_fingering.svg) | [PDF](docs/fingering-charts/Teensycorder_single_fingering.pdf) |
 
 Gaita Galega keeps its original B4–C7 fingerings. The added C#7–C8 patterns use T1 and hole 1 open; T2 remains the ON switch.
 
@@ -55,7 +53,7 @@ Gaita Galega keeps its original B4–C7 fingerings. The added C#7–C8 patterns 
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.34** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.35** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
 **Apply all changes** appears when recorder edits are pending. It sends them together for the current session. Use **Save as startup** to keep them after power-off.
 
@@ -75,9 +73,9 @@ On ESP32 builds supporting activation storage, **Apply activation** changes Touc
 
 Settings travel directly between the browser and chanter over USB MIDI, or BLE MIDI where supported. Teensy and XIAO RP2040 use USB MIDI. The Configurator checks connected MIDI outputs with a read-only identification request and shows verified chanters as **OpenPipe2026**; this may take a few seconds. Other devices keep their original names, and the board model and firmware remain visible after connection. Audio-capable firmware exposes its embedded sample banks; MIDI-only boards use the browser's local audio preview.
 
-The Configurator recognizes the Pico 2 W and XIAO nRF52840 Plus sketches. Source and upload instructions are included above; precompiled firmware downloads are not provided for these boards. Their USB and BLE behavior still requires hardware validation.
+The Configurator still recognizes earlier Pico 2 W and XIAO nRF52840 Plus chanter builds.
 
-For repository maintainers, the configurator is a static page under [`docs/`](docs). In GitHub **Settings → Pages**, choose **Deploy from a branch**, then select **main** and **/docs**. To run it locally, serve the folder with `python3 -m http.server 8000 --directory docs` and open `http://localhost:8000` in Chrome or Edge. When revising a chart, update its PNG and PDF in `fingering charts/` and update its Configurator image in `docs/fingering-charts/`; trim excess page margins to make the fitted chart easier to read.
+For repository maintainers, the configurator is a static page under [`docs/`](docs). In GitHub **Settings → Pages**, choose **Deploy from a branch**, then select **main** and **/docs**. To run it locally, serve the folder with `python3 -m http.server 8000 --directory docs` and open `http://localhost:8000` in Chrome or Edge. When revising a chart, update the editable SVG and printable PDF together in `docs/fingering-charts/`.
 
 ### Bagpipe sound banks
 
@@ -95,6 +93,8 @@ The ranges show the lowest and highest **embedded chanter samples**. The firmwar
 
 Firmware 26.3.12 corrects the octave-high E4 Traverso sample across the audio boards. Firmware 26.3.11 replaced the local **Sine Wave** bank with Traverso loops recorded by Itai Weissman of [Dgtal Revival](https://www.dgtalrevival.com/), used with permission. Select **Traverso** to hear it through the board's optional audio hardware or the computer speaker, including with MIDI-only boards. On older audio firmware, an already active Sine Wave remains correctly identified but is not offered in the sample list. The other banks retain their existing levels.
 
+Firmware 26.3.17 retires Cornemuse du Centre (16 pouces). Preset ID 9 remains reserved. Existing Standard instruments with this preset saved start on Gaita Galega. The Configurator retains the historical Gaita chart for Teensy 26.3.11.
+
 The Low G Chanter (Seven-Finger Tonic) and Grande Cornemuse (20 pouces) presets were removed in 26.3.11. If either was saved as the startup preset, the firmware falls back to the sketch's default fingering, or the layout's default if that is incompatible.
 
 ### Local tuning
@@ -104,7 +104,7 @@ This transposes the local chanter and, unless independently changed, retunes the
 Choose a **Drone note** from C1 through B4 to tune the drone independently.
 Choose **Reset tuning** to restore the active fingering’s default tonic and matching drone. Applying a different fingering also clears both overrides; they reset on restart too. USB MIDI pitch follows the fingering.
 
-Independent drone tuning on the board requires firmware compiled from the updated source; older firmware continues to use the tonic-derived drone. MIDI-only boards can use the control for computer playback without updating firmware. The downloadable firmware files are unchanged.
+Independent drone tuning on the board requires firmware compiled from the updated source; older firmware continues to use the tonic-derived drone. MIDI-only boards can use the control for computer playback without updating firmware.
 
 ### Live note and speaker preview
 
@@ -120,6 +120,14 @@ Open the sketch for your board in Arduino IDE and follow its build and upload in
 
 Gaita Galega adds C6 with only hole 2 covered among the upper holes and holes 4–7 optional. For B♭6 cover holes 2–5 only. Both use an open thumb and the normal T2 activation. Note names assume a C5 tonic.
 
-Teensy, XIAO RP2040 and ESP32-S3 report **26.3.16**. In Configurator 26.2.34, expand Latency to set the note stability interval to 32, 48, 64, 128 or 256 sample equivalents at 44.1 kHz. Each selection resets the transition hold to 20, 25, 30, 40 or 55 ms respectively. Changes apply immediately until restart (default 64 and 30 ms). Sensor polling and audio output add time. Gate release bypasses the hold.
+Teensy, XIAO RP2040 and ESP32-S3 report **26.3.17**. In Configurator 26.2.35, expand Latency to set the note stability interval to 32, 48, 64, 128 or 256 sample equivalents at 44.1 kHz. Each selection resets the transition hold to 20, 25, 30, 40 or 55 ms respectively. Changes apply immediately until restart (default 64 and 30 ms). Sensor polling and audio output add time. Gate release bypasses the hold.
 
-Pico 2 W and XIAO nRF52840 Plus remain on **26.3.15**, as declared in [OpenPipeConfig.h](libraries/OPENPIPE2026/src/OpenPipeConfig.h). Firmware downloads remain paused and unchanged at 26.3.7; compile and flash the sketches to use the latest features. Where a matching download exists, the Configurator compares firmware with that download, not the latest source. Audio-capable builds embed six waveform banks; see [samples](samples) for their sources and credits.
+Compile and flash the board sketch in Arduino IDE. Configurator shows the installed version. Firmware downloads and update mode are unavailable.
+
+Set `PRESSURE_SENSOR` in the main sketch to **2** for XGZP6847A (default) or **1** for MPX5010GP. Both sensors require a 10 kΩ series resistor and 15 kΩ from ADC to ground. See the board wiring sheet before connecting. Set `USE_DAC` to **0** for MIDI only or **1** for automatic audio detection on supported boards (default).
+
+Audio-capable builds embed six waveform banks; see [samples](samples) for their sources and credits.
+
+## Diagnostics
+
+[ESP32-S3 MIDI test](diagnostics/esp_midi_test/README.md) checks seven direct ESP32 touch inputs. This is a separate diagnostic for native touch wiring, not the MPR121.

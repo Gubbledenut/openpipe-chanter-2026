@@ -1,6 +1,6 @@
-# esp_midi test
+# ESP32-S3 native touch MIDI test
 
-Standalone capacitive-touch and USB-MIDI scale test for the Waveshare ESP32-S3-Zero. It does not use the main firmware's fingering tables, BLE MIDI, or audio playback.
+Standalone capacitive-touch and USB-MIDI scale test for the Waveshare ESP32-S3-Zero. This diagnostic reads the ESP32 native touch pins directly. It cannot test an MPR121 harness. Install the [shared library](../../libraries/OPENPIPE2026) for Configurator communication.
 
 ## Sensor-to-note test
 
@@ -15,7 +15,7 @@ Some DAWs label MIDI note 60 as C3 rather than C4; the transmitted MIDI note num
 
 ## Upload and connect to GarageBand
 
-1. Open `esp_midi_test.ino` in Arduino IDE. Select **Waveshare ESP32-S3-Zero**, **USB Mode: USB-OTG (TinyUSB)**, and **USB CDC On Boot: Disabled**. Serial diagnostics are opt-in; USB MIDI remains active without CDC logging. The locally installed Arduino-ESP32 4.0.0 core must include the S3 touch mapping fix described in the parent folder README.
+1. Open `esp_midi_test.ino` in Arduino IDE. Select **Waveshare ESP32-S3-Zero**, **USB Mode: USB-OTG (TinyUSB)**, and **USB CDC On Boot: Disabled**. Serial diagnostics are opt-in; USB MIDI remains active without CDC logging. For Arduino-ESP32 4.0.0, verify that the S3 touch mapping fix is installed before testing the pads.
 2. Upload the sketch with all contacts open. It calibrates for about four seconds after reset.
 3. Serial diagnostics are disabled by default to avoid adding USB CDC logging latency. To enable them temporarily, change `#define ESP_MIDI_TEST_SERIAL_DIAGNOSTICS 0` to `1` near the top of the sketch and re-upload; each pad then prints on state changes, with a full raw/baseline/rise snapshot every five seconds. Close Serial Monitor during performance.
 4. Connect the ESP32 by USB. This test sketch appears as **OpenPipe2026** and responds to the Configurator's touch queries as well as sending the scale notes. Open the Configurator's sensor display to view H1–H7. In GarageBand, select **OpenPipe2026** as the MIDI input if it is not selected automatically, and create a software-instrument track.

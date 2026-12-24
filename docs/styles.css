@@ -84,8 +84,6 @@ dd{margin:.12rem 0}
 #touch-markers .touched{background:#86e4b4;color:#102019;font-weight:700}
 @container (max-width:29rem){#touch-markers li{font-size:.6rem}}
 @container (max-width:23rem){.layout-sensor-row{grid-template-columns:minmax(0,1fr)} #touch-markers li{font-size:.8rem}}
-.firmware-tools{margin:.2rem 0 .65rem}
-.firmware-tools section{margin-top:.4rem}
 @media(max-width:41rem){.playing-layout{grid-template-columns:minmax(0,1fr)}}
 @media(pointer:coarse){select,button{min-height:2.75rem;font-size:1rem}}
 

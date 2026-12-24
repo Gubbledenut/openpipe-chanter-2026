@@ -1,10 +1,10 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.34, firmware support: 26.3.16
+// OpenPipe 2026 Configurator 26.2.35, firmware support: 26.3.17
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
-const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9, LAYOUT_GET = 10, LAYOUT_SET = 11, DRONE_APPLY = 12, BREATH_GET = 13, BREATH_SET = 14, BREATH_SAVE = 15, LATENCY = 16, HOLD_SET = 17, NONE = 127;
+const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, TONIC_APPLY = 8, TOUCH_GET = 9, LAYOUT_GET = 10, LAYOUT_SET = 11, DRONE_APPLY = 12, BREATH_GET = 13, BREATH_SET = 14, BREATH_SAVE = 15, LATENCY = 16, HOLD_SET = 17, NONE = 127;
 const byId = id => document.getElementById(id);
 const connect = byId("connect");
 const ports = byId("ports");
@@ -21,21 +21,6 @@ const variants = [
   "Teensy LC MIDI", "Teensy 3.5 MIDI", "Teensy 3.6 MIDI", "Teensy 4.1 MIDI", "Teensy 4.1 Audio",
   "ESP32-S3-Zero Audio", null, "Pico 2 W Audio", null, "XIAO nRF52840 Plus MIDI", "ESP32-S3-Zero Breath Audio",
 ];
-const firmwareTargets = [
-  "teensy-4.0", "xiao-rp2040", "teensy-4.0", "xiao-rp2040",
-  "teensy-lc", "teensy-3.5", "teensy-3.6", "teensy-4.1", "teensy-4.1", "esp32-s3-zero",
-];
-const firmwareDownloadsEnabled = true;
-const downloadVersion = "26.3.7";
-const downloadVersionParts = downloadVersion.split(".").map(Number);
-
-function firmwareVersionStatus(installed) {
-  for (const [index, available] of downloadVersionParts.entries()) {
-    if (installed[index] < available) return tr("Update available ({version})", {version: downloadVersion});
-    if (installed[index] > available) return tr("Newer than the available download");
-  }
-  return tr("Up to date");
-}
 const hasAudio = variant => variant === 2 || variant === 3 || variant === 8 || variant === 9 || variant === 11 || variant === 14;
 const isEsp32 = variant => variant === 9 || variant === 14;
 const supportsAllBreathFingerings = state => Boolean(state?.breathSupported) ||
@@ -46,11 +31,9 @@ const supportsAllBreathFingerings = state => Boolean(state?.breathSupported) ||
 const supportsExtendedEspFingerings = state => state?.variantId === 14 &&
   (state.versionParts?.[0] > 26 || (state.versionParts?.[0] === 26 &&
     (state.versionParts?.[1] > 3 || (state.versionParts?.[1] === 3 && state.versionParts?.[2] >= 14))));
-const downloadHasAudio = variant => hasAudio(variant) && !isEsp32(variant);
 const isXiao = variant => variant === 1 || variant === 3;
 const shouldRetryAudioStatus = state =>
   (state.variantId === 3 || state.variantId === 11 || isEsp32(state.variantId)) && state.audioStatus === 1;
-const downloadVariants = [4, 5, 6, 2, 8, 3, 9];
 
 function boardName(id) {
   if (id === 11) return "Raspberry Pi Pico 2 W";
@@ -141,7 +124,7 @@ function renderChart(connected) {
     return;
   }
   if (failedChart) return;
-  const path = `fingering-charts/${file}?v=26.2.34`;
+  const path = `fingering-charts/${file}?v=26.2.35`;
   if (chartImage.getAttribute("src") !== path) chartImage.src = path;
   chartImage.alt = tr("Fingering chart for {name}", {name});
   chartLink.href = path;
@@ -202,38 +185,6 @@ function updateSoundChoices() {
     soundChoice.value = String(soundState.sound);
   }
 }
-
-const downloadChoice = byId("download-choice");
-const downloadLink = byId("download-firmware");
-if (firmwareDownloadsEnabled) {
-  downloadChoice.replaceChildren(new Option(tr("Choose your board"), ""),
-    ...downloadVariants.map(id => new Option(boardName(id), String(id))));
-}
-
-function renderDownload() {
-  byId("download-section").hidden = !firmwareDownloadsEnabled;
-  if (!firmwareDownloadsEnabled) return;
-  const instructions = byId("download-instructions");
-  downloadLink.parentElement.hidden = !downloadChoice.value;
-  instructions.hidden = !downloadChoice.value;
-  if (!downloadChoice.value) return;
-  const id = Number(downloadChoice.value);
-  const mode = downloadHasAudio(id) ? tr("MIDI and audio") : tr("MIDI only");
-  const filenameMode = downloadHasAudio(id) ? "MIDI-and-audio" : "MIDI-only";
-  const extension = isEsp32(id) ? "bin" : isXiao(id) ? "uf2" : "hex";
-  downloadLink.href = `firmware/OpenPipe-${firmwareTargets[id]}-${filenameMode}-${downloadVersion}.${extension}`;
-  downloadLink.textContent = tr("Download {board} {version} · {mode} (.{ext})", {board: boardName(id), version: downloadVersion, mode, ext: extension});
-  instructions.textContent = isEsp32(id)
-    ? tr("Flash the merged BIN at address 0x0 using Espressif’s flasher.")
-    : isXiao(id)
-    ? tr("Copy the downloaded UF2 to RPI-RP2 once the board is in bootloader mode.")
-    : tr("Open the downloaded HEX in Teensy Loader and program the board in bootloader mode.");
-}
-
-const updateSection = byId("update-section");
-const updateInstructions = byId("update-instructions");
-const enterUpdate = byId("enter-update");
-const updateResult = byId("update-result");
 
 function versionAtLeast(data, patch) {
   return data[13] > 26 || (data[13] === 26 &&
@@ -654,31 +605,15 @@ function render() {
   firmware.hidden = !connected;
   if (connected) {
     const id = deviceState.variantId;
-    const hasDownload = firmwareTargets[id] !== undefined;
     const version = deviceState.versionLabel.replace(/^[AM]/, "");
     byId("board-model").textContent = boardName(id);
-    byId("firmware-version").textContent =
-      firmwareDownloadsEnabled && hasDownload
-        ? tr("Firmware {version} · {status}", {version, status: firmwareVersionStatus(deviceState.versionParts)})
-        : tr("Firmware {version}", {version});
+    byId("firmware-version").textContent = tr("Firmware {version}", {version});
     const hardware = deviceState.audioStatus;
     const mode = (hardware === undefined ? hasAudio(id) : hardware === 2) ? tr("MIDI + audio") : "MIDI";
     const detail = hardware === 1 ? tr("No audio module detected") :
       hardware === 3 ? tr("Audio module detected, setup failed") : "";
     byId("midi-mode").textContent = detail ? `${mode} · ${detail}` : mode;
   }
-  if (connected && firmwareDownloadsEnabled) {
-    const target = firmwareTargets[deviceState.variantId];
-    const matchingDownload = target === undefined ? undefined : downloadVariants.find(id => firmwareTargets[id] === target);
-    downloadChoice.value = matchingDownload === undefined ? "" : String(matchingDownload);
-  }
-  downloadChoice.disabled = connected;
-  renderDownload();
-  const downloadableBoard = !connected || firmwareTargets[deviceState.variantId] !== undefined;
-  byId("firmware-tools").hidden = !firmwareDownloadsEnabled || !downloadableBoard;
-  updateSection.hidden = !firmwareDownloadsEnabled || !connected || !downloadableBoard || !deviceState.updateSupported;
-  enterUpdate.disabled = updateSection.hidden || busy;
-  updateInstructions.textContent = updateSection.hidden ? "" : deviceState.updateInstructions;
   soundSection.hidden = !connected || !soundState?.mask;
   const canChooseSound = soundChoice.options.length > 1 ||
     (soundChoice.options.length === 1 && Number(soundChoice.value) !== soundState?.sound);
@@ -1063,7 +998,7 @@ async function setRecorderImage(profile, offset) {
   clearRecorderImage();
   const request=imageRequest;
   const file=["Picocorder_V8","Teensycorder_Original","Teensycorder_single"][profile];
-  const path="fingering-charts/"+file+"_fingering.svg?v=26.2.34";
+  const path="fingering-charts/"+file+"_fingering.svg?v=26.2.35";
   const img=pc("image"), link=pc("image-link"), hint=pc("image-hint");
   img.onerror=()=>{
     if (request!==imageRequest) return;
@@ -1405,7 +1340,7 @@ function receive(event) {
       tonicReply ? tr("The chanter rejected that audio tonic.") :
       droneReply ? tr("The chanter rejected that drone note.") :
       soundReply ? tr("The chanter rejected that sample set.") :
-      response.command === ENTER_UPDATE ? tr("The chanter rejected update mode.") : tr("The chanter rejected that fingering.")));
+      tr("The chanter rejected that fingering.")));
     return;
   }
   const versionNumbers = [...data.slice(13, 16)];
@@ -1426,10 +1361,6 @@ function receive(event) {
     }),
     ...(response.command === GET && {
       soundSupported: data.length >= 20 ? data[18] === 2 : hasAudio(data[12]) && versionAtLeast(data, 2),
-      updateSupported: data.length >= 19 && data[17] === 1,
-      updateInstructions: isXiao(data[12])
-        ? tr("Copy the {board} .uf2 file to the RPI-RP2 drive.", {board: boardName(data[12])})
-        : tr("Program the {board} .hex file with Teensy Loader.", {board: boardName(data[12])}),
     }),
     ...(soundReply && {sound: data[12], mask: soundMask}),
     ...(extendedSound && {selectedTonic: data[15], tonic: data[16]}),
@@ -1818,32 +1749,9 @@ byId("apply-breath").addEventListener("click", () => change(BREATH_SET, Number(b
 byId("save-breath").addEventListener("click", () => change(BREATH_SAVE));
 save.addEventListener("click", () => change(SAVE));
 soundChoice.addEventListener("change", render);
-downloadChoice.addEventListener("change", renderDownload);
-renderDownload();
 applySound.addEventListener("click", () => change(SOUND_APPLY));
 tonicChoice.addEventListener("change", render);
 applyTonic.addEventListener("click", () => change(TONIC_APPLY));
 droneChoice.addEventListener("change", render);
 applyDrone.addEventListener("click", () => change(DRONE_APPLY));
 byId("reset-tonic").addEventListener("click", () => change(TONIC_APPLY, NONE));
-
-enterUpdate.addEventListener("click", async () => {
-  if (enterUpdate.disabled || !window.confirm(tr("Enter firmware update mode? The chanter will stop playing and disconnect from MIDI."))) return;
-  const attempt = generation;
-  const instructions = deviceState.updateInstructions;
-  busy = true;
-  updateResult.hidden = true;
-  render();
-  try {
-    await request(ENTER_UPDATE, 0x55);
-    updateResult.textContent = tr("Update mode requested. {instructions}", {instructions});
-    updateResult.hidden = false;
-  } catch (error) {
-    if (attempt === generation) status.textContent = error.message;
-  } finally {
-    if (attempt === generation) {
-      busy = false;
-      render();
-    }
-  }
-});

@@ -3,6 +3,8 @@
 
 class BreathControl {
  public:
+  explicit BreathControl(uint8_t profile = 1) : xgz_(profile == 2) {}
+
   void reset() {
     count_ = 0;
     sum_ = 0;
@@ -17,14 +19,18 @@ class BreathControl {
       sum_ += millivolts;
       if (++count_ == 32) {
         baseline_ = sum_ / 32;
-        valid_ = baseline_ >= 30 && baseline_ <= 250;
+        // 10k series and 15k to ground give nominal rest levels of 300 or 120 mV.
+        valid_ = xgz_ ? (baseline_ >= 180 && baseline_ <= 420)
+                      : (baseline_ >= 30 && baseline_ <= 250);
         filtered_ = baseline_;
       }
       return;
     }
     if (!valid_) return;
     filtered_ = (3 * filtered_ + millivolts) / 4;
-    const uint16_t pressure = filtered_ > baseline_ ? filtered_ - baseline_ : 0;
+    const uint16_t delta = filtered_ > baseline_ ? filtered_ - baseline_ : 0;
+    // Normalize 480 mV/kPa to the existing MPX scale of 270 mV/kPa.
+    const uint16_t pressure = xgz_ ? (uint32_t(delta) * 9 + 8) / 16 : delta;
     if (on_) {
       if (pressure <= 12) on_ = false;
     } else if (pressure >= 25) {
@@ -39,6 +45,7 @@ class BreathControl {
   uint8_t expression() const { return on() ? expression_ : 0; }
 
  private:
+  const bool xgz_;
   uint32_t sum_ = 0;
   uint16_t baseline_ = 0;
   uint16_t filtered_ = 0;

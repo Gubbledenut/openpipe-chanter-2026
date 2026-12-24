@@ -1,5 +1,19 @@
 // ohmi_2026_XIAO_Audio: OHMI USB MIDI and headphone chanter for Seeed Studio XIAO RP2040.
-// Firmware version: 26.3.16
+// Firmware version: 26.3.17
+
+// Hardware options. Change the numbers here before compiling.
+// 1 = MPX5010GP, 2 = XGZP6847A (5 V, 0-5 kPa, 0.5-4.5 V).
+// Open Wiring.h in the Arduino tab list for connections. No settings there.
+// Select Breath in Configurator at rest. Use Touch if no sensor is fitted.
+#define PRESSURE_SENSOR 2
+// 0 = MIDI only, 1 = detect TLV320DAC3100 breakout.
+#define USE_DAC 1
+#if PRESSURE_SENSOR != 1 && PRESSURE_SENSOR != 2
+#error "Select PRESSURE_SENSOR 1 or 2"
+#endif
+#if USE_DAC != 0 && USE_DAC != 1
+#error "Select USE_DAC 0 or 1"
+#endif
 // Revision timestamp: 2026-12-07T22:24:49+10:00 (Australia/Brisbane)
 // Further developed by David Jacobs with ChatGPT, 28 November 2026.
 //
@@ -10,91 +24,7 @@
 // Upstream: https://github.com/openpipelabs/OpenPipeLibrary
 // Adapted for ohmi_2026_XIAO, 2026-11-28. The reused code is GPL-3.0-or-later.
 // See the original notices in Mpr121.h and fingerings.py and the LICENSE file.
-//
-// One-hand OHMI chanter: touch pads to MPR121
-// Presets: OHMI Highland and legacy OH 4 C and OH 4 D.
-// Touch pad              MPR121       Wire colour
-// Thumb (rear)          -> E9         Blue
-// Finger 1 (top front)  -> E4         Yellow
-// Finger 2              -> E2         Orange
-// Finger 3              -> E1         Red
-// Finger 4 (bottom)     -> E5         Green
-// E5 selects notes in OHMI Highland.
-// OHMI Highland (7-hole): T1 and holes 1-4 use E9, E10, E6, E7, E4.
-// E5 is the ON switch for the legacy OH 4 C and OH 4 D presets.
-//
-// Legacy standard chanter: touch pads to MPR121
-// Presets: Gaita Galega, Gaita Asturiana, and Great Highland Bagpipe.
-// Touch pad              MPR121       Wire colour
-// Left thumb (rear)     -> E9         Grey
-// Left finger 1         -> E10        White
-// Left finger 2         -> E6         Violet
-// Left finger 3         -> E7         Blue
-// Right finger 1        -> E4         Yellow
-// Right thumb (ON)      -> E5         Green
-// Right finger 2        -> E2         Orange
-// Right finger 3        -> E1         Red
-// Right finger 4        -> E0         Brown
-//
-// MPR121 to XIAO RP2040 (I2C address 0x5A)
-// SDA                   -> D4 (GPIO6)   Yellow
-// SCL                   -> D5 (GPIO7)   Blue
-// 3.3 V power input     -> 3V3          Red
-// GND                   -> GND          Black
-// IRQ                   -> Leave unconnected.
-//
-// TLV320DAC3100 breakout: VIN=XIAO 5V (USB VBUS), GND=common GND.
-// XIAO D4 (SDA) goes to both DAC SDA and MPR121 SDA.
-// XIAO D5 (SCL) goes to both DAC SCL and MPR121 SCL.
-// Power the MPR121 and pot outer lugs from 3V3. All signals use 3.3 V logic.
-// BCK=D6 WSEL=D7 DIN=D8 RST=D9. Use the DAC's 3.5 mm jack.
-// Optional local-audio pots (two B10K): outer lugs to 3V3 and GND. D1 sets drone level.
-// With the audio board and no pots, tie D0 to 3V3 and D1 to GND.
-// Master wiper to D0, drone level wiper to D1. See XIAO-Audio-Pinout.svg.
-//
 // Arduino-Pico board package: Seeed XIAO RP2040, USB Stack: Adafruit TinyUSB.
-
-/*
-OHMI Highland (A tonic)
-
-Pattern order: rear thumb, index, middle, ring, little finger
-0 = open    1 = touched
-
-Note          Pattern   MPR121 sensors touched
-G4 (low G)    11111     E9 E4 E2 E1 E5
-A4 (low A)    11110     E9 E4 E2 E1
-A4 (low A)    01110     E4 E2 E1
-B4            11100     E9 E4 E2
-C5            11001     E9 E4 E5
-D5            10001     E9 E5
-D5            10100     E9 E2
-D5            11010     E9 E4 E1
-E5            01100     E4 E2
-E5            00001     E5
-E5            11011     E9 E4 E1 E5
-F5            11000     E9 E4
-F5            01000     E4
-G5 (high G)   10000     E9
-G5 (high G)   00100     E2
-G5 (high G)   01001     E4 E5
-G5 (high G)   01111     E4 E2 E1 E5
-A5 (high A)   00010     E1
-
-Advanced fingerings from Digital chanter finger mapping.pdf, in table order
-
-Note          Pattern   MPR121 sensors touched
-E5            00001     E5
-G5 (high G)   00100     E2
-F5            01000     E4
-G5 (high G)   01001     E4 E5
-A4 (low A)    01110     E4 E2 E1
-G5 (high G)   01111     E4 E2 E1 E5
-D5            10100     E9 E2
-D5            11010     E9 E4 E1
-E5            11011     E9 E4 E1 E5
-
-All other patterns are silent.
-*/
 
 #include <Arduino.h>
 #include <EEPROM.h>
@@ -134,7 +64,6 @@ constexpr uint8_t NO_NOTE = 0xFF;
 //#define FINGERING FINGERING_SACKPIPA                   // E5 = ON, A tonic
 //#define FINGERING FINGERING_NORTHUMBRIAN_SMALLPIPES_HIGH_G // E5 = ON, G5 tonic
 //#define FINGERING FINGERING_MUSETTE_DE_COUR_SIX_FINGER_TONIC // E5 = ON, G4 tonic
-//#define FINGERING FINGERING_CORNEMUSE_DU_CENTRE_16_POUCES // E5 = T2, G tonic
 //#define FINGERING FINGERING_SOPRANO_RECORDER_SINGLE_HOLES // E5 = ON; partial holes open
 //#define FINGERING FINGERING_OH_4_C            // E5 = ON, C tonic
 //#define FINGERING FINGERING_OH_4_D          // E5 = ON, D tonic
@@ -163,7 +92,7 @@ constexpr int BREATH_STORAGE_ADDRESS = 8;
 constexpr uint8_t MIDI_EXPRESSION_CC = 2;
 uint32_t lastPotRead = 0;
 uint32_t lastBreathRead = 0;
-BreathControl breath;
+BreathControl breath{PRESSURE_SENSOR};
 bool breathActive = false;
 uint8_t lastExpression = 255;
 
@@ -214,7 +143,7 @@ void readPots(uint32_t now) {
 
 void setup() {
   // Hold the powered DAC in reset before starting the shared I²C bus.
-  holdHeadphonesInReset();
+  if (USE_DAC) holdHeadphonesInReset();
   Wire.setTimeout(20, true);
   analogReadResolution(10);
   // Arduino-Pico starts USB before setup. Reattach with the complete descriptor.
@@ -228,10 +157,10 @@ void setup() {
   // Arduino-Pico's XIAO variant uses D4 and D5 for the default Wire bus.
   Mpr121.config();
   OpenPipeConfig::configureBreathStorage(readBreathSetting, writeBreathSetting);
-  OpenPipeConfig::begin(FINGERING, OpenPipeConfig::XIAO_AUDIO);
+  OpenPipeConfig::begin(FINGERING, USE_DAC ? OpenPipeConfig::XIAO_AUDIO : OpenPipeConfig::XIAO_MIDI);
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
-  OpenPipeConfig::setAudioStatus(OpenPipeConfig::AUDIO_NOT_DETECTED);
+  OpenPipeConfig::setAudioStatus(USE_DAC ? OpenPipeConfig::AUDIO_NOT_DETECTED : OpenPipeConfig::AUDIO_UNSUPPORTED);
   touchStartedAt = millis();
 }
 
@@ -242,7 +171,7 @@ void startHeadphonesWhenReady() {
   const auto audioStatus = beginHeadphones(activeAudioTonic, audioBank(activeSound));
   audioReady = audioStatus == OpenPipeConfig::AUDIO_READY;
   OpenPipeConfig::setAudioStatus(audioStatus);
-  if (audioReady) {
+  if (USE_DAC && audioReady) {
     OpenPipeConfig::registerSounds(AUDIO_BANK_MASK, DEFAULT_SOUND_BANK);
   } else {
     holdHeadphonesInReset();
@@ -266,7 +195,7 @@ void loop() {
     lastBreathRead = millis();
     breath.update(uint32_t(analogRead(BREATH_PIN)) * 3300 / 1023);
   }
-  if (audioReady) {
+  if (USE_DAC && audioReady) {
     static uint8_t activeDrone = OpenPipeConfig::NONE;
     const uint8_t requestedTonic = OpenPipeConfig::audioTonic();
     const uint8_t requestedDrone = OpenPipeConfig::audioDrone();
@@ -286,8 +215,8 @@ void loop() {
   const bool useOnSensor = FINGERING_USES_ON_SENSOR[activeFingering];
   const bool playing = playingGate(breathActive, breath.on(), useOnSensor, on);
   const uint8_t note = OpenPipeConfig::filterNote(Mpr121.note, playing, micros());
-  startHeadphonesWhenReady();
-  if (audioReady) {
+  if (USE_DAC) startHeadphonesWhenReady();
+  if (USE_DAC && audioReady) {
     if (note != NO_NOTE) {
       hasPlayed = true;
       lastValidNote = millis();

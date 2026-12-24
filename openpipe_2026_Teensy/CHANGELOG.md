@@ -1,5 +1,11 @@
 # OpenPipe 2026 Teensy changelog
 
+## 26.3.17 · source only
+
+- Retired Cornemuse du Centre (16 pouces). Slot 9 stays reserved. Saved selections fall back to Gaita Galega on standard layouts.
+
+- Select XGZP6847A or MPX5010GP calibration and optional DAC detection in the sketch. Updated the wiring sheet for both sensors and the ADC divider.
+
 ## 26.3.16 · source only
 
 - Added five note stability presets and adjustable transition hold in Configurator 26.2.32. Settings reset on restart. Closing the playing gate releases the note immediately.

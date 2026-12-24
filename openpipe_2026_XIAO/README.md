@@ -14,7 +14,7 @@ Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a 
 
 **Defaults:** Gaita Galega fingering and Great Highland Bagpipe samples.
 
-Source version **26.3.16** supports optional MPX5010GP breath activation alongside USB MIDI and touch input. The published firmware downloads remain at **26.3.7**; this source update does not rebuild or publish them. Local audio and its pots remain optional. See the [wiring SVG](XIAO-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
+Source version **26.3.17** supports optional XGZP6847A or MPX5010GP breath activation alongside USB MIDI and touch input. Local audio and its pots remain optional. See the [wiring SVG](XIAO-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
 
 ## Wiring pinout
 
@@ -90,9 +90,17 @@ For adjustable headphone audio, fit two 10 kΩ linear potentiometers.
 
 If you fit the DAC without pots, tie D0 to 3V3 and D1 to GND.
 
-### Optional MPX5010GP breath control
+### Hardware options and breath wiring
 
-The source supports switching between Touch and Breath activation in the Configurator. The MPX5010GP pressure sensor's VS pin uses USB 5 V, GND shares ground with the XIAO, and VOUT must be divided before it reaches **D2 (GPIO28 / ADC2)**: connect VOUT through **10 kΩ** to the ADC node, then **15 kΩ** from that node to GND. Never connect the sensor's 5 V output directly to an ADC pin. This divider limits the nominal full-scale output to about 2.8 V. Use the Configurator's breath control and keep the sensor at rest while switching into Breath mode.
+Set the numbers at the top of the main sketch before compiling. See the [wiring SVG](XIAO-Audio-Pinout.svg) or [PDF](XIAO-Audio-Pinout.pdf).
+
+- `USE_DAC 1` (default) detects the TLV320DAC3100 breakout. Choose `USE_DAC 0` to skip local audio and pot reads. MIDI and browser playback remain available.
+- `PRESSURE_SENSOR 2` (default) selects the 5 V XGZP6847A module, 0–5 kPa, 0.5–4.5 V. Leave pin 1 open. Pins 2 and 4 are +5 V, 3 and 6 are common ground, and 5 is OUT. Verify the module pin 1 mark before wiring.
+- `PRESSURE_SENSOR 1` selects MPX5010GP. Pin 1 is OUT, 2 is ground and 3 is +5 V.
+
+For either sensor wire **OUT → 10 kΩ → D2 (GPIO28 / ADC2) → 15 kΩ → GND**. Use one divider only and share ground with the board. Measure the junction before attaching it to the ADC. Expect about 0.30–2.70 V for XGZP6847A or 0.12–2.82 V for MPX5010GP. Never connect OUT directly to the ADC.
+
+Select Touch without a sensor. For Breath, keep the port at rest for the first 32 readings at startup or when switching modes. Switch to Touch and back to Breath to recalibrate.
 
 ## Wiring and controls
 
@@ -117,8 +125,8 @@ Säckpipa plays D4–E5 with an A tonic. Uilleann Pipes plays D4–D6 with a D t
 For Uilleann Pipes, cover the rear thumb for the first octave and lift it for the second.
 The top D6 uses the separate pattern shown in the chart.
 
-- [Säckpipa PNG](../fingering%20charts/Sackpipa_fingering.png) and [PDF](../fingering%20charts/Sackpipa_fingering.pdf)
-- [Uilleann Pipes PNG](../fingering%20charts/Uilleann_Pipes_fingering.png) and [PDF](../fingering%20charts/Uilleann_Pipes_fingering.pdf)
+- [Säckpipa SVG](../docs/fingering-charts/Sackpipa_fingering.svg) and [PDF](../docs/fingering-charts/Sackpipa_fingering.pdf)
+- [Uilleann Pipes SVG](../docs/fingering-charts/Uilleann_Pipes_fingering.svg) and [PDF](../docs/fingering-charts/Uilleann_Pipes_fingering.pdf)
 
 ## Audio banks
 

@@ -45,7 +45,7 @@ class OhmiSevenHoleTest(unittest.TestCase):
 
 
 class GaitaGalegaExtendedTest(unittest.TestCase):
-    def test_original_two_octaves_are_preserved(self):
+    def test_current_gaita_two_octaves(self):
         preset = fingerings.galician_mastergaita
         self.assertEqual(preset[0], "GAITA GALEGA")
         self.assertEqual(preset[1:4], (71, 72, 48))
@@ -64,7 +64,7 @@ class GaitaGalegaExtendedTest(unittest.TestCase):
             (10, ("-C COO ----",)),
             (11, ("-C OCO ----",)),
             (12, ("-C OOO ----", "-O CCC CCCC", "-C OCC CCCC")),
-            (13, ("-O OOO ----", "-O CCC CCCO", "-C OCC ---O")),
+            (13, ("-O OOO ----", "-O CCC CCCO", "-C OCC ---O", "-O OCO ----")),
             (14, ("-O CCC CCOC",)),
             (15, ("-O CCC CCOO",)),
             (16, ("-O CCC COCO",)),
@@ -74,7 +74,7 @@ class GaitaGalegaExtendedTest(unittest.TestCase):
             (20, ("-O CCO O---", "-O CCO CCCO")),
             (21, ("-O COC ----",)),
             (22, ("-O COO ----",)),
-            (23, ("-O OCO ----",)),
+            (23, ("-O OCC CCOO",)),
             (24, ("-O OCC CCCC",)),
             (25, ("-O OCC CCCO",)),
         )

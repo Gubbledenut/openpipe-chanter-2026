@@ -129,6 +129,8 @@ uint32_t nameHash(const char *name) {
 }
 
 bool compatible(uint8_t preset, uint8_t selectedLayout) {
+  // Keep slot 9 in NAME replies so subsequent preset IDs never shift.
+  if (preset == FINGERING_CORNEMUSE_DU_CENTRE_16_POUCES) return false;
   if (selectedLayout == NONE) return true;
   return selectedLayout == OHMI ? preset == FINGERING_OHMI_HIGHLAND :
                                  preset != FINGERING_OHMI_HIGHLAND;
@@ -447,7 +449,7 @@ void begin(uint8_t defaultPreset, Variant sketch) {
       breathSelected = mode == 1;
     }
   }
-  activePreset = defaultPreset;
+  activePreset = compatible(defaultPreset, NONE) ? defaultPreset : FINGERING_GAITA_GALEGA;
   savedPreset = NONE;
   layout = NONE;
   SavedPreset record{};
@@ -463,10 +465,10 @@ void begin(uint8_t defaultPreset, Variant sketch) {
         activePreset = savedPreset = i;
         break;
       }
-      if (!compatible(activePreset, layout)) {
-        activePreset = layout == OHMI ? FINGERING_OHMI_HIGHLAND : FINGERING_GAITA_GALEGA;
-        savedPreset = NONE;
-      }
+    }
+    if (!compatible(activePreset, layout)) {
+      activePreset = layout == OHMI ? FINGERING_OHMI_HIGHLAND : FINGERING_GAITA_GALEGA;
+      savedPreset = NONE;
     }
   }
 }

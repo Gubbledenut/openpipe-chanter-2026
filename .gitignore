@@ -2,8 +2,6 @@
 __pycache__/
 *.hex
 *.uf2
-!/docs/firmware/*.hex
-!/docs/firmware/*.uf2
 *.wav
 *.sf2
 
@@ -12,3 +10,4 @@ __pycache__/
 **/openpipe_2026_*/Samples.cpp
 **/openpipe_2026_*/TenorRecoderSamples.cpp
 /archive/
+/docs/firmware/

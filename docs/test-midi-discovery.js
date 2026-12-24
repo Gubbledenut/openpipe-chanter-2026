@@ -164,7 +164,7 @@ assert(boardName(11) === "Raspberry Pi Pico 2 W" && boardName(13) === "Seeed XIA
   hasAudio(11) && !hasAudio(13), "additional boards have the correct names and audio modes");
 assert(pageSource.includes("<span data-i18n>Six-finger tonic</span>"),
   "the tonic control explicitly identifies the six-finger tonic");
-assert(!downloadVariants.includes(11) && !downloadVariants.includes(13), "firmware downloads remain unavailable for new boards");
+assert(!/firmware-tools|download-firmware|enter-update/.test(pageSource), "Configurator has no firmware updater");
 let capabilityState;
 pending = {command: GET, argument: 5, id: 53, timer: 0,
   resolve: state => { capabilityState = state; }, reject: error => { throw error; }};
@@ -174,6 +174,18 @@ receive({target: {id: "input"}, data: [...prefix, GET | 0x40, 53, 0, 0, NONE, 15
 assert(!pending && capabilityState.breathSupported &&
   capabilityState.versionLabel === "A26.3.14" && capabilityState.audioStatus === 2,
   "GET capability metadata enables breath support without corrupting firmware version parsing");
+// Preserve MIDI discovery and the original Gaita chart on deployed 26.3.11 Teensys.
+for (const id of [0, 2, 4, 5, 6, 7, 8]) {
+  let legacy;
+  pending = {command: GET, argument: 3, id: 55, timer: 0,
+    resolve: state => { legacy = state; }, reject: error => { throw error; }};
+  const packet = reply(55, id);
+  packet[15] = 11;
+  packet[18] = hasAudio(id) ? 2 : 0;
+  receive({target: {id: "input"}, data: packet});
+  assert(legacy && legacy.variantId === id && shortGaita(legacy.versionParts) &&
+    !supportsLatency(legacy), "Teensy 26.3.11 keeps its historical Gaita chart and controls");
+}
 let capabilityBreathState;
 deviceState = {variantId: 3, breathSupported: true};
 pending = {command: BREATH_GET, id: 54, timer: 0,
@@ -206,7 +218,7 @@ receive({target: {id: "input"}, data: reply(55, 2)});
 assert(!pending && !legacyCapabilityState.breathSupported,
   "boards without the capability extension remain unsupported");
 assert(hasAudio(14) && isEsp32(14) && boardName(14) === "Waveshare ESP32-S3-Zero" &&
-  firmwareTargets[14] === undefined, "breath firmware is identified without offering a download");
+  !pageSource.includes("download-choice"), "breath firmware is identified without offering a download");
 assert(shouldRetryAudioStatus({variantId: 9, audioStatus: 1}), "retry ESP32 audio detection during startup");
 assert(shouldRetryAudioStatus({variantId: 3, audioStatus: 1}), "retain XIAO audio detection retry");
 assert(shouldRetryAudioStatus({variantId: 11, audioStatus: 1}), "retry Pico audio detection during startup");
@@ -293,13 +305,13 @@ liveNote = null;
 names = ["OHMI Highland", "OHMI Highland (7-hole)", "Säckpipa", "Unknown"];
 preset.value = "0";
 renderChart(true);
-assert(!chartLink.hidden && chartImage.src === "fingering-charts/Ohmi_Highland_fingering.svg?v=26.2.34", "original OHMI chart is shown");
+assert(!chartLink.hidden && chartImage.src === "fingering-charts/Ohmi_Highland_fingering.svg?v=26.2.35", "original OHMI chart is shown");
 preset.value = "1";
 renderChart(true);
-assert(chartImage.src === "fingering-charts/Ohmi_Highland_7_Hole_fingering.svg?v=26.2.34", "seven-hole OHMI uses the matching chart");
+assert(chartImage.src === "fingering-charts/Ohmi_Highland_7_Hole_fingering.svg?v=26.2.35", "seven-hole OHMI uses the matching chart");
 preset.value = "2";
 renderChart(true);
-assert(chartImage.src === "fingering-charts/Sackpipa_fingering.svg?v=26.2.34", "accented preset selects its chart");
+assert(chartImage.src === "fingering-charts/Sackpipa_fingering.svg?v=26.2.35", "accented preset selects its chart");
 chartImage.listeners.error();
 renderChart(true);
 assert(chartLink.hidden && !chartStatus.hidden && element("chart-help").hidden, "failed image reports an error");
@@ -362,8 +374,8 @@ for (const [variant, audioStatus] of [[11, 2], [13, 0]]) {
   assert(element("board-model").textContent === boardName(variant) &&
     element("midi-mode").textContent === (variant === 11 ? "MIDI + audio" : "MIDI"),
     "additional board displays its real mode");
-  assert(element("firmware-tools").hidden && element("update-section").hidden &&
-    downloadChoice.value === "" && element("firmware-version").textContent === "Firmware {version}",
+  assert(!pageSource.includes("update-section") &&
+    element("firmware-version").textContent === "Firmware {version}",
     "additional board offers no unrelated download or update status");
 }
 soundState = {mask: 1 << 8, sound: 8, tonic: 72, selectedTonic: NONE};
