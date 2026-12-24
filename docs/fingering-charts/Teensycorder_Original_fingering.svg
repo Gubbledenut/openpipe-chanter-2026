@@ -184,8 +184,8 @@
 <circle cx="0" cy="276" r="12" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="0" cy="312" r="12" fill="#18362e" stroke="#18362e" stroke-width="2"/>
 <circle cx="0" cy="348" r="12" fill="#18362e" stroke="#18362e" stroke-width="2"/>
-<circle cx="-13" cy="384" r="10" fill="#18362e" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="-13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 384h12 M7 384h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/>
