@@ -63,7 +63,7 @@ class ChanterPreview {
     return {source, gain: volume, rootHz};
   }
 
-  update(enabled, bankId, note, droneNote, touchOn, droneLevel = 35, useTraverso = false, expression = 1, bend = 0) {
+  update(enabled, bankId, note, droneNote, touchOn, droneLevel = 35, useTraverso = false, expression = 1, bend = 0, melodyLevel = 0.27) {
     const bank = bankId === 8 && useTraverso ? this.traverso : this.samples?.banks[bankId - 3];
     const bankKey = bankId === 8 && useTraverso ? "traverso" : bankId;
     const playing = enabled && bank && note !== null;
@@ -71,7 +71,7 @@ class ChanterPreview {
     const dronePlaying = enabled && bank && (touchOn ?? playing);
     const droneBank = dronePlaying ? bankKey : null;
     const droneGain = 0.085 * droneLevel / 35;
-    const melodyGain = 0.27 * expression;
+    const melodyGain = melodyLevel * expression;
     if (noteKey !== this.noteKey) {
       this.stopVoice(this.chanter);
       this.chanter = null;

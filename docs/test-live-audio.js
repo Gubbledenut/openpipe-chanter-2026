@@ -70,7 +70,15 @@ return (async () => {
   audio.update(true,8,64,0,false,0,true,0.5);
   assert(sources.length===6 && sources[5].stopped && audio.chanter.gain.gain.value===0.135,
     "Recorder breath changes Traverso gain without restarting or droning");
+  for (const level of [0, 0.5, 100/127, 1]) {
+    audio.update(true,8,64,0,false,0,true,level,0,1.62);
+    assert(sources.length===6 && audio.chanter.gain.gain.value===1.62*level,
+      "Recorder volume and breath scale without restarting the note");
+  }
+  for (const {pcm} of simulationData.traverso.notes)
+    assert(pcm.every(value=>Math.abs(value)*1.62/32768<0.6),"Recorder peak headroom");
   audio.update(true,8,64,0,false,0,true,0.5,1);
+  assert(audio.chanter.level===0.135,"Default playback level restored for WARBL");
   assert(sources.length===6 && Math.abs(sources[4].playbackRate.value-hz(65)/e4.rootHz)<1e-8,
     "WARBL bends a sustained note without restarting the sample");
   audio.update(true,8,64,0,false,0,true,0.5,0);

@@ -616,7 +616,7 @@ return (async () => {
   const play=(data,id="in")=>receive({target:{id},data});
   play([0x90,64,127]);
   check(pc("playing").textContent==="E4 · 64" && pc("buttons").hidden,"V9 still displays MIDI notes");
-  check(preview.lastUpdate.join(",")==="true,8,64,0,false,0,true,0.75","Traverso with no drone");
+  check(preview.lastUpdate.join(",")==="true,8,64,0,false,0,true,0.75,0,1.62","Traverso with no drone");
   updatePressure(4095,218,1050);
   play([0x90,64,127]);
   check(preview.lastUpdate[2]===null && !pc("pressure-warning").hidden,"Saturated pressure silences notes");
@@ -627,6 +627,7 @@ return (async () => {
   play([0x90,70,120],"wrong");
   play([0xb1,2,40]);
   check(pc("sounding").innerHTML.includes(miniStaff(67)) && pc("sounding").innerHTML.includes("G4 · Sol4") && !pc("sounding").innerHTML.includes("Drone"),"Recorder fixed do without drone");
+  check(preview.lastUpdate[9]===1.62,"PicoRecorder uses the higher melody level");
   check(preview.lastUpdate[2]===67 && preview.lastUpdate[7]===30/127,"Legato, input isolation and breath");
   play([0xb1,2,0]);
   check(preview.lastUpdate[2]===null,"Zero breath stops playback");

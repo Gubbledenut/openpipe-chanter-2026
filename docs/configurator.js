@@ -937,7 +937,9 @@ function updatePressure(pressure, onset, full) {
 let recorderBreath = 0;
 function playRecorder() {
   const volume = Number(pc("volume").value);
-  preview.update(speakerOn, 8, liveNote, 0, false, 0, true, volume / 100 * recorderBreath / 127);
+  // Traverso peaks at 12000/32768. With no recorder drone, 1.62 leaves
+  // over 4 dB of single-voice headroom even at maximum breath and volume.
+  preview.update(speakerOn, 8, liveNote, 0, false, 0, true, volume / 100 * recorderBreath / 127, 0, 1.62);
 }
 pc("volume").addEventListener("input", () => {
   pc("level").textContent = pc("volume").value + "%";
