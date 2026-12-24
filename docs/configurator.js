@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.33, firmware support: 26.3.16
+// OpenPipe 2026 Configurator 26.2.34, firmware support: 26.3.16
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -141,7 +141,7 @@ function renderChart(connected) {
     return;
   }
   if (failedChart) return;
-  const path = `fingering-charts/${file}?v=26.2.33`;
+  const path = `fingering-charts/${file}?v=26.2.34`;
   if (chartImage.getAttribute("src") !== path) chartImage.src = path;
   chartImage.alt = tr("Fingering chart for {name}", {name});
   chartLink.href = path;
@@ -619,7 +619,7 @@ setInterval(pollTouches, 100);
 speaker.addEventListener("click", async () => {
   if (speakerOn) {
     speakerOn = false;
-    if (recorderActive) pc("audio-status").textContent = recorderAudioHint();
+    if (recorderActive) pc("audio-status").textContent = "";
     latestTouchOn = null;
     renderLive();
     return;
@@ -631,7 +631,7 @@ speaker.addEventListener("click", async () => {
   try {
     await preview.start();
     if (attempt === generation) speakerOn = true;
-    if (attempt === generation && recorderActive) pc("audio-status").textContent = recorderAudioHint();
+    if (attempt === generation && recorderActive) pc("audio-status").textContent = "";
     byId("speaker-status").textContent = "";
   } catch (error) {
     if (attempt === generation && warblActive) warblError=error.message;
@@ -644,7 +644,13 @@ speaker.addEventListener("click", async () => {
 
 function render() {
   const connected = Boolean(deviceState && output);
-  connect.textContent = warblActive ? "WARBL connected" : recorderActive ? "Picocorder connected" : connected ? tr("Chanter connected") : tr("Connect MIDI");
+  connect.textContent = warblActive ? "WARBL connected" : recorderActive ? "PicoRecorder connected" : connected ? tr("Chanter connected") : tr("Connect MIDI");
+  if (recorderActive) {
+    const name = output?.name || "PicoRecorder";
+    pc("model").textContent = name;
+    const midiLabel = /bluetooth|\bble\b/i.test(name) ? "BLE MIDI" : /usb/i.test(name) ? "USB MIDI" : "MIDI";
+    pc("output").textContent = midiLabel + (speakerOn ? " + browser audio" : "");
+  }
   firmware.hidden = !connected;
   if (connected) {
     const id = deviceState.variantId;
@@ -797,7 +803,7 @@ function recorderMatch(profile,mask) {
 }
 
 const recorderPorts = new Set();
-let recorderVersionSequence;
+let recorderVersionSequence, oldDisplayFirmware = false;
 let recorderActive = false, recorderPoll, recorderWrite, recorderLast, recorderMask, recorderProfile;
 const pc = key => byId("pc-" + key);
 const pcKeys = ["profile","touch","low","high","delay","hold","aux1","aux2"];
@@ -849,28 +855,25 @@ function updatePitches() {
   const shifted = n => recorderShift === undefined || n === undefined ? "—" :
     pcNote(Math.max(0,Math.min(127,n+recorderShift)));
   pc("base").textContent = shifted(60);
-  pc("pitch").textContent = shifted(fingeredNote);
+  pc("pitch").textContent = recorderShift===undefined || fingeredNote===undefined ? "—" :
+    pitchNames(soundingNote(fingeredNote,recorderShift));
   if (pc("staff").pitch!==liveNote) {
     pc("staff").pitch=liveNote;
     pc("staff").innerHTML=liveNote===null?"":miniStaff(liveNote);
   }
-  showSoundingPitch("pc",liveNote);
   pc("playing").textContent = liveNote === null ? "—" : pcNote(liveNote)+" · "+liveNote;
 }
 // PC10 flags 2 and 3 report mode support and active touch mode.
 // Keep the confirmed setting separate from an unsent edit during polling.
 let recorderMode, appliedConfig, appliedPreset, appliedExtra;
-function recorderAudioHint() {
-  if (!speakerOn) return "Turn on the speaker above to play Traverso.";
-  return recorderMode === 1 ? "Traverso · Touch a fingering to play. Release all pads to stop." :
-    "Traverso · Blow to play. Breath controls volume.";
-}
 function setRecorderMode(mode) {
   pc("mode-field").hidden = mode === undefined;
   if (recorderMode === mode) return;
   recorderMode = mode;
+  if (mode!==undefined && recorderProfile!==undefined)
+    renderRecorderChart(recorderProfile,recorderMask,chartPressure);
   pc("mode").value = String(mode ?? 0);
-  pc("audio-status").textContent = recorderAudioHint();
+  pc("audio-status").textContent = "";
   if (mode === 1) {
     recorderPressureFault = false;
     pc("pressure-warning").hidden = true;
@@ -972,6 +975,7 @@ function recorderView(show) {
   clearRecorderImage();
   recorderActive = show;
   appliedConfig = appliedPreset = appliedExtra = undefined;
+  pc("pending").hidden = true;
   pc("mode-result").textContent = "";
   setRecorderBusy(false);
   recorderVersionSequence = undefined;
@@ -987,10 +991,13 @@ function recorderView(show) {
   pc("buttons").hidden = true;
   pc("shift").textContent = "Physical buttons and transposition require Picocorder V10.";
   if (show) updatePitches();
-  pc("panel").hidden = !show;
+  pc("connection").hidden = pc("panel").hidden = !show;
+  pc("profile-result").textContent = "";
+  pc("profile-warning").hidden = true;
+  oldDisplayFirmware = false;
   byId("chanter-layout").hidden = show;
   recorderBreath = 0;
-  pc("audio-status").textContent = recorderAudioHint();
+  pc("audio-status").textContent = "";
   byId("chanter-level").hidden = show;
   byId("chanter-guide").hidden = show;
   if (!show) {
@@ -1004,14 +1011,16 @@ function pcNote(n) {
 function holeSymbol(bits,closed,either) {
   return either & bits ? "⊖" : closed & bits ? "●" : "○";
 }
-function recorderOptional(profile,closed,either=0) {
-  // V8 ignores the bell except for B3/C4 and the open-bell thumb-only C#5.
-  return profile===0 && ![4095,2047,3].includes(closed) ? 2048 : either;
-}
-function pcPads(mask,profile,either=0) {
-  const lower=profile===2 ? [[384],[1536]] : [[128,256],[512,1024]];
-  return [[1,2],[4],[8],[16],[32],[64],...lower,[2048]].map(group =>
-    group.map(bits=>holeSymbol(bits,mask,either)).join(""));
+// Show all physical contacts, including each half of a paired hole.
+// Only the fingering lookup merges pads in the Single Hole profile.
+const padGroups = [[0,1],[2],[3],[4],[5],[6],[7,8],[9,10],[11]];
+function showRecorderPads(mask) {
+  const labels = ["Thumb left","Thumb right","1","2","3","4","5","6 left","6 right","7 left","7 right","Bell"];
+  const held = labels.filter((_,i)=>mask & (1<<i));
+  const row = pc("pads");
+  row.setAttribute("aria-label",held.length ? "Touched: "+held.join(", ") : "All pads open");
+  row.innerHTML = padGroups.map(bits=>'<span>'+bits.map(i=>
+    '<i title="'+labels[i]+'" class="'+(mask & (1<<i) ? "touched" : "open")+'"></i>').join("")+'</span>').join("");
 }
 function showRecorder(data, load) {
   appliedConfig = [...data.slice(12,22)];
@@ -1054,8 +1063,13 @@ async function setRecorderImage(profile, offset) {
   clearRecorderImage();
   const request=imageRequest;
   const file=["Picocorder_V8","Teensycorder_Original","Teensycorder_single"][profile];
-  const path="fingering-charts/"+file+"_fingering.svg?v=26.2.33";
+  const path="fingering-charts/"+file+"_fingering.svg?v=26.2.34";
   const img=pc("image"), link=pc("image-link"), hint=pc("image-hint");
+  img.onerror=()=>{
+    if (request!==imageRequest) return;
+    link.hidden=true;
+    hint.textContent="Chart image unavailable. Live pad indicators remain active.";
+  };
   img.alt=profileNames[profile]+" fingering chart";
   hint.textContent="Select the image to open the full-size chart.";
   if (!offset) {
@@ -1076,7 +1090,11 @@ async function setRecorderImage(profile, offset) {
     link.href=img.src=chartURL;
     link.hidden=false;
   } catch {
-    if (request===imageRequest) hint.textContent="Chart image unavailable. See the transposed live fingering table below.";
+    if (request===imageRequest) {
+      link.href=img.src=path;
+      link.hidden=false;
+      hint.textContent="Chart shown at original pitch. The live note above follows transposition.";
+    }
   }
 }
 function renderRecorderChart(profile,mask,pressure) {
@@ -1086,14 +1104,15 @@ function renderRecorderChart(profile,mask,pressure) {
 
   const rows = recorderCharts[profile];
   const note = recorderMatch(profile,mask);
-  const key = note?.[0];
   fingeredNote = note?.[1];
   updatePitches();
-  pc("live").textContent = "Live · "+(note ? pitch(note[1]) : mask ? "Unmatched" : "Open")+(recorderMode === 1 ? " · Touch" : " · Breath "+pressure)+" · "+pcPads(mask,profile).join(" ");
+  pc("live").textContent = (note ? pitch(note[1]) : mask ? "Unmatched" : "Open")+
+    (recorderMode===1 ? " · Touch" : " · Breath "+pressure);
+  if (mask!==recorderMask) showRecorderPads(mask);
   if (profile!==recorderProfile || offset!==chartOffset) {
     pc("pad-help").textContent=profile===2 ?
-      "Thumb pads read left to right. For holes 6 and 7, left, right or both count as closed." :
-      "Paired pads read left to right.";
+      "Live pairs show left above right. Either pad closes hole 6 or 7." :
+      "Live pairs show left above right.";
     setRecorderImage(profile,offset);
     chartOffset=offset;
   } else if (mask===recorderMask) return;
@@ -1110,9 +1129,26 @@ function renderRecorderChart(profile,mask,pressure) {
   }
   recorderMask=mask;
   recorderProfile=profile;
-  pc("caption").textContent = profileNames[profile]+" · "+rows.length+" fingerings · "+pitch(rows[0][1])+" to "+pitch(rows[rows.length-1][1]);
-  pc("chart").innerHTML = rows.map(([m,n,either])=>'<tr class="'+(m===key?"pc-hit":"")+'"><th scope="row">'+pitch(n)+miniStaff(soundingNote(n,offset))+'</th><td>'+pcPads(m,profile,recorderOptional(profile,m,either)).join("</td><td>")+"</td></tr>").join("");
+  pc("caption").textContent = rows.length+" fingerings · "+pitch(rows[0][1])+" to "+pitch(rows[rows.length-1][1]);
+  updateProfileActions();
 }
+function updateProfileActions() {
+  pc("profile-apply").disabled = !!recorderWrite || Number(pc("profile").value)===recorderProfile;
+  pc("profile-save").disabled = !!recorderWrite || oldDisplayFirmware;
+  pc("profile-warning").hidden = !oldDisplayFirmware;
+}
+pc("profile").addEventListener("change",()=>{
+  pc("profile-result").textContent="";
+  updateProfileActions();
+});
+function writeProfile(cmd) {
+  if (!recorderActive || !output || recorderWrite || !appliedConfig || (cmd===33 && oldDisplayFirmware)) return;
+  const config = appliedConfig.slice();
+  config[0] = Number(pc("profile").value);
+  sendRecorder(cmd,config,appliedPreset,appliedExtra ?? [],"profile");
+}
+pc("profile-apply").addEventListener("click",()=>writeProfile(32));
+pc("profile-save").addEventListener("click",()=>writeProfile(33));
 function recorderReply(event) {
   const d=event.data;
   if (d.length===14 && prefix.every((b,i)=>b===d[i]) && d[6]===100 &&
@@ -1120,6 +1156,8 @@ function recorderReply(event) {
     if (recorderActive && event.target.id===inputId && d[7]===recorderVersionSequence &&
         d[11]>0 && d[11]<128 && d[12]<128) {
       pc("firmware").textContent = "Firmware v"+d[11]+"."+d[12];
+      oldDisplayFirmware = d[11]===15 && d[12]<11;
+      updateProfileActions();
       recorderVersionSequence = undefined;
     }
     return true;
@@ -1155,7 +1193,7 @@ function recorderReply(event) {
       showRecorder(d,false);
     } else if (recorderWrite && d[6]===recorderWrite.cmd+64 && d[7]===recorderWrite.id) {
       if (!d[11] || d[11]===3) setRecorderMode(recorderWrite.mode);
-      const {modeOnly, preset, extra} = recorderWrite;
+      const {scope, preset, extra} = recorderWrite;
       if (!d[11] || d[11]===3) {
         appliedPreset = preset;
         if (extra.length) appliedExtra = extra;
@@ -1163,14 +1201,51 @@ function recorderReply(event) {
       recorderWrite=undefined;
       recorderLast=Date.now();
       setRecorderBusy(false);
-      pc(modeOnly ? "mode-result" : "result").textContent = !modeOnly && d[11]===1 && pc("profile").value==="2" ? "Check settings and ensure the recorder firmware supports Single Hole Recorder." : d[11] ? ["","Check settings.","Stop playing, release Aux and turn off drone and portamento.","Applied, but flash save failed."][d[11]] || "Rejected." :
-        modeOnly && d[6]===97 ? "Mode and currently applied settings saved as defaults." :
+      pc(scope==="settings" ? "result" : scope+"-result").textContent = scope!=="mode" && d[11]===1 && pc("profile").value==="2" ? "Check settings and ensure the recorder firmware supports Single Hole Recorder." : d[11] ? ["","Check settings.","Stop playing, release Aux and turn off drone and portamento.","Applied, but flash save failed."][d[11]] || "Rejected." :
+        scope==="profile" && d[6]===97 ? "Fingering and applied settings saved as defaults." :
+        scope==="mode" && d[6]===97 ? "Mode and currently applied settings saved as defaults." :
         d[6]===97 ? "Saved to the recorder." : "Applied until restart.";
-      showRecorder(d,!modeOnly && !d[11]);
+      showRecorder(d,scope==="settings" && !d[11]);
+      updateProfileActions();
+      refreshPending(scope==="settings" && d[11] ? pc("result").textContent : "");
     }
   }
   return true;
 }
+function pendingRecorderChanges() {
+  if (!recorderActive || !appliedConfig) return [];
+  const [profile,touch,lo,loHi,hi,hiHi,delay,hold,aux1,aux2] = appliedConfig;
+  const differs = (key,value) => pc(key).value==="" || Number(pc(key).value)!==value;
+  const edits = [];
+  if (differs("profile",profile)) edits.push("fingering");
+  if (recorderMode!==undefined && differs("mode",recorderMode)) edits.push("play mode");
+  if (differs("touch",touch)) edits.push("touch threshold");
+  if (differs("low",lo+128*loHi) || differs("high",hi+128*hiHi)) edits.push("breath range");
+  if (differs("hold",hold) || (appliedPreset===undefined ? differs("delay",delay) :
+      differs("samples",appliedPreset))) edits.push("latency");
+  const actions = [aux1,aux2,...(appliedExtra?.slice(0,2) ?? [])];
+  actions.forEach((action,i)=>{
+    const index=i+1;
+    if (differs("aux"+index,action) ||
+        (appliedExtra && action===9 && differs("cc"+index,appliedExtra[i+2])))
+      edits.push("SW"+switchNumbers[i]);
+  });
+  return edits;
+}
+function refreshPending(message) {
+  const changes = pendingRecorderChanges();
+  pc("pending").hidden = !changes.length;
+  pc("apply-all").disabled = !!recorderWrite;
+  pc("pending-text").textContent = message || "Not applied · "+changes.join(", ");
+}
+for (const area of ["panel","mode"]) {
+  for (const event of ["input","change"]) pc(area).addEventListener(event,()=>refreshPending());
+}
+pc("apply-all").addEventListener("click",()=>{
+  if (recorderWrite || !pendingRecorderChanges().length) return;
+  writeRecorder(32);
+  refreshPending(pc("result").textContent);
+});
 function writeRecorder(cmd) {
   if (!recorderActive || recorderWrite || !output) return;
   const extra=[];
@@ -1179,7 +1254,9 @@ function writeRecorder(cmd) {
     for (let i=1;i<=4;i++) {
       const field=pc("cc"+i);
       const cc=Number(field.value);
-      if (field.value==="" || !Number.isInteger(cc) || cc<0 || cc>119) {
+      if (pc("aux"+i).value!=="9" && appliedExtra) {
+        extra.push(appliedExtra[i+1]);
+      } else if (field.value==="" || !Number.isInteger(cc) || cc<0 || cc>119) {
         if (pc("aux"+i).value==="9") {
           pc("result").textContent="Choose a CC number from 0 to 119 for SW"+switchNumbers[i-1]+".";
           return;
@@ -1193,26 +1270,29 @@ function writeRecorder(cmd) {
     pc("result").textContent="Check ranges. Full breath must exceed onset and hold must exceed delay by at least 4 ms.";
     return;
   }
-  sendRecorder(cmd,[p,t,a&127,a>>7,b&127,b>>7,s,h,x,y],latencyPreset<0 ? undefined : latencyPreset,extra,false);
+  sendRecorder(cmd,[p,t,a&127,a>>7,b&127,b>>7,s,h,x,y],latencyPreset<0 ? undefined : latencyPreset,extra,"settings");
 }
 function setRecorderBusy(busy) {
-  for (const key of ["apply","save","mode","mode-apply","mode-save"]) pc(key).disabled=busy;
+  for (const key of [...pcKeys,"apply","save","mode","mode-apply","mode-save","profile-save","profile-apply",
+      "samples","aux3","aux4","cc1","cc2","cc3","cc4"]) pc(key).disabled=busy;
 }
 function writeRecorderMode(cmd) {
   if (!recorderActive || recorderWrite || !output || recorderMode===undefined || !appliedConfig) return;
   // PC11/12 require a whole configuration. Never include pending form edits.
-  sendRecorder(cmd,appliedConfig,appliedPreset,appliedExtra ?? [],true);
+  sendRecorder(cmd,appliedConfig,appliedPreset,appliedExtra ?? [],"mode");
 }
-function sendRecorder(cmd,config,preset,extra,modeOnly) {
+function sendRecorder(cmd,config,preset,extra,scope) {
   const id=sequence=(sequence+1)%128;
-  const mode = recorderMode === undefined ? undefined : Number(pc("mode").value);
+  const mode = scope==="profile" || recorderMode===undefined ? recorderMode : Number(pc("mode").value);
   const values = [...config];
   if (preset!==undefined) values[6]=64+preset;
-  recorderWrite={cmd,id,mode,modeOnly,preset,extra};
+  recorderWrite={cmd,id,mode,scope,preset,extra};
   recorderPoll=undefined;
   setRecorderBusy(true);
+  pc("apply-all").disabled=true;
   pc("mode-result").textContent="";
-  pc(modeOnly ? "mode-result" : "result").textContent="Waiting for recorder…";
+  pc("profile-result").textContent="";
+  pc(scope==="settings" ? "result" : scope+"-result").textContent="Waiting for recorder…";
   try { output.send([...prefix,cmd,id,80,67,extra.length ? 12 : mode===undefined ? 9 : 11,...values,...(mode===undefined ? [] : [mode]),...extra,247]); }
   catch { selectDevice(""); }
 }
@@ -1434,7 +1514,7 @@ async function selectDevice(id) {
       renderPortOptions();
       recorderLast=Date.now();
       recorderView(true);
-      status.textContent="Picocorder connected.";
+      status.textContent="";
       showRecorder(state.recorder,true);
       // Older recorders ignore GET 7. Never block settings or live monitoring.
       recorderVersionSequence = sequence = (sequence+1)%128;
@@ -1517,7 +1597,7 @@ function renderPortOptions() {
   port.replaceChildren(new Option(tr("Choose a device"), ""),
     ...outputs.map(item => {
       const index = identified.findIndex(candidate => candidate.id === item.id);
-      const label = recorderPorts.has(item.id) ? "Picocorder" : index < 0 ? item.name || tr("MIDI output") :
+      const label = recorderPorts.has(item.id) ? item.name || "PicoRecorder" : index < 0 ? item.name || tr("MIDI output") :
         identified.length === 1 ? "OpenPipe2026" : `OpenPipe2026 (${index + 1})`;
       return new Option(label, item.id);
     }));

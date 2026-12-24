@@ -293,13 +293,13 @@ liveNote = null;
 names = ["OHMI Highland", "OHMI Highland (7-hole)", "Säckpipa", "Unknown"];
 preset.value = "0";
 renderChart(true);
-assert(!chartLink.hidden && chartImage.src === "fingering-charts/Ohmi_Highland_fingering.svg?v=26.2.33", "original OHMI chart is shown");
+assert(!chartLink.hidden && chartImage.src === "fingering-charts/Ohmi_Highland_fingering.svg?v=26.2.34", "original OHMI chart is shown");
 preset.value = "1";
 renderChart(true);
-assert(chartImage.src === "fingering-charts/Ohmi_Highland_7_Hole_fingering.svg?v=26.2.33", "seven-hole OHMI uses the matching chart");
+assert(chartImage.src === "fingering-charts/Ohmi_Highland_7_Hole_fingering.svg?v=26.2.34", "seven-hole OHMI uses the matching chart");
 preset.value = "2";
 renderChart(true);
-assert(chartImage.src === "fingering-charts/Sackpipa_fingering.svg?v=26.2.33", "accented preset selects its chart");
+assert(chartImage.src === "fingering-charts/Sackpipa_fingering.svg?v=26.2.34", "accented preset selects its chart");
 chartImage.listeners.error();
 renderChart(true);
 assert(chartLink.hidden && !chartStatus.hidden && element("chart-help").hidden, "failed image reports an error");
@@ -601,14 +601,28 @@ return (async () => {
   replyPC();
   await selection;
   check(recorderActive && !pc("panel").hidden && !deviceState,"Separate recorder mode");
+  pc("panel").listeners.input();
+  check(pc("pending").hidden,"No changes on connect");
+  pc("touch").value="8";
+  pc("panel").listeners.input();
+  check(!pc("pending").hidden && pc("pending-text").textContent.includes("touch threshold"),"Edit exposes Apply all");
+  pc("touch").value="5";
+  pc("panel").listeners.input();
+  check(pc("pending").hidden,"Reverting hides Apply all");
   const query=sent[sent.length-1];
   check(query[6]===GET && query[8]===7,"Read version once on recorder connection");
-  const versionFrame=(id,seq)=>receive({target:{id},data:Uint8Array.from([...prefix,100,seq,80,67,13,15,8,247])});
+  const versionFrame=(id,seq)=>receive({target:{id},data:Uint8Array.from([...prefix,100,seq,80,67,13,15,11,247])});
   versionFrame("other",query[7]);
   versionFrame("in",(query[7]+1)%128);
   check(pc("firmware").textContent==="Firmware version unavailable","Legacy or unrelated version reply");
   versionFrame("in",query[7]);
-  check(pc("firmware").textContent==="Firmware v15.8","Show actual recorder firmware");
+  check(pc("firmware").textContent==="Firmware v15.11" && !pc("connection").hidden,"Show recorder identity and controls");
+  recorderVersionSequence=61;
+  receive({target:{id:"in"},data:Uint8Array.from([...prefix,100,61,80,67,13,15,10,247])});
+  check(pc("profile-save").disabled && !pc("profile-warning").hidden,"Old SH1106 cannot store a profile");
+  recorderVersionSequence=62;
+  versionFrame("in",62);
+  check(!pc("profile-save").disabled && pc("profile-warning").hidden,"SH1106 profile save restored");
   check(pc("image").src.includes("Teensycorder_Original") && !pc("highlight").hidden,"Original fingering image");
   pc("volume").value="75";
   preview.start=async()=>{};
@@ -626,7 +640,7 @@ return (async () => {
   play([0x81,64,0]);
   play([0x90,70,120],"wrong");
   play([0xb1,2,40]);
-  check(pc("sounding").innerHTML.includes(miniStaff(67)) && pc("sounding").innerHTML.includes("G4 · Sol4") && !pc("sounding").innerHTML.includes("Drone"),"Recorder fixed do without drone");
+  check(pc("staff").innerHTML.includes(miniStaff(67)) && pc("playing").textContent==="G4 · 67","Playing shows a single staff and MIDI number");
   check(preview.lastUpdate[9]===1.62,"PicoRecorder uses the higher melody level");
   check(preview.lastUpdate[2]===67 && preview.lastUpdate[7]===30/127,"Legato, input isolation and breath");
   play([0xb1,2,0]);
@@ -654,8 +668,17 @@ return (async () => {
     renderRecorderChart(profile,0x803,0);
     check(pc("highlight").hidden,"Thumb-only alternate requires bell open");
   }
-  check(pcPads(0,2,384)[6]==="⊖" && pcPads(256,2)[6]==="●" && pcPads(0,2)[6]==="○","Three chart states");
-  check(recorderOptional(0,511)===2048 && recorderOptional(0,3)===0 && recorderOptional(0,2047)===0,"V8 bell rules");
+  for (let i=0;i<12;i++) {
+    renderRecorderChart(2,1<<i,0);
+    check((pc("pads").innerHTML.match(/class="touched"/g)||[]).length===1,"Physical pads remain separate");
+  }
+  renderRecorderChart(1,0x800,0);
+  check(pc("pads").attributes["aria-label"]==="Touched: Bell" && pc("highlight").hidden,"Unmatched contact still shown");
+  for(const profile of [0,1,2]) for(let mask=0;mask<4096;mask++) {
+    const key=recorderKey(profile,mask);
+    const count=recorderCharts[profile].filter(([closed,,either=0])=>(key & ~either)===closed).length;
+    check(count<=1,"Duplicate recorder fingering");
+  }
   const single=recorderCharts[2];
   check(single.length===38 && new Set(single.map(row=>row[1])).size===33,"Single Hole Recorder note range");
   let matches=0;
@@ -671,15 +694,15 @@ return (async () => {
     check(pc("live").textContent.includes("C4") && !pc("highlight").hidden,"Either pad on 6 and 7");
   }
   renderRecorderChart(2,93|256|512,0);
-  check(pc("live").textContent.includes("F♯5") && pc("chart").innerHTML.includes('class="pc-hit"><th scope="row">F♯5<'),"Wildcard table highlight");
+  check(pc("live").textContent.includes("F♯5") && !pc("highlight").hidden,"Wildcard chart highlight");
   renderRecorderChart(1,8,150);
   const marker=pc("highlight").style.left;
   buttons(12);
-  check(pc("live").textContent.includes("D6") && pc("chart").innerHTML.includes('class="pc-hit"><th scope="row">D6<') &&
+  check(pc("live").textContent.includes("D6") && !pc("highlight").hidden &&
     pc("highlight").style.left===marker,"Held fingering transposes without moving the marker");
-  check(!pc("buttons").hidden && pc("base").textContent==="C5" && pc("pitch").textContent==="D6","Octave up without breath");
+  check(!pc("buttons").hidden && pc("base").textContent==="C5" && pc("pitch").textContent==="D6 · Re6","Octave up without breath");
   buttons(-1);
-  check(pc("base").textContent==="B3" && pc("pitch").textContent==="C♯5","Semitone down");
+  check(pc("base").textContent==="B3" && pc("pitch").textContent==="C♯5 · Do♯5","Semitone down");
   pc("profile").value="0";
   writeRecorder(32);
   check(sent.at(-1).length===22 && sent.at(-1)[11]===0,"Apply profile");
@@ -764,6 +787,32 @@ return (async () => {
   const packet=sent.at(-1);
   check(packet.length===29 && packet[10]===12 && packet.slice(19).join(",")==="10,9,0,9,10,16,17,0,19,247","Preserve edits and save all four switches");
   replyPC("in",0);
+  pc("profile").value="2";
+  pc("mode").value="1";
+  pc("touch").value="20";
+  pc("profile").listeners.change();
+  check(!pc("profile-apply").disabled && !pc("profile-save").disabled,"Profile buttons available");
+  pc("profile-apply").listeners.click();
+  check(sent.at(-1)[6]===32 && sent.at(-1)[11]===2 && sent.at(-1)[12]===5 && sent.at(-1)[21]===0,"Profile only, no draft edits");
+  replyPC("in",2);
+  check(pc("touch").value==="20" && pc("mode").value==="1","Keep pending edits");
+  pc("profile-save").listeners.click();
+  check(sent.at(-1)[6]===33 && sent.at(-1)[11]===2,"Save profile as default");
+  replyPC("in",2);
+  check(!pc("pending").hidden && pc("pending-text").textContent.includes("play mode") &&
+    pc("pending-text").textContent.includes("touch threshold"),"Partial save keeps pending changes");
+  pc("apply-all").listeners.click();
+  const all=sent.at(-1);
+  check(all[6]===32 && all[11]===2 && all[12]===20 && all[21]===1 && all.length===29 &&
+    pc("apply-all").disabled,"Apply everything in one temporary write");
+  const answerAll=result=>receive({target:{id:"in"},data:Uint8Array.from([...prefix,96,sent.at(-1)[7],80,67,9,result,
+    2,result?5:20,82,1,26,8,1,30,2,4,8,0,22,1,247])});
+  answerAll(2);
+  check(!pc("pending").hidden && !pc("apply-all").disabled &&
+    pc("pending-text").textContent.includes("Stop playing"),"Rejected write can be retried");
+  pc("apply-all").listeners.click();
+  answerAll(0);
+  check(pc("pending").hidden,"Confirmed changes clear pending bar");
   out.state="disconnected";
   refreshPorts();
   const count=sent.length;

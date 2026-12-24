@@ -131,12 +131,11 @@ header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-
 .chart-bank .matching{background:#86e4b4;color:#0a2921;box-shadow:inset 0 0 0 1px #163f31}
 @media(max-width:360px){.chart-bank span:first-child{font-size:.61rem}}
 
-#pc-monitor{margin-bottom:1rem}
 .pc-notes,.pc-button-grid{display:grid;gap:.4rem}
-.pc-notes{grid-template-columns:repeat(3,1fr);color:#bdcec6;font-size:.85rem}
+.pc-notes{color:#bdcec6}
 .pc-notes strong{display:block;font-size:clamp(1rem,4vw,1.4rem);color:#86e4b4}
 .pc-button-grid{grid-template-columns:repeat(2,minmax(0,1fr));font-size:.86rem}
-#pc-buttons span,.pc-notes>div{padding:.5rem;border-radius:.45rem;background:#101b1a;text-align:center}
+#pc-buttons span{padding:.5rem;border-radius:.45rem;background:#101b1a;text-align:center}
 #pc-buttons .pressed{background:#86e4b4;color:#102823;font-weight:700}
 #pc-b8{grid-column:1/-1}
 
@@ -149,7 +148,7 @@ header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-
 .pitch-strip{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
 .pitch-strip .mini-staff{margin:0}
 .pitch-strip:empty{display:none}
-#warbl-panel details+details,#pc-panel details+details{margin-top:.75rem;border-top:1px solid #364743;padding-top:.65rem}
+#warbl-panel details+details{margin-top:.75rem;border-top:1px solid #364743;padding-top:.65rem}
 .warbl-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:.8rem}
 .warbl-options input,.warbl-options select,#warbl-reference,#warbl-cc{display:block;width:100%;margin-top:.4rem}
 #warbl-drone-display{display:flex;align-items:center;gap:.5rem;color:#86e4b4}
@@ -159,4 +158,105 @@ header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-
 /* Alternate columns like the printable recorder charts. Keep highlights prominent. */
 .chart-bank .hole-pattern:nth-child(even):not(.matching){background:#203831}
 .chart-bank .hole-pattern:not(.matching) span:nth-child(n+3){color:#b9ebd5}
-.chart-bank .hole-pattern span:nth-child(n+3),#pc-chart td{font-family:Arial,sans-serif;font-size:1.12em}
+.chart-bank .hole-pattern span:nth-child(n+3){font-family:Arial,sans-serif;font-size:1.12em}
+
+/* PicoRecorder. Keep shared connection controls in place for other instruments. */
+body:has(#pc-panel:not([hidden])) {background:#111617}
+body:has(#pc-panel:not([hidden])) header {border:0;align-items:center;margin-bottom:.8rem}
+body:has(#pc-panel:not([hidden])) .header-title {display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap}
+body:has(#pc-panel:not([hidden])) .configurator-version {color:#86e4b4;font-weight:700}
+.connection-panel:has(#pc-connection:not([hidden])) {
+  display:grid;grid-template-columns:1.1fr 1.36fr .94fr 1.37fr;
+  gap:.55rem 1.2rem;align-items:center;padding:1rem 1.4rem;
+  grid-template-areas:"label ports speaker volume" "device device mode mode" "message message pressure pressure";
+}
+.connection-panel:has(#pc-connection:not([hidden])) :is(.connection-controls,#pc-connection){display:contents}
+.connection-panel:has(#pc-connection:not([hidden])) #connection-title {grid-area:label;align-self:start;font-size:.96rem;margin:0}
+.connection-panel:has(#pc-connection:not([hidden])) #connect {grid-area:label;align-self:end;margin-top:1.6rem;padding-inline:.3rem;font-size:.9rem}
+.connection-panel:has(#pc-connection:not([hidden])) #ports {grid-area:ports;display:grid;gap:.55rem;min-width:0}
+.connection-panel:has(#pc-connection:not([hidden])) #port {min-width:0}
+.connection-panel:has(#pc-connection:not([hidden])) #speaker {grid-area:speaker;align-self:end}
+.connection-panel:has(#pc-connection:not([hidden])) :is(label,button){margin:0;font-size:.95rem}
+.connection-panel:has(#pc-connection:not([hidden])) :is(select,button){min-height:2.35rem;min-width:0}
+#pc-volume-control {grid-area:volume;display:grid;gap:.55rem;text-align:right}
+#pc-volume {width:100%;max-width:14rem;justify-self:end;accent-color:#86e4b4;height:2.35rem;margin:0}
+#pc-device {grid-area:device;font-weight:650;font-size:.92rem;overflow-wrap:anywhere}
+#pc-mode-field {grid-area:mode;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+#pc-mode {width:auto;flex:1;max-width:10rem;margin-right:auto}
+#pc-pressure {grid-area:pressure;text-align:right;font-size:.92rem;font-variant-numeric:tabular-nums}
+#pc-mode-result {grid-area:message}
+#pc-pressure-warning,#pc-audio-status,.connection-panel:has(#pc-connection:not([hidden])) #status {grid-column:1/-1}
+#pc-audio-status {color:#ffd38a}
+#pc-connection p:empty,#pc-profile-result:empty {display:none}
+#pc-panel {margin:1.7rem 0 1.4rem;padding:0 .8rem}
+#pc-panel :is(.pc-overview,details+details,#pc-fingerings) {border-top:1px solid #364743;padding-top:.65rem;margin-top:1rem}
+#pc-panel .pc-overview {display:grid;grid-template-columns:2fr 3fr;gap:1.8rem}
+#pc-panel #pc-monitor {border:0;margin:0;padding:0}
+#pc-panel details,#pc-panel .pc-grid>* {min-width:0}
+#pc-panel summary {font-weight:700}
+#pc-panel label {font-size:.95rem}
+#pc-panel select {margin-top:.35rem;min-height:2.35rem;font-weight:400}
+#pc-panel input {display:block;width:100%;margin-top:.35rem;padding:.5rem .7rem;background:#111918;color:inherit;border:1px solid #67817a;border-radius:.45rem;font:inherit;font-weight:400}
+#pc-panel button {margin:.6rem .35rem 0 0}
+#pc-caption {margin-top:1rem;font-weight:600;font-size:.93rem}
+.pc-notes {text-align:center;grid-template-columns:1fr 1.25fr 1.15fr;font-size:.93rem}
+.pc-notes strong {margin-top:.35rem;line-height:1.3;white-space:nowrap}
+#pc-staff {display:inline-block;vertical-align:middle;width:2.6rem}
+#pc-staff .mini-staff {width:100%;height:3.3rem}
+.pc-playing-label{display:block}
+.pc-notes>div:last-child strong {display:inline-block;vertical-align:middle;margin:0}
+#pc-shift {text-align:center;margin-top:0}
+#pc-live {color:#86e4b4;margin:.65rem 0;font-weight:600}
+#pc-image-link {display:block;position:relative;margin:.6rem 0}
+#pc-image {display:block;width:100%;height:auto}
+#pc-highlight {position:absolute;background:#26bc8733;border:2px solid #097354;border-radius:4px;pointer-events:none}
+#pc-panel .pc-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem 1rem;margin-top:.6rem}
+#pc-cchelp,#pc-result {font-size:.88rem;color:#bdcec6}
+#pc-result {display:inline-block;margin-left:.6rem}
+@media(max-width:62rem){
+  .connection-panel:has(#pc-connection:not([hidden])) {
+    grid-template-columns:1.1fr 1.25fr 1fr;
+    grid-template-areas:"label ports speaker" "device device volume" "mode mode pressure" "message message message";
+  }
+  #pc-panel .pc-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #pc-panel .pc-overview {grid-template-columns:1fr;gap:1rem}
+}
+@media(max-width:42rem){
+  .connection-panel:has(#pc-connection:not([hidden])) {
+    padding:.75rem;gap:.75rem;grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-areas:"label label" "ports ports" "speaker volume" "device device" "mode mode" "pressure pressure" "message message";
+  }
+  .connection-panel:has(#pc-connection:not([hidden])) #connect {margin-top:1.7rem}
+  #pc-pressure {text-align:left}
+  #pc-mode-field>* {flex:1 1 auto}
+  #pc-volume-control label[for="pc-volume"] {font-size:.83rem}
+  #pc-panel {padding:0;margin-top:1rem}
+  .pc-notes {font-size:.8rem}
+  .pc-notes strong {font-size:clamp(.9rem,4vw,1.2rem);white-space:normal}
+  #pc-staff {display:block;margin:auto}
+  #pc-panel .pc-switches {grid-template-columns:1fr}
+  #pc-result {margin-left:0}
+}
+.pc-contact-row,.pc-profile-row,.pc-profile-actions,#pc-pads,#pc-pads span {display:flex;align-items:center;gap:.5rem}
+.pc-contact-row,.pc-profile-row {flex-wrap:wrap}
+.pc-profile-row {align-items:end}
+.pc-profile-row label {flex:1 1 13rem;margin:0;min-width:0}
+#pc-panel .pc-profile-actions button {margin:0;min-height:2.35rem;padding-inline:.7rem}
+#pc-panel .pc-profile-actions {flex-wrap:wrap}
+#pc-profile-result {font-size:.9rem;color:#bdcec6}
+#pc-pads {gap:.4rem;color:#86e4b4}
+#pc-pads span {flex-direction:column;gap:.18rem}
+#pc-pads i {display:block;box-sizing:border-box;width:.72rem;height:.72rem;border:1.5px solid currentColor;border-radius:50%}
+#pc-pads .touched {background:currentColor}
+@media(min-width:62.01rem) {
+  #pc-panel .pc-overview {grid-template-columns:1.2fr 1fr;gap:1rem}
+  .pc-profile-row select {font-size:.86rem;padding-right:2rem}
+}
+
+#pc-pending {
+  position:sticky;top:.4rem;z-index:3;display:flex;align-items:center;
+  justify-content:space-between;gap:.6rem;flex-wrap:wrap;
+  padding:.6rem .8rem;background:#203831;border:1px solid #67817a;border-radius:.6rem;
+}
+#pc-pending-text {flex:1 1 14rem;font-size:.92rem}
+#pc-panel #pc-apply-all {margin:0}
