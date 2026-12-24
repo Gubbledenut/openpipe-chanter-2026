@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.32, firmware support: 26.3.16
+// OpenPipe 2026 Configurator 26.2.33, firmware support: 26.3.16
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -141,7 +141,7 @@ function renderChart(connected) {
     return;
   }
   if (failedChart) return;
-  const path = `fingering-charts/${file}?v=26.2.32`;
+  const path = `fingering-charts/${file}?v=26.2.33`;
   if (chartImage.getAttribute("src") !== path) chartImage.src = path;
   chartImage.alt = tr("Fingering chart for {name}", {name});
   chartLink.href = path;
@@ -797,6 +797,7 @@ function recorderMatch(profile,mask) {
 }
 
 const recorderPorts = new Set();
+let recorderVersionSequence;
 let recorderActive = false, recorderPoll, recorderWrite, recorderLast, recorderMask, recorderProfile;
 const pc = key => byId("pc-" + key);
 const pcKeys = ["profile","touch","low","high","delay","hold","aux1","aux2"];
@@ -962,6 +963,8 @@ function recorderMidi(event) {
 function recorderView(show) {
   clearRecorderImage();
   recorderActive = show;
+  recorderVersionSequence = undefined;
+  pc("firmware").textContent = "Firmware version unavailable";
   latencyDirty=false;
   setLatencyPreset(-1);
   pc("latency").open=false;
@@ -1040,7 +1043,7 @@ async function setRecorderImage(profile, offset) {
   clearRecorderImage();
   const request=imageRequest;
   const file=["Picocorder_V8","Teensycorder_Original","Teensycorder_single"][profile];
-  const path="fingering-charts/"+file+"_fingering.svg?v=26.2.32";
+  const path="fingering-charts/"+file+"_fingering.svg?v=26.2.33";
   const img=pc("image"), link=pc("image-link"), hint=pc("image-hint");
   img.alt=profileNames[profile]+" fingering chart";
   hint.textContent="Select the image to open the full-size chart.";
@@ -1101,6 +1104,15 @@ function renderRecorderChart(profile,mask,pressure) {
 }
 function recorderReply(event) {
   const d=event.data;
+  if (d.length===14 && prefix.every((b,i)=>b===d[i]) && d[6]===100 &&
+      d[8]===80 && d[9]===67 && d[10]===13 && d[13]===247) {
+    if (recorderActive && event.target.id===inputId && d[7]===recorderVersionSequence &&
+        d[11]>0 && d[11]<128 && d[12]<128) {
+      pc("firmware").textContent = "Firmware v"+d[11]+"."+d[12];
+      recorderVersionSequence = undefined;
+    }
+    return true;
+  }
   if (d.length===18 && prefix.every((b,i)=>b===d[i]) && d[6]===99 &&
       d[8]===80 && d[9]===67 && d[10]===12 && d[17]===247) {
     if (recorderActive && event.target.id===inputId && d[7]===monitorSequence &&
@@ -1391,6 +1403,10 @@ async function selectDevice(id) {
       recorderView(true);
       status.textContent="Picocorder connected.";
       showRecorder(state.recorder,true);
+      // Older recorders ignore GET 7. Never block settings or live monitoring.
+      recorderVersionSequence = sequence = (sequence+1)%128;
+      try { output.send([...prefix,GET,recorderVersionSequence,7,247]); }
+      catch { recorderVersionSequence = undefined; }
       return;
     }
     recorderPorts.delete(id);
