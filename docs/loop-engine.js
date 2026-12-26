@@ -9,11 +9,13 @@ class OpenPipeLoops extends AudioWorkletProcessor {
     this.taps = taps;
     this.phases = phases;
     this.glide = 1 - Math.exp(-1 / (sampleRate * .002));
+    this.softFade = 1 - Math.exp(-1 / (sampleRate * .004));
     this.voices = Array.from({length:8}, () => ({
       key:null, gain:0, target:0, offset:0, rate:0, speed:0, filter:0, wave:null
     }));
     this.port.onmessage = ({data}) => {
       if (data === null) this.closing = true;
+      this.smooth = data?.smooth;
       this.setVoice(0, data?.melody);
       this.setVoice(4, data?.drone);
     };
@@ -53,6 +55,7 @@ class OpenPipeLoops extends AudioWorkletProcessor {
       const v = this.voices[k];
       if (!v.target && v.gain < 1e-6) { v.gain = 0; continue; }
       active = true;
+      const fade = this.smooth && k < 4 ? this.softFade : this.glide;
       const pcm = v.wave, span = pcm.length - taps;
       const table = this.filters[v.filter];
       let x = v.offset, rate = v.rate, gain = v.gain;
@@ -61,7 +64,7 @@ class OpenPipeLoops extends AudioWorkletProcessor {
         const base = Math.floor((x - pos) * phases + .5) * taps;
         let sample = 0;
         for (let j=0; j<taps; ++j) sample += pcm[pos+j] * table[base+j];
-        gain += this.glide * (v.target - gain);
+        gain += fade * (v.target - gain);
         rate += this.glide * (v.speed - rate);
         out[i] += gain * sample;
         x += rate;

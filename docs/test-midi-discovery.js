@@ -708,7 +708,13 @@ return (async () => {
   const play=(data,id="in")=>receive({target:{id},data});
   play([0x90,64,127]);
   check(pc("playing").textContent==="E4 · 64" && pc("buttons").hidden,"V9 still displays MIDI notes");
-  check(preview.lastUpdate.join(",")==="true,8,64,0,false,0,true,0.75,0,1.62","Traverso with no drone");
+  check(preview.lastUpdate.join(",")==="true,8,64,0,false,0,true,0.75,0,1.62,false","Traverso with no drone");
+  sampleRateChoice.value="android";
+  playRecorder();
+  check(selectedRate()===48000 && preview.lastUpdate[10]===true,"Android recorder preset");
+  sampleRateChoice.value="0";
+  playRecorder();
+  check(selectedRate()===0 && preview.lastUpdate[10]===false,"Auto restores regular playback");
   play([0xe0,0,96]);
   check(preview.lastUpdate[8]===1,"Recorder MIDI bend reaches the browser");
   play([0xe0,0,64]);

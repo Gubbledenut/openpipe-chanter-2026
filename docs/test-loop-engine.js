@@ -37,6 +37,11 @@ async function check(sampleRate) {
     const power=data.slice(period).reduce((s,x)=>s+x*x,0);
     assert(error/power<.22,"Incorrect pitch at "+note+" on "+sampleRate);
   }
+  for(const note of [69,71,71,74,69]){
+    audio.update(true,8,note,0,false,0,true,1,0,1.62,true);
+    const block=render(12);
+    assert(Math.max(...block)>.01 && Math.max(...block.map(Math.abs))<.7);
+  }
   for(let bank=3;bank<=8;bank++){
     audio.update(true,bank,72,48,true,35,bank===8);
     render(25);

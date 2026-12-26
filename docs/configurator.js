@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.44, firmware support: 26.3.17
+// OpenPipe 2026 Configurator 26.2.45, firmware support: 26.3.17
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -202,6 +202,10 @@ let liveNote = null, speakerOn = false, speakerStarting = false;
 const preview = new ChanterPreview();
 const playbackEngine = byId("playback-engine");
 const sampleRateChoice = byId("sample-rate");
+let previousRateChoice="0";
+function selectedRate() {
+  return sampleRateChoice?.value === "android" ? 48000 : Number(sampleRateChoice?.value || 0);
+}
 function audioControlsBusy(value) {
   if (sampleRateChoice) sampleRateChoice.disabled=value;
   if (playbackEngine) playbackEngine.disabled=value;
@@ -209,7 +213,7 @@ function audioControlsBusy(value) {
 function showRate() {
   if (!sampleRateChoice) return;
   const hz = preview.context?.sampleRate;
-  byId("active-rate").textContent = hz && Number(sampleRateChoice.value)===preview.requestedRate
+  byId("active-rate").textContent = hz && selectedRate()===preview.requestedRate
     ? "Browser rate "+(hz/1000)+" kHz" : "Applies when the speaker starts";
 }
 if (sampleRateChoice && window.AudioContext) {
@@ -218,14 +222,15 @@ if (sampleRateChoice && window.AudioContext) {
   showRate();
   sampleRateChoice.addEventListener("change", async () => {
     byId("engine-message").textContent="";
-    if (!speakerOn) { showRate(); return; }
+    if (!speakerOn) { previousRateChoice=sampleRateChoice.value; showRate(); return; }
     audioControlsBusy(true);
     speakerStarting=true;
     renderLive();
     try {
-      await preview.start(Number(sampleRateChoice.value));
+      await preview.start(selectedRate());
+      previousRateChoice=sampleRateChoice.value;
     } catch {
-      sampleRateChoice.value=String(preview.requestedRate ?? 0);
+      sampleRateChoice.value=previousRateChoice;
       byId("engine-message").textContent="Could not open that rate. Previous rate retained.";
     } finally {
       speakerStarting=false;
@@ -651,12 +656,12 @@ speaker.addEventListener("click", async () => {
   renderLive();
   try {
     audioControlsBusy(true);
-    const rate=Number(sampleRateChoice?.value || 0);
+    const rate=selectedRate();
     try {
       await preview.start(rate);
     } catch (error) {
       if (!rate) throw error;
-      sampleRateChoice.value="0";
+      previousRateChoice=sampleRateChoice.value="0";
       await preview.start(0);
       byId("engine-message").textContent="Requested rate unavailable. Using Auto.";
     }
@@ -986,7 +991,8 @@ function playRecorder() {
   // volume slider linear and leave Touch and unidentified modes unchanged.
   const level = recorderBreath / 127;
   const expression = recorderMode === 0 ? Math.pow(level, 0.4) : level;
-  preview.update(speakerOn, 8, liveNote, 0, false, 0, true, volume / 100 * expression, recorderBend, 1.62);
+  preview.update(speakerOn, 8, liveNote, 0, false, 0, true, volume / 100 * expression, recorderBend, 1.62,
+    sampleRateChoice?.value === "android");
 }
 pc("volume").addEventListener("input", () => {
   pc("level").textContent = pc("volume").value + "%";

@@ -18,6 +18,7 @@ function fetch(url) {
 const sources = [];
 function setTimeout(fn){fn();}
 class Param {
+  cancelAndHoldAtTime() {}
   setValueAtTime(value) { this.value = value; }
   setTargetAtTime(value) { this.value = value; }
   linearRampToValueAtTime(value) { this.value = value; }
@@ -116,6 +117,17 @@ return (async () => {
     audio.update(true,8,69,0,false,0,true);
     assert(audio.chanter && !audio.chanter.source.stopped,"Held note restored");
   }
+  await audio.start(48000);
+  const play = key => audio.update(true,8,key,0,false,0,true,1,0,1.62,true);
+  play(71);
+  const first=audio.chanter;
+  assert(Math.abs(first.level-1.62*10**(-6/20))<1e-6,"Android headroom");
+  play(71);
+  assert(first===audio.chanter,"No duplicate attack");
+  play(69);
+  assert(first.source.stopped && first.gain.gain.value===0,"Outgoing voice released");
+  play(71);
+  assert(first.source.buffer===audio.chanter.source.buffer,"Reuse B4 PCM");
   const kept=audio.context;
   try { await audio.start(12345); } catch {}
   assert(audio.context===kept && !kept.closed,"Unsupported rate preserves playback");
