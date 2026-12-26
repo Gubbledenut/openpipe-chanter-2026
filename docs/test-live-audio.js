@@ -16,13 +16,20 @@ function fetch(url) {
     url.pathname.endsWith("preview-samples.json") ? previewData : simulationData)});
 }
 const sources = [];
+function setTimeout(fn){fn();}
 class Param {
   setValueAtTime(value) { this.value = value; }
   setTargetAtTime(value) { this.value = value; }
   linearRampToValueAtTime(value) { this.value = value; }
 }
 class AudioContext {
-  constructor() { this.currentTime = 0; this.destination = {}; }
+  constructor(options={}) {
+    if(options.sampleRate===12345) throw Error("Unsupported rate");
+    this.currentTime=0;
+    this.destination={};
+    this.sampleRate=options.sampleRate || 48000;
+  }
+  close(){this.closed=true;return Promise.resolve();}
   resume() { return Promise.resolve(); }
   createBuffer(channels, length, rate) {
     return {duration: length / rate, copyToChannel(pcm) { this.pcm = pcm; }};
@@ -102,6 +109,16 @@ return (async () => {
     const pitch = cycles / duration * source.playbackRate.value;
     assert(Math.abs(pitch-hz(note)) < 0.1, "Traverso pitch for MIDI "+note+" was "+pitch);
   }
+  for(const rate of [44100,96000,48000,0]){
+    const previous=audio.context;
+    await audio.start(rate);
+    assert(previous.closed && audio.context.sampleRate===(rate||48000),"Rate change replaces context");
+    audio.update(true,8,69,0,false,0,true);
+    assert(audio.chanter && !audio.chanter.source.stopped,"Held note restored");
+  }
+  const kept=audio.context;
+  try { await audio.start(12345); } catch {}
+  assert(audio.context===kept && !kept.closed,"Unsupported rate preserves playback");
 })();`;
 let finished = false, failure;
 new Function("previewData", "simulationData", source + "\n" + tests)(previewData, simulationData).then(

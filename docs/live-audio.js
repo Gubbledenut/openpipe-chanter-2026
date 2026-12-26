@@ -29,9 +29,34 @@ class ChanterPreview {
     await this.loading;
   }
 
-  async start() {
-    this.context ??= new AudioContext();
-    await Promise.all([this.context.resume(), this.loadSamples()]);
+  async start(rate = 0) {
+    if (this.context && this.requestedRate === rate) {
+      await Promise.all([this.context.resume(), this.loadSamples()]);
+    } else {
+      // A context's rendering rate is fixed at creation. Keep the current
+      // player intact until the browser accepts and starts the replacement.
+      const next = rate ? new AudioContext({sampleRate:rate}) : new AudioContext();
+      try {
+        await Promise.all([next.resume(), this.loadSamples()]);
+      } catch (error) {
+        next.close?.().catch(()=>{});
+        throw error;
+      }
+      const old = this.context;
+      if (old) {
+        this.stopVoice(this.chanter);
+        this.stopVoice(this.drone);
+        if (this.processor) {
+          this.processor.onprocessorerror = null;
+          this.processor.port.postMessage(null);
+        }
+        setTimeout(()=>old.close().catch(()=>{}), 40);
+      }
+      this.context = next;
+      this.requestedRate = rate;
+      this.moduleReady = this.processor = this.lastFrame = null;
+      this.chanter = this.drone = this.noteKey = this.droneBank = null;
+    }
     if (this.wantEnhanced) await this.chooseEngine(true);
   }
 
@@ -87,7 +112,7 @@ class ChanterPreview {
     if (!this.context || !this.samples || this.processor) return;
     try {
       this.moduleReady ??= this.context.audioWorklet.addModule(
-        new URL("loop-engine.js?v=26.2.43",document.baseURI));
+        new URL("loop-engine.js?v=26.2.44",document.baseURI));
       await this.moduleReady;
       if (!this.wantEnhanced || this.processor) return;
       const node = new AudioWorkletNode(this.context,"openpipe-loops",{

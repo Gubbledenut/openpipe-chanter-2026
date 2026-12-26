@@ -264,3 +264,10 @@ body:has(#pc-panel:not([hidden])) .configurator-version {color:#86e4b4;font-weig
 #engine-controls label{margin:0;color:#c2d2cc;font-weight:500}
 #engine-controls select{width:auto;min-width:9rem}
 #engine-message{color:#ffd38a}
+#engine-controls #sample-rate{min-width:7rem}
+#active-rate{color:#86e4b4}
+@media(max-width:35rem){
+  #engine-controls{display:grid;grid-template-columns:auto 1fr}
+  #engine-controls select{width:100%;min-width:0}
+  #active-rate,#engine-message{grid-column:1/-1}
+}

@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.43, firmware support: 26.3.17
+// OpenPipe 2026 Configurator 26.2.44, firmware support: 26.3.17
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -201,6 +201,40 @@ let names = [], deviceState, soundState, busy = false;
 let liveNote = null, speakerOn = false, speakerStarting = false;
 const preview = new ChanterPreview();
 const playbackEngine = byId("playback-engine");
+const sampleRateChoice = byId("sample-rate");
+function audioControlsBusy(value) {
+  if (sampleRateChoice) sampleRateChoice.disabled=value;
+  if (playbackEngine) playbackEngine.disabled=value;
+}
+function showRate() {
+  if (!sampleRateChoice) return;
+  const hz = preview.context?.sampleRate;
+  byId("active-rate").textContent = hz && Number(sampleRateChoice.value)===preview.requestedRate
+    ? "Browser rate "+(hz/1000)+" kHz" : "Applies when the speaker starts";
+}
+if (sampleRateChoice && window.AudioContext) {
+  byId("engine-controls").hidden=false;
+  sampleRateChoice.value="0";
+  showRate();
+  sampleRateChoice.addEventListener("change", async () => {
+    byId("engine-message").textContent="";
+    if (!speakerOn) { showRate(); return; }
+    audioControlsBusy(true);
+    speakerStarting=true;
+    renderLive();
+    try {
+      await preview.start(Number(sampleRateChoice.value));
+    } catch {
+      sampleRateChoice.value=String(preview.requestedRate ?? 0);
+      byId("engine-message").textContent="Could not open that rate. Previous rate retained.";
+    } finally {
+      speakerStarting=false;
+      audioControlsBusy(false);
+      showRate();
+      renderLive();
+    }
+  });
+}
 if (playbackEngine && window.isSecureContext && window.AudioWorkletNode && preview.chooseEngine) {
   byId("engine-controls").hidden=false;
   playbackEngine.value="standard";
@@ -210,15 +244,18 @@ if (playbackEngine && window.isSecureContext && window.AudioWorkletNode && previ
     renderLive();
   };
   playbackEngine.addEventListener("change", async () => {
-    playbackEngine.disabled=true;
+    audioControlsBusy(true);
     byId("engine-message").textContent="";
     try {
       await preview.chooseEngine(playbackEngine.value==="enhanced");
     } finally {
-      playbackEngine.disabled=false;
+      audioControlsBusy(false);
       renderLive();
     }
   });
+} else if (playbackEngine && sampleRateChoice) {
+  playbackEngine.hidden=true;
+  document.querySelector?.('label[for="playback-engine"]')?.setAttribute("hidden","");
 }
 
 const speaker = byId("speaker");
@@ -613,7 +650,16 @@ speaker.addEventListener("click", async () => {
   speakerStarting = true;
   renderLive();
   try {
-    await preview.start();
+    audioControlsBusy(true);
+    const rate=Number(sampleRateChoice?.value || 0);
+    try {
+      await preview.start(rate);
+    } catch (error) {
+      if (!rate) throw error;
+      sampleRateChoice.value="0";
+      await preview.start(0);
+      byId("engine-message").textContent="Requested rate unavailable. Using Auto.";
+    }
     if (attempt === generation) speakerOn = true;
     if (attempt === generation && recorderActive) pc("audio-status").textContent = "";
     byId("speaker-status").textContent = "";
@@ -621,6 +667,8 @@ speaker.addEventListener("click", async () => {
     if (attempt === generation && warblActive) warblError=error.message;
     else if (attempt === generation) byId(recorderActive ? "pc-audio-status" : "speaker-status").textContent = error.message;
   } finally {
+    audioControlsBusy(false);
+    showRate();
     speakerStarting = false;
     render();
   }
