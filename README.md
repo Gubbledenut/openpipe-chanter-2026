@@ -53,7 +53,9 @@ Gaita Galega keeps its original B4–C7 fingerings. The added C#7–C8 patterns 
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.35** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.36** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+
+**Pico2w WIFI test recorder** — Connect by USB MIDI and expand **Wireless** to reveal the device password or select a startup mode. Save the mode and power cycle to switch. In Wi-Fi mode, join **Pico2w WIFI** and open **http://192.168.4.1/** on the connected phone. USB MIDI stays available in every mode. Other recorder sketches and chanters keep their normal controls.
 
 **Apply all changes** appears when recorder edits are pending. It sends them together for the current session. Use **Save as startup** to keep them after power-off.
 
@@ -120,7 +122,7 @@ Open the sketch for your board in Arduino IDE and follow its build and upload in
 
 Gaita Galega adds C6 with only hole 2 covered among the upper holes and holes 4–7 optional. For B♭6 cover holes 2–5 only. Both use an open thumb and the normal T2 activation. Note names assume a C5 tonic.
 
-Teensy, XIAO RP2040 and ESP32-S3 report **26.3.17**. In Configurator 26.2.35, expand Latency to set the note stability interval to 32, 48, 64, 128 or 256 sample equivalents at 44.1 kHz. Each selection resets the transition hold to 20, 25, 30, 40 or 55 ms respectively. Changes apply immediately until restart (default 64 and 30 ms). Sensor polling and audio output add time. Gate release bypasses the hold.
+Teensy, XIAO RP2040 and ESP32-S3 report **26.3.17**. In Configurator 26.2.36, expand Latency to set the note stability interval to 32, 48, 64, 128 or 256 sample equivalents at 44.1 kHz. Each selection resets the transition hold to 20, 25, 30, 40 or 55 ms respectively. Changes apply immediately until restart (default 64 and 30 ms). Sensor polling and audio output add time. Gate release bypasses the hold.
 
 Compile and flash the board sketch in Arduino IDE. Configurator shows the installed version. Firmware downloads and update mode are unavailable.
 

@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.35, firmware support: 26.3.17
+// OpenPipe 2026 Configurator 26.2.36, firmware support: 26.3.17
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -124,7 +124,7 @@ function renderChart(connected) {
     return;
   }
   if (failedChart) return;
-  const path = `fingering-charts/${file}?v=26.2.35`;
+  const path = `fingering-charts/${file}?v=26.2.36`;
   if (chartImage.getAttribute("src") !== path) chartImage.src = path;
   chartImage.alt = tr("Fingering chart for {name}", {name});
   chartLink.href = path;
@@ -917,6 +917,10 @@ function recorderView(show) {
   pc("mode-result").textContent = "";
   setRecorderBusy(false);
   recorderVersionSequence = undefined;
+  radioRequest = undefined;
+  pc("wireless").hidden=true;
+  pc("wireless").open=pc("credentials").open=false;
+  pc("key").textContent=pc("radio-result").textContent="";
   pc("firmware").textContent = "Firmware version unavailable";
   latencyDirty=false;
   setLatencyPreset(-1);
@@ -1001,7 +1005,7 @@ async function setRecorderImage(profile, offset) {
   clearRecorderImage();
   const request=imageRequest;
   const file=["Picocorder_V8","Teensycorder_Original","Teensycorder_single"][profile];
-  const path="fingering-charts/"+file+"_fingering.svg?v=26.2.35&gs4=1";
+  const path="fingering-charts/"+file+"_fingering.svg?v=26.2.36&gs4=1";
   const img=pc("image"), link=pc("image-link"), hint=pc("image-hint");
   img.onerror=()=>{
     if (request!==imageRequest) return;
@@ -1087,13 +1091,50 @@ function writeProfile(cmd) {
 }
 pc("profile-apply").addEventListener("click",()=>writeProfile(32));
 pc("profile-save").addEventListener("click",()=>writeProfile(33));
+// This capability is confirmed by a USB-only reply from the Wi-Fi test sketch.
+let radioRequest;
+function requestRadio(save) {
+  if (!recorderActive || !output || (save && pc("wireless").hidden)) return;
+  const id=sequence=(sequence+1)%128;
+  radioRequest={id,save};
+  pc("radio-save").disabled=true;
+  if(save) pc("radio-result").textContent="Saving…";
+  try { output.send([...prefix,save?34:GET,id,save?Number(pc("radio").value):8,247]); }
+  catch { radioRequest=undefined; pc("radio-save").disabled=false; pc("radio-result").textContent="Reconnect by USB."; return; }
+  setTimeout(()=>{
+    if(radioRequest?.id!==id)return;
+    radioRequest=undefined;
+    pc("radio-save").disabled=false;
+    if(save)pc("radio-result").textContent="No response. Reconnect by USB to verify.";
+  },2500);
+}
+pc("radio-save").addEventListener("click",()=>requestRadio(true));
+
 function recorderReply(event) {
   const d=event.data;
+  if(d.length===28 && prefix.every((b,i)=>b===d[i]) && d[6]===101 && d[8]===80 &&
+     d[9]===67 && d[10]===14 && d[27]===247) {
+    if(!recorderActive || event.target.id!==inputId || d[7]!==radioRequest?.id ||
+       d[11]>2 || d[12]>2 || d[13]>1 || d[14]>2)return true;
+    const key=String.fromCharCode(...d.slice(15,27));
+    if(!/^[A-HJ-NP-Z2-9]{12}$/.test(key))return true;
+    pc("radio-now").textContent=["Off","Bluetooth MIDI",d[13]?"Wi-Fi":"Wi-Fi failed"][d[11]];
+    pc("key").textContent=key;
+    pc("radio").value=String(d[12]);
+    pc("wireless").hidden=false;
+    pc("radio-save").disabled=false;
+    pc("radio-result").textContent=d[14]===2?"Stop playing and release the drone first.":
+      d[14]?"Could not save wireless mode.":d[11]!==d[12]?"Saved. Power cycle to switch modes.":
+      radioRequest.save?"Wireless mode saved.":"";
+    radioRequest=undefined;
+    return true;
+  }
   if (d.length===14 && prefix.every((b,i)=>b===d[i]) && d[6]===100 &&
       d[8]===80 && d[9]===67 && d[10]===13 && d[13]===247) {
     if (recorderActive && event.target.id===inputId && d[7]===recorderVersionSequence &&
         d[11]>0 && d[11]<128 && d[12]<128) {
       pc("firmware").textContent = "Firmware v"+d[11]+"."+d[12];
+      if (d[11]>15 || (d[11]===15 && d[12]>=12)) requestRadio(false);
       oldDisplayFirmware = d[11]===15 && d[12]<11;
       updateProfileActions();
       recorderVersionSequence = undefined;
