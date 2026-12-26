@@ -53,9 +53,9 @@ Gaita Galega keeps its original B4–C7 fingerings. The added C#7–C8 patterns 
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.39** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.40** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
-**Pico 2w wifi** (test recorder) — Connect by USB MIDI and expand **Wireless** to reveal the device password or select a startup mode. Save the mode and power cycle to switch. In Wi-Fi mode, join **Pico2w WIFI** and open **http://192.168.4.1/** on the connected phone. With v15.13, tap **Speaker muted** on the local page to play Traverso through the browser. USB MIDI stays available in every mode. Other recorder sketches and chanters keep their normal controls.
+**Pico 2W Wireless** (Pico2w_Wireless v15.15) — Connect by USB MIDI and expand **Wireless** to reveal the device password or select a startup mode. Save the mode and power cycle to switch. Choose **All connections** for simultaneous USB MIDI, Bluetooth MIDI and Wi-Fi. Existing saved modes are preserved. For Wi-Fi, join **Pico2w WIFI** and open **http://192.168.4.1/** on the connected phone. Tap **Speaker muted** on the local page to play Traverso through the browser. USB MIDI stays available in every mode. Other recorder sketches and chanters keep their normal controls.
 
 **Apply all changes** appears when recorder edits are pending. It sends them together for the current session. Use **Save as startup** to keep them after power-off.
 
@@ -65,7 +65,7 @@ Recorder firmware v14 adds Single Hole Recorder. Each lower hole accepts either 
 
 **Offline playback** — Open Configurator online and wait for **Offline ready**. Install the app if offered or bookmark the page. Use the same browser profile offline. The app saves its interface, sound banks and SVG charts locally. To update, visit online and reopen after closing all Configurator windows.
 
-For Pico2w_WIFI select Bluetooth MIDI over USB, save and power cycle. On Mac connect **Pico 2w wifi BLE MIDI** in Audio MIDI Setup, then select the BLE MIDI port and enable the speaker. MIDI and SysEx permissions are required. The recorder hosts its own page only in Wi-Fi mode.
+For Pico2w_Wireless select All connections or Bluetooth MIDI over USB, save and power cycle. On Mac connect **Pico 2W Wireless BLE MIDI** in Audio MIDI Setup, then select the BLE MIDI port and enable the speaker. MIDI and SysEx permissions are required. Use just one browser speaker at a time. Older Pico2w_WIFI firmware retains its three original choices.
 
 [Open Configurator](https://gubbledenut.github.io/openpipe-chanter-2026/)
 

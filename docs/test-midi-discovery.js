@@ -652,7 +652,7 @@ return (async () => {
   recorderVersionSequence=60;
   receive({target:{id:"in"},data:Uint8Array.from([...prefix,100,60,80,67,13,15,12,247])});
   check(sent.at(-1)[8]===8 && pc("wireless").hidden,"Probe before exposing Wi-Fi");
-  const radioFrame=(id,next)=>receive({target:{id},data:Uint8Array.from([...prefix,101,sent.at(-1)[7],80,67,14,2,next,1,0,...Array(12).fill(65),247])});
+  const radioFrame=(id,next,current=2,ap=1)=>receive({target:{id},data:Uint8Array.from([...prefix,101,sent.at(-1)[7],80,67,14,current,next,ap,0,...Array(12).fill(65),247])});
   radioFrame("other",2);
   check(pc("wireless").hidden,"Ignore wireless replies from a different input");
   check(pc("model").textContent!=="Pico 2w wifi","Keep ordinary recorder name");
@@ -671,6 +671,29 @@ return (async () => {
   check(sent.at(-1)[6]===34 && sent.at(-1)[8]===1,"Save Bluetooth for next boot");
   radioFrame("in",1);
   check(pc("radio-result").textContent.includes("Power cycle"),"Report pending mode");
+  check(pc("radio-all").disabled && pc("radio-all").hidden,"Legacy recorder has three modes");
+  const newIdentity=()=>{
+    recorderVersionSequence=63;
+    receive({target:{id:"in"},data:Uint8Array.from([...prefix,100,63,80,67,13,15,15,247])});
+  };
+  newIdentity();
+  radioFrame("in",2);
+  check(!pc("radio-all").hidden && !pc("radio-all").disabled,"Combined option enabled");
+  pc("radio").value="3";
+  pc("radio-save").listeners.click();
+  check(sent.at(-1)[6]===34 && sent.at(-1)[8]===3,"Save all connections");
+  radioFrame("in",3);
+  check(pc("radio-result").textContent.includes("Power cycle"),"Pending combined mode");
+  newIdentity();
+  radioFrame("in",3,3);
+  check(pc("radio-now").textContent==="All connections" && pc("radio").value==="3","Combined startup");
+  check(recorderPortLabel(output)==="Pico 2W Wireless · USB MIDI","Combined USB identity");
+  newIdentity();
+  radioFrame("in",3,3,0);
+  check(pc("radio-now").textContent.includes("Wi-Fi failed"),"Report failed AP separately");
+  newIdentity();
+  receive({target:{id:"in"},data:Uint8Array.from([...prefix,101,sent.at(-1)[7],80,67,15,87,247])});
+  check(recorderPortLabel(output)==="Pico 2W Wireless · BLE MIDI","Combined BLE identity");
   recorderVersionSequence=61;
   receive({target:{id:"in"},data:Uint8Array.from([...prefix,100,61,80,67,13,15,10,247])});
   check(pc("profile-save").disabled && !pc("profile-warning").hidden,"Old SH1106 cannot store a profile");

@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.39, firmware support: 26.3.17
+// OpenPipe 2026 Configurator 26.2.40, firmware support: 26.3.17
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -742,22 +742,24 @@ function recorderMatch(profile,mask) {
 const recorderPorts = new Set();
 const wifiRecorderPorts = new Map();
 function recorderTransport(item) {
-  return wifiRecorderPorts.get(item?.id) ||
+  return wifiRecorderPorts.get(item?.id)?.transport ||
     (/bluetooth|\bble\b/i.test(item?.name || "") ? "BLE MIDI" : /usb/i.test(item?.name || "") ? "USB MIDI" : "MIDI");
 }
 function recorderPortLabel(item) {
   const model = recorderModel(item);
-  if (model !== "Pico 2w wifi") return model;
+  if (model !== "Pico 2w wifi" && model !== "Pico 2W Wireless") return model;
   const transport = recorderTransport(item);
   return transport === "MIDI" ? model : model + " · " + transport;
 }
 function recorderModel(item) {
+  if (wifiRecorderPorts.get(item?.id)?.combined || /pico\s*2w\s+wireless/i.test(item?.name || ""))
+    return "Pico 2W Wireless";
   return wifiRecorderPorts.has(item?.id) || /pico\s*2w\s+wifi/i.test(item?.name || "")
     ? "Pico 2w wifi" : item?.name || "PicoRecorder";
 }
 function markWifiRecorder(transport) {
   if (!output) return;
-  wifiRecorderPorts.set(output.id,transport);
+  wifiRecorderPorts.set(output.id,{transport,combined:combinedRadio});
   pc("output").textContent = transport + (speakerOn ? " + browser audio" : "");
   pc("model").textContent = recorderModel(output);
   renderPortOptions();
@@ -943,6 +945,7 @@ function recorderView(show) {
   setRecorderBusy(false);
   recorderVersionSequence = undefined;
   radioRequest = undefined;
+  combinedRadio = false;
   if (hasWirelessPanel) {
     pc("wireless").hidden=true;
     pc("wireless").open=pc("credentials").open=false;
@@ -1122,10 +1125,11 @@ pc("profile-save").addEventListener("click",()=>writeProfile(33));
 // A cached pre-Wi-Fi page must still be able to connect to MIDI.
 const hasWirelessPanel = ["wireless","credentials","key","radio","radio-now","radio-result","radio-save"]
   .every(id => pc(id));
-let radioRequest;
+let radioRequest, combinedRadio=false;
 function requestRadio(save) {
   if (!hasWirelessPanel || !recorderActive || !output || (save && pc("wireless").hidden)) return;
   const id=sequence=(sequence+1)%128;
+  if(save && Number(pc("radio").value) > (combinedRadio ? 3 : 2))return;
   radioRequest={id,save};
   pc("radio-save").disabled=true;
   if(save) pc("radio-result").textContent="Saving…";
@@ -1154,11 +1158,14 @@ function recorderReply(event) {
   if(d.length===28 && prefix.every((b,i)=>b===d[i]) && d[6]===101 && d[8]===80 &&
      d[9]===67 && d[10]===14 && d[27]===247) {
     if(!recorderActive || event.target.id!==inputId || d[7]!==radioRequest?.id ||
-       d[11]>2 || d[12]>2 || d[13]>1 || d[14]>2)return true;
+       d[11]>(combinedRadio?3:2) || d[12]>(combinedRadio?3:2) || d[13]>1 || d[14]>2)return true;
     const key=String.fromCharCode(...d.slice(15,27));
     if(!/^[A-HJ-NP-Z2-9]{12}$/.test(key))return true;
     markWifiRecorder("USB MIDI");
-    pc("radio-now").textContent=["Off","Bluetooth MIDI",d[13]?"Wi-Fi":"Wi-Fi failed"][d[11]];
+    const all = pc("radio-all");
+    if (all) all.disabled = all.hidden = !combinedRadio;
+    pc("radio-now").textContent=["Off","Bluetooth MIDI",d[13]?"Wi-Fi":"Wi-Fi failed",
+      d[13]?"All connections":"Bluetooth MIDI · Wi-Fi failed"][d[11]];
     pc("key").textContent=key;
     pc("radio").value=String(d[12]);
     pc("wireless").hidden=false;
@@ -1174,6 +1181,7 @@ function recorderReply(event) {
     if (recorderActive && event.target.id===inputId && d[7]===recorderVersionSequence &&
         d[11]>0 && d[11]<128 && d[12]<128) {
       pc("firmware").textContent = "Firmware v"+d[11]+"."+d[12];
+      combinedRadio = d[11]>15 || (d[11]===15 && d[12]>=15);
       if (d[11]>15 || (d[11]===15 && d[12]>=12)) requestRadio(false);
       oldDisplayFirmware = d[11]===15 && d[12]<11;
       updateProfileActions();
