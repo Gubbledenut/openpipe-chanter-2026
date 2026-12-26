@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.37, firmware support: 26.3.17
+// OpenPipe 2026 Configurator 26.2.38, firmware support: 26.3.17
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -124,7 +124,7 @@ function renderChart(connected) {
     return;
   }
   if (failedChart) return;
-  const path = `fingering-charts/${file}?v=26.2.37`;
+  const path = `fingering-charts/${file}?v=26.2.38`;
   if (chartImage.getAttribute("src") !== path) chartImage.src = path;
   chartImage.alt = tr("Fingering chart for {name}", {name});
   chartLink.href = path;
@@ -601,7 +601,7 @@ function render() {
   connect.textContent = warblActive ? "WARBL connected" : recorderActive ? "PicoRecorder connected" : connected ? tr("Chanter connected") : tr("Connect MIDI");
   if (recorderActive) {
     const name = output?.name || "PicoRecorder";
-    pc("model").textContent = name;
+    pc("model").textContent = recorderModel(output);
     const midiLabel = /bluetooth|\bble\b/i.test(name) ? "BLE MIDI" : /usb/i.test(name) ? "USB MIDI" : "MIDI";
     pc("output").textContent = midiLabel + (speakerOn ? " + browser audio" : "");
   }
@@ -741,6 +741,17 @@ function recorderMatch(profile,mask) {
 }
 
 const recorderPorts = new Set();
+const wifiRecorderPorts = new Set();
+function recorderModel(item) {
+  return wifiRecorderPorts.has(item?.id) || /pico\s*2w\s+wifi/i.test(item?.name || "")
+    ? "Pico 2w wifi" : item?.name || "PicoRecorder";
+}
+function markWifiRecorder() {
+  if (!output) return;
+  wifiRecorderPorts.add(output.id);
+  pc("model").textContent = recorderModel(output);
+  renderPortOptions();
+}
 let recorderVersionSequence, oldDisplayFirmware = false;
 let recorderActive = false, recorderPoll, recorderWrite, recorderLast, recorderMask, recorderProfile;
 const pc = key => byId("pc-" + key);
@@ -1007,7 +1018,7 @@ async function setRecorderImage(profile, offset) {
   clearRecorderImage();
   const request=imageRequest;
   const file=["Picocorder_V8","Teensycorder_Original","Teensycorder_single"][profile];
-  const path="fingering-charts/"+file+"_fingering.svg?v=26.2.37&gs4=1";
+  const path="fingering-charts/"+file+"_fingering.svg?v=26.2.38&gs4=1";
   const img=pc("image"), link=pc("image-link"), hint=pc("image-hint");
   img.onerror=()=>{
     if (request!==imageRequest) return;
@@ -1117,12 +1128,22 @@ if (hasWirelessPanel) pc("radio-save").addEventListener("click",()=>requestRadio
 
 function recorderReply(event) {
   const d=event.data;
+  // Bluetooth identification carries no access point credentials.
+  if(d.length===13 && prefix.every((b,i)=>b===d[i]) && d[6]===101 &&
+     d[8]===80 && d[9]===67 && d[10]===15 && d[11]===87 && d[12]===247) {
+    if(recorderActive && event.target.id===inputId && d[7]===radioRequest?.id && !radioRequest.save) {
+      markWifiRecorder();
+      radioRequest=undefined;
+    }
+    return true;
+  }
   if(d.length===28 && prefix.every((b,i)=>b===d[i]) && d[6]===101 && d[8]===80 &&
      d[9]===67 && d[10]===14 && d[27]===247) {
     if(!recorderActive || event.target.id!==inputId || d[7]!==radioRequest?.id ||
        d[11]>2 || d[12]>2 || d[13]>1 || d[14]>2)return true;
     const key=String.fromCharCode(...d.slice(15,27));
     if(!/^[A-HJ-NP-Z2-9]{12}$/.test(key))return true;
+    markWifiRecorder();
     pc("radio-now").textContent=["Off","Bluetooth MIDI",d[13]?"Wi-Fi":"Wi-Fi failed"][d[11]];
     pc("key").textContent=key;
     pc("radio").value=String(d[12]);
@@ -1462,6 +1483,7 @@ async function selectDevice(id) {
   if (warblActive) {
     for (const name of ["chanter-layout","chanter-guide","chanter-level"]) byId(name).hidden=true;
   }
+  wifiRecorderPorts.delete(id);
   output = warblActive ? undefined : midi.outputs.get(id);
   inputId = warbl?.id;
   deviceState = undefined;
@@ -1578,7 +1600,7 @@ function renderPortOptions() {
   port.replaceChildren(new Option(tr("Choose a device"), ""),
     ...outputs.map(item => {
       const index = identified.findIndex(candidate => candidate.id === item.id);
-      const label = recorderPorts.has(item.id) ? item.name || "PicoRecorder" : index < 0 ? item.name || tr("MIDI output") :
+      const label = recorderPorts.has(item.id) ? recorderModel(item) : index < 0 ? item.name || tr("MIDI output") :
         identified.length === 1 ? "OpenPipe2026" : `OpenPipe2026 (${index + 1})`;
       return new Option(label, item.id);
     }));
@@ -1625,6 +1647,7 @@ function refreshPorts() {
   for (const input of midi.inputs.values()) input.onmidimessage = receive;
   const outputs = playablePorts();
   const connectedIds = new Set(outputs.map(item => item.id));
+  for (const id of wifiRecorderPorts) if (!connectedIds.has(id)) wifiRecorderPorts.delete(id);
   for (const id of recorderPorts) if (!connectedIds.has(id)) recorderPorts.delete(id);
   if (recorderActive && midi.inputs.get(inputId)?.state === "disconnected") {
     port.value="";

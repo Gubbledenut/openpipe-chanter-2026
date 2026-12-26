@@ -8,7 +8,7 @@ class ChanterPreview {
         return response.json();
       });
     this.loading ??= Promise.all([
-      load("preview-samples.json"), load("simulation-data.json?v=26.2.37"),
+      load("preview-samples.json"), load("simulation-data.json?v=26.2.38"),
     ]).then(([samples, simulation]) => {
       this.samples = samples;
       this.fingerings = simulation.fingerings;
