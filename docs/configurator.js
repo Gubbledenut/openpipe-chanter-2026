@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.36, firmware support: 26.3.17
+// OpenPipe 2026 Configurator 26.2.37, firmware support: 26.3.17
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -124,7 +124,7 @@ function renderChart(connected) {
     return;
   }
   if (failedChart) return;
-  const path = `fingering-charts/${file}?v=26.2.36`;
+  const path = `fingering-charts/${file}?v=26.2.37`;
   if (chartImage.getAttribute("src") !== path) chartImage.src = path;
   chartImage.alt = tr("Fingering chart for {name}", {name});
   chartLink.href = path;
@@ -918,9 +918,11 @@ function recorderView(show) {
   setRecorderBusy(false);
   recorderVersionSequence = undefined;
   radioRequest = undefined;
-  pc("wireless").hidden=true;
-  pc("wireless").open=pc("credentials").open=false;
-  pc("key").textContent=pc("radio-result").textContent="";
+  if (hasWirelessPanel) {
+    pc("wireless").hidden=true;
+    pc("wireless").open=pc("credentials").open=false;
+    pc("key").textContent=pc("radio-result").textContent="";
+  }
   pc("firmware").textContent = "Firmware version unavailable";
   latencyDirty=false;
   setLatencyPreset(-1);
@@ -1005,7 +1007,7 @@ async function setRecorderImage(profile, offset) {
   clearRecorderImage();
   const request=imageRequest;
   const file=["Picocorder_V8","Teensycorder_Original","Teensycorder_single"][profile];
-  const path="fingering-charts/"+file+"_fingering.svg?v=26.2.36&gs4=1";
+  const path="fingering-charts/"+file+"_fingering.svg?v=26.2.37&gs4=1";
   const img=pc("image"), link=pc("image-link"), hint=pc("image-hint");
   img.onerror=()=>{
     if (request!==imageRequest) return;
@@ -1092,9 +1094,12 @@ function writeProfile(cmd) {
 pc("profile-apply").addEventListener("click",()=>writeProfile(32));
 pc("profile-save").addEventListener("click",()=>writeProfile(33));
 // This capability is confirmed by a USB-only reply from the Wi-Fi test sketch.
+// A cached pre-Wi-Fi page must still be able to connect to MIDI.
+const hasWirelessPanel = ["wireless","credentials","key","radio","radio-now","radio-result","radio-save"]
+  .every(id => pc(id));
 let radioRequest;
 function requestRadio(save) {
-  if (!recorderActive || !output || (save && pc("wireless").hidden)) return;
+  if (!hasWirelessPanel || !recorderActive || !output || (save && pc("wireless").hidden)) return;
   const id=sequence=(sequence+1)%128;
   radioRequest={id,save};
   pc("radio-save").disabled=true;
@@ -1108,7 +1113,7 @@ function requestRadio(save) {
     if(save)pc("radio-result").textContent="No response. Reconnect by USB to verify.";
   },2500);
 }
-pc("radio-save").addEventListener("click",()=>requestRadio(true));
+if (hasWirelessPanel) pc("radio-save").addEventListener("click",()=>requestRadio(true));
 
 function recorderReply(event) {
   const d=event.data;

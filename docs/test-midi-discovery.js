@@ -7,6 +7,12 @@ const pageSource = typeof readFile === "function"
   ? readFile("docs/index.html")
   : require("fs").readFileSync("docs/index.html", "utf8");
 
+// The mock DOM creates missing nodes automatically. Check real HTML before using it.
+const ids = [...pageSource.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
+for (const [,fn,key] of source.matchAll(/\b(pc|byId)\("([^"]+)"\)/g)) {
+  const id = (fn==="pc" ? "pc-" : "") + key;
+  if (ids.filter(value=>value===id).length!==1) throw new Error("Missing or duplicate control: "+id);
+}
 const chartExists = filename => {
   const path="docs/fingering-charts/"+filename;
   const svg=typeof readFile==="function" ? readFile(path) : require("fs").readFileSync(path,"utf8");
@@ -318,13 +324,13 @@ liveNote = null;
 names = ["OHMI Highland", "OHMI Highland (7-hole)", "Säckpipa", "Unknown"];
 preset.value = "0";
 renderChart(true);
-assert(!chartLink.hidden && chartImage.src === "fingering-charts/Ohmi_Highland_fingering.svg?v=26.2.36", "original OHMI chart is shown");
+assert(!chartLink.hidden && chartImage.src === "fingering-charts/Ohmi_Highland_fingering.svg?v=26.2.37", "original OHMI chart is shown");
 preset.value = "1";
 renderChart(true);
-assert(chartImage.src === "fingering-charts/Ohmi_Highland_7_Hole_fingering.svg?v=26.2.36", "seven-hole OHMI uses the matching chart");
+assert(chartImage.src === "fingering-charts/Ohmi_Highland_7_Hole_fingering.svg?v=26.2.37", "seven-hole OHMI uses the matching chart");
 preset.value = "2";
 renderChart(true);
-assert(chartImage.src === "fingering-charts/Sackpipa_fingering.svg?v=26.2.36", "accented preset selects its chart");
+assert(chartImage.src === "fingering-charts/Sackpipa_fingering.svg?v=26.2.37", "accented preset selects its chart");
 chartImage.listeners.error();
 renderChart(true);
 assert(chartLink.hidden && !chartStatus.hidden && element("chart-help").hidden, "failed image reports an error");
