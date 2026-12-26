@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.42, firmware support: 26.3.17
+// OpenPipe 2026 Configurator 26.2.43, firmware support: 26.3.17
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -200,6 +200,27 @@ let identification;
 let names = [], deviceState, soundState, busy = false;
 let liveNote = null, speakerOn = false, speakerStarting = false;
 const preview = new ChanterPreview();
+const playbackEngine = byId("playback-engine");
+if (playbackEngine && window.isSecureContext && window.AudioWorkletNode && preview.chooseEngine) {
+  byId("engine-controls").hidden=false;
+  playbackEngine.value="standard";
+  preview.onFallback = () => {
+    playbackEngine.value="standard";
+    byId("engine-message").textContent="Enhanced unavailable. Using Standard.";
+    renderLive();
+  };
+  playbackEngine.addEventListener("change", async () => {
+    playbackEngine.disabled=true;
+    byId("engine-message").textContent="";
+    try {
+      await preview.chooseEngine(playbackEngine.value==="enhanced");
+    } finally {
+      playbackEngine.disabled=false;
+      renderLive();
+    }
+  });
+}
+
 const speaker = byId("speaker");
 const droneLevel = byId("drone-level");
 const droneLevelValue = byId("drone-level-value");

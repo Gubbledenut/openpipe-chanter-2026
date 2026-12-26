@@ -1,0 +1,61 @@
+// Run from the repository root with node docs/test-loop-engine.js.
+const assert=require("node:assert/strict");
+const fs=require("node:fs"),vm=require("node:vm");
+const read=file=>fs.readFileSync("docs/"+file,"utf8");
+async function check(sampleRate) {
+  let Processor;
+  class AudioWorkletProcessor {
+    constructor(){this.port={postMessage(){}};}
+  }
+  const env={sampleRate,AudioWorkletProcessor,registerProcessor(name,type){Processor=type;},
+    URL,document:{baseURI:"https://example.org/"},fetch:async url=>({
+      ok:true,json:()=>JSON.parse(read(url.pathname.slice(1)))})};
+  vm.runInNewContext(read("loop-engine.js"),env);
+  const Preview=vm.runInNewContext(read("live-audio.js")+"\nChanterPreview",env);
+  const audio=new Preview();
+  await audio.loadSamples();
+  audio.context={sampleRate};
+  const engine=new Processor({processorOptions:audio.prepareLoops()});
+  audio.processor={port:{postMessage:data=>engine.port.onmessage({data})}};
+  function render(n){
+    const block=new Float32Array(128),result=[];
+    for(let i=0;i<n;i++){
+      engine.process([],[[block]]);
+      result.push(...block);
+    }
+    assert(result.every(Number.isFinite));
+    return result;
+  }
+  for(const note of [60,69,71,74]){
+    audio.update(true,8,note,0,false,0,true,1,0,1.62);
+    render(16);
+    const data=render(160);
+    assert(Math.max(...data)>.1 && Math.max(...data)<.7);
+    const hz=440*2**((note-69)/12);
+    const period=Math.round(sampleRate/hz);
+    const error=data.slice(period).reduce((s,x,i)=>s+(x-data[i])**2,0);
+    const power=data.slice(period).reduce((s,x)=>s+x*x,0);
+    assert(error/power<.22,"Incorrect pitch at "+note+" on "+sampleRate);
+  }
+  for(let bank=3;bank<=8;bank++){
+    audio.update(true,bank,72,48,true,35,bank===8);
+    render(25);
+    assert(engine.voices[4].gain>0 || engine.voices.slice(5).some(v=>v.gain>0));
+    const v=engine.voices.find(v=>v.key!==null);
+    const phase=v.offset;
+    audio.update(true,bank,72,48,true,35,bank===8,.3,.5);
+    assert.equal(v.offset,phase);
+    render(4);
+  }
+  for(let i=0;i<120;i++){
+    audio.update(true,8,60+i%16,0,false,0,true,.8,0,1.62);
+    const data=render(1);
+    assert(data.every(x=>Math.abs(x)<1));
+  }
+  audio.update(false);
+  render(Math.ceil(.035*sampleRate/128)); // allow 35 ms for the release tail
+  assert(render(1).every(x=>x===0));
+  console.log("Loop engine passed at",sampleRate,"Hz");
+}
+(async()=>{for (const hz of [44100,48000,96000]) await check(hz);})()
+  .catch(e=>{console.error(e);process.exitCode=1;});

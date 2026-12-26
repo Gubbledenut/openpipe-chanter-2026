@@ -54,7 +54,7 @@ Gaita Galega keeps its original B4–C7 fingerings. The added C#7–C8 patterns 
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.42** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.43** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
 **OpenPipe Pico 2W chanter** — Use USB to read the password under **Wireless**. Join **OpenPipe Pico 2W** and open **http://192.168.4.1/** for the onboard page, or connect its BLE MIDI port to the offline Configurator. See [setup and wiring](pico2w_openpipe_wifi/README.md).
 
@@ -65,6 +65,8 @@ Web Configurator **26.2.42** supports English, Spanish, French and German. It fo
 In **Fingering Setup**, **Apply** changes the profile until restart. **Set as default** saves it together with the recorder’s currently applied settings. To see the live chart, expand **Fingering Chart**. In the contact strip, the upper dot of a pair is the left pad and the lower dot is the right pad. The chart highlights the matched fingering.
 
 Recorder firmware v14 adds Single Hole Recorder. Each lower hole accepts either pad or both. The recorder uses MIDI channel 1. In recorder settings, assign SW5 through SW8 to the existing actions, momentary MIDI CC or MIDI Panic. Choose Save as startup to keep assignments after power down. Earlier recorder firmware keeps its original controls.
+
+**Audio engine** — Standard is selected each time the page opens. In supported secure browsers choose Enhanced to try AudioWorklet playback with band-limited interpolation, smoothed pitch and gain, and short crossfades. Switch during a held note to compare the same samples, tuning and level. Browser audio changes only. MIDI output and the instrument’s own Wi-Fi page are unchanged. If Enhanced cannot start the player returns to Standard.
 
 **Offline playback** — Open Configurator online and wait for **Offline ready**. Install the app if offered or bookmark the page. Use the same browser profile offline. The app saves its interface, sound banks and SVG charts locally. To update, visit online and reopen after closing all Configurator windows.
 

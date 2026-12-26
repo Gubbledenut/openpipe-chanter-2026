@@ -32,6 +32,100 @@ class ChanterPreview {
   async start() {
     this.context ??= new AudioContext();
     await Promise.all([this.context.resume(), this.loadSamples()]);
+    if (this.wantEnhanced) await this.chooseEngine(true);
+  }
+
+  // Build periodic padding and normalized windowed-sinc kernels once, off
+  // the audio thread. Each successive filter covers another quarter octave.
+  prepareLoops() {
+    if (this.loopData) return this.loopData;
+    const taps = 24, phases = 128, loops = [];
+    this.loopIds = new Map();
+    const add = pcm => {
+      if (this.loopIds.has(pcm)) return;
+      this.loopIds.set(pcm,loops.length);
+      const size = pcm.length;
+      loops.push(Float32Array.from({length:size+taps}, (_,i) =>
+        pcm[((i - taps/2 + 1) % size + size) % size] / 32768));
+    };
+    for (const bank of [...this.samples.banks,this.traverso]) {
+      for (const [,pcm] of bank.notes) add(pcm);
+      add(bank.drone);
+    }
+    const filters = Array.from({length:17}, (_,index) => {
+      const cutoff = 2 ** (-index / 4);
+      const table = new Float32Array((phases+1)*taps);
+      for (let phase=0; phase<=phases; ++phase) {
+        const base = phase*taps;
+        let total = 0;
+        for (let j=0; j<taps; ++j) {
+          const x = j - taps/2 + 1 - phase/phases;
+          const angle = Math.PI*x;
+          const window = .5 + .5*Math.cos(2*angle/taps);
+          const weight = window * (x===0 ? cutoff : Math.sin(cutoff*angle)/angle);
+          table[base+j] = weight;
+          total += weight;
+        }
+        for (let j=0; j<taps; ++j) table[base+j] /= total;
+      }
+      return table;
+    });
+    return this.loopData = {loops, filters, taps, phases};
+  }
+
+  async chooseEngine(enhanced) {
+    this.wantEnhanced = enhanced;
+    if (!enhanced) {
+      const old = this.processor;
+      this.processor = null;
+      if (old) {
+        old.port.onmessage = () => { old.disconnect(); old.port.close(); };
+        old.port.postMessage(null);
+      }
+      return;
+    }
+    if (!this.context || !this.samples || this.processor) return;
+    try {
+      this.moduleReady ??= this.context.audioWorklet.addModule(
+        new URL("loop-engine.js?v=26.2.43",document.baseURI));
+      await this.moduleReady;
+      if (!this.wantEnhanced || this.processor) return;
+      const node = new AudioWorkletNode(this.context,"openpipe-loops",{
+        numberOfInputs:0, numberOfOutputs:1, outputChannelCount:[1],
+        processorOptions:this.prepareLoops()
+      });
+      node.onprocessorerror = () => {
+        node.disconnect();
+        if (node === this.processor) {
+          this.processor = null;
+          this.wantEnhanced = false;
+          this.onFallback?.();
+        }
+      };
+      node.connect(this.context.destination);
+      this.stopVoice(this.chanter);
+      this.stopVoice(this.drone);
+      this.chanter = this.drone = this.noteKey = this.droneBank = null;
+      this.lastFrame = undefined;
+      this.processor = node;
+    } catch (error) {
+      console.warn("Enhanced audio unavailable",error);
+      this.moduleReady = null;
+      this.wantEnhanced = false;
+      this.onFallback?.();
+    }
+  }
+
+  loopVoice(key, pcm, root, note, gain) {
+    const frequency = 440 * 2 ** ((note-69)/12);
+    const rate = frequency * (root ? this.samples.sampleRate/root : pcm.length) / this.context.sampleRate;
+    const filter = Math.min(16, Math.max(0, Math.ceil(4*Math.log2(rate))));
+    return {key, id:this.loopIds.get(pcm), gain, rate, filter};
+  }
+
+  nearest(bank,note) {
+    return bank.notes.reduce((nearest, sample) =>
+      Math.abs(sample[0] - note) < Math.abs(nearest[0] - note) ? sample : nearest);
   }
 
   stopVoice(voice) {
@@ -72,12 +166,24 @@ class ChanterPreview {
     const droneBank = dronePlaying ? bankKey : null;
     const droneGain = 0.085 * droneLevel / 35;
     const melodyGain = melodyLevel * expression;
+    if (this.processor) {
+      const state = [noteKey,droneBank,droneNote,droneGain,melodyGain,bend];
+      if (this.lastFrame && state.every((v,i)=>v===this.lastFrame[i])) return;
+      this.lastFrame = state;
+      let melody = null, drone = null;
+      if (playing) {
+        const [,pcm,root] = this.nearest(bank,note);
+        melody = this.loopVoice(noteKey,pcm,root,note+bend,melodyGain);
+      }
+      if (dronePlaying) drone = this.loopVoice(droneBank,bank.drone,bank.droneRootHz,droneNote,droneGain);
+      this.processor.port.postMessage({melody,drone});
+      return;
+    }
     if (noteKey !== this.noteKey) {
       this.stopVoice(this.chanter);
       this.chanter = null;
       if (playing) {
-        const [, pcm, rootHz] = bank.notes.reduce((nearest, sample) =>
-          Math.abs(sample[0] - note) < Math.abs(nearest[0] - note) ? sample : nearest);
+        const [, pcm, rootHz] = this.nearest(bank,note);
         this.chanter = this.playVoice(pcm, note, melodyGain, rootHz);
       }
       this.noteKey = noteKey;
