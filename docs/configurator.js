@@ -213,10 +213,13 @@ const legacySensors = [["T1", 7], ["1", 6], ["2", 5], ["3", 4], ["4", 3], ["5", 
   ["T2", 10], ["6", 1], ["7", 0]];
 const ohmiSensors = [["T1", 7], ["1", 3], ["2", 2], ["3", 1], ["4", 10]];
 const ohmi7HoleSensors = [["T1", 7], ["1", 6], ["2", 5], ["3", 4], ["4", 3]];
+function liveTable(key) {
+  return (window.openPipeFingerings ?? preview.fingerings)?.find(t => fingeringKey(t.name) === key);
+}
 function presetTonic() {
   return preview.samples?.tonics[names[deviceState?.active]] ??
     preview.samples?.tonics[Object.keys(preview.samples.tonics).find(name =>
-      fingeringKey(name) === fingeringKey(names[deviceState?.active] ?? ""))] ?? 69;
+      fingeringKey(name) === fingeringKey(names[deviceState?.active] ?? ""))] ?? liveTable(fingeringKey(names[deviceState?.active] ?? ""))?.tonic ?? 69;
 }
 
 const droneFor = tonic => tonic >= 24 ? tonic - 24 : tonic % 12;
@@ -249,7 +252,7 @@ function renderStaff(note) {
 }
 
 function playbackShift() {
-  return preview.samples && soundState?.tonic !== undefined ? soundState.tonic - presetTonic() : 0;
+  return soundState?.tonic !== undefined && (preview.samples || window.openPipeFingerings) ? soundState.tonic - presetTonic() : 0;
 }
 function soundingNote(note, shift) {
   return Math.max(0, Math.min(127, note + shift));
@@ -472,7 +475,7 @@ function patternColumn(p,sensors,n) {
 function buildLiveChart(connected) {
   const activeName = connected && names[deviceState.active];
   const key = activeName && fingeringKey(activeName);
-  const table = key && fingeringCharts[key] && preview.fingerings?.find(t => fingeringKey(t.name) === key);
+  const table = key && fingeringCharts[key] && liveTable(key);
   byId("live-chart").hidden = !table;
   const shift = table ? playbackShift() : 0;
   if (chartTable === table) {
@@ -998,7 +1001,7 @@ async function setRecorderImage(profile, offset) {
   clearRecorderImage();
   const request=imageRequest;
   const file=["Picocorder_V8","Teensycorder_Original","Teensycorder_single"][profile];
-  const path="fingering-charts/"+file+"_fingering.svg?v=26.2.35";
+  const path="fingering-charts/"+file+"_fingering.svg?v=26.2.35&gs4=1";
   const img=pc("image"), link=pc("image-link"), hint=pc("image-hint");
   img.onerror=()=>{
     if (request!==imageRequest) return;
@@ -1498,6 +1501,7 @@ async function selectDevice(id) {
       layoutChoice.value = "";
     }
     updateFingeringChoices();
+    buildLiveChart(true);
     status.textContent = "";
     let sounds = state.soundSupported ? await request(SOUND_GET, 2) : null;
     if (attempt !== generation) return;

@@ -7,7 +7,7 @@
 // Select Breath in Configurator at rest. Use Touch if no sensor is fitted.
 #define PRESSURE_SENSOR 2
 // 0 = MIDI only, 1 = detect SGTL5000 shield on 4.0/4.1 only (LC/3.x always MIDI only).
-#define USE_DAC 1
+#define USE_DAC 0
 #if PRESSURE_SENSOR != 1 && PRESSURE_SENSOR != 2
 #error "Select PRESSURE_SENSOR 1 or 2"
 #endif

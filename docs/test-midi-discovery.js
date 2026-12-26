@@ -20,6 +20,8 @@ const recorderImages = ["Picocorder_V8","Teensycorder_Original","Teensycorder_si
 for (const [,file] of source.matchAll(/"([A-Z][A-Za-z0-9_]+[.]svg)"/g)) {
   if (!chartExists(file)) throw new Error("Missing chart or legend "+file);
 }
+const liveTables = typeof readFile === "function" ? readFile("docs/live-fingerings.js")
+  : require("fs").readFileSync("docs/live-fingerings.js","utf8");
 const setup = `
 const elements = new Map();
 function element(id) {
@@ -108,6 +110,17 @@ const tests = `
   assert(element("live-chart").hidden,"Disconnect hides the chart");
   deviceState=undefined;
   preview.fingerings=undefined;
+  ${liveTables}
+  for (const patch of [11,17]) {
+    deviceState={active:0,versionParts:[26,3,patch]};
+    buildLiveChart(true);
+    highlightChart(0x420);
+    assert(!element("live-chart").hidden && countHits()===1 &&
+      chartMatches(chartColumns,0x420)[0].note===(patch===11?94:84),"Live Gaita without browser audio");
+    buildLiveChart(false);
+  }
+  delete window.openPipeFingerings;
+  deviceState=undefined;
   names=[];
 }
 
@@ -691,6 +704,8 @@ return (async () => {
     const count=recorderCharts[profile].filter(([closed,,either=0])=>(key & ~either)===closed).length;
     check(count<=1,"Duplicate recorder fingering");
   }
+  for (const profile of [0,1]) for (const hole6 of [0,128,256,384])
+    check(recorderMatch(profile,111|hole6)?.[1]===68,"G sharp 4 accepts all hole 6 states");
   const single=recorderCharts[2];
   check(single.length===38 && new Set(single.map(row=>row[1])).size===33,"Single Hole Recorder note range");
   let matches=0;
