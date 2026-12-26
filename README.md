@@ -53,7 +53,7 @@ Gaita Galega keeps its original B4–C7 fingerings. The added C#7–C8 patterns 
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.38** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.39** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
 **Pico 2w wifi** (test recorder) — Connect by USB MIDI and expand **Wireless** to reveal the device password or select a startup mode. Save the mode and power cycle to switch. In Wi-Fi mode, join **Pico2w WIFI** and open **http://192.168.4.1/** on the connected phone. With v15.13, tap **Speaker muted** on the local page to play Traverso through the browser. USB MIDI stays available in every mode. Other recorder sketches and chanters keep their normal controls.
 
@@ -62,6 +62,10 @@ Web Configurator **26.2.38** supports English, Spanish, French and German. It fo
 In **Fingering Setup**, **Apply** changes the profile until restart. **Set as default** saves it together with the recorder’s currently applied settings. To see the live chart, expand **Fingering Chart**. In the contact strip, the upper dot of a pair is the left pad and the lower dot is the right pad. The chart highlights the matched fingering.
 
 Recorder firmware v14 adds Single Hole Recorder. Each lower hole accepts either pad or both. The recorder uses MIDI channel 1. In recorder settings, assign SW5 through SW8 to the existing actions, momentary MIDI CC or MIDI Panic. Choose Save as startup to keep assignments after power down. Earlier recorder firmware keeps its original controls.
+
+**Offline playback** — Open Configurator online and wait for **Offline ready**. Install the app if offered or bookmark the page. Use the same browser profile offline. The app saves its interface, sound banks and SVG charts locally. To update, visit online and reopen after closing all Configurator windows.
+
+For Pico2w_WIFI select Bluetooth MIDI over USB, save and power cycle. On Mac connect **Pico 2w wifi BLE MIDI** in Audio MIDI Setup, then select the BLE MIDI port and enable the speaker. MIDI and SysEx permissions are required. The recorder hosts its own page only in Wi-Fi mode.
 
 [Open Configurator](https://gubbledenut.github.io/openpipe-chanter-2026/)
 
@@ -122,7 +126,7 @@ Open the sketch for your board in Arduino IDE and follow its build and upload in
 
 Gaita Galega adds C6 with only hole 2 covered among the upper holes and holes 4–7 optional. For B♭6 cover holes 2–5 only. Both use an open thumb and the normal T2 activation. Note names assume a C5 tonic.
 
-Teensy, XIAO RP2040 and ESP32-S3 report **26.3.17**. In Configurator 26.2.38, expand Latency to set the note stability interval to 32, 48, 64, 128 or 256 sample equivalents at 44.1 kHz. Each selection resets the transition hold to 20, 25, 30, 40 or 55 ms respectively. Changes apply immediately until restart (default 64 and 30 ms). Sensor polling and audio output add time. Gate release bypasses the hold.
+Teensy, XIAO RP2040 and ESP32-S3 report **26.3.17**. In Configurator 26.2.39, expand Latency to set the note stability interval to 32, 48, 64, 128 or 256 sample equivalents at 44.1 kHz. Each selection resets the transition hold to 20, 25, 30, 40 or 55 ms respectively. Changes apply immediately until restart (default 64 and 30 ms). Sensor polling and audio output add time. Gate release bypasses the hold.
 
 Compile and flash the board sketch in Arduino IDE. Configurator shows the installed version. Firmware downloads and update mode are unavailable.
 

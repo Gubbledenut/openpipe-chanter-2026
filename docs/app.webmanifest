@@ -1,0 +1,13 @@
+{
+  "name": "OpenPipe 2026 Configurator",
+  "short_name": "OpenPipe",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#111617",
+  "background_color": "#111617",
+  "icons": [
+    {"src":"openpipe-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"openpipe-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}
