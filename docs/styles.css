@@ -170,7 +170,8 @@ body:has(#pc-panel:not([hidden])) .configurator-version {color:#86e4b4;font-weig
 }
 .connection-panel:has(#pc-connection:not([hidden])) :is(.connection-controls,#pc-connection){display:contents}
 .connection-panel:has(#pc-connection:not([hidden])) #connection-title {grid-area:label;align-self:start;font-size:.96rem;margin:0}
-.connection-panel:has(#pc-connection:not([hidden])) #connect {grid-area:label;align-self:end;margin-top:1.6rem;padding-inline:.3rem;font-size:.9rem}
+.connection-panel:has(#pc-connection:not([hidden])) .connection-buttons {grid-area:label;align-self:end;margin-top:1.6rem;display:grid;gap:.35rem}
+.connection-panel:has(#pc-connection:not([hidden])) .connection-buttons button{padding-inline:.3rem;font-size:.9rem}
 .connection-panel:has(#pc-connection:not([hidden])) #ports {grid-area:ports;display:grid;gap:.55rem;min-width:0}
 .connection-panel:has(#pc-connection:not([hidden])) #port {min-width:0}
 .connection-panel:has(#pc-connection:not([hidden])) #speaker {grid-area:speaker;align-self:end}
@@ -224,7 +225,7 @@ body:has(#pc-panel:not([hidden])) .configurator-version {color:#86e4b4;font-weig
     padding:.75rem;gap:.75rem;grid-template-columns:repeat(2,minmax(0,1fr));
     grid-template-areas:"label label" "ports ports" "speaker volume" "device device" "mode mode" "pressure pressure" "message message";
   }
-  .connection-panel:has(#pc-connection:not([hidden])) #connect {margin-top:1.7rem}
+  .connection-panel:has(#pc-connection:not([hidden])) .connection-buttons {margin-top:1.7rem}
   #pc-pressure {text-align:left}
   #pc-mode-field>* {flex:1 1 auto}
   #pc-volume-control label[for="pc-volume"] {font-size:.83rem}
@@ -258,3 +259,4 @@ body:has(#pc-panel:not([hidden])) .configurator-version {color:#86e4b4;font-weig
 }
 #pc-pending-text {flex:1 1 14rem;font-size:.92rem}
 #pc-panel #pc-apply-all {margin:0}
+.connection-buttons{display:flex;gap:.5rem;flex-wrap:wrap}

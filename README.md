@@ -54,7 +54,7 @@ Gaita Galega keeps its original B4–C7 fingerings. The added C#7–C8 patterns 
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.41** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.42** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
 **OpenPipe Pico 2W chanter** — Use USB to read the password under **Wireless**. Join **OpenPipe Pico 2W** and open **http://192.168.4.1/** for the onboard page, or connect its BLE MIDI port to the offline Configurator. See [setup and wiring](pico2w_openpipe_wifi/README.md).
 
@@ -68,7 +68,9 @@ Recorder firmware v14 adds Single Hole Recorder. Each lower hole accepts either 
 
 **Offline playback** — Open Configurator online and wait for **Offline ready**. Install the app if offered or bookmark the page. Use the same browser profile offline. The app saves its interface, sound banks and SVG charts locally. To update, visit online and reopen after closing all Configurator windows.
 
-For Pico2w_Wireless select All connections or Bluetooth MIDI over USB, save and power cycle. On Mac connect **Pico 2W Wireless BLE MIDI** in Audio MIDI Setup, then select the BLE MIDI port and enable the speaker. MIDI and SysEx permissions are required. Use just one browser speaker at a time. Older Pico2w_WIFI firmware retains its three original choices.
+**Direct Bluetooth** — In Configurator 26.2.42 or later, use **Connect Bluetooth** in a browser that offers Web Bluetooth, such as supported Chrome installations on Android or Mac. First enable **All connections** or **Bluetooth MIDI** on the instrument and power cycle if changed. Disconnect any other Bluetooth MIDI app or computer using it. Allow Bluetooth access, select **Pico 2W Wireless BLE MIDI** or **OpenPipe Pico 2W BLE MIDI** and turn on the speaker. The direct connection belongs to the browser. Choose **Disconnect Bluetooth** to return to system MIDI. The button is hidden when the browser lacks Web Bluetooth. The onboard Wi-Fi page uses its own connection.
+
+**USB or system MIDI** — Use **Connect MIDI** and permit MIDI and SysEx access. On Mac you can connect the instrument in Audio MIDI Setup first to make its MIDI port available to other applications. Use USB to read the Wi-Fi password or change the radio mode in Configurator.
 
 [Open Configurator](https://gubbledenut.github.io/openpipe-chanter-2026/)
 
