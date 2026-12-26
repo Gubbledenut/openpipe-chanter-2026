@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.40, firmware support: 26.3.17
+// OpenPipe 2026 Configurator 26.2.41, firmware support: 26.3.17
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -19,7 +19,7 @@ const firmware = byId("firmware");
 const variants = [
   "Teensy 4.0 MIDI", "XIAO MIDI", "Teensy 4.0 Audio", "XIAO Audio",
   "Teensy LC MIDI", "Teensy 3.5 MIDI", "Teensy 3.6 MIDI", "Teensy 4.1 MIDI", "Teensy 4.1 Audio",
-  "ESP32-S3-Zero Audio", null, "Pico 2 W Audio", null, "XIAO nRF52840 Plus MIDI", "ESP32-S3-Zero Breath Audio",
+  "ESP32-S3-Zero Audio", null, "Pico 2 W Audio", null, "XIAO nRF52840 Plus MIDI", "ESP32-S3-Zero Breath Audio", "Pico 2 W Wireless MIDI",
 ];
 const hasAudio = variant => variant === 2 || variant === 3 || variant === 8 || variant === 9 || variant === 11 || variant === 14;
 const isEsp32 = variant => variant === 9 || variant === 14;
@@ -36,6 +36,7 @@ const shouldRetryAudioStatus = state =>
   (state.variantId === 3 || state.variantId === 11 || isEsp32(state.variantId)) && state.audioStatus === 1;
 
 function boardName(id) {
+  if (id === 15) return "OpenPipe Pico 2W";
   if (id === 11) return "Raspberry Pi Pico 2 W";
   if (id === 13) return "Seeed XIAO nRF52840 Plus";
   if (isEsp32(id)) return "Waveshare ESP32-S3-Zero";
@@ -94,7 +95,7 @@ const chartStatus = byId("chart-status");
 let displayedChart, failedChart;
 function supportsLatency(state) {
   const [major, minor, patch] = state.versionParts;
-  return (state.variantId <= 10 || state.variantId === 14) &&
+  return (state.variantId <= 10 || state.variantId === 15 || state.variantId === 14) &&
     (major > 26 || (major === 26 && (minor > 3 || (minor === 3 && patch >= 16))));
 }
 function shortGaita(version) {
@@ -420,6 +421,14 @@ function renderLive() {
     (deviceState?.variantId === 14 && deviceState?.breathMode === 1 &&
       (supportsAllBreathFingerings(deviceState) ||
         fingeringKey(names[deviceState.active]) === "GAITA GALEGA"));
+  if (deviceState?.variantId === 15) {
+    const master = Number(byId("op-master").value)/100;
+    const level = usingBreath ? picoExpression ** 0.4 : 1;
+    preview.update(speakerOn, soundState?.sound, played, currentDrone(tonic),
+      usingBreath ? latestBreathOn : latestTouchOn, Number(droneLevel.value)*master,
+      soundName(8)==="Traverso", master*level);
+    return;
+  }
   preview.update(speakerOn, soundState?.sound, played, currentDrone(tonic),
     usingBreath ? latestBreathOn : latestTouchOn,
     Number(droneLevel.value), soundName(8) === "Traverso");
@@ -604,6 +613,7 @@ function render() {
     const midiLabel = recorderTransport(output);
     pc("output").textContent = midiLabel + (speakerOn ? " + browser audio" : "");
   }
+  if(byId("op-pico")) byId("op-pico").hidden=!(connected && deviceState.variantId===15);
   firmware.hidden = !connected;
   if (connected) {
     const id = deviceState.variantId;
@@ -614,7 +624,7 @@ function render() {
     const mode = (hardware === undefined ? hasAudio(id) : hardware === 2) ? tr("MIDI + audio") : "MIDI";
     const detail = hardware === 1 ? tr("No audio module detected") :
       hardware === 3 ? tr("Audio module detected, setup failed") : "";
-    byId("midi-mode").textContent = detail ? `${mode} · ${detail}` : mode;
+    byId("midi-mode").textContent = id===15 && picoLink ? picoLink : detail ? `${mode} · ${detail}` : mode;
   }
   soundSection.hidden = !connected || !soundState?.mask;
   const canChooseSound = soundChoice.options.length > 1 ||
@@ -1343,7 +1353,51 @@ function pollRecorder() {
 }
 setInterval(pollRecorder,125);
 
+// OpenPipe Pico 2 W uses a dedicated command, separate from recorder settings.
+let picoRadioId, picoExpression=0, picoLink="";
+const picoPorts=new Map();
+function sendPicoRadio(value) {
+  if (!output || deviceState?.variantId!==15) return;
+  const id=picoRadioId=sequence=(sequence+1)%128;
+  byId("op-radio-save").disabled=true;
+  const failed=()=>{
+    if(picoRadioId!==id)return;
+    picoRadioId=undefined;
+    byId("op-radio-save").disabled=false;
+    byId("op-health").textContent="Wireless settings unavailable. Reconnect by USB.";
+  };
+  try { output.send([...prefix,18,id,value,247]); }
+  catch { failed(); return; }
+  setTimeout(failed,2500);
+}
+byId("op-radio-save")?.addEventListener("click",()=>sendPicoRadio(Number(byId("op-radio").value)));
+byId("op-master")?.addEventListener("input",()=>{
+  byId("op-volume").textContent=byId("op-master").value+"%";
+  renderLive();
+});
+function picoReply(event) {
+  const d=event.data;
+  if(deviceState?.variantId!==15 || !output || event.target.id!==inputId ||
+     ![14,26].includes(d.length) || !prefix.every((b,i)=>b===d[i]) ||
+     d[6]!==82 || d[7]!==picoRadioId || d[d.length-1]!==247 || d[8]>2 ||
+     d[9]>3 || d[10]>3 || d[11]>1 || d[12]>2 || (d[12]===1)!==(d.length===26))return;
+  picoRadioId=undefined;
+  picoLink=["BLE MIDI","USB MIDI","Wi-Fi"][d[12]];
+  picoPorts.set(output.id,picoLink);
+  renderPortOptions();
+  byId("midi-mode").textContent=picoLink;
+  byId("op-radio-panel").hidden=d[12]===0;
+  byId("op-credentials").hidden=d[12]!==1;
+  byId("op-key").textContent=d[12]===1?String.fromCharCode(...d.slice(13,25)):"";
+  byId("op-radio-now").textContent=["USB only","Bluetooth MIDI","Wi-Fi","All connections"][d[9]]+
+    ((d[9]&2) && !d[11]?" · Wi-Fi failed":"");
+  byId("op-radio").value=String(d[10]);
+  byId("op-radio-save").disabled=false;
+  byId("op-radio-result").textContent=d[8]===2?"Stop playing before saving.":d[8]?"Save failed.":
+    d[9]!==d[10]?"Saved. Power cycle to switch.":"Current mode selected.";
+}
 function receive(event) {
+  if(event.data[6]===82 && event.data[0]===240){picoReply(event);return;}
   if (warblActive && event.target.id===inputId) return warblMidi(event);
   if (isWarbl(event.target)) return;
   if (recorderReply(event)) return;
@@ -1362,6 +1416,7 @@ function receive(event) {
   if (inputId && event.target.id !== inputId) return;
   if (inputId && (deviceState?.breathSupported || deviceState?.variantId === 14) && data.length === 3 &&
       (data[0] & 0xf0) === 0xb0 && data[1] === 2) {
+    picoExpression = data[2]/127;
     latestBreathOn = data[2] > 0;
     renderLive();
     return;
@@ -1485,6 +1540,14 @@ function request(command, value = 0) {
 }
 
 async function selectDevice(id) {
+  picoRadioId=undefined;
+  picoExpression=0;
+  picoLink="";
+  if(byId("op-pico")){
+    byId("op-radio-panel").hidden=byId("op-credentials").hidden=true;
+    byId("op-credentials").open=byId("op-radio-panel").open=false;
+    byId("op-key").textContent=byId("op-health").textContent="";
+  }
   recorderView(false);
   const attempt = ++generation;
   if (pending) {
@@ -1567,6 +1630,7 @@ async function selectDevice(id) {
     }
     names = labels.map(fingeringLabel);
     deviceState = state;
+    if(state.variantId===15 && byId("op-pico")) sendPicoRadio(127);
     byId("op-latency").open = false;
     if (supportsLatency(state)) {
       const timing = await request(LATENCY, NONE);
@@ -1622,7 +1686,7 @@ function renderPortOptions() {
   port.replaceChildren(new Option(tr("Choose a device"), ""),
     ...outputs.map(item => {
       const index = identified.findIndex(candidate => candidate.id === item.id);
-      const label = recorderPorts.has(item.id) ? recorderPortLabel(item) : index < 0 ? item.name || tr("MIDI output") :
+      const label = picoPorts.has(item.id) ? "OpenPipe Pico 2W · "+picoPorts.get(item.id) : recorderPorts.has(item.id) ? recorderPortLabel(item) : index < 0 ? item.name || tr("MIDI output") :
         identified.length === 1 ? "OpenPipe2026" : `OpenPipe2026 (${index + 1})`;
       return new Option(label, item.id);
     }));
@@ -1669,6 +1733,7 @@ function refreshPorts() {
   for (const input of midi.inputs.values()) input.onmidimessage = receive;
   const outputs = playablePorts();
   const connectedIds = new Set(outputs.map(item => item.id));
+  for (const id of picoPorts.keys()) if(!connectedIds.has(id)) picoPorts.delete(id);
   for (const id of wifiRecorderPorts.keys()) if (!connectedIds.has(id)) wifiRecorderPorts.delete(id);
   for (const id of recorderPorts) if (!connectedIds.has(id)) recorderPorts.delete(id);
   if (recorderActive && midi.inputs.get(inputId)?.state === "disconnected") {

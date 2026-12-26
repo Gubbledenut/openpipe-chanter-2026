@@ -89,7 +89,7 @@ uint8_t layout = NONE;
 uint16_t touchMask = 0;
 Variant variant;
 bool supportsLatency() {
-  return variant <= ESP32S3_MIDI || variant == ESP32S3_BREATH_AUDIO;
+  return variant == PICO2W_WIRELESS || variant <= ESP32S3_MIDI || variant == ESP32S3_BREATH_AUDIO;
 }
 
 // Equivalent intervals at 44.1 kHz, rounded to the nearest microsecond.
@@ -137,7 +137,7 @@ bool compatible(uint8_t preset, uint8_t selectedLayout) {
 }
 
 bool supportsBreathVariant(Variant selected) {
-  return selected == TEENSY_MIDI || selected == XIAO_MIDI ||
+  return selected == PICO2W_WIRELESS || selected == TEENSY_MIDI || selected == XIAO_MIDI ||
          selected == TEENSY_AUDIO || selected == XIAO_AUDIO ||
          selected == TEENSY_LC_MIDI || selected == TEENSY_35_MIDI ||
          selected == TEENSY_36_MIDI || selected == TEENSY_41_MIDI ||
@@ -200,7 +200,7 @@ void receive(const uint8_t *data, size_t length) {
     else timing.hold = argument;
   } else if (command == ENTER_UPDATE) {
     // Require the explicit confirmation argument before scheduling a reboot.
-    if (argument != 0x55 || variant == ESP32S3_AUDIO || variant == ESP32S3_MIDI || variant == ESP32S3_BREATH_AUDIO ||
+    if (variant == PICO2W_WIRELESS || argument != 0x55 || variant == ESP32S3_AUDIO || variant == ESP32S3_MIDI || variant == ESP32S3_BREATH_AUDIO ||
         variant == XIAO_NRF52840_PLUS_MIDI) {
       status = 1;
     } else {
@@ -283,7 +283,7 @@ void receive(const uint8_t *data, size_t length) {
                              variant == XIAO_NRF52840_PLUS_AUDIO ? 'A' : 'M';
       if (argument >= 2) {
         reply[replyLength++] = variant != ESP32S3_AUDIO && variant != ESP32S3_MIDI && variant != ESP32S3_BREATH_AUDIO &&
-                               variant != XIAO_NRF52840_PLUS_MIDI;
+                               variant != PICO2W_WIRELESS && variant != XIAO_NRF52840_PLUS_MIDI;
       }
       if (argument >= 3) {
         reply[replyLength++] = audioStatus;
@@ -440,7 +440,7 @@ void begin(uint8_t defaultPreset, Variant sketch) {
   storageReady = initializeStorage();
   if (!storageReady) Serial.println("OpenPipe: settings storage unavailable");
 #elif defined(ARDUINO_SEEED_XIAO_RP2040) || defined(ARDUINO_RASPBERRY_PI_PICO_2W) || defined(OPENPIPE_ESP32S3)
-  EEPROM.begin(sizeof(SavedPreset) + (variant == XIAO_AUDIO || variant == XIAO_MIDI ? 1 : 0));
+  EEPROM.begin(variant == PICO2W_WIRELESS ? 64 : sizeof(SavedPreset) + (variant == XIAO_AUDIO || variant == XIAO_MIDI ? 1 : 0));
 #endif
   if (supportsBreathVariant(variant) && readBreathMode && writeBreathMode) {
     uint8_t mode = NONE;

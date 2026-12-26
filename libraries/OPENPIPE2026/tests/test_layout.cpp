@@ -258,4 +258,26 @@ int main() {
   setAudioStatus(AUDIO_NOT_DETECTED);
   command(DRONE_APPLY, 40);
   assert(reply[8] == 1 && reply[17] == NONE);
+
+  // Pico 2 W Wi-Fi is MIDI-only. The browser owns sample playback.
+  static_assert(PICO2W_WIRELESS == 15, "Stable wireless identity");
+  EEPROM.put(0, SavedPreset{});
+  storedBreath = NONE;
+  readBreathOk = writeBreathOk = true;
+  configureBreathStorage(readTestBreath, writeTestBreath);
+  setAudioStatus(AUDIO_UNSUPPORTED);
+  begin(FINGERING_GAITA_GALEGA, PICO2W_WIRELESS);
+  command(GET, 5);
+  assert(replyLength == 21 && reply[12] == 15 && reply[16] == 'M');
+  assert(reply[17] == 0 && reply[18] == AUDIO_UNSUPPORTED && reply[19] == FEATURE_BREATH_CONTROL);
+  command(LATENCY, 3);
+  assert(reply[12] == 3 && reply[13] == 40);
+  command(APPLY, FINGERING_GREAT_HIGHLAND_BAGPIPE);
+  command(SAVE);
+  assert(reply[8] == 0);
+  command(BREATH_SET, 1);
+  command(BREATH_SAVE);
+  assert(reply[8] == 0 && storedBreath == 1);
+  begin(FINGERING_GAITA_GALEGA, PICO2W_WIRELESS);
+  assert(breathMode() && current() == FINGERING_GREAT_HIGHLAND_BAGPIPE);
 }

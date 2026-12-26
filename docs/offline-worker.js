@@ -1,7 +1,7 @@
 // Bump with each Configurator release. Only cache public assets in this app.
 const root = self.registration.scope;
 const prefix = "openpipe:" + root + ":";
-const cacheName = prefix + "26.2.40";
+const cacheName = prefix + "26.2.41";
 const files = [
   "index.html", "styles.css", "configurator.js", "i18n.js", "live-audio.js",
   "live-fingerings.js", "simulation-data.json", "preview-samples.json",

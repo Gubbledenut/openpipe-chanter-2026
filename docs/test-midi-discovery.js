@@ -213,7 +213,7 @@ receive({target: {id: "input"}, data: [...prefix, BREATH_GET | 0x40, 54, 0, 0, N
 assert(!pending && capabilityBreathState.breathMode === 1 &&
   capabilityBreathState.savedBreathMode === 1,
   "XIAO breath replies support persisted modes");
-for (const variant of [0, 2, 7, 8, 3, 9, 11, 13, 14]) {
+for (const variant of [0, 2, 7, 8, 3, 9, 11, 13, 14, 15]) {
   for (const patch of [11, 16]) {
     let parsed;
     pending = {command: GET, argument: 5, id: 60, timer: 0,
@@ -226,6 +226,7 @@ for (const variant of [0, 2, 7, 8, 3, 9, 11, 13, 14]) {
       "Latency is restricted to updated boards");
   }
 }
+assert(boardName(15)==="OpenPipe Pico 2W" && !hasAudio(15),"Wireless chanter uses browser audio");
 let timingState;
 pending = {command: LATENCY, id: 61, timer: 0, resolve: state => { timingState = state; }};
 receive({target: {id: "input"}, data: [...prefix, LATENCY | 0x40, 61, 0, 0, NONE, 13, 2, 30, 0xf7]});

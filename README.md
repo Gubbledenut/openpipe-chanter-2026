@@ -14,6 +14,7 @@ Existing source copyright notices and licences remain in place; see the library 
 | Sketch | Hardware and output |
 | --- | --- |
 | [OpenPipe 2026 Teensy](openpipe_2026_Teensy) | USB MIDI on Teensy LC, 3.5, 3.6, 4.0 and 4.1. Optional Rev D/D2 audio on 4.0 and 4.1. |
+| [OpenPipe Pico 2W](pico2w_openpipe_wifi/README.md) | USB MIDI, offline BLE MIDI and self-hosted Wi-Fi Configurator. MPR121, optional breath sensor and six browser sound banks. No DAC. |
 | [OpenPipe 2026 XIAO](openpipe_2026_XIAO) | USB MIDI on Seeed Studio XIAO RP2040, with optional TLV320DAC3100 audio. |
 | [OpenPipe 2026 ESP32 S3 Mini](openpipe_2026_ESP32_S3_Mini) | USB and BLE MIDI on Waveshare ESP32-S3-Zero (WS-25081), with MPR121 touch, optional XGZP6847A or MPX5010GP breath sensor and optional TLV320DAC3100 headphone audio. |
 
@@ -53,7 +54,9 @@ Gaita Galega keeps its original B4–C7 fingerings. The added C#7–C8 patterns 
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.40** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.41** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+
+**OpenPipe Pico 2W chanter** — Use USB to read the password under **Wireless**. Join **OpenPipe Pico 2W** and open **http://192.168.4.1/** for the onboard page, or connect its BLE MIDI port to the offline Configurator. See [setup and wiring](pico2w_openpipe_wifi/README.md).
 
 **Pico 2W Wireless** (Pico2w_Wireless v15.15) — Connect by USB MIDI and expand **Wireless** to reveal the device password or select a startup mode. Save the mode and power cycle to switch. Choose **All connections** for simultaneous USB MIDI, Bluetooth MIDI and Wi-Fi. Existing saved modes are preserved. For Wi-Fi, join **Pico2w WIFI** and open **http://192.168.4.1/** on the connected phone. Tap **Speaker muted** on the local page to play Traverso through the browser. USB MIDI stays available in every mode. Other recorder sketches and chanters keep their normal controls.
 
@@ -114,7 +117,7 @@ Independent drone tuning on the board requires firmware compiled from the update
 
 ### Live note and speaker preview
 
-With your chanter connected by USB or ESP32 BLE MIDI, **Playing now** shows the sounding note by name and on a treble staff. The staff shifts whole octaves so the tonic appears in the C4–B4 octave; note names and sound retain their actual octave. The speaker toggle plays the selected sample bank through your computer. It starts muted. MIDI-only boards use browser audio and keep sample and tonic settings local to the page.
+With your chanter connected by USB or supported BLE MIDI, **Playing now** shows the sounding note by name and on a treble staff. The staff shifts whole octaves so the tonic appears in the C4–B4 octave; note names and sound retain their actual octave. The speaker toggle plays the selected sample bank through your computer. It starts muted. MIDI-only boards use browser audio and keep sample and tonic settings local to the page.
 
 **Toneholes/ Sensors** shows raw touch indicators, including touches that produce silence. This display needs the current firmware.
 
@@ -126,11 +129,11 @@ Open the sketch for your board in Arduino IDE and follow its build and upload in
 
 Gaita Galega adds C6 with only hole 2 covered among the upper holes and holes 4–7 optional. For B♭6 cover holes 2–5 only. Both use an open thumb and the normal T2 activation. Note names assume a C5 tonic.
 
-Teensy, XIAO RP2040 and ESP32-S3 report **26.3.17**. In Configurator 26.2.39, expand Latency to set the note stability interval to 32, 48, 64, 128 or 256 sample equivalents at 44.1 kHz. Each selection resets the transition hold to 20, 25, 30, 40 or 55 ms respectively. Changes apply immediately until restart (default 64 and 30 ms). Sensor polling and audio output add time. Gate release bypasses the hold.
+Pico 2 W, Teensy, XIAO RP2040 and ESP32-S3 report **26.3.17**. In Configurator 26.2.39, expand Latency to set the note stability interval to 32, 48, 64, 128 or 256 sample equivalents at 44.1 kHz. Each selection resets the transition hold to 20, 25, 30, 40 or 55 ms respectively. Changes apply immediately until restart (default 64 and 30 ms). Sensor polling and audio output add time. Gate release bypasses the hold.
 
 Compile and flash the board sketch in Arduino IDE. Configurator shows the installed version. Firmware downloads and update mode are unavailable.
 
-Set `PRESSURE_SENSOR` in the main sketch to **2** for XGZP6847A (default) or **1** for MPX5010GP. Both sensors require a 10 kΩ series resistor and 15 kΩ from ADC to ground. See the board wiring sheet before connecting. Set `USE_DAC` to **0** for MIDI only or **1** for automatic audio detection on supported boards (default).
+Set `PRESSURE_SENSOR` in the main sketch to **2** for XGZP6847A (default) or **1** for MPX5010GP. Both sensors require a 10 kΩ series resistor and 15 kΩ from ADC to ground. See the board wiring sheet before connecting. On the other boards, set `USE_DAC` to **0** for MIDI only or **1** for automatic audio detection on supported boards (default).
 
 Audio-capable builds embed six waveform banks; see [samples](samples) for their sources and credits.
 
