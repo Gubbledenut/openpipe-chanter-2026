@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.47, firmware support: 26.3.18
+// OpenPipe 2026 Configurator 26.2.48, firmware support: 26.3.18
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -886,6 +886,112 @@ joyOptions("curve",["Linear","Progressive","Soft"]);
 joyOptions("filter",["Off","Low","Medium","High"]);
 const joyRanges=[1,2,3,5,12];
 joyOptions("span",joyRanges.map(n=>"±"+n+" semitones"),joyRanges);
+// Motion capability is confirmed by a private sensor reply. The Wi-Fi
+// credential panel and the joystick probe use independent transactions.
+const mo=k=>pc("motion-"+k);
+const motionFlags=["enable","ip","ir","it",null,"gestures"];
+const motionKeys=["pitch","roll","turn","sensitivity","dead","smooth","range","toggle","centre","up","down","shake","threshold"];
+let motionCfg, motionPending, motionLive, motionProbe=false, motionAlternate=false;
+function motionReset(){
+  motionCfg=motionPending=motionLive=undefined;
+  motionProbe=motionAlternate=false;
+  pc("motion").hidden=true;pc("motion").open=false;
+  mo("status").textContent=mo("read").textContent=mo("quality").textContent="";
+  mo("bno").hidden=true;
+  mo("fields").disabled=false;
+}
+function recorderSpan(){return motionCfg && (motionCfg[0]&1)?motionCfg[7]:joySpan;}
+function motionOptions(k,names,values){
+  mo(k).replaceChildren(...names.map((name,i)=>new Option(name,String(values?values[i]:i))));
+}
+const routes=["Off","Expression · CC11","Pitch bend","Vibrato · CC1","Volume · CC7"];
+const routeValues=[0,1,2,3,4];
+for(let i=0;i<120;i++)if(![1,2,7,11].includes(i)){routes.push("MIDI CC "+i);routeValues.push(5+i);}
+for(const k of ["pitch","roll","turn"])motionOptions(k,routes,routeValues);
+for(const k of ["toggle","centre"])motionOptions(k,["Unassigned","SW5","SW6","SW7","SW8"]);
+for(const k of ["up","down","shake"])motionOptions(k,["Off","Octave up","Octave down","Grace note","Trill","Semitone up","Semitone down"]);
+motionOptions("range",joyRanges.map(v=>"±"+v+" semitones"),joyRanges);
+motionOptions("smooth",["Off","Low","Medium","High"]);
+function motionSend(cmd){
+  if(!output||!recorderActive||recorderWrite||motionPending)return;
+  const data=[];
+  if(!mo("bno").hidden && motionCfg && cmd!==40){
+    const mode=Number(mo("mode").value);
+    if(cmd===45)data.push(mode);
+    else if(mode!==Number(!!(motionCfg[0]&64))){
+      mo("status").textContent="Select Set sensor mode first.";return;
+    }
+  }
+  if(cmd===41||cmd===42){
+    if(!motionCfg)return;
+    const a=motionKeys.map(k=>mo(k).value===""?NaN:Number(mo(k).value));
+    const selected=a.slice(0,3).filter(Boolean);
+    if(!a.every(Number.isInteger)||a[3]<1||a[3]>100||a[4]<0||a[4]>30||a[12]<40||a[12]>125){
+      mo("status").textContent="Check sensitivity (1–100), dead zone (0–30) and flick threshold (40–125).";return;
+    }
+    if(new Set(selected).size!==selected.length || (a[7] && a[7]===a[8])){
+      mo("status").textContent="Use each motion action and switch only once.";return;
+    }
+    data.push(motionFlags.reduce((m,k,i)=>k&&mo(k).checked?m|(1<<i):m,0),...a);
+  }
+  const id=sequence=(sequence+1)%128;
+  const req=motionPending={id,cmd};
+  mo("fields").disabled=true;
+  const fail=()=>{
+    if(motionPending!==req)return;
+    motionPending=undefined;mo("fields").disabled=false;
+    mo("status").textContent="No reply. Check the recorder connection.";
+  };
+  try{output.send([...prefix,cmd,id,77,...data,247]);}catch{fail();return;}
+  setTimeout(fail,2000);
+}
+function motionReply(d){
+  if(d[8]!==77||d[d.length-1]!==247||!prefix.every((v,i)=>d[i]===v))return false;
+  if((d.length===19 || d.length===21) && d[6]===108 && d[7]===motionLive && motionCfg){
+    const values=[10,12,14].map(i=>(d[i]+128*d[i+1]-8192)/10);
+    const move=[""," · Flick up"," · Flick down"," · Shake"][d[17]]||"";
+    const compass=!!(motionCfg[0]&64);
+    if(!mo("bno").hidden && d.length===21){
+      const sys=d[18]>>2, mag=d[19]&3;
+      mo("quality").textContent=compass?"Compass "+mag+"/3 · System "+sys+"/3 · "+
+        (mag>=2 && sys>0?"Ready":"Keep rotating slowly"):"Six-axis · magnetometer off";
+    }
+    mo("read").textContent=d[9]===4?"Sensor unavailable":d[9]?"Waiting for a reading":
+      (d[16]?"Active":motionCfg[0]&1?"Paused":"Off")+" · Pitch "+values[0].toFixed(1)+"° · Roll "+values[1].toFixed(1)+"°"+(compass?" · Heading offset ":" · Turn ")+values[2].toFixed(1)+(compass?"°":"°/s")+move;
+    mo("dot").style.left=(50+Math.max(-46,Math.min(46,values[1])))+"%";
+    mo("dot").style.top=(50-Math.max(-46,Math.min(46,values[0])))+"%";
+    return true;
+  }
+  if((d.length!==31 && d.length!==32)||!motionPending||d[6]!==64+motionPending.cmd||d[7]!==motionPending.id)return false;
+  const cmd=motionPending.cmd;
+  motionPending=undefined;mo("fields").disabled=false;
+  if(d[9]){
+    mo("status").textContent=["","Check the motion settings.","Stop playing and release the switches and drone.","Could not save.","Motion sensor unavailable.","Hold still, wait for live readings and calibrate first."][d[9]]||"Motion error.";
+    return true;
+  }
+  const address=d.length===32?d[30]:0x68;
+  const bno=address===0x28 || address===0x29;
+  motionCfg=Array.from(d.slice(10,30));
+  mo("model").textContent=(bno?"BNO055":"MPU6050")+" · 0x"+address.toString(16);
+  mo("bno").hidden=!bno;
+  mo("mode").value=motionCfg[0]&64?"1":"0";
+  if(cmd===45){
+    mo("enable").checked=!!(motionCfg[0]&1);
+    mo("quality").textContent="";
+    mo("status").textContent=motionCfg[0]&16?"Mode unchanged.":"Wait for readings, calibrate, enable and save.";
+    return true;
+  }
+  if(cmd!==43){
+    motionKeys.forEach((k,i)=>mo(k).value=String(motionCfg[1+i]));
+    motionFlags.forEach((k,i)=>{if(k)mo(k).checked=!!(motionCfg[0]&(1<<i));});
+  }
+  pc("motion").hidden=false;
+  mo("status").textContent=[motionCfg[0]&16?"Position calibrated.":"Calibrate before enabling motion.","Applied until restart.","Motion settings and position saved.","Position calibrated. Save to keep it after restart."][cmd-40];
+  return true;
+}
+for(const [k,cmd] of [["apply",41],["save",42],["calibrate",43],["change",45]])mo(k).addEventListener("click",()=>motionSend(cmd));
+pc("motion").addEventListener("input",()=>mo("status").textContent="Motion edits pending. Apply or save here.");
+
 function joySend(cmd){
   if(!recorderActive || !output || joyRequest || recorderWrite)return;
   const payload=[];
@@ -915,7 +1021,7 @@ function joystickReply(d){
   if(d.length===17 && d[6]===103 && d[7]===joyLive && joyConfig){
     const x=(d[9]+128*d[10]-1024)/1024, y=(d[11]+128*d[12]-1024)/1024;
     joy("dot").style.left=(50+46*x)+"%"; joy("dot").style.top=(50-46*y)+"%";
-    const bend=(d[14]+128*d[15]-8192)*joySpan/8192;
+    const bend=(d[14]+128*d[15]-8192)*recorderSpan()/8192;
     joy("readout").textContent="Bend "+bend.toFixed(2)+" st · Mod "+d[13];
     return true;
   }
@@ -982,7 +1088,9 @@ function monitorAssignments(d) {
   }
   const modes=[...confirmedAux,d[11],d[12]];
   switchNumbers.forEach((n,i)=>{
-    const action=modes[i]===9 ? "CC "+d[13+i] : pcActions[modes[i]];
+    const override=motionCfg && (motionCfg[0]&1) &&
+      (motionCfg[8]===n-4?"Pause motion":motionCfg[9]===n-4?"Calibrate motion":"");
+    const action=override || (modes[i]===9 ? "CC "+d[13+i] : pcActions[modes[i]]);
     pc("b"+(n-1)).textContent="SW"+n+" · "+action;
   });
 }
@@ -1100,8 +1208,8 @@ function recorderMidi(event) {
     if (liveNote !== key) return; // Legato sends the new note before the previous Note Off.
     liveNote = null;
   } else if (kind === 0xe0) {
-    recorderBend = ((value << 7) + key - 8192) * joySpan / 8192;
-  } else if (joyConfig && kind===0xb0 && [1,7,11,121].includes(key)) {
+    recorderBend = ((value << 7) + key - 8192) * recorderSpan() / 8192;
+  } else if ((joyConfig||motionCfg) && kind===0xb0 && [1,7,11,121].includes(key)) {
     if(key===1)joyMod=value;
     if(key===7)joyGain=value;
     if(key===11)joyExpr=value;
@@ -1118,6 +1226,7 @@ function recorderMidi(event) {
 }
 function recorderView(show) {
   joystickReset();
+  motionReset();
   clearRecorderImage();
   recorderActive = show;
   recorderBend = 0;
@@ -1328,7 +1437,7 @@ if (hasWirelessPanel) pc("radio-save").addEventListener("click",()=>requestRadio
 
 function recorderReply(event) {
   const d=event.data;
-  if(recorderActive && event.target.id===inputId && joystickReply(d))return true;
+  if(recorderActive && event.target.id===inputId && (motionReply(d)||joystickReply(d)))return true;
   // Bluetooth identification carries no access point credentials.
   if(d.length===13 && prefix.every((b,i)=>b===d[i]) && d[6]===101 &&
      d[8]===80 && d[9]===67 && d[10]===15 && d[11]===87 && d[12]===247) {
@@ -1365,6 +1474,7 @@ function recorderReply(event) {
         d[11]>0 && d[11]<128 && d[12]<128) {
       pc("firmware").textContent = "Firmware v"+d[11]+"."+d[12];
       if (d[11]===15 && d[12]>=17 && !/PicoRecorder\s+S3/i.test(output?.name||"")) joySend(35);
+      motionProbe=d[11]===15 && d[12]>=18 && !/nRF|S3|XIAO/i.test(output?.name||"");
       combinedRadio = d[11]>15 || (d[11]===15 && d[12]>=15);
       // Recorder firmware revisions are shared across boards. The S3 has no Wi-Fi panel.
       if (!/PicoRecorder\s+S3\b/i.test(output?.name || "") &&
@@ -1522,7 +1632,14 @@ function pollRecorder() {
     return;
   }
   if (recorderWrite) return;
-  if (joyConfig && pc("joy").open && !joyRequest) {
+  if(motionProbe && !joyRequest){
+    motionProbe=false;motionSend(40);return;
+  }
+  if(motionCfg && pc("motion").open && !motionPending &&
+     (!pc("joy").open || (motionAlternate=!motionAlternate))){
+    motionLive=sequence=(sequence+1)%128;
+    try{output.send([...prefix,44,motionLive,77,247]);}catch{return;}
+  }else if (joyConfig && pc("joy").open && !joyRequest) {
     joyLive=sequence=(sequence+1)%128;
     try { output.send([...prefix,39,joyLive,74,247]); } catch { return; }
   }
