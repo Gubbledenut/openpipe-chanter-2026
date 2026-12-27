@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.49, firmware support: 26.3.18
+// OpenPipe 2026 Configurator 26.2.50, firmware support: 26.3.18
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -1479,10 +1479,11 @@ function recorderReply(event) {
         d[11]>0 && d[11]<128 && d[12]<128) {
       pc("firmware").textContent = "Firmware v"+d[11]+"."+d[12];
       if (d[11]===15 && d[12]>=17 && !/PicoRecorder\s+S3/i.test(output?.name||"")) joySend(35);
-      motionProbe=d[11]===15 && d[12]>=18 && !/nRF|S3|XIAO/i.test(output?.name||"");
+      const rfPlus=/nRF/i.test(output?.name||"");
+      motionProbe=d[11]===15 && d[12]>=18 && (rfPlus || !/S3|XIAO/i.test(output?.name||""));
       combinedRadio = d[11]>15 || (d[11]===15 && d[12]>=15);
-      // Recorder firmware revisions are shared across boards. The S3 has no Wi-Fi panel.
-      if (!/PicoRecorder\s+S3\b/i.test(output?.name || "") &&
+      // Recorder firmware revisions are shared across boards. The S3 and RF Plus have no Wi-Fi panel.
+      if (!rfPlus && !/PicoRecorder\s+S3\b/i.test(output?.name || "") &&
           (d[11]>15 || (d[11]===15 && d[12]>=12))) requestRadio(false);
       oldDisplayFirmware = d[11]===15 && d[12]<11;
       updateProfileActions();
@@ -1727,7 +1728,7 @@ function pollRecorder(){
     return;
   }
   if(recorderWrite)return;
-  if(motionProbe && !joyRequest){
+  if(motionProbe && (!joyRequest || joyRequest.cmd===35)){
     motionProbe=false;motionSend(40);return;
   }
   if(recorderPoll===undefined)recorderPoll=sequence=(sequence+1)%128;

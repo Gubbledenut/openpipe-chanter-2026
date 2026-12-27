@@ -54,9 +54,11 @@ Gaita Galega keeps its original B4–C7 fingerings. The added C#7–C8 patterns 
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.49** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.50** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
 **OpenPipe Pico 2W chanter** — Use USB to read the password under **Wireless**. Join **OpenPipe Pico 2W** and open **http://192.168.4.1/** for the onboard page, or connect its BLE MIDI port to the offline Configurator. See [setup and wiring](pico2w_openpipe_wifi/README.md).
+
+**PicoRecorder nRF** (PicoRFplus_Recorder v15.18) — USB and BLE MIDI support the optional MPU6050 and BNO055 on D4/D5. Connect with the sensor fitted, open **Motion control**, calibrate at rest, then enable and save. The joystick is independent. Motion starts off. SW5 pauses and SW6 recalibrates by default when enabled.
 
 **Pico 2W Wireless** (Pico2w_Recorder v15.18) — Connect by USB MIDI and expand **Wireless** to reveal the device password or select a startup mode. Save the mode and power cycle to switch. Choose **All connections** for simultaneous USB MIDI, Bluetooth MIDI and Wi-Fi. Existing saved modes are preserved. For Wi-Fi, join **Pico2w WIFI** and open **http://192.168.4.1/** on the connected phone. Tap **Speaker muted** on the local page to play Traverso through the browser. USB MIDI stays available in every mode. Expand **Thumb joystick** on supported builds, calibrate with the stick released, enable it and choose **Save joystick as default**. With an MPU6050 or BNO055 connected at startup, expand **Motion control**, hold still and calibrate, then enable and apply. Save motion as default to retain the reference and assignments. Motion starts off. While enabled, SW5 pauses motion and SW6 recalibrates by default. Quick gestures have a separate enable checkbox. BNO055 adds optional nine-axis compass heading. Select Set sensor mode, wait for Ready, then recalibrate and save. Other recorder sketches and chanters keep their normal controls.
 

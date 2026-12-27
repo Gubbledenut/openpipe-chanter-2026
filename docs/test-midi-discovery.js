@@ -735,6 +735,18 @@ return (async () => {
   motionReset();
   joystickReset();
   out.name="Pico";
+  for(const [name,addr] of [["PicoRecorder nRF",0x68],["PicoRecorder nRF BLE MIDI",0x28]]){
+    out.name=name;
+    recorderVersionSequence=56;
+    receive({target:{id:"in"},data:Uint8Array.from([...prefix,100,56,80,67,13,15,18,247])});
+    check(motionProbe && sent.at(-1)[6]===35 && pc("wireless").hidden,"RF Plus joystick probe without Wi-Fi");
+    pollRecorder();
+    check(sent.at(-1)[6]===40 && pc("motion").hidden,"Probe motion independently of absent joystick");
+    sendMotion(40,sent.at(-1)[7],[...imu,addr]);
+    check(!pc("motion").hidden && mo("bno").hidden===(addr===0x68),"RF Plus motion sensor display");
+    motionReset();joystickReset();
+  }
+  out.name="Pico";
   recorderVersionSequence=60;
   receive({target:{id:"in"},data:Uint8Array.from([...prefix,100,60,80,67,13,15,12,247])});
   check(sent.at(-1)[8]===8 && pc("wireless").hidden,"Probe before exposing Wi-Fi");
