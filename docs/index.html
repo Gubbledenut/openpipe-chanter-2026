@@ -6,23 +6,23 @@
   <meta name="theme-color" content="#111617">
   <link rel="manifest" href="app.webmanifest">
   <link rel="icon" href="openpipe-192.png">
-  <script defer src="offline.js?v=26.2.46"></script>
+  <script defer src="offline.js?v=26.2.47"></script>
   <title>OpenPipe 2026 Configurator</title>
   <meta name="description" content="Select and save your OpenPipe chanter fingering over USB or BLE MIDI.">
-  <link rel="stylesheet" href="styles.css?recorder=2&amp;staff=1&amp;v=26.2.46&amp;buttons=2">
-  <script defer src="i18n.js?v=26.2.46"></script>
-  <script defer src="live-audio.js?level=2&amp;bend=1&amp;v=26.2.46"></script>
+  <link rel="stylesheet" href="styles.css?recorder=2&amp;staff=1&amp;v=26.2.47&amp;buttons=2">
+  <script defer src="i18n.js?v=26.2.47"></script>
+  <script defer src="live-audio.js?level=2&amp;bend=1&amp;v=26.2.47"></script>
   <script defer src="live-fingerings.js?v=1"></script>
-  <script defer src="configurator.js?live=1&amp;recorder=2&amp;level=3&amp;mode=1&amp;latency=1&amp;v=26.2.46&amp;buttons=1&amp;breath=2&amp;tonic=2&amp;thumb=1&amp;warbl=2&amp;solfege=2&amp;single=1"></script>
+  <script defer src="configurator.js?live=1&amp;recorder=2&amp;level=3&amp;mode=1&amp;latency=1&amp;v=26.2.47&amp;buttons=1&amp;breath=2&amp;tonic=2&amp;thumb=1&amp;warbl=2&amp;solfege=2&amp;single=1"></script>
 
-  <script defer src="ble-offline.js?v=26.2.46"></script>
+  <script defer src="ble-offline.js?v=26.2.47"></script>
 </head>
 <body>
   <main>
     <header>
       <div class="header-title">
         <h1>OpenPipe 2026 Configurator</h1>
-        <small class="configurator-version">26.2.46</small>
+        <small class="configurator-version">26.2.47</small>
         <small id="offline-status" role="status"></small>
         <button type="button" id="install-app" hidden>Install app</button>
       </div>
@@ -216,6 +216,39 @@
           <p class="hint">For Bluetooth, wait for Offline ready before disconnecting from the internet. Choose Connect Bluetooth for a direct connection, or select a system MIDI port using Connect MIDI. Use one connection at a time.</p>
           <details id="pc-credentials"><summary>Show Wi-Fi password</summary><code id="pc-key"></code></details>
         </details>
+      <details class="chart-toggle" id="pc-joy" hidden>
+        <summary>Thumb joystick</summary>
+        <p class="hint">GP27 and GP28 replace the two audio pots. Leave all nine switches connected. Release the stick before calibrating.</p>
+        <div class="joy-watch">
+          <div class="joy-pad" aria-hidden="true"><i id="pc-joy-dot"></i></div>
+          <div><label><input type="checkbox" id="pc-joy-enable"> Enable joystick</label>
+            <output id="pc-joy-readout"></output>
+            <button type="button" id="pc-joy-centre">Calibrate centre</button>
+          </div>
+        </div>
+        <fieldset id="pc-joy-fields">
+          <legend>Direction assignments</legend>
+          <div class="joy-grid">
+            <div><label>Left<select id="pc-joy-a0"></select></label><label id="pc-joy-cfield0" hidden>MIDI CC<input type="number" min="0" max="119" id="pc-joy-c0"></label></div>
+            <div><label>Right<select id="pc-joy-a1"></select></label><label id="pc-joy-cfield1" hidden>MIDI CC<input type="number" min="0" max="119" id="pc-joy-c1"></label></div>
+            <div><label>Up<select id="pc-joy-a2"></select></label><label id="pc-joy-cfield2" hidden>MIDI CC<input type="number" min="0" max="119" id="pc-joy-c2"></label></div>
+            <div><label>Down<select id="pc-joy-a3"></select></label><label id="pc-joy-cfield3" hidden>MIDI CC<input type="number" min="0" max="119" id="pc-joy-c3"></label></div>
+            <label>Centre dead zone (%)<input id="pc-joy-dead" type="number" min="0" max="30"></label>
+            <label>Bend range<select id="pc-joy-span"></select></label>
+            <label>Horizontal sensitivity (%)<input id="pc-joy-x" type="number" min="0" max="100"></label>
+            <label>Vertical sensitivity (%)<input id="pc-joy-y" type="number" min="0" max="100"></label>
+            <label>Response<select id="pc-joy-curve"></select></label>
+            <label>Smoothing<select id="pc-joy-filter"></select></label>
+          </div>
+          <label><input type="checkbox" id="pc-joy-fx"> Invert horizontal</label>
+          <label><input type="checkbox" id="pc-joy-fy"> Invert vertical</label>
+          <label><input type="checkbox" id="pc-joy-lock"> Dominant axis only</label>
+        </fieldset>
+        <p class="hint">Match your external synth’s bend range. Modulation adds vibrato. Volume and expression fade from full at centre. CC2 is reserved for breath. Re-centre after applying.</p>
+        <button type="button" id="pc-joy-apply">Apply joystick</button>
+        <button type="button" class="secondary" id="pc-joy-save">Save joystick as default</button>
+        <p id="pc-joy-status" role="status"></p>
+      </details>
       <details class="chart-toggle" id="pc-settings"><summary>Settings</summary>
         <details class="chart-toggle" id="pc-latency"><summary>Latency</summary>
           <label id="pc-samples-field" hidden>Configured delay at 44.1 kHz

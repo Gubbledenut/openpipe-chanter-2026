@@ -678,6 +678,21 @@ return (async () => {
   check(pc("firmware").textContent==="Firmware v15.16" && sent.length===previousCount &&
     pc("wireless").hidden && recorderModel(out)===out.name,"ESP32 recorder skips Wi-Fi probe");
   out.name="Pico";
+  out.name="Pico 2W Wireless";
+  recorderVersionSequence=58;
+  receive({target:{id:"in"},data:Uint8Array.from([...prefix,100,58,80,67,13,15,17,247])});
+  const jq=sent.find(d=>d[6]===35 && d[8]===74);
+  check(jq && pc("joy").hidden,"Require joystick capability");
+  const jc=[0,10,100,100,0,1,2,1,2,3,4,16,17,18,19,0,16,0,16];
+  receive({target:{id:"in"},data:Uint8Array.from([...prefix,99,jq[7],74,0,...jc,247])});
+  check(!pc("joy").hidden && !joy("enable").checked,"Joystick initially disabled");
+  joy("enable").checked=true;
+  joy("save").listeners.click();
+  const jsave=sent.at(-1);
+  check(jsave[6]===37 && jsave.length===29 && jsave[9]===1,"Joystick save");
+  receive({target:{id:"in"},data:Uint8Array.from([...prefix,101,jsave[7],74,0,...jsave.slice(9,-1),247])});
+  joystickReset();
+  out.name="Pico";
   recorderVersionSequence=60;
   receive({target:{id:"in"},data:Uint8Array.from([...prefix,100,60,80,67,13,15,12,247])});
   check(sent.at(-1)[8]===8 && pc("wireless").hidden,"Probe before exposing Wi-Fi");
@@ -736,7 +751,7 @@ return (async () => {
   const play=(data,id="in")=>receive({target:{id},data});
   play([0x90,64,127]);
   check(pc("playing").textContent==="E4 · 64" && pc("buttons").hidden,"V9 still displays MIDI notes");
-  check(preview.lastUpdate.join(",")==="true,8,64,0,false,0,true,0.75,0,1.62,false","Traverso with no drone");
+  check(preview.lastUpdate.join(",")==="true,8,64,0,false,0,true,0.75,0,1.62,false,0","Traverso with no drone");
   sampleRateChoice.value="android";
   playRecorder();
   check(selectedRate()===48000 && preview.lastUpdate[10]===true,"Android recorder preset");

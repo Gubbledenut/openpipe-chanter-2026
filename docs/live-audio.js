@@ -112,7 +112,7 @@ class ChanterPreview {
     if (!this.context || !this.samples || this.processor) return;
     try {
       this.moduleReady ??= this.context.audioWorklet.addModule(
-        new URL("loop-engine.js?v=26.2.46",document.baseURI));
+        new URL("loop-engine.js?v=26.2.47",document.baseURI));
       await this.moduleReady;
       if (!this.wantEnhanced || this.processor) return;
       const node = new AudioWorkletNode(this.context,"openpipe-loops",{
@@ -156,6 +156,7 @@ class ChanterPreview {
   stopVoice(voice) {
     if (!voice) return;
     const time = this.context.currentTime;
+    if(voice.lfo)voice.lfo.stop(time+.020);
     if (voice.smooth) {
       const param = voice.gain.gain;
       if (param.cancelAndHoldAtTime) param.cancelAndHoldAtTime(time);
@@ -196,7 +197,7 @@ class ChanterPreview {
     return {source, gain: volume, rootHz, smooth};
   }
 
-  update(enabled, bankId, note, droneNote, touchOn, droneLevel = 35, useTraverso = false, expression = 1, bend = 0, melodyLevel = 0.27, smooth = false) {
+  update(enabled, bankId, note, droneNote, touchOn, droneLevel = 35, useTraverso = false, expression = 1, bend = 0, melodyLevel = 0.27, smooth = false, mod = 0) {
     const bank = bankId === 8 && useTraverso ? this.traverso : this.samples?.banks[bankId - 3];
     const bankKey = bankId === 8 && useTraverso ? "traverso" : bankId;
     const playing = enabled && bank && note !== null;
@@ -206,13 +207,14 @@ class ChanterPreview {
     const droneGain = 0.085 * droneLevel / 35;
     const melodyGain = melodyLevel * expression * (smooth ? 10 ** (-6 / 20) : 1);
     if (this.processor) {
-      const state = [noteKey,droneBank,droneNote,droneGain,melodyGain,bend,smooth];
+      const state = [noteKey,droneBank,droneNote,droneGain,melodyGain,bend,smooth,mod];
       if (this.lastFrame && state.every((v,i)=>v===this.lastFrame[i])) return;
       this.lastFrame = state;
       let melody = null, drone = null;
       if (playing) {
         const [,pcm,root] = this.nearest(bank,note);
         melody = this.loopVoice(noteKey,pcm,root,note+bend,melodyGain);
+        melody.mod=mod;
       }
       if (dronePlaying) drone = this.loopVoice(droneBank,bank.drone,bank.droneRootHz,droneNote,droneGain);
       this.processor.port.postMessage({melody,drone,smooth});
@@ -226,6 +228,16 @@ class ChanterPreview {
         this.chanter = this.playVoice(pcm, note, melodyGain, rootHz, smooth);
       }
       this.noteKey = noteKey;
+    }
+    if (this.chanter && mod && !this.chanter.lfo) {
+      const v=this.chanter;
+      v.lfo=this.context.createOscillator();v.lfo.frequency.value=5.5;
+      v.depth=this.context.createGain();v.depth.gain.value=0;
+      v.lfo.connect(v.depth).connect(v.source.detune);v.lfo.start();
+    }
+    if (this.chanter?.depth && this.chanter.mod!==mod) {
+      this.chanter.depth.gain.setTargetAtTime(25*mod/127,this.context.currentTime,.012);
+      this.chanter.mod=mod;
     }
     if (this.chanter) this.chanter.smooth = smooth;
     if (this.chanter && (this.chanter.bend ?? 0) !== bend) {

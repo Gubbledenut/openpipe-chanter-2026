@@ -10,8 +10,9 @@ class OpenPipeLoops extends AudioWorkletProcessor {
     this.phases = phases;
     this.glide = 1 - Math.exp(-1 / (sampleRate * .002));
     this.softFade = 1 - Math.exp(-1 / (sampleRate * .004));
+    this.vibratoStep=2*Math.PI*5.5/sampleRate;
     this.voices = Array.from({length:8}, () => ({
-      key:null, gain:0, target:0, offset:0, rate:0, speed:0, filter:0, wave:null
+      vibrato:0,depth:0,mod:0,key:null, gain:0, target:0, offset:0, rate:0, speed:0, filter:0, wave:null
     }));
     this.port.onmessage = ({data}) => {
       if (data === null) this.closing = true;
@@ -41,6 +42,7 @@ class OpenPipeLoops extends AudioWorkletProcessor {
       slot.rate = next.rate;
       slot.wave = this.loops[next.id];
     }
+    slot.mod=(next.mod||0)*.01444/127;
     slot.speed = next.rate;
     slot.filter = next.filter;
     slot.target = next.gain;
@@ -67,7 +69,11 @@ class OpenPipeLoops extends AudioWorkletProcessor {
         gain += fade * (v.target - gain);
         rate += this.glide * (v.speed - rate);
         out[i] += gain * sample;
-        x += rate;
+        if(v.mod || v.depth>1e-6){
+          v.depth+=this.glide*(v.mod-v.depth);
+          x+=rate*(1+v.depth*Math.sin(v.vibrato));
+          v.vibrato=(v.vibrato+this.vibratoStep)%(2*Math.PI);
+        }else x += rate;
         if (x >= span) x %= span;
       }
       v.rate = rate;

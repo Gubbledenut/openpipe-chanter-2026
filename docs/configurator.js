@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.46, firmware support: 26.3.18
+// OpenPipe 2026 Configurator 26.2.47, firmware support: 26.3.18
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -855,6 +855,93 @@ function markWifiRecorder(transport) {
 let recorderVersionSequence, oldDisplayFirmware = false;
 let recorderActive = false, recorderPoll, recorderWrite, recorderLast, recorderMask, recorderProfile;
 const pc = key => byId("pc-" + key);
+// Pico 2 W recorder only. Wait for a capability reply before exposing controls.
+const joy = key=>pc("joy-"+key);
+const joyActions=["Disabled","Pitch bend down","Pitch bend up","Modulation (CC1)","Expression (CC11)","Volume (CC7)","Sustain","Portamento","Drone hold","Octave up","Octave down","Semitone up","Semitone down","MIDI CC","MIDI panic"];
+const joyFlags=["enable","fx","fy","lock"];
+const joyKeys=["dead","x","y","curve","filter","span","a0","a1","a2","a3","c0","c1","c2","c3"];
+let joyConfig, joyRequest, joyLive, joySpan=2, joyMod=0, joyGain=127, joyExpr=127;
+function joystickReset(){
+  pc("joy").hidden=true;
+  pc("joy").open=false;
+  joyRequest=joyConfig=joyLive=undefined;
+  joySpan=2; joyMod=0; joyGain=joyExpr=127;
+  joy("status").textContent=joy("readout").textContent="";
+  joystickBusy(false);
+}
+function joystickBusy(busy){
+  for(const key of ["fields","enable","centre","apply","save"])joy(key).disabled=busy;
+}
+function joyField(i){
+  joy("cfield"+i).hidden=joy("a"+i).value!=="13";
+}
+function joyOptions(key,names,values){
+  joy(key).replaceChildren(...names.map((name,i)=>new Option(name,String(values?values[i]:i))));
+}
+for(let i=0;i<4;i++){
+  joyOptions("a"+i,joyActions);
+  joy("a"+i).addEventListener("change",()=>joyField(i));
+}
+joyOptions("curve",["Linear","Progressive","Soft"]);
+joyOptions("filter",["Off","Low","Medium","High"]);
+const joyRanges=[1,2,3,5,12];
+joyOptions("span",joyRanges.map(n=>"±"+n+" semitones"),joyRanges);
+function joySend(cmd){
+  if(!recorderActive || !output || joyRequest || recorderWrite)return;
+  const payload=[];
+  if(cmd===36 || cmd===37){
+    if(!joyConfig)return;
+    const vals=joyKeys.map(k=>joy(k).value===""?NaN:Number(joy(k).value));
+    if(!vals.every(v=>Number.isInteger(v)&&v>=0) || vals[0]>30 || vals[1]>100 || vals[2]>100 ||
+       vals.slice(10).some((v,i)=>v>119 || (v===2 && vals[6+i]===13))){
+      joy("status").textContent="Use whole numbers. Dead zone 0–30, sensitivity 0–100, CC 0–119 except 2.";
+      return;
+    }
+    payload.push(joyFlags.reduce((m,k,i)=>m|(joy(k).checked?1<<i:0),0),...vals,...joyConfig.slice(15));
+  }
+  const id=sequence=(sequence+1)%128;
+  const req=joyRequest={id,cmd};
+  joystickBusy(true);
+  const fail=()=>{
+    if(joyRequest!==req)return;
+    joyRequest=undefined;joystickBusy(false);
+    if(cmd!==35)joy("status").textContent="No response. Release the controls and retry.";
+  };
+  try{output.send([...prefix,cmd,id,74,...payload,247]);}catch{fail();return;}
+  setTimeout(fail,2000);
+}
+function joystickReply(d){
+  if(d[8]!==74 || d[d.length-1]!==247 || !prefix.every((v,i)=>v===d[i]))return false;
+  if(d.length===17 && d[6]===103 && d[7]===joyLive && joyConfig){
+    const x=(d[9]+128*d[10]-1024)/1024, y=(d[11]+128*d[12]-1024)/1024;
+    joy("dot").style.left=(50+46*x)+"%"; joy("dot").style.top=(50-46*y)+"%";
+    const bend=(d[14]+128*d[15]-8192)*joySpan/8192;
+    joy("readout").textContent="Bend "+bend.toFixed(2)+" st · Mod "+d[13];
+    return true;
+  }
+  if(d.length!==30 || !joyRequest || d[6]!==64+joyRequest.cmd || d[7]!==joyRequest.id)return false;
+  const cmd=joyRequest.cmd;
+  joyRequest=undefined;joystickBusy(false);
+  if(d[9]){
+    joy("status").textContent=["","Check centre and assignments.","Stop playing and release Drone Hold first.","Could not save joystick settings."][d[9]]||"Joystick error.";
+    return true;
+  }
+  joyConfig=Array.from(d.slice(10,-1));
+  joySpan=(joyConfig[0]&1)?joyConfig[6]:2;
+  if(cmd!==38){
+    joyFlags.forEach((k,i)=>joy(k).checked=!!(joyConfig[0]&(1<<i)));
+    joyKeys.forEach((k,i)=>joy(k).value=String(joyConfig[i+1]));
+    for(let i=0;i<4;i++)joyField(i);
+  }
+  pc("joy").hidden=false;
+  joy("status").textContent=["","Applied until restart.","Joystick settings and centre saved.","Centre calibrated. Save joystick as default to keep it."][cmd-35];
+  return true;
+}
+joy("centre").addEventListener("click",()=>joySend(38));
+joy("apply").addEventListener("click",()=>joySend(36));
+joy("save").addEventListener("click",()=>joySend(37));
+pc("joy").addEventListener("input",()=>joy("status").textContent="Joystick edits pending. Apply or save here.");
+
 const pcKeys = ["profile","touch","low","high","delay","hold","aux1","aux2"];
 const pcActions = ["Disabled","Pitch bend up","Pitch bend down","Sustain","Modulation","Portamento","Drone hold","Next program","Previous program"];
 pcActions.push("MIDI CC (momentary)", "MIDI Panic");
@@ -995,8 +1082,8 @@ function playRecorder() {
   // volume slider linear and leave Touch and unidentified modes unchanged.
   const level = recorderBreath / 127;
   const expression = recorderMode === 0 ? Math.pow(level, 0.4) : level;
-  preview.update(speakerOn, 8, liveNote, 0, false, 0, true, volume / 100 * expression, recorderBend, 1.62,
-    sampleRateChoice?.value === "android");
+  preview.update(speakerOn, 8, liveNote, 0, false, 0, true, volume / 100 * expression * (joyGain*joyExpr/16129), recorderBend, 1.62,
+    sampleRateChoice?.value === "android",joyMod);
 }
 pc("volume").addEventListener("input", () => {
   pc("level").textContent = pc("volume").value + "%";
@@ -1013,7 +1100,12 @@ function recorderMidi(event) {
     if (liveNote !== key) return; // Legato sends the new note before the previous Note Off.
     liveNote = null;
   } else if (kind === 0xe0) {
-    recorderBend = ((value << 7) + key - 8192) / 4096;
+    recorderBend = ((value << 7) + key - 8192) * joySpan / 8192;
+  } else if (joyConfig && kind===0xb0 && [1,7,11,121].includes(key)) {
+    if(key===1)joyMod=value;
+    if(key===7)joyGain=value;
+    if(key===11)joyExpr=value;
+    if(key===121){joyMod=0;joyGain=joyExpr=127;recorderBend=0;}
   } else if (kind === 0xb0 && key === 2) {
     recorderBreath = value;
     if (!value) liveNote = null;
@@ -1025,6 +1117,7 @@ function recorderMidi(event) {
   playRecorder();
 }
 function recorderView(show) {
+  joystickReset();
   clearRecorderImage();
   recorderActive = show;
   recorderBend = 0;
@@ -1235,6 +1328,7 @@ if (hasWirelessPanel) pc("radio-save").addEventListener("click",()=>requestRadio
 
 function recorderReply(event) {
   const d=event.data;
+  if(recorderActive && event.target.id===inputId && joystickReply(d))return true;
   // Bluetooth identification carries no access point credentials.
   if(d.length===13 && prefix.every((b,i)=>b===d[i]) && d[6]===101 &&
      d[8]===80 && d[9]===67 && d[10]===15 && d[11]===87 && d[12]===247) {
@@ -1270,6 +1364,7 @@ function recorderReply(event) {
     if (recorderActive && event.target.id===inputId && d[7]===recorderVersionSequence &&
         d[11]>0 && d[11]<128 && d[12]<128) {
       pc("firmware").textContent = "Firmware v"+d[11]+"."+d[12];
+      if (d[11]===15 && d[12]>=17 && !/PicoRecorder\s+S3/i.test(output?.name||"")) joySend(35);
       combinedRadio = d[11]>15 || (d[11]===15 && d[12]>=15);
       // Recorder firmware revisions are shared across boards. The S3 has no Wi-Fi panel.
       if (!/PicoRecorder\s+S3\b/i.test(output?.name || "") &&
@@ -1427,6 +1522,10 @@ function pollRecorder() {
     return;
   }
   if (recorderWrite) return;
+  if (joyConfig && pc("joy").open && !joyRequest) {
+    joyLive=sequence=(sequence+1)%128;
+    try { output.send([...prefix,39,joyLive,74,247]); } catch { return; }
+  }
   if (recorderPoll===undefined) recorderPoll=sequence=(sequence+1)%128;
   monitorSequence=recorderPoll;
   try { output.send([...prefix,GET,recorderPoll,6,247]); }
