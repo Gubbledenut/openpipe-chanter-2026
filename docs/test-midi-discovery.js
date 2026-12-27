@@ -492,6 +492,27 @@ deviceState.savedBreathMode = 1;
 element("breath-choice").value = "1";
 render();
 assert(element("save-breath").disabled, "already saved activation does not need saving again");
+assert(element("op-range").hidden,"Legacy activation has no range controls");
+{
+ const previous=deviceState;
+ let range;
+ pending={command:BREATH_GET,argument:1,id:55,timer:0,resolve:s=>{range=s},reject:e=>{throw e}};
+ const data=[...prefix,BREATH_GET|64,55,0,0,NONE,13,1,1,2,44,0,121,6,247];
+ receive({target:{id:"input"},data});
+ assert(range.breathLow===44 && range.breathHigh===889 && range.sensorType===2,"Read both thresholds");
+ deviceState={...deviceState,...range};
+ render();
+ assert(!element("op-range").hidden,"Calibrated firmware shows range controls");
+ element("op-range-reset").listeners.click();
+ assert(element("op-high").value==="889","Restore XGZ defaults");
+ setBreathFields(50,50);
+ sendBreathRange(RANGE_SAVE);
+ assert(!pending && !busy,"Reject equal thresholds locally");
+ receive({target:{id:"input"},data:[...prefix,TOUCH_GET|64,touchSequence,0,0,NONE,13,0,0,2,12,2,247]});
+ assert(element("op-pressure").textContent==="268 mV","Live pressure above rest");
+ deviceState=previous;
+ render();
+}
 let saveError;
 pending = {command: BREATH_SAVE, id: 46, timer: 0,
   resolve: () => { throw new Error("failed save resolved"); }, reject: error => { saveError = error; }};
@@ -650,6 +671,13 @@ return (async () => {
   versionFrame("in",query[7]);
   check(pc("firmware").textContent==="Firmware v15.11" && !pc("connection").hidden,"Show recorder identity and controls");
   check(pc("wireless").hidden,"Older firmware hides wireless settings");
+  const previousCount=sent.length;
+  out.name="PicoRecorder S3 USB";
+  recorderVersionSequence=59;
+  receive({target:{id:"in"},data:Uint8Array.from([...prefix,100,59,80,67,13,15,16,247])});
+  check(pc("firmware").textContent==="Firmware v15.16" && sent.length===previousCount &&
+    pc("wireless").hidden && recorderModel(out)===out.name,"ESP32 recorder skips Wi-Fi probe");
+  out.name="Pico";
   recorderVersionSequence=60;
   receive({target:{id:"in"},data:Uint8Array.from([...prefix,100,60,80,67,13,15,12,247])});
   check(sent.at(-1)[8]===8 && pc("wireless").hidden,"Probe before exposing Wi-Fi");

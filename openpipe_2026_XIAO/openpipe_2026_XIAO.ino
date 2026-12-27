@@ -1,5 +1,5 @@
 // ohmi_2026_XIAO_Audio: OHMI USB MIDI and headphone chanter for Seeed Studio XIAO RP2040.
-// Firmware version: 26.3.17
+// Firmware version: 26.3.18
 
 // Hardware options. Change the numbers here before compiling.
 // 1 = MPX5010GP, 2 = XGZP6847A (5 V, 0-5 kPa, 0.5-4.5 V).
@@ -156,6 +156,7 @@ void setup() {
   TinyUSBDevice.attach();
   // Arduino-Pico's XIAO variant uses D4 and D5 for the default Wire bus.
   Mpr121.config();
+  OpenPipeConfig::attachBreath(breath);
   OpenPipeConfig::configureBreathStorage(readBreathSetting, writeBreathSetting);
   OpenPipeConfig::begin(FINGERING, USE_DAC ? OpenPipeConfig::XIAO_AUDIO : OpenPipeConfig::XIAO_MIDI);
   activeFingering = OpenPipeConfig::current();

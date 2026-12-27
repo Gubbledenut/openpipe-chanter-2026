@@ -2,6 +2,7 @@
 #pragma once
 
 #include <Arduino.h>
+#include "BreathControl.h"
 
 namespace OpenPipeConfig {
 enum Variant : uint8_t { TEENSY_MIDI = 0, XIAO_MIDI, TEENSY_AUDIO, XIAO_AUDIO, TEENSY_LC_MIDI,
@@ -9,13 +10,13 @@ enum Variant : uint8_t { TEENSY_MIDI = 0, XIAO_MIDI, TEENSY_AUDIO, XIAO_AUDIO, T
   PICO2W_AUDIO, XIAO_NRF52840_PLUS_AUDIO, XIAO_NRF52840_PLUS_MIDI, ESP32S3_BREATH_AUDIO,
   PICO2W_WIRELESS = 15
 };
-enum Command : uint8_t { GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9, LAYOUT_GET = 10, LAYOUT_SET = 11, DRONE_APPLY = 12, BREATH_GET = 13, BREATH_SET = 14, BREATH_SAVE = 15, LATENCY = 16, HOLD_SET = 17 };
+enum Command : uint8_t { GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, ENTER_UPDATE = 7, TONIC_APPLY = 8, TOUCH_GET = 9, LAYOUT_GET = 10, LAYOUT_SET = 11, DRONE_APPLY = 12, BREATH_GET = 13, BREATH_SET = 14, BREATH_SAVE = 15, LATENCY = 16, HOLD_SET = 17, BREATH_RANGE_APPLY = 19, BREATH_RANGE_SAVE = 20 };
 constexpr uint8_t FEATURE_BREATH_CONTROL = 1;
 enum Layout : uint8_t { STANDARD = 0, OHMI = 1 };
 enum AudioStatus : uint8_t { AUDIO_UNSUPPORTED, AUDIO_NOT_DETECTED, AUDIO_READY, AUDIO_SETUP_FAILED };
 constexpr uint8_t NONE = 127;
 constexpr uint8_t MAX_FRAME = 64;
-constexpr uint8_t FIRMWARE_VERSION[] = {26, 3, 17};
+constexpr uint8_t FIRMWARE_VERSION[] = {26, 3, 18};
 constexpr uint8_t LEGACY_VERSION[] = {26, 3, 15};
 uint8_t filterNote(uint8_t raw, bool gate, uint32_t now);
 constexpr char FIRMWARE_VERSION_SUFFIX = '\0';
@@ -29,6 +30,7 @@ bool settingsStorageReady();
 #endif
 uint8_t current();
 bool breathMode();
+void attachBreath(BreathControl &control);
 void configureBreathStorage(bool (*read)(uint8_t &), bool (*write)(uint8_t));
 void poll();
 #if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO) || defined(ARDUINO_RASPBERRY_PI_PICO_2W) || defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)

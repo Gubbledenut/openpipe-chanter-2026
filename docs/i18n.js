@@ -1,6 +1,22 @@
 "use strict";
 
 const translations = {
+  "Breath onset (mV)": ["Umbral de soplo (mV)", "Seuil de souffle (mV)", "Atemschwelle (mV)"],
+  "Full breath (mV)": ["Soplo máximo (mV)", "Souffle maximal (mV)", "Voller Atemdruck (mV)"],
+  "Apply breath": ["Aplicar soplo", "Appliquer le souffle", "Atemwerte übernehmen"],
+  "Save breath as default": ["Guardar soplo como predeterminado", "Enregistrer le souffle par défaut", "Atemwerte als Standard speichern"],
+  "Load sensor defaults": ["Cargar valores del sensor", "Charger les valeurs par défaut du capteur", "Sensorvorgaben laden"],
+  "Values are above resting pressure. Lower onset for a lighter attack. Lower full breath to reach maximum volume sooner.": ["Valores sobre el nivel de reposo. Baja el umbral para empezar con menos aire y el soplo máximo para alcanzar antes el volumen máximo.", "Valeurs au-dessus du niveau de repos. Réduisez le seuil pour une attaque plus douce et le souffle maximal pour atteindre le volume maximal plus tôt.", "Werte über dem Ruhepegel. Eine niedrigere Schwelle erleichtert den Ansatz. Ein niedrigerer Maximalwert verringert den nötigen Atemdruck für volle Lautstärke."],
+  "Save breath as default applies and stores both values. Save activation separately.": ["Guardar como predeterminado aplica y guarda ambos valores. Guarda la activación por separado.", "Enregistrer par défaut applique et mémorise les deux valeurs. Enregistrez l’activation séparément.", "Als Standard speichern übernimmt und speichert beide Werte. Aktivierung separat speichern."],
+  "Calibrating\u2026": ["Calibrando…", "Calibrage…", "Kalibrierung…"],
+  "Check sensor at rest": ["Comprueba el sensor en reposo", "Vérifiez le capteur au repos", "Sensor im Ruhezustand prüfen"],
+  "Could not save breath settings.": ["No se han guardado los ajustes de soplo.", "Échec de l’enregistrement du souffle.", "Atemwerte konnten nicht gespeichert werden."],
+  "Invalid breath range.": ["Intervalo de soplo no válido.", "Plage de souffle incorrecte.", "Ungültiger Atembereich."],
+  "Breath settings saved.": ["Ajustes de soplo guardados.", "Réglages de souffle enregistrés.", "Atemwerte gespeichert."],
+  "Breath settings applied until restart.": ["Ajustes de soplo aplicados hasta reiniciar.", "Réglages de souffle appliqués jusqu’au redémarrage.", "Atemwerte bis zum Neustart übernommen."],
+  "Use 5 to 2500 mV. Full breath must exceed onset.": ["Usa de 5 a 2500 mV. El máximo debe superar el umbral.", "Utilisez 5 à 2500 mV. Le maximum doit dépasser le seuil.", "5 bis 2500 mV eingeben. Der Maximalwert muss über der Schwelle liegen."],
+  "Defaults loaded. Apply or save to use them.": ["Valores cargados. Aplica o guarda para usarlos.", "Valeurs chargées. Appliquez ou enregistrez pour les utiliser.", "Vorgaben geladen. Zum Verwenden übernehmen oder speichern."],
+
   "Save activation": ["Guardar activación", "Enregistrer l’activation", "Aktivierung speichern"],
   "Startup activation mode saved.": ["Modo de activación inicial guardado.", "Mode d’activation au démarrage enregistré.", "Start-Aktivierung gespeichert."],
   "The chanter could not save the activation mode.": ["El puntero no pudo guardar el modo de activación.", "Le chanter n’a pas pu enregistrer le mode d’activation.", "Die Spielpfeife konnte den Aktivierungsmodus nicht speichern."],

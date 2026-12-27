@@ -82,6 +82,40 @@ constexpr uint32_t STANDARD_MAGIC = 0x4F503602;
 constexpr uint32_t OHMI_MAGIC = 0x4F503603;
 uint8_t activePreset;
 bool breathSelected = false;
+BreathControl *sensor = nullptr;
+// 0..8 preset and activation, 16..17 Pico activation, 32+ Pico radio.
+// Use bytes 20..27 and key calibration by sensor type.
+struct SavedRange { uint8_t tag, type; uint16_t low, high, check; };
+static_assert(sizeof(SavedRange)==8, "range record");
+uint16_t checksum(const SavedRange &r) {
+  return uint16_t(0xB587u ^ r.type ^ r.low ^ (r.high * 31u));
+}
+void loadRange() {
+#if !defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
+  if (!sensor) return;
+  SavedRange r{};
+  EEPROM.get(20,r);
+  if (r.tag==0xBA && r.type==sensor->sensor() && r.check==checksum(r))
+    sensor->setRange(r.low,r.high);
+#endif
+}
+bool saveRange() {
+#if defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
+  return false;
+#else
+  SavedRange r{0xBA,sensor->sensor(),sensor->onset(),sensor->full(),0}, old{};
+  r.check=checksum(r);
+  EEPROM.get(20,old);
+  if (!memcmp(&r,&old,sizeof r)) return true;
+  EEPROM.put(20,r);
+#if defined(ARDUINO_SEEED_XIAO_RP2040) || defined(ARDUINO_RASPBERRY_PI_PICO_2W) || defined(OPENPIPE_ESP32S3)
+  if (!EEPROM.commit()) { EEPROM.put(20,old); return false; }
+#endif
+  SavedRange verify{};
+  EEPROM.get(20,verify);
+  return !memcmp(&r,&verify,sizeof r);
+#endif
+}
 uint8_t savedBreathMode = NONE;
 bool (*readBreathMode)(uint8_t &) = nullptr;
 bool (*writeBreathMode)(uint8_t) = nullptr;
@@ -175,21 +209,33 @@ bool savePreset() {
 }
 
 void receive(const uint8_t *data, size_t length) {
-  if (length != sizeof(PREFIX) + 4 || memcmp(data, PREFIX, sizeof(PREFIX)) != 0 ||
+  if ((length != 10 && length != 13) || memcmp(data, PREFIX, sizeof(PREFIX)) != 0 ||
       data[length - 1] != 0xF7) {
     return;
   }
   const uint8_t command = data[sizeof(PREFIX)];
   const uint8_t sequence = data[sizeof(PREFIX) + 1];
   const uint8_t argument = data[sizeof(PREFIX) + 2];
-  if (command < GET || command > HOLD_SET || sequence > 127 || argument > 127) {
+  const bool rangeWrite = command == BREATH_RANGE_APPLY || command == BREATH_RANGE_SAVE;
+  if (length != (rangeWrite ? 13 : 10)) return;
+  if (rangeWrite && (!sensor || !supportsBreathVariant(variant) || data[9]>127 || data[10]>127 || data[11]>127)) return;
+  if (command < GET || (command > HOLD_SET && !rangeWrite) || sequence > 127 || argument > 127) {
     return;
   }
   if (command >= LATENCY && !supportsLatency()) return;
   if (command == BREATH_SAVE && !supportsBreathVariant(variant)) return;
 
   uint8_t status = 0;
-  if (command == LATENCY) {
+  if (rangeWrite) {
+    const uint16_t low = argument | (uint16_t(data[9]) << 7);
+    const uint16_t high = data[10] | (uint16_t(data[11]) << 7);
+    const uint16_t oldLow = sensor->onset(), oldHigh = sensor->full();
+    if (!sensor->setRange(low,high)) status=1;
+    else if (command==BREATH_RANGE_SAVE && !saveRange()) {
+      sensor->setRange(oldLow,oldHigh);
+      status=2;
+    }
+  } else if (command == LATENCY) {
     // NONE reads both settings. A preset change also restores its suggested hold.
     if (argument < 5) {
       timing.preset = argument;
@@ -263,7 +309,15 @@ void receive(const uint8_t *data, size_t length) {
   reply[replyLength++] = activePreset;
   reply[replyLength++] = savedPreset;
   reply[replyLength++] = TOTAL_FINGERINGS;
-  if (command == LATENCY || command == HOLD_SET) {
+  if (rangeWrite || (command==BREATH_GET && argument==1 && sensor)) {
+    reply[replyLength++] = breathSelected;
+    reply[replyLength++] = savedBreathMode;
+    reply[replyLength++] = sensor->sensor();
+    reply[replyLength++] = sensor->onset() & 127;
+    reply[replyLength++] = sensor->onset() >> 7;
+    reply[replyLength++] = sensor->full() & 127;
+    reply[replyLength++] = sensor->full() >> 7;
+  } else if (command == LATENCY || command == HOLD_SET) {
     reply[replyLength++] = timing.preset;
     reply[replyLength++] = timing.hold;
   } else if (command == GET) {
@@ -324,6 +378,11 @@ void receive(const uint8_t *data, size_t length) {
   } else if (command == TOUCH_GET) {
     reply[replyLength++] = touchMask & 0x7F;
     reply[replyLength++] = (touchMask >> 7) & 0x7F;
+    if (argument==1 && sensor) {
+      reply[replyLength++] = !breathSelected ? 0 : !sensor->ready() ? 1 : sensor->valid() ? 2 : 3;
+      reply[replyLength++] = sensor->level() & 127;
+      reply[replyLength++] = sensor->level() >> 7;
+    }
   } else if (command == NAME && status == 0) {
     for (const char *name = fingerings[argument].name; *name && replyLength < MAX_FRAME - 1; ++name) {
       const uint8_t byte = *name;
@@ -431,6 +490,8 @@ uint8_t filterNote(uint8_t raw, bool gate, uint32_t now) {
   return f.current;
 }
 
+void attachBreath(BreathControl &control) { sensor=&control; }
+
 void begin(uint8_t defaultPreset, Variant sketch) {
   timing = NoteFilter{};
   variant = sketch;
@@ -440,8 +501,9 @@ void begin(uint8_t defaultPreset, Variant sketch) {
   storageReady = initializeStorage();
   if (!storageReady) Serial.println("OpenPipe: settings storage unavailable");
 #elif defined(ARDUINO_SEEED_XIAO_RP2040) || defined(ARDUINO_RASPBERRY_PI_PICO_2W) || defined(OPENPIPE_ESP32S3)
-  EEPROM.begin(variant == PICO2W_WIRELESS ? 64 : sizeof(SavedPreset) + (variant == XIAO_AUDIO || variant == XIAO_MIDI ? 1 : 0));
+  EEPROM.begin(variant == PICO2W_WIRELESS ? 64 : 32);
 #endif
+  loadRange();
   if (supportsBreathVariant(variant) && readBreathMode && writeBreathMode) {
     uint8_t mode = NONE;
     if (readBreathMode(mode) && mode <= 1) {

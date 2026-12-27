@@ -1,5 +1,5 @@
 // openpipe_2026_Teensy: Teensy 4.0 or 4.1 USB MIDI and standalone headphone audio.
-// Firmware version: 26.3.17
+// Firmware version: 26.3.18
 
 // Hardware options. Change the numbers here before compiling.
 // 1 = MPX5010GP, 2 = XGZP6847A (5 V, 0-5 kPa, 0.5-4.5 V).
@@ -149,6 +149,7 @@ void setup() {
     delay(500);  // Give the MPR121 time to power up before configuration.
   }
   Mpr121.config();
+  OpenPipeConfig::attachBreath(breath);
   OpenPipeConfig::configureBreathStorage(readBreathSetting, writeBreathSetting);
 #if defined(ARDUINO_TEENSY41)
   OpenPipeConfig::begin(FINGERING, USE_DAC ? OpenPipeConfig::TEENSY_41_AUDIO : OpenPipeConfig::TEENSY_41_MIDI);

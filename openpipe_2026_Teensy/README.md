@@ -6,13 +6,15 @@ Local Teensy 4.0 and 4.1 version with simultaneous USB MIDI and standalone headp
 
 USB MIDI runs on Teensy LC, 3.5, 3.6, 4.0 and 4.1. Local audio is optional on Teensy 4.0 and 4.1 with a Rev D or D2 shield. The firmware checks for the audio module at startup. Local playback and its optional volume controls are enabled after successful audio setup.
 
+Use Configurator 26.2.46 or later to [adjust and save breath onset and full breath](../README.md#adjusting-breath-sensitivity). Install the matching OPENPIPE2026 library with this sketch.
+
 ## Choose a fingering
 
 Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a fingering over USB. With local audio enabled, it shows the installed Highland sound.
 
 **Defaults:** OHMI Highland (A tonic) fingering and Great Highland Bagpipe samples.
 
-Source version **26.3.17** supports optional XGZP6847A or MPX5010GP breath activation alongside USB MIDI and touch input. Local audio and its pots remain optional. See the [wiring SVG](Teensy-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
+Source version **26.3.18** supports optional XGZP6847A or MPX5010GP breath activation alongside USB MIDI and touch input. Local audio and its pots remain optional. See the [wiring SVG](Teensy-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
 
 ## Wiring pinout
 

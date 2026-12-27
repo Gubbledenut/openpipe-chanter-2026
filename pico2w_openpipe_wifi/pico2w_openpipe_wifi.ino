@@ -1,4 +1,4 @@
-// pico2w_openpipe_wifi 26.3.17 | OpenPipe by Xulio Coira / OpenPipe Labs.
+// pico2w_openpipe_wifi 26.3.18 | OpenPipe by Xulio Coira / OpenPipe Labs.
 // GPL-3.0-or-later. See repository credits and LICENSE.
 // Raspberry Pi Pico 2 W, Adafruit TinyUSB, IPv4 + Bluetooth.
 // See Wiring.h. Leave the sensor at rest when enabling Breath.
@@ -107,6 +107,7 @@ void setup(){
   analogReadResolution(10);
   Wire.setSDA(4); Wire.setSCL(5);
   Wire.begin(); Wire.setTimeout(20,true);
+  OpenPipeConfig::attachBreath(breath);
   OpenPipeConfig::configureBreathStorage(readMode,writeMode);
   OpenPipeConfig::begin(FINGERING,OpenPipeConfig::PICO2W_WIRELESS);
   presetId=OpenPipeConfig::current();

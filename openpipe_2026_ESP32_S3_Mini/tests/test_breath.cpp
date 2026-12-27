@@ -64,6 +64,15 @@ int main() {
   assert(xgz.expression() == 127);
   for (int i = 0; i < 40; ++i) xgz.update(300);
   assert(!xgz.on() && xgz.expression() == 0);
+  assert(xgz.onset()==44 && xgz.full()==889);
+  assert(!xgz.setRange(0,250) && !xgz.setRange(200,200) && !xgz.setRange(200,2501));
+  assert(xgz.setRange(15,100));
+  for(int i=0;i<32;i++) xgz.update(330);
+  assert(xgz.on() && xgz.level()>15 && xgz.expression()<127);
+  for(int i=0;i<32;i++) xgz.update(410);
+  assert(xgz.expression()==127);
+  xgz.reset();
+  assert(xgz.full()==100 && xgz.level()==0 && !xgz.on());
   for (int idle : {0, 120, 2700}) {
     xgz.reset();
     for (int i = 0; i < 32; ++i) xgz.update(idle);

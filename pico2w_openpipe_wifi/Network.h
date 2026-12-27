@@ -6,7 +6,8 @@ static bool snapshot=true;
 // Command 18 reads (127) or saves (0..3) startup radios. Never expose the key
 // to a wireless client. Leave firmware update and recorder commands unavailable.
 static size_t handleRequest(const uint8_t *data,size_t len,uint8_t *out,bool usb,bool wifi){
-  if(len!=10 || memcmp(data,OpenPipeConfig::PREFIX,6) || data[9]!=247 ||
+  if((len!=10 && len!=13) || memcmp(data,OpenPipeConfig::PREFIX,6) || data[len-1]!=247 ||
+     (len==13 && data[6]!=OpenPipeConfig::BREATH_RANGE_APPLY && data[6]!=OpenPipeConfig::BREATH_RANGE_SAVE) ||
      data[7]>127 || data[8]>127 || data[6]==OpenPipeConfig::ENTER_UPDATE)return 0;
   if(data[6]==18){
     uint8_t result=0;

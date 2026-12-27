@@ -54,7 +54,7 @@ Gaita Galega keeps its original B4–C7 fingerings. The added C#7–C8 patterns 
 
 ## OpenPipe 2026 Configurator
 
-Web Configurator **26.2.45** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
+Web Configurator **26.2.46** supports English, Spanish, French and German. It follows the browser’s preferred languages by default. Use the **Language** menu to choose another language or return to **Automatic**.
 
 **OpenPipe Pico 2W chanter** — Use USB to read the password under **Wireless**. Join **OpenPipe Pico 2W** and open **http://192.168.4.1/** for the onboard page, or connect its BLE MIDI port to the offline Configurator. See [setup and wiring](pico2w_openpipe_wifi/README.md).
 
@@ -87,6 +87,15 @@ The live chart follows the active preset and highlights every matching column, i
 With firmware 26.3.9, select and **Save layout** as Standard or OHMI before choosing a fingering. Standard offers the usual fingerings plus OHMI Highland (7-hole); OHMI offers the original OHMI Highland mapping. Saving a layout also saves the current compatible fingering as the startup preset; if it is incompatible, the firmware selects and saves Gaita Galega for Standard or OHMI Highland for OHMI. Earlier saved settings are preserved on upgrade until a layout is saved; until then the full list remains available. ESP32 firmware 26.3.14 displays an inferred layout based on the loaded fingering until a layout is explicitly saved. Older firmware cannot enforce layouts.
 
 On ESP32 builds supporting activation storage, **Apply activation** changes Touch/Breath for the current session and **Save activation** remembers it for startup. Leave the breath sensor at rest during startup when Breath is saved. Older firmware resets to Touch and does not show Save activation.
+
+### Adjusting breath sensitivity
+
+Firmware 26.3.18 and Configurator 26.2.46 add two controls under Activation. Select **Breath** and **Apply activation** with the sensor at rest. The live reading is the increase in millivolts at the board input above the resting voltage. Recorder ADC values use a different scale.
+
+1. Blow gently. Set **Breath onset** just below the lowest reading you want to trigger a note, above any idle noise.
+2. Blow as hard as feels comfortable. Use that reading for **Full breath**. Lower values reach maximum MIDI expression sooner. Use whole numbers from 5 to 2500 mV with full breath higher than onset.
+3. Choose **Apply breath** to try both values. **Save breath as default** applies and stores both across power cycles. **Save activation** separately to start in Breath mode.
+4. **Load sensor defaults** fills the fields. Apply or save to use them. XGZP6847A starts at 44 / 889 mV and MPX5010GP at 25 / 500 mV. With the 0–2.5 kPa XGZP6847A, the same settings need roughly half the pressure of the 0–5 kPa model. Saved values are tied to the sensor family.
 
 Settings travel directly between the browser and chanter over USB MIDI, or BLE MIDI where supported. Teensy and XIAO RP2040 use USB MIDI. The Configurator checks connected MIDI outputs with a read-only identification request and shows verified chanters as **OpenPipe2026**; this may take a few seconds. Other devices keep their original names, and the board model and firmware remain visible after connection. Audio-capable firmware exposes its embedded sample banks; MIDI-only boards use the browser's local audio preview.
 
@@ -137,7 +146,7 @@ Open the sketch for your board in Arduino IDE and follow its build and upload in
 
 Gaita Galega adds C6 with only hole 2 covered among the upper holes and holes 4–7 optional. For B♭6 cover holes 2–5 only. Both use an open thumb and the normal T2 activation. Note names assume a C5 tonic.
 
-Pico 2 W, Teensy, XIAO RP2040 and ESP32-S3 report **26.3.17**. In Configurator 26.2.39, expand Latency to set the note stability interval to 32, 48, 64, 128 or 256 sample equivalents at 44.1 kHz. Each selection resets the transition hold to 20, 25, 30, 40 or 55 ms respectively. Changes apply immediately until restart (default 64 and 30 ms). Sensor polling and audio output add time. Gate release bypasses the hold.
+Pico 2 W, Teensy, XIAO RP2040 and ESP32-S3 report **26.3.18**. In Configurator 26.2.39, expand Latency to set the note stability interval to 32, 48, 64, 128 or 256 sample equivalents at 44.1 kHz. Each selection resets the transition hold to 20, 25, 30, 40 or 55 ms respectively. Changes apply immediately until restart (default 64 and 30 ms). Sensor polling and audio output add time. Gate release bypasses the hold.
 
 Compile and flash the board sketch in Arduino IDE. Configurator shows the installed version. Firmware downloads and update mode are unavailable.
 

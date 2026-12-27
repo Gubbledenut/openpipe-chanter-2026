@@ -1,10 +1,10 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.45, firmware support: 26.3.17
+// OpenPipe 2026 Configurator 26.2.46, firmware support: 26.3.18
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
 const prefix = [0xf0, 0x7d, 0x4f, 0x50, 0x26, 1];
-const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, TONIC_APPLY = 8, TOUCH_GET = 9, LAYOUT_GET = 10, LAYOUT_SET = 11, DRONE_APPLY = 12, BREATH_GET = 13, BREATH_SET = 14, BREATH_SAVE = 15, LATENCY = 16, HOLD_SET = 17, NONE = 127;
+const GET = 1, NAME = 2, APPLY = 3, SAVE = 4, SOUND_GET = 5, SOUND_APPLY = 6, TONIC_APPLY = 8, TOUCH_GET = 9, LAYOUT_GET = 10, LAYOUT_SET = 11, DRONE_APPLY = 12, BREATH_GET = 13, BREATH_SET = 14, BREATH_SAVE = 15, LATENCY = 16, HOLD_SET = 17, RANGE_APPLY = 19, RANGE_SAVE = 20, NONE = 127;
 const byId = id => document.getElementById(id);
 const connect = byId("connect");
 const ports = byId("ports");
@@ -629,7 +629,7 @@ function pollTouches() {
   if (!deviceState || !output || busy || document.hidden) return;
   touchSequence = (touchSequence + 1) % 128;
   try {
-    output.send([...prefix, TOUCH_GET, touchSequence, 0, 0xf7]);
+    output.send([...prefix, TOUCH_GET, touchSequence, deviceState.sensorType ? 1 : 0, 0xf7]);
   } catch {
     return;
   }
@@ -747,6 +747,10 @@ function render() {
     byId("op-hold").value = String(deviceState.hold);
   }
   byId("breath-controls").hidden = !breathAvailable;
+  const rangeAvailable = breathAvailable && !!deviceState.sensorType;
+  byId("op-range").hidden = !rangeAvailable;
+  for (const key of ["op-low","op-high","op-range-apply","op-range-save","op-range-reset"])
+    byId(key).disabled = busy || !rangeAvailable;
   byId("breath-choice").disabled = !breathAvailable || busy;
   byId("apply-breath").disabled = !breathAvailable || busy ||
     Number(byId("breath-choice").value) === deviceState.breathMode;
@@ -1267,7 +1271,9 @@ function recorderReply(event) {
         d[11]>0 && d[11]<128 && d[12]<128) {
       pc("firmware").textContent = "Firmware v"+d[11]+"."+d[12];
       combinedRadio = d[11]>15 || (d[11]===15 && d[12]>=15);
-      if (d[11]>15 || (d[11]===15 && d[12]>=12)) requestRadio(false);
+      // Recorder firmware revisions are shared across boards. The S3 has no Wi-Fi panel.
+      if (!/PicoRecorder\s+S3\b/i.test(output?.name || "") &&
+          (d[11]>15 || (d[11]===15 && d[12]>=12))) requestRadio(false);
       oldDisplayFirmware = d[11]===15 && d[12]<11;
       updateProfileActions();
       recorderVersionSequence = undefined;
@@ -1502,9 +1508,13 @@ function receive(event) {
     renderLive();
     return;
   }
-  if (inputId && deviceState && !busy && data.length === 15 &&
+  if (inputId && deviceState && !busy && (data.length === 15 || (deviceState.sensorType && data.length === 18 && data[14]<=3)) &&
       prefix.every((byte, i) => data[i] === byte) && data[6] === (TOUCH_GET | 0x40) &&
-      data[7] === touchSequence && data[8] === 0 && data[14] === 0xf7) {
+      data[7] === touchSequence && data[8] === 0 && data[data.length-1] === 0xf7) {
+    if (data.length===18) {
+      const level=data[15]+128*data[16];
+      byId("op-pressure").textContent=[tr("Touch"),tr("Calibrating…"),level+" mV",tr("Check sensor at rest")][data[14]];
+    }
     lastTouchReply = Date.now();
     showTouches(data[12] | (data[13] << 7));
     return;
@@ -1534,8 +1544,14 @@ function receive(event) {
         ![0, 1].includes(data[12]) || ![0, 1].includes(data[13]))))) return;
   const timingReply = pending.command === LATENCY || pending.command === HOLD_SET;
   if (timingReply && (data.length !== 15 || data[12] > 4 || data[13] < 4 || data[13] > 120)) return;
+  const rangeWrite = pending.command===RANGE_APPLY || pending.command===RANGE_SAVE;
+  const rangeReply = data.length===20 && (rangeWrite || (pending.command===BREATH_GET && pending.argument===1));
+  const low = data[15]+128*data[16], high = data[17]+128*data[18];
+  if (rangeWrite && !rangeReply) return;
+  if (rangeReply && (![1,2].includes(data[14]) || low<5 || high<=low || high>2500 ||
+      ![0,1,NONE].includes(data[13]) || data[12]>1)) return;
   const breathReply = pending.command === BREATH_GET || pending.command === BREATH_SET || pending.command === BREATH_SAVE;
-  if (breathReply && ((data.length !== 14 && data.length !== 15) ||
+  if (breathReply && !rangeReply && ((data.length !== 14 && data.length !== 15) ||
       ![0, 1].includes(data[12]) ||
       (data.length === 15 && (!deviceState?.breathSupported && deviceState?.variantId !== 14 ||
         ![0, 1, NONE].includes(data[13]))))) return;
@@ -1555,6 +1571,10 @@ function receive(event) {
   pending = undefined;
   clearTimeout(response.timer);
   if (data[8]) {
+    if (rangeWrite) {
+      response.reject(new Error(tr(data[8]===2 ? "Could not save breath settings." : "Invalid breath range.")));
+      return;
+    }
     response.reject(new Error(data[8] === 2 ? tr(layoutReply ? "The chanter could not save the layout." :
       breathReply ? "The chanter could not save the activation mode." : "The chanter could not save the preset.") :
       layoutReply ? tr("The chanter rejected that layout.") :
@@ -1591,7 +1611,8 @@ function receive(event) {
     ...(layoutReply && data.length === 15 && {layoutSaved: Boolean(data[13])}),
     ...(timingReply && {latency: data[12], hold: data[13]}),
     ...(breathReply && {breathMode: data[12]}),
-    ...(breathReply && data.length === 15 && {savedBreathMode: data[13]}),
+    ...((rangeReply || (breathReply && data.length===15)) && {savedBreathMode:data[13]}),
+    ...(rangeReply && {sensorType:data[14],breathLow:low,breathHigh:high}),
     name: String.fromCharCode(...data.slice(12, -1)),
   });
 }
@@ -1605,7 +1626,7 @@ function request(command, value = 0) {
     }, 2000);
     pending = {command, id, argument: value, resolve, reject, timer};
     try {
-      output.send([...prefix, command, id, value, 0xf7]);
+      output.send([...prefix, command, id, ...[value].flat(), 0xf7]);
     } catch (error) {
       clearTimeout(timer);
       pending = undefined;
@@ -1713,10 +1734,17 @@ async function selectDevice(id) {
       deviceState = {...deviceState, ...timing};
     }
     if (state.breathSupported || state.variantId === 14) {
-      const breath = await request(BREATH_GET);
+      const [major,minor,patch]=state.versionParts;
+      const extended=major>26 || (major===26 && (minor>3 || (minor===3 && patch>=18)));
+      const breath = await request(BREATH_GET,extended ? 1 : 0);
       if (attempt !== generation) return;
       deviceState = {...deviceState, ...breath};
       byId("breath-choice").value = String(breath.breathMode);
+      if (breath.sensorType) {
+        byId("op-sensor").textContent=breath.sensorType===2?"XGZP6847A":"MPX5010GP";
+        byId("op-pressure").textContent="—";
+        setBreathFields(breath.breathLow,breath.breathHigh);
+      }
     }
     identifiedPorts.add(id);
     renderPortOptions();
@@ -1911,6 +1939,11 @@ async function change(command, override) {
       return;
     }
     deviceState = {...deviceState, ...state};
+    if (command===RANGE_APPLY || command===RANGE_SAVE) {
+      setBreathFields(state.breathLow,state.breathHigh);
+      status.textContent=tr(command===RANGE_SAVE ? "Breath settings saved." : "Breath settings applied until restart.");
+      return;
+    }
     if (command === LATENCY || command === HOLD_SET) {
       status.textContent = "Latency applied until restart.";
       return;
@@ -1980,6 +2013,26 @@ saveLayout.addEventListener("click", async () => {
 preset.addEventListener("change", render);
 apply.addEventListener("click", () => change(APPLY));
 byId("breath-choice").addEventListener("change", render);
+function setBreathFields(low,high) {
+  byId("op-low").value=String(low);
+  byId("op-high").value=String(high);
+}
+function sendBreathRange(command) {
+  if (busy || !deviceState?.sensorType) return;
+  const low=Number(byId("op-low").value), high=Number(byId("op-high").value);
+  if (!Number.isInteger(low) || !Number.isInteger(high) || low<5 || high<=low || high>2500) {
+    status.textContent=tr("Use 5 to 2500 mV. Full breath must exceed onset.");
+    return;
+  }
+  change(command,[low&127,low>>7,high&127,high>>7]);
+}
+byId("op-range-apply").addEventListener("click",()=>sendBreathRange(RANGE_APPLY));
+byId("op-range-save").addEventListener("click",()=>sendBreathRange(RANGE_SAVE));
+byId("op-range-reset").addEventListener("click",()=>{
+  const xgz=deviceState?.sensorType===2;
+  setBreathFields(xgz?44:25,xgz?889:500);
+  status.textContent=tr("Defaults loaded. Apply or save to use them.");
+});
 byId("apply-breath").addEventListener("click", () => change(BREATH_SET, Number(byId("breath-choice").value)));
 byId("save-breath").addEventListener("click", () => change(BREATH_SAVE));
 save.addEventListener("click", () => change(SAVE));
