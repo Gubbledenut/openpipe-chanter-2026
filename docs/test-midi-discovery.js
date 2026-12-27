@@ -988,6 +988,57 @@ return (async () => {
   pc("apply-all").listeners.click();
   answerAll(0);
   check(pc("pending").hidden,"Confirmed changes clear pending bar");
+  // Simulate Chrome suspending the app with a read outstanding.
+  pollRecorder();
+  recorderLast=lastTick=Date.now()-30000;
+  pollRecorder();
+  check(!retryRecorder && recorderActive && sent.at(-1)[8]===6,"Resume with a fresh polling window");
+  replyPC();
+  speakerOn=true;
+  pc("touch").value="12";
+  pollRecorder();
+  recorderLast=Date.now()-4000;
+  pollRecorder();
+  check(retryRecorder && recorderActive && speakerOn && sent.at(-1)[8]===5 &&
+    !pc("panel").hidden,"Missing reply uses short read and keeps speaker");
+  const stalledCount=sent.length;
+  pollRecorder();
+  check(sent.length===stalledCount,"Retry is throttled");
+  replyPC("wrong");
+  check(retryRecorder,"Unrelated MIDI cannot end recovery");
+  replyPC();
+  check(!retryRecorder && speakerOn && pc("touch").value==="12" && !pc("link").textContent,
+    "Recovery preserves pending edits and audio");
+  const writeStart=sent.length;
+  writeRecorder(33);
+  recorderWrite.started=Date.now()-4000;
+  pollRecorder();
+  check(!recorderWrite && !pc("save").disabled && pc("result").textContent.includes("No confirmation"),
+    "Unconfirmed save unlocks controls");
+  writeRecorder(33);
+  check(sent.slice(writeStart).filter(m=>m[6]===33).length===1,"No automatic save replay");
+  let closes=0,opens=0;
+  for(const p of [input,out]){
+    p.close=async()=>{closes++;refreshPorts();};
+    p.open=async()=>{opens++;refreshPorts();};
+  }
+  nextProbe=nextReopen=lastPerformance=0;pollRecorder();
+  check(!closes,"Do not reopen Bluetooth MIDI ports");
+  wifiRecorderPorts.clear();out.name="Pico 2W USB";
+  lastPerformance=Date.now();nextProbe=nextReopen=0;
+  pollRecorder();
+  check(!closes,"Live MIDI protects active ports");
+  lastPerformance=nextProbe=nextReopen=0;
+  pollRecorder();
+  for(let i=0;i<8;i++)await Promise.resolve();
+  check(closes===2 && opens===2 && input.onmidimessage===receive && recorderActive,"Reopen selected pair only");
+  pollRecorder();replyPC();
+  check(!retryRecorder && speakerOn,"Reconnect after soft reopen");
+  const normalSend=out.send;
+  out.send=()=>{throw new Error("transport busy")};
+  pollRecorder();
+  check(recorderActive && retryRecorder,"Transient output failure retains recorder selection");
+  out.send=normalSend;
   out.state="disconnected";
   refreshPorts();
   const count=sent.length;

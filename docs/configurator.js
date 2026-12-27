@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.48, firmware support: 26.3.18
+// OpenPipe 2026 Configurator 26.2.49, firmware support: 26.3.18
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -681,7 +681,7 @@ speaker.addEventListener("click", async () => {
 
 function render() {
   const connected = Boolean(deviceState && output);
-  connect.textContent = warblActive ? "WARBL connected" : recorderActive ? "PicoRecorder connected" : connected ? tr("Chanter connected") : tr("Connect MIDI");
+  connect.textContent = warblActive ? "WARBL connected" : recorderActive ? (retryRecorder?"Reconnecting MIDI…":"PicoRecorder connected") : connected ? tr("Chanter connected") : tr("Connect MIDI");
   if (recorderActive) {
     pc("model").textContent = recorderModel(output);
     const midiLabel = recorderTransport(output);
@@ -913,6 +913,7 @@ for(const k of ["up","down","shake"])motionOptions(k,["Off","Octave up","Octave 
 motionOptions("range",joyRanges.map(v=>"±"+v+" semitones"),joyRanges);
 motionOptions("smooth",["Off","Low","Medium","High"]);
 function motionSend(cmd){
+  if(retryRecorder)return;
   if(!output||!recorderActive||recorderWrite||motionPending)return;
   const data=[];
   if(!mo("bno").hidden && motionCfg && cmd!==40){
@@ -993,6 +994,7 @@ for(const [k,cmd] of [["apply",41],["save",42],["calibrate",43],["change",45]])m
 pc("motion").addEventListener("input",()=>mo("status").textContent="Motion edits pending. Apply or save here.");
 
 function joySend(cmd){
+  if(retryRecorder)return;
   if(!recorderActive || !output || joyRequest || recorderWrite)return;
   const payload=[];
   if(cmd===36 || cmd===37){
@@ -1199,6 +1201,7 @@ pc("volume").addEventListener("input", () => {
 });
 function recorderMidi(event) {
   if (recorderPressureFault || event.target.id !== inputId || event.data.length !== 3) return;
+  lastPerformance=Date.now();
   const [statusByte, key, value] = event.data;
   const kind = statusByte & 0xf0;
   if (kind === 0x90 && value) {
@@ -1225,6 +1228,7 @@ function recorderMidi(event) {
   playRecorder();
 }
 function recorderView(show) {
+  clearRecorderRetry();
   joystickReset();
   motionReset();
   clearRecorderImage();
@@ -1418,6 +1422,7 @@ const hasWirelessPanel = ["wireless","credentials","key","radio","radio-now","ra
   .every(id => pc(id));
 let radioRequest, combinedRadio=false;
 function requestRadio(save) {
+  if(retryRecorder)return;
   if (!hasWirelessPanel || !recorderActive || !output || (save && pc("wireless").hidden)) return;
   const id=sequence=(sequence+1)%128;
   if(save && Number(pc("radio").value) > (combinedRadio ? 3 : 2))return;
@@ -1512,7 +1517,7 @@ function recorderReply(event) {
   } else if (recorderActive && event.target.id===inputId) {
     if (d[6]===65 && d[7]===recorderPoll && !d[11]) {
       recorderPoll=undefined;
-      recorderLast=Date.now();
+      recorderAnswered();
       showRecorder(d,false);
     } else if (recorderWrite && d[6]===recorderWrite.cmd+64 && d[7]===recorderWrite.id) {
       if (!d[11] || d[11]===3) setRecorderMode(recorderWrite.mode);
@@ -1522,7 +1527,7 @@ function recorderReply(event) {
         if (extra.length) appliedExtra = extra;
       }
       recorderWrite=undefined;
-      recorderLast=Date.now();
+      recorderAnswered();
       setRecorderBusy(false);
       pc(scope==="settings" ? "result" : scope+"-result").textContent = scope!=="mode" && d[11]===1 && pc("profile").value==="2" ? "Check settings and ensure the recorder firmware supports Single Hole Recorder." : d[11] ? ["","Check settings.","Stop playing, release Aux and turn off drone and portamento.","Applied, but flash save failed."][d[11]] || "Rejected." :
         scope==="profile" && d[6]===97 ? "Fingering and applied settings saved as defaults." :
@@ -1605,11 +1610,12 @@ function writeRecorderMode(cmd) {
   sendRecorder(cmd,appliedConfig,appliedPreset,appliedExtra ?? [],"mode");
 }
 function sendRecorder(cmd,config,preset,extra,scope) {
+  if(retryRecorder)return;
   const id=sequence=(sequence+1)%128;
   const mode = scope==="profile" || recorderMode===undefined ? recorderMode : Number(pc("mode").value);
   const values = [...config];
   if (preset!==undefined) values[6]=64+preset;
-  recorderWrite={cmd,id,mode,scope,preset,extra};
+  recorderWrite={cmd,id,mode,scope,preset,extra,started:Date.now()};
   recorderPoll=undefined;
   setRecorderBusy(true);
   pc("apply-all").disabled=true;
@@ -1617,36 +1623,134 @@ function sendRecorder(cmd,config,preset,extra,scope) {
   pc("profile-result").textContent="";
   pc(scope==="settings" ? "result" : scope+"-result").textContent="Waiting for recorder…";
   try { output.send([...prefix,cmd,id,80,67,extra.length ? 12 : mode===undefined ? 9 : 11,...values,...(mode===undefined ? [] : [mode]),...extra,247]); }
-  catch { selectDevice(""); }
+  catch { retryRecorderLink(Date.now()); }
 }
 pc("mode-apply").addEventListener("click",()=>writeRecorderMode(32));
 pc("mode-save").addEventListener("click",()=>writeRecorderMode(33));
 pc("apply").addEventListener("click",()=>writeRecorder(32));
 pc("save").addEventListener("click",()=>writeRecorder(33));
-function pollRecorder() {
-  if (!recorderActive || !output || document.hidden) return;
-  if (Date.now()-recorderLast>3500 && (recorderPoll!==undefined || recorderWrite)) {
-    port.value="";
-    selectDevice("");
-    status.textContent="Picocorder did not reply. Select the device again.";
+// A missing settings reply isn't a physical disconnect. Keep the selected
+// instrument, speaker preference and form edits until Web MIDI loses the port.
+let retryRecorder=false, nextProbe=0, nextReopen=0, lastTick=0, lastPerformance=0;
+let reopening, readMonitorTimer;
+function clearRecorderRetry(){
+  retryRecorder=false;
+  nextProbe=nextReopen=lastTick=lastPerformance=0;
+  if(reopening)reopening.source.onmidimessage=receive;
+  reopening=undefined;
+  clearTimeout(readMonitorTimer);
+  pc("link").textContent="";
+}
+function recorderAnswered(){
+  recorderLast=Date.now();
+  if(!retryRecorder)return;
+  retryRecorder=false;
+  pc("link").textContent="";
+  connect.textContent="PicoRecorder connected";
+}
+function retryRecorderLink(now){
+  if(retryRecorder)return;
+  retryRecorder=true;
+  clearTimeout(readMonitorTimer);
+  recorderPoll=monitorSequence=undefined;
+  nextProbe=now;
+  nextReopen=now+2000;
+  connect.textContent="Reconnecting MIDI…";
+  pc("link").textContent="Waiting for recorder status. Retrying automatically…";
+  if(recorderWrite){
+    const {scope}=recorderWrite;
+    recorderWrite=undefined;
+    setRecorderBusy(false);
+    updateProfileActions();
+    refreshPending();
+    pc(scope==="settings"?"result":scope+"-result").textContent=
+      "No confirmation received. Check the recorder before applying or saving again.";
+  }
+}
+async function reopenRecorderPorts(){
+  const source=midi.inputs.get(inputId), destination=output;
+  if(!source || recorderTransport(destination)==="BLE MIDI" ||
+     ![source,destination].every(p=>p.state==="connected" && p.close && p.open))return;
+  const token=reopening={source,destination};
+  // A stalled Web MIDI promise must not stop the read-only retry loop.
+  const deadline=setTimeout(()=>{
+    if(reopening!==token)return;
+    reopening=undefined;
+    source.onmidimessage=receive;
+    nextProbe=0;
+  },2500);
+  try{
+    source.onmidimessage=null;
+    await Promise.all([source.close(),destination.close()]);
+    if(reopening!==token)return;
+    await Promise.all([source.open(),destination.open()]);
+  }catch(error){
+    console.warn("Recorder MIDI port recovery",error);
+  }finally{
+    clearTimeout(deadline);
+    if(reopening===token){
+      reopening=undefined;
+      source.onmidimessage=receive;
+      nextProbe=0;
+    }
+  }
+}
+function pollRecorder(){
+  if(!recorderActive || !output || document.hidden)return;
+  const now=Date.now();
+  // Do not count time spent in a suspended Chrome window as missed replies.
+  if(lastTick && now-lastTick>2000 && !retryRecorder){
+    recorderLast=now;
+    if(recorderWrite)recorderWrite.started=now;
+    recorderPoll=undefined;
+  }
+  lastTick=now;
+  if(reopening)return;
+  if(!retryRecorder && (recorderWrite ? now-recorderWrite.started>3500 :
+     recorderPoll!==undefined && now-recorderLast>3500))retryRecorderLink(now);
+  if(retryRecorder){
+    if(now<nextProbe)return;
+    nextProbe=now+1000;
+    if(now-lastPerformance>3500 && now>=nextReopen){
+      nextReopen=now+15000;
+      pc("link").textContent="Retrying MIDI. If the recorder stays silent, reconnect its USB cable.";
+      if(liveNote!==null){
+        liveNote=null;recorderBreath=recorderBend=joyMod=0;
+        updatePitches();playRecorder();
+      }
+      reopenRecorderPorts();
+      if(reopening)return;
+    }
+    // GET 5 produces one short status frame. Never replay a write.
+    if(recorderPoll===undefined)recorderPoll=sequence=(sequence+1)%128;
+    try{output.send([...prefix,GET,recorderPoll,5,247]);}catch{}
     return;
   }
-  if (recorderWrite) return;
+  if(recorderWrite)return;
   if(motionProbe && !joyRequest){
     motionProbe=false;motionSend(40);return;
   }
-  if(motionCfg && pc("motion").open && !motionPending &&
-     (!pc("joy").open || (motionAlternate=!motionAlternate))){
-    motionLive=sequence=(sequence+1)%128;
-    try{output.send([...prefix,44,motionLive,77,247]);}catch{return;}
-  }else if (joyConfig && pc("joy").open && !joyRequest) {
-    joyLive=sequence=(sequence+1)%128;
-    try { output.send([...prefix,39,joyLive,74,247]); } catch { return; }
-  }
-  if (recorderPoll===undefined) recorderPoll=sequence=(sequence+1)%128;
+  if(recorderPoll===undefined)recorderPoll=sequence=(sequence+1)%128;
   monitorSequence=recorderPoll;
-  try { output.send([...prefix,GET,recorderPoll,6,247]); }
-  catch { selectDevice(""); }
+  try{output.send([...prefix,GET,recorderPoll,6,247]);}
+  catch{retryRecorderLink(now);return;}
+  // Give the three status frames time to drain before requesting an extra
+  // sensor frame. Ignore this optional read when the main reply is missing.
+  clearTimeout(readMonitorTimer);
+  if((motionCfg && pc("motion").open)||(joyConfig && pc("joy").open)){
+    const target=output;
+    readMonitorTimer=setTimeout(()=>{
+      if(document.hidden || !recorderActive || output!==target || recorderWrite ||
+         recorderPoll!==undefined || retryRecorder || motionPending || joyRequest)return;
+      if(motionCfg && pc("motion").open && (!pc("joy").open || (motionAlternate=!motionAlternate))){
+        motionLive=sequence=(sequence+1)%128;
+        try{output.send([...prefix,44,motionLive,77,247]);}catch{}
+      }else if(joyConfig && pc("joy").open){
+        joyLive=sequence=(sequence+1)%128;
+        try{output.send([...prefix,39,joyLive,74,247]);}catch{}
+      }
+    },55);
+  }
 }
 setInterval(pollRecorder,125);
 
@@ -2049,7 +2153,7 @@ function identifyNextPort() {
 
 function refreshPorts() {
   const selected = port.value;
-  for (const input of midi.inputs.values()) input.onmidimessage = receive;
+  for (const input of midi.inputs.values()) if(input!==reopening?.source) input.onmidimessage = receive;
   const outputs = playablePorts();
   const connectedIds = new Set(outputs.map(item => item.id));
   for (const id of picoPorts.keys()) if(!connectedIds.has(id)) picoPorts.delete(id);
