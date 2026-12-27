@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.50, firmware support: 26.3.18
+// OpenPipe 2026 Configurator 26.2.52, firmware support: 26.3.18
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -892,7 +892,33 @@ const mo=k=>pc("motion-"+k);
 const motionFlags=["enable","ip","ir","it",null,"gestures"];
 const motionKeys=["pitch","roll","turn","sensitivity","dead","smooth","range","toggle","centre","up","down","shake","threshold"];
 let motionCfg, motionPending, motionLive, motionProbe=false, motionAlternate=false;
+function sensorReport(d){
+  const hex=v=>"0x"+v.toString(16).padStart(2,"0").toUpperCase();
+  const seen=d[11], identified=d[12];
+  const list=[0x28,0x29,0x68,0x69].map((addr,i)=>{
+    const bit=1<<i;
+    if(!(seen&bit))return hex(addr)+" no reply";
+    if(!(identified&bit))return hex(addr)+" ID unreadable";
+    const id=d[13+2*i]+128*d[14+2*i];
+    if(i>=2 && id===0x98)return hex(addr)+" ID 0x98 (ICM-20689 · requires RF Plus v15.20 or later)";
+    return hex(addr)+" ID "+hex(id)+(id===(i<2?160:104)?" (initialisation failed)":" (unexpected ID)");
+  });
+  return list.join(" · ")+". Stop playing before rescanning. Check power, ground, D4/SDA and D5/SCL with power off.";
+}
+function motionMissing(report,canScan){
+  motionCfg=undefined;
+  pc("motion").hidden=false;
+  mo("model").textContent="Sensor unavailable";
+  mo("fields").hidden=mo("watch").hidden=true;
+  mo("diagnostic").hidden=false;
+  mo("scan").hidden=!canScan;
+  mo("report").textContent=report;
+  mo("status").textContent="";
+}
+mo("scan").addEventListener("click",()=>motionSend(40));
 function motionReset(){
+  mo("diagnostic").hidden=true;
+  mo("watch").hidden=mo("fields").hidden=false;
   motionCfg=motionPending=motionLive=undefined;
   motionProbe=motionAlternate=false;
   pc("motion").hidden=true;pc("motion").open=false;
@@ -949,6 +975,9 @@ function motionSend(cmd){
 function motionReply(d){
   if(d[8]!==77||d[d.length-1]!==247||!prefix.every((v,i)=>d[i]===v))return false;
   if((d.length===19 || d.length===21) && d[6]===108 && d[7]===motionLive && motionCfg){
+    if(d[9]===4 && /nRF/i.test(output?.name||"")){
+      motionMissing("Motion readings stopped. Stop playing and scan again.",true);return true;
+    }
     const values=[10,12,14].map(i=>(d[i]+128*d[i+1]-8192)/10);
     const move=[""," · Flick up"," · Flick down"," · Shake"][d[17]]||"";
     const compass=!!(motionCfg[0]&64);
@@ -966,14 +995,23 @@ function motionReply(d){
   if((d.length!==31 && d.length!==32)||!motionPending||d[6]!==64+motionPending.cmd||d[7]!==motionPending.id)return false;
   const cmd=motionPending.cmd;
   motionPending=undefined;mo("fields").disabled=false;
+  if(d[9]===4 && cmd===40 && (d[10]===68 || /nRF/i.test(output?.name||""))){
+    const detailed=d[10]===68;
+    motionMissing(detailed?sensorReport(d):"RF Plus reports no motion sensor. Firmware 15.20 adds a slower scan and chip IDs.",detailed);
+    return true;
+  }
   if(d[9]){
     mo("status").textContent=["","Check the motion settings.","Stop playing and release the switches and drone.","Could not save.","Motion sensor unavailable.","Hold still, wait for live readings and calibrate first."][d[9]]||"Motion error.";
     return true;
   }
-  const address=d.length===32?d[30]:0x68;
+  mo("diagnostic").hidden=true;
+  mo("watch").hidden=mo("fields").hidden=false;
+  const model=d.length===32?d[30]:0x68;
+  const icm=model===0x38 || model===0x39;
+  const address=icm?model+0x30:model;
   const bno=address===0x28 || address===0x29;
   motionCfg=Array.from(d.slice(10,30));
-  mo("model").textContent=(bno?"BNO055":"MPU6050")+" · 0x"+address.toString(16);
+  mo("model").textContent=(bno?"BNO055":icm?"ICM-20689":"MPU6050")+" · 0x"+address.toString(16);
   mo("bno").hidden=!bno;
   mo("mode").value=motionCfg[0]&64?"1":"0";
   if(cmd===45){

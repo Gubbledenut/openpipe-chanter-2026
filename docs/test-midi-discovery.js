@@ -735,15 +735,20 @@ return (async () => {
   motionReset();
   joystickReset();
   out.name="Pico";
-  for(const [name,addr] of [["PicoRecorder nRF",0x68],["PicoRecorder nRF BLE MIDI",0x28]]){
+  for(const [name,addr] of [["PicoRecorder nRF",0x38],["PicoRecorder nRF",0x39],["PicoRecorder nRF",0x68],["PicoRecorder nRF BLE MIDI",0x28]]){
     out.name=name;
     recorderVersionSequence=56;
     receive({target:{id:"in"},data:Uint8Array.from([...prefix,100,56,80,67,13,15,18,247])});
     check(motionProbe && sent.at(-1)[6]===35 && pc("wireless").hidden,"RF Plus joystick probe without Wi-Fi");
     pollRecorder();
     check(sent.at(-1)[6]===40 && pc("motion").hidden,"Probe motion independently of absent joystick");
+    sendMotion(40,sent.at(-1)[7],[68,4,4,0,0,0,0,112,0,...Array(12).fill(0)],4);
+    check(!mo("diagnostic").hidden && mo("fields").hidden && mo("report").textContent.includes("0x68 ID 0x70"),"Report wrong RF Plus chip ID");
+    mo("scan").listeners.click();
     sendMotion(40,sent.at(-1)[7],[...imu,addr]);
-    check(!pc("motion").hidden && mo("bno").hidden===(addr===0x68),"RF Plus motion sensor display");
+    check(mo("diagnostic").hidden && !mo("fields").hidden,"Rescan restores controls");
+    if(addr===0x38 || addr===0x39)check(mo("model").textContent==="ICM-20689 · 0x"+(addr+48).toString(16),"ICM sensor and actual address");
+    check(!pc("motion").hidden && mo("bno").hidden===(addr!==0x28),"RF Plus motion sensor display");
     motionReset();joystickReset();
   }
   out.name="Pico";
