@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.52, firmware support: 26.3.18
+// OpenPipe 2026 Configurator 26.2.54, firmware support: 26.3.18
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -900,7 +900,7 @@ function sensorReport(d){
     if(!(seen&bit))return hex(addr)+" no reply";
     if(!(identified&bit))return hex(addr)+" ID unreadable";
     const id=d[13+2*i]+128*d[14+2*i];
-    if(i>=2 && id===0x98)return hex(addr)+" ID 0x98 (ICM-20689 · requires RF Plus v15.20 or later)";
+    if(i>=2 && id===0x98)return hex(addr)+" ID 0x98 (ICM-20689 · six-axis sensor)";
     return hex(addr)+" ID "+hex(id)+(id===(i<2?160:104)?" (initialisation failed)":" (unexpected ID)");
   });
   return list.join(" · ")+". Stop playing before rescanning. Check power, ground, D4/SDA and D5/SCL with power off.";
@@ -997,7 +997,7 @@ function motionReply(d){
   motionPending=undefined;mo("fields").disabled=false;
   if(d[9]===4 && cmd===40 && (d[10]===68 || /nRF/i.test(output?.name||""))){
     const detailed=d[10]===68;
-    motionMissing(detailed?sensorReport(d):"RF Plus reports no motion sensor. Firmware 15.20 adds a slower scan and chip IDs.",detailed);
+    motionMissing(detailed?sensorReport(d):"Recorder reports no motion sensor. Check wiring and use v16.0 for chip diagnostics.",detailed);
     return true;
   }
   if(d[9]){
@@ -1516,13 +1516,15 @@ function recorderReply(event) {
     if (recorderActive && event.target.id===inputId && d[7]===recorderVersionSequence &&
         d[11]>0 && d[11]<128 && d[12]<128) {
       pc("firmware").textContent = "Firmware v"+d[11]+"."+d[12];
-      if (d[11]===15 && d[12]>=17 && !/PicoRecorder\s+S3/i.test(output?.name||"")) joySend(35);
+      const atLeast15 = minor => d[11]>15 || (d[11]===15 && d[12]>=minor);
       const rfPlus=/nRF/i.test(output?.name||"");
-      motionProbe=d[11]===15 && d[12]>=18 && (rfPlus || !/S3|XIAO/i.test(output?.name||""));
-      combinedRadio = d[11]>15 || (d[11]===15 && d[12]>=15);
-      // Recorder firmware revisions are shared across boards. The S3 and RF Plus have no Wi-Fi panel.
-      if (!rfPlus && !/PicoRecorder\s+S3\b/i.test(output?.name || "") &&
-          (d[11]>15 || (d[11]===15 && d[12]>=12))) requestRadio(false);
+      const s3Recorder=/PicoRecorder\s+S3\b/i.test(output?.name||"");
+      if (s3Recorder ? d[11]>=16 : atLeast15(17)) joySend(35);
+      motionProbe=s3Recorder ? d[11]>=16 :
+        atLeast15(18) && (rfPlus || !/S3|XIAO/i.test(output?.name||""));
+      combinedRadio = atLeast15(15);
+      // Only the Pico 2 W has a Wi-Fi panel.
+      if (!rfPlus && !s3Recorder && atLeast15(12)) requestRadio(false);
       oldDisplayFirmware = d[11]===15 && d[12]<11;
       updateProfileActions();
       recorderVersionSequence = undefined;

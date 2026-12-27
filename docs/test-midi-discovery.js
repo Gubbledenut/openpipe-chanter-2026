@@ -751,6 +751,32 @@ return (async () => {
     check(!pc("motion").hidden && mo("bno").hidden===(addr!==0x28),"RF Plus motion sensor display");
     motionReset();joystickReset();
   }
+  for(const name of ["Pico 2W Wireless","PicoRecorder nRF"]){
+    out.name=name;
+    recorderVersionSequence=55;
+    const start=sent.length;
+    receive({target:{id:"in"},data:Uint8Array.from([...prefix,100,55,80,67,13,16,0,247])});
+    check(pc("firmware").textContent==="Firmware v16.0" && motionProbe && sent[start][6]===35,"v16 motion and joystick");
+    check(sent.slice(start).some(d=>d[8]===8)===name.startsWith("Pico "),"v16 Wi-Fi only on Pico");
+    motionReset();joystickReset();
+  }
+  for(const [name,addr] of [["PicoRecorder S3 USB",0x68],["PicoRecorder S3",0x39],["PicoRecorder S3",0x28]]){
+    out.name=name;
+    recorderVersionSequence=57;
+    const before=sent.length;
+    receive({target:{id:"in"},data:Uint8Array.from([...prefix,100,57,80,67,13,16,0,247])});
+    check(motionProbe && sent.length===before+1 && sent[before][6]===35 && pc("joy").hidden,"S3 16.0 probes joystick and skips Wi-Fi");
+    if(addr!==0x68){
+      receive({target:{id:"in"},data:Uint8Array.from([...prefix,99,sent[before][7],74,0,...jc,247])});
+      check(!pc("joy").hidden && !joy("enable").checked,"S3 joystick appears on capability reply");
+    }
+    pollRecorder();
+    check(sent.at(-1)[6]===40,"S3 probes motion");
+    sendMotion(40,sent.at(-1)[7],[...imu,addr]);
+    check(!pc("motion").hidden && mo("bno").hidden===(addr!==0x28),"S3 motion and compass controls");
+    check(pc("joy").hidden===(addr===0x68),"S3 motion independent of joystick");
+    motionReset();joystickReset();
+  }
   out.name="Pico";
   recorderVersionSequence=60;
   receive({target:{id:"in"},data:Uint8Array.from([...prefix,100,60,80,67,13,15,12,247])});

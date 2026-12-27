@@ -1,0 +1,37 @@
+# OpenPipe Chanter firmware history
+
+[Chanter guide](README.md) · [Configurator history](docs/CHANGELOG.md) · [Full project history](https://github.com/Gubbledenut/openpipe-chanter-2026/commits/main/)
+
+These are source milestones. Firmware downloads remain paused. For detailed changes and earlier releases see [Teensy](openpipe_2026_Teensy/CHANGELOG.md), [XIAO RP2040](openpipe_2026_XIAO/CHANGELOG.md) and [ESP32-S3](openpipe_2026_ESP32_S3_Mini/CHANGELOG.md). The [Pico 2 W guide](pico2w_openpipe_wifi/README.md) covers its onboard Wi-Fi page and BLE MIDI.
+
+## 26.3.18
+
+Teensy, XIAO RP2040, ESP32-S3 and Pico 2 W gained adjustable breath onset and full breath. Configurator 26.2.46 or later can apply or save both values independently of activation mode. See [breath setup](README.md#adjusting-breath-sensitivity).
+
+## 26.3.17
+
+Firmware 26.3.17 retires Cornemuse du Centre (16 pouces). Preset ID 9 remains reserved. Existing Standard instruments with this preset saved start on Gaita Galega. The Configurator retains the historical Gaita chart for Teensy 26.3.11.
+
+Added sensor selection and optional DAC detection to supported sketches. The wiring guides cover both pressure sensors and the ADC divider.
+
+## 26.3.16
+
+Added five latency presets and an adjustable transition hold. Closing the playing gate releases the note immediately.
+
+## 26.3.15
+
+Gaita Galega adds C6 with only hole 2 covered among the upper holes and holes 4–7 optional. For B♭6 cover holes 2–5 only. Both use an open thumb and the normal T2 activation. Note names assume a C5 tonic.
+
+## 26.3.14
+
+Added breath support on compatible builds. ESP32 infers the layout from the active fingering until a layout is saved.
+
+## 26.3.12 and 26.3.11
+
+Firmware 26.3.12 corrects the octave-high E4 Traverso sample across the audio boards. Firmware 26.3.11 replaced the local **Sine Wave** bank with Traverso loops recorded by Itai Weissman of [Dgtal Revival](https://www.dgtalrevival.com/), used with permission. Select **Traverso** to hear it through the board's optional audio hardware or the computer speaker, including with MIDI-only boards. On older audio firmware, an already active Sine Wave remains correctly identified but is not offered in the sample list. The other banks retain their existing levels.
+
+The Low G Chanter (Seven-Finger Tonic) and Grande Cornemuse (20 pouces) presets were removed in 26.3.11. If either was saved as the startup preset, the firmware falls back to the sketch's default fingering, or the layout's default if that is incompatible.
+
+## 26.3.9
+
+With firmware 26.3.9, select and **Save layout** as Standard or OHMI before choosing a fingering. Standard offers the usual fingerings plus OHMI Highland (7-hole). OHMI offers the original OHMI Highland mapping. Saving a layout also saves the current compatible fingering as the startup preset. If it is incompatible, the firmware selects and saves Gaita Galega for Standard or OHMI Highland for OHMI. Earlier saved settings are preserved on upgrade until a layout is saved. Until then the full list remains available. ESP32 firmware 26.3.14 displays an inferred layout based on the loaded fingering until a layout is explicitly saved. Older firmware cannot enforce layouts.
