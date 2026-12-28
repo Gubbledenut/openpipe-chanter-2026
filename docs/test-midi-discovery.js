@@ -915,7 +915,7 @@ return (async () => {
   check(preview.lastUpdate[2]===null,"Zero breath stops playback");
   await speaker.listeners.click();
   check(!preview.lastUpdate[0],"Mute recorder");
-  check(pc("live").textContent.includes("D5") && pc("caption").textContent.includes("45"),"Original chart");
+  check(pc("live").textContent.includes("D5") && pc("caption").textContent.includes("40"),"Original chart");
   pollRecorder();
   replyPC("wrong",0);
   check(recorderProfile===1,"Ignore unrelated MIDI input");
@@ -949,7 +949,26 @@ return (async () => {
   }
   for (const profile of [0,1]) for (const hole6 of [0,128,256,384])
     check(recorderMatch(profile,111|hole6)?.[1]===68,"G sharp 4 accepts all hole 6 states");
+  for(const [profile,total] of [[0,212],[1,151]]) {
+    let playable=0;
+    for(let raw=0;raw<4096;raw++) if(recorderMatch(profile,raw)) playable++;
+    check(playable===total,"Double and legacy pad combinations");
+    for(const pads of [0,512,1024,1536]){
+      check(!recorderMatch(profile,0x803|pads),"C sharp thumb fingering requires open bell");
+      check(recorderMatch(profile,7|pads)[1]===71,"Rest little finger on B4");
+    }
+  }
+  check(recorderMatch(0,0x7bf)[1]===65 && recorderMatch(0,0x1bf)[1]===66 &&
+    recorderMatch(0,0x7b5)[1]===85 && recorderMatch(0,0x1b5)[1]===86,"Double Hole pitch exceptions");
+  check(recorderMatch(1,0x7fc)[1]===74 && recorderMatch(1,0x1fc)[1]===75,"Original D5 and D sharp");
   const single=recorderCharts[2];
+  check(single.filter(row=>(row[2]&1536)===1536).length===31,"31 optional hole 7 fingerings");
+  for(const pads of [512,1024,1536]){
+    for(const [open,high,low] of [[0x9ff,61,59],[0x1ff,62,60],[0x1fc,75,74]]){
+      check(recorderMatch(2,open)[1]===high && recorderMatch(2,open|pads)[1]===low,"Hole 7 separates existing notes");
+    }
+    check(recorderMatch(2,8|pads)[1]===74 && recorderMatch(2,7|pads)[1]===71,"D5 and B4 with little finger resting");
+  }
   check(single.length===38 && new Set(single.map(row=>row[1])).size===33,"Single Hole Recorder note range");
   let matches=0;
   for(let raw=0;raw<4096;raw++) {
@@ -958,7 +977,7 @@ return (async () => {
     check(hits.length<=1 && recorderMatch(2,raw)===hits[0],"Ambiguous or incorrect single-hole mask "+raw);
     matches+=hits.length;
   }
-  check(matches===139 && recorderMatch(2,45)[1]===80 && recorderMatch(2,109)[1]===83,"Hole 5 separates G sharp and B");
+  check(matches===292 && recorderMatch(2,45)[1]===80 && recorderMatch(2,109)[1]===83,"Hole 5 separates G sharp and B");
   for(const six of [128,256,384]) for(const seven of [512,1024,1536]) {
     renderRecorderChart(2,127|six|seven,0);
     check(pc("live").textContent.includes("C4") && !pc("highlight").hidden,"Either pad on 6 and 7");

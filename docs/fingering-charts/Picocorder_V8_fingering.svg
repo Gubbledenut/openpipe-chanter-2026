@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1665" viewBox="0 0 1400 1665">
-<title>Picocorder V8</title>
+<title>Double Hole Recorder</title>
 <desc>Closed, open and either positions. Treble staff. Adapted from Teensycorder by Michael Koopman, KOOP Instruments, © 2020. GPL-3.0-or-later. https://www.koopinstruments.com/instrument-projects/teensycorder</desc>
 <rect width="1400" height="1665" fill="white"/>
-<text x="42" y="54" font-family="Arial, sans-serif" font-size="37" font-weight="700" text-anchor="start" fill="#18362e">Picocorder V8</text>
-<text x="42" y="94" font-family="Arial, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#18362e">Paired pads read left to right. Repeated notes show alternate fingerings.</text>
+<text x="42" y="54" font-family="Arial, sans-serif" font-size="37" font-weight="700" text-anchor="start" fill="#18362e">Double Hole Recorder</text>
+<text x="42" y="94" font-family="Arial, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#18362e">Paired pads read left to right. Where both 7 pads show either, you can rest your little finger.</text>
 <circle cx="970" cy="44" r="11" fill="#18362e" stroke="#18362e" stroke-width="2"/>
 <text x="991" y="51" font-family="Arial, sans-serif" font-size="21" font-weight="600" text-anchor="start" fill="#18362e">Closed</text>
 <circle cx="1107" cy="44" r="11" fill="white" stroke="#18362e" stroke-width="2"/>
@@ -119,7 +119,7 @@
 <circle cx="-13" cy="384" r="10" fill="#18362e" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <g id="fingering-7" transform="translate(657,120)">
@@ -136,7 +136,7 @@
 <circle cx="-13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="#18362e" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <g id="fingering-8" transform="translate(739,120)">
@@ -153,7 +153,7 @@
 <circle cx="-13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <g id="fingering-9" transform="translate(821,120)">
@@ -204,7 +204,7 @@
 <circle cx="-13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <g id="fingering-12" transform="translate(1067,120)">
@@ -221,7 +221,7 @@
 <circle cx="-13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 384h12 M7 384h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <g id="fingering-13" transform="translate(1149,120)">
@@ -238,7 +238,7 @@
 <circle cx="-13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <g id="fingering-14" transform="translate(1231,120)">
@@ -255,7 +255,7 @@
 <circle cx="-13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <g id="fingering-15" transform="translate(1313,120)">
@@ -272,7 +272,7 @@
 <circle cx="-13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <text x="70" y="795" font-family="Arial, sans-serif" font-size="19" font-weight="600" text-anchor="middle" fill="#18362e">Thumb</text>
@@ -298,7 +298,7 @@
 <circle cx="-13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <g id="fingering-17" transform="translate(247,620)">
@@ -315,7 +315,7 @@
 <circle cx="-13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <g id="fingering-18" transform="translate(329,620)">
@@ -332,7 +332,7 @@
 <circle cx="-13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <g id="fingering-19" transform="translate(411,620)">
@@ -349,7 +349,7 @@
 <circle cx="-13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/>
 </g>
 <g id="fingering-20" transform="translate(493,620)">
@@ -366,7 +366,7 @@
 <circle cx="-13" cy="384" r="10" fill="#18362e" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="#18362e" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <g id="fingering-21" transform="translate(575,620)">
@@ -383,7 +383,7 @@
 <circle cx="-13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <g id="fingering-22" transform="translate(657,620)">
@@ -400,7 +400,7 @@
 <circle cx="-13" cy="384" r="10" fill="#18362e" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="#18362e" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <g id="fingering-23" transform="translate(739,620)">
@@ -417,7 +417,7 @@
 <circle cx="-13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <g id="fingering-24" transform="translate(821,620)">
@@ -434,7 +434,7 @@
 <circle cx="-13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <g id="fingering-25" transform="translate(903,620)">
@@ -451,7 +451,7 @@
 <circle cx="-13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <g id="fingering-26" transform="translate(985,620)">
@@ -468,7 +468,7 @@
 <circle cx="-13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <g id="fingering-27" transform="translate(1067,620)">
@@ -485,7 +485,7 @@
 <circle cx="-13" cy="384" r="10" fill="#18362e" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="#18362e" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <g id="fingering-28" transform="translate(1149,620)">
@@ -502,7 +502,7 @@
 <circle cx="-13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <g id="fingering-29" transform="translate(1231,620)">
@@ -519,7 +519,7 @@
 <circle cx="-13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="13" cy="384" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
 <circle cx="-13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
-<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/>
+<circle cx="13" cy="420" r="10" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-19 420h12 M7 420h12" stroke="#18362e" stroke-width="3"/>
 <circle cx="0" cy="456" r="12" fill="white" stroke="#18362e" stroke-width="2"/><path d="M-7 456h14" stroke="#18362e" stroke-width="3"/>
 </g>
 <g id="fingering-30" transform="translate(1313,620)">

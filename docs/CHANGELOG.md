@@ -4,6 +4,12 @@
 
 These versions identify the browser app. Instrument firmware has separate version numbers.
 
+## Unreleased · recorder fingerings
+
+Double Hole Recorder replaces the V8 display name. Single Hole, Double Hole and saved Original fingerings allow the little finger to rest on hole 7 where pitch permits. Original remains available to instruments with that preset saved, but is hidden from the menus.
+
+## Published versions
+
 | Version | Applies to | Change |
 | --- | --- | --- |
 | 26.2.58 | Shared | OpenPipe and WARBL use recorder-style SVG highlights. Multi-row charts span both columns. PicoRecorder can now use all six banks. Separate melody and drone sliders, selectable drone note and muted drone on connection. |
