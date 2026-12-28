@@ -280,10 +280,10 @@ body:has(#pc-panel:not([hidden])) .configurator-version {color:#86e4b4;font-weig
 .op-breath-fields input {display:block;width:100%;min-width:0;margin-top:.3rem;box-sizing:border-box}
 #op-pressure {font-variant-numeric:tabular-nums}
 
-:is(#pc-joy,#pc-motion) fieldset{margin:.8rem 0;border:1px solid #527169;border-radius:.6rem;min-width:0}
-:is(#pc-joy,#pc-motion) input[type=checkbox]{display:inline;width:auto;accent-color:#86e4b4}
-:is(#pc-joy,#pc-motion) label{display:block;margin:.4rem 0}
-:is(#pc-joy,#pc-motion) select{width:100%;min-width:0}
+:is(#pc-joy,#pc-motion,#pc-sensors) fieldset{margin:.8rem 0;border:1px solid #527169;border-radius:.6rem;min-width:0}
+:is(#pc-joy,#pc-motion,#pc-sensors) input[type=checkbox]{display:inline;width:auto;accent-color:#86e4b4}
+:is(#pc-joy,#pc-motion,#pc-sensors) label{display:block;margin:.4rem 0}
+:is(#pc-joy,#pc-motion,#pc-sensors) select{width:100%;min-width:0}
 .joy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.5rem 1rem}
 .joy-watch{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
 .joy-watch output{display:block;font-variant-numeric:tabular-nums}
@@ -334,4 +334,11 @@ body:has(#pc-panel:not([hidden])) .configurator-version {color:#86e4b4;font-weig
 @media(max-width:41rem){
   #chart-section{padding-inline:.4rem}
   #pc-fingerings,#chart-section,#warbl-panel{overflow-wrap:anywhere}
+}
+
+#pc-sensors .pad-levels > *{display:grid;grid-template-columns:4.2rem 1fr 5.5rem 4rem;gap:.3rem;align-items:center;font-size:.85rem;font-variant-numeric:tabular-nums}
+.pad-levels meter,.pad-levels input{width:100%;min-width:0}
+@media(max-width:450px){
+  #pc-sensors .pad-levels > *{grid-template-columns:3rem 1fr 4rem 3.5rem;font-size:.75rem}
+  #pc-sensors .pad-levels input{padding:.35rem}
 }

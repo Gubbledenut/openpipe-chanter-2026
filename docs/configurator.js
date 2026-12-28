@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.60, firmware support: 26.3.20
+// OpenPipe 2026 Configurator 26.2.61, firmware support: 26.3.20
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -1074,6 +1074,86 @@ joyOptions("curve",["Linear","Progressive","Soft"]);
 joyOptions("filter",["Off","Low","Medium","High"]);
 const joyRanges=[1,2,3,5,12];
 joyOptions("span",joyRanges.map(n=>"±"+n+" semitones"),joyRanges);
+// RF Plus optional extension. A matching GET reply is the capability check.
+const sensor = key => pc("sensor-"+key);
+let sensorProbe=false, sensorPending, sensorLive, sensorTurn=false;
+function sensorReset(){
+  sensorProbe=sensorTurn=false;
+  sensorPending=sensorLive=undefined;
+  pc("sensors").hidden=true;
+  pc("sensors").open=false;
+  sensor("fields").disabled=false;
+  sensor("status").textContent=sensor("watch").textContent="";
+  for(let i=0;i<12;i++){
+    sensor("meter"+i).value=0;
+    sensor("level"+i).textContent="–";
+  }
+}
+function sensorSend(cmd){
+  if(!output || !recorderActive || sensorPending || recorderWrite)return;
+  const data=[];
+  if(cmd===47 || cmd===48){
+    for(let i=0;i<12;i++)data.push(Number(sensor("trim"+i).value)+20);
+    data.push(+sensor("auto").checked,Number(sensor("gap").value),Number(sensor("release").value),
+      Number(sensor("pad").value),sensor("enable").checked?Number(sensor("depth").value):0);
+    if(sensor("fields").querySelector?.(":invalid") || data.some(v=>!Number.isInteger(v)||v<0||v>127)){
+      sensor("status").textContent="Check the highlighted values and use whole numbers.";return;
+    }
+  }
+  const id=sequence=(sequence+1)%128;
+  const req=sensorPending={cmd,id};
+  sensor("fields").disabled=true;
+  sensor("status").textContent=cmd===50?"Keep all holes clear during calibration…":"Waiting for recorder…";
+  const fail=()=>{
+    if(sensorPending!==req)return;
+    sensorPending=undefined;
+    sensor("fields").disabled=false;
+    sensor("status").textContent="No reply. Check the recorder connection.";
+  };
+  try{output.send([...prefix,cmd,id,83,...data,247]);}catch{fail();return;}
+  setTimeout(fail,cmd===50?4500:2200);
+}
+function sensorReply(d){
+  if(d[8]!==83 || d[d.length-1]!==247 || !prefix.every((v,i)=>d[i]===v))return false;
+  if(d.length===35 && d[6]===113 && d[7]===sensorLive && !pc("sensors").hidden){
+    sensorLive=undefined;
+    sensor("watch").textContent=d[9]?"No pad readings. Check the MPR121.":"";
+    for(let i=0;i<12;i++){
+      const level=d[10+i], trigger=d[22+i];
+      sensor("meter"+i).max=Math.max(trigger*2,level);
+      sensor("meter"+i).value=d[9]?0:level;
+      sensor("level"+i).textContent=d[9]?"–":level+" / "+trigger;
+    }
+    return true;
+  }
+  if(!sensorPending || d.length!==28 || d[6]!==64+sensorPending.cmd || d[7]!==sensorPending.id)return false;
+  const {cmd}=sensorPending;
+  sensorPending=undefined;
+  sensor("fields").disabled=false;
+  if(d[9]){
+    sensor("status").textContent=["","Check the values.","Stop playing, mute the drone and release all pads.","Could not save to the recorder.","Check the MPR121."][d[9]]||"Sensor request failed.";
+    return true;
+  }
+  if(cmd!==50){
+    for(let i=0;i<12;i++)sensor("trim"+i).value=d[10+i]-20;
+    sensor("auto").checked=!!d[22];
+    sensor("gap").value=d[23];
+    sensor("release").value=d[24];
+    sensor("pad").value=d[25];
+    sensor("enable").checked=!!d[26];
+    sensor("depth").value=d[26]||15;
+  }
+  pc("sensors").hidden=false;
+  sensor("status").textContent=({46:"",47:"Applied until restart.",48:"Sensor defaults saved.",50:"Pads recalibrated.",51:"Factory sensor settings restored and saved."})[cmd];
+  return true;
+}
+for(const [key,cmd] of [["apply",47],["save",48],["calibrate",50],["restore",51]]){
+  sensor(key).addEventListener("click",()=>{
+    if(cmd!==51 || window.confirm("Replace saved sensor adjustments with factory settings? Other settings stay unchanged."))sensorSend(cmd);
+  });
+}
+sensorReset();
+
 // Motion capability is confirmed by a private sensor reply. The Wi-Fi
 // credential panel and the joystick probe use independent transactions.
 const mo=k=>pc("motion-"+k);
@@ -1477,6 +1557,7 @@ function recorderView(show) {
   clearRecorderRetry();
   joystickReset();
   motionReset();
+  sensorReset();
   clearRecorderImage();
   recorderActive = show;
   if (show) {
@@ -1692,7 +1773,7 @@ if (hasWirelessPanel) pc("radio-save").addEventListener("click",()=>requestRadio
 
 function recorderReply(event) {
   const d=event.data;
-  if(recorderActive && event.target.id===inputId && (motionReply(d)||joystickReply(d)))return true;
+  if(recorderActive && event.target.id===inputId && (sensorReply(d)||motionReply(d)||joystickReply(d)))return true;
   // Bluetooth identification carries no access point credentials.
   if(d.length===13 && prefix.every((b,i)=>b===d[i]) && d[6]===101 &&
      d[8]===80 && d[9]===67 && d[10]===15 && d[11]===87 && d[12]===247) {
@@ -1732,6 +1813,7 @@ function recorderReply(event) {
       const rfPlus=/nRF/i.test(output?.name||"");
       const s3Recorder=/PicoRecorder\s+S3\b/i.test(output?.name||"");
       if (s3Recorder ? d[11]>=16 : atLeast15(17)) joySend(35);
+      sensorProbe=rfPlus && (d[11]>16 || (d[11]===16 && d[12]>=2));
       motionProbe=s3Recorder ? d[11]>=16 :
         atLeast15(18) && (rfPlus || !/S3|XIAO/i.test(output?.name||""));
       combinedRadio = atLeast15(15);
@@ -1980,6 +2062,12 @@ function pollRecorder(){
     return;
   }
   if(recorderWrite)return;
+  if(sensorPending?.cmd===50)return;
+  if(sensorProbe && !motionProbe && !motionPending && !joyRequest){
+    sensorProbe=false;
+    sensorSend(46);
+    return;
+  }
   if(motionProbe && (!joyRequest || joyRequest.cmd===35)){
     motionProbe=false;motionSend(40);return;
   }
@@ -1990,11 +2078,18 @@ function pollRecorder(){
   // Give the three status frames time to drain before requesting an extra
   // sensor frame. Ignore this optional read when the main reply is missing.
   clearTimeout(readMonitorTimer);
-  if((motionCfg && pc("motion").open)||(joyConfig && pc("joy").open)){
+  const watchingPads=!pc("sensors").hidden && pc("sensors").open;
+  if(watchingPads || (motionCfg && pc("motion").open)||(joyConfig && pc("joy").open)){
     const target=output;
     readMonitorTimer=setTimeout(()=>{
       if(document.hidden || !recorderActive || output!==target || recorderWrite ||
-         recorderPoll!==undefined || retryRecorder || motionPending || joyRequest)return;
+         recorderPoll!==undefined || retryRecorder || motionPending || joyRequest || sensorPending)return;
+      if(watchingPads && pc("sensors").open &&
+         (!(motionCfg && pc("motion").open || joyConfig && pc("joy").open) || (sensorTurn=!sensorTurn))){
+        sensorLive=sequence=(sequence+1)%128;
+        try{output.send([...prefix,49,sensorLive,83,247]);}catch{}
+        return;
+      }
       if(motionCfg && pc("motion").open && (!pc("joy").open || (motionAlternate=!motionAlternate))){
         motionLive=sequence=(sequence+1)%128;
         try{output.send([...prefix,44,motionLive,77,247]);}catch{}

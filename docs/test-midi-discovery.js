@@ -797,6 +797,29 @@ return (async () => {
   check(mo("read").textContent.includes("Heading offset 10.0°") && mo("quality").textContent.includes("Ready"),"Compass status and heading");
   motionReset();
   joystickReset();
+  out.name="PicoRecorder nRF";
+  for(const minor of [1,2]){
+    recorderVersionSequence=55;
+    receive({target:{id:"in"},data:Uint8Array.from([...prefix,100,55,80,67,13,16,minor,247])});
+    check(sensorProbe===(minor===2) && pc("sensors").hidden,"RF Plus sensor probe gated by version");
+    motionReset();joystickReset();
+  }
+  recorderPoll=undefined;
+  pollRecorder();
+  check(sent.at(-1)[6]===46 && pc("sensors").hidden,"Require explicit support");
+  const sensorFrame=(cmd,id,bytes)=>receive({target:{id:"in"},data:Uint8Array.from([...prefix,64+cmd,id,83,0,...bytes,247])});
+  const settingsBytes=[...Array(12).fill(20),1,2,3,5,0];
+  sensorFrame(46,sent.at(-1)[7],settingsBytes);
+  check(!pc("sensors").hidden && !pc("sensors").open && sensor("release").value==3,"Sensor settings start collapsed");
+  sensor("trim2").value=-1;
+  sensorSend(48);
+  check(sent.at(-1)[6]===48 && sent.at(-1)[11]===19 && sent.at(-1).length===27,"Save biased trim");
+  sensorFrame(48,sent.at(-1)[7],settingsBytes);
+  sensorLive=45;
+  sensorFrame(49,45,[...Array(12).fill(9),...Array(12).fill(5)]);
+  check(sensor("level2").textContent==="9 / 5","Live pad levels");
+  sensorReset();
+  check(pc("sensors").hidden,"Hide on reset");
   out.name="Pico";
   for(const [name,addr] of [["PicoRecorder nRF",0x38],["PicoRecorder nRF",0x39],["PicoRecorder nRF",0x68],["PicoRecorder nRF BLE MIDI",0x28]]){
     out.name=name;

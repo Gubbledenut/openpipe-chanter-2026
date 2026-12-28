@@ -6,23 +6,23 @@
   <meta name="theme-color" content="#111617">
   <link rel="manifest" href="app.webmanifest">
   <link rel="icon" href="openpipe-192.png">
-  <script defer src="offline.js?v=26.2.60"></script>
+  <script defer src="offline.js?v=26.2.61"></script>
   <title>OpenPipe 2026 Configurator</title>
   <meta name="description" content="Select and save your OpenPipe chanter fingering over USB or BLE MIDI.">
-  <link rel="stylesheet" href="styles.css?recorder=2&amp;staff=1&amp;v=26.2.60&amp;buttons=2">
-  <script defer src="i18n.js?v=26.2.60"></script>
-  <script defer src="live-audio.js?level=2&amp;bend=1&amp;v=26.2.60"></script>
-  <script defer src="live-fingerings.js?v=26.2.60"></script>
-  <script defer src="configurator.js?live=1&amp;recorder=2&amp;level=3&amp;mode=1&amp;latency=1&amp;v=26.2.60&amp;buttons=1&amp;breath=2&amp;tonic=2&amp;thumb=1&amp;warbl=2&amp;solfege=2&amp;single=3"></script>
+  <link rel="stylesheet" href="styles.css?recorder=2&amp;staff=1&amp;v=26.2.61&amp;buttons=2">
+  <script defer src="i18n.js?v=26.2.61"></script>
+  <script defer src="live-audio.js?level=2&amp;bend=1&amp;v=26.2.61"></script>
+  <script defer src="live-fingerings.js?v=26.2.61"></script>
+  <script defer src="configurator.js?live=1&amp;recorder=2&amp;level=3&amp;mode=1&amp;latency=1&amp;v=26.2.61&amp;buttons=1&amp;breath=2&amp;tonic=2&amp;thumb=1&amp;warbl=2&amp;solfege=2&amp;single=3"></script>
 
-  <script defer src="ble-offline.js?v=26.2.60"></script>
+  <script defer src="ble-offline.js?v=26.2.61"></script>
 </head>
 <body>
   <main>
     <header>
       <div class="header-title">
         <h1>OpenPipe 2026 Configurator</h1>
-        <small class="configurator-version">26.2.60</small>
+        <small class="configurator-version">26.2.61</small>
         <small id="offline-status" role="status"></small>
         <button type="button" id="install-app" hidden>Install app</button>
       </div>
@@ -222,6 +222,46 @@
           <p class="hint">For Bluetooth, wait for Offline ready before disconnecting from the internet. Choose Connect Bluetooth for a direct connection, or select a system MIDI port using Connect MIDI. Use one connection at a time.</p>
           <details id="pc-credentials"><summary>Show Wi-Fi password</summary><code id="pc-key"></code></details>
         </details>
+      <details class="chart-toggle" id="pc-sensors" hidden>
+        <summary>Sensor calibration</summary>
+        <p class="hint">Compare signal / trigger while holding a note. Lower the trim for weak contacts or raise it for false touches. Each trim adjusts the global Touch setting. Triggers stay within 3–40.</p>
+        <p id="pc-sensor-watch"></p>
+        <fieldset id="pc-sensor-fields"><legend>Pad sensitivity</legend>
+          <div class="pad-levels">
+          <div>Pad<span>Signal</span><span>Level / trigger</span><span>Trim</span></div>
+          <label>Thumb L<meter id="pc-sensor-meter0" min="0" max="40" value="0"></meter><output id="pc-sensor-level0">–</output><input id="pc-sensor-trim0" aria-label="Thumb L trim" type="number" required min="-20" max="20"></label>
+          <label>Thumb R<meter id="pc-sensor-meter1" min="0" max="40" value="0"></meter><output id="pc-sensor-level1">–</output><input id="pc-sensor-trim1" aria-label="Thumb R trim" type="number" required min="-20" max="20"></label>
+          <label>1<meter id="pc-sensor-meter2" min="0" max="40" value="0"></meter><output id="pc-sensor-level2">–</output><input id="pc-sensor-trim2" aria-label="1 trim" type="number" required min="-20" max="20"></label>
+          <label>2<meter id="pc-sensor-meter3" min="0" max="40" value="0"></meter><output id="pc-sensor-level3">–</output><input id="pc-sensor-trim3" aria-label="2 trim" type="number" required min="-20" max="20"></label>
+          <label>3<meter id="pc-sensor-meter4" min="0" max="40" value="0"></meter><output id="pc-sensor-level4">–</output><input id="pc-sensor-trim4" aria-label="3 trim" type="number" required min="-20" max="20"></label>
+          <label>4<meter id="pc-sensor-meter5" min="0" max="40" value="0"></meter><output id="pc-sensor-level5">–</output><input id="pc-sensor-trim5" aria-label="4 trim" type="number" required min="-20" max="20"></label>
+          <label>5<meter id="pc-sensor-meter6" min="0" max="40" value="0"></meter><output id="pc-sensor-level6">–</output><input id="pc-sensor-trim6" aria-label="5 trim" type="number" required min="-20" max="20"></label>
+          <label>6L<meter id="pc-sensor-meter7" min="0" max="40" value="0"></meter><output id="pc-sensor-level7">–</output><input id="pc-sensor-trim7" aria-label="6L trim" type="number" required min="-20" max="20"></label>
+          <label>6R<meter id="pc-sensor-meter8" min="0" max="40" value="0"></meter><output id="pc-sensor-level8">–</output><input id="pc-sensor-trim8" aria-label="6R trim" type="number" required min="-20" max="20"></label>
+          <label>7L<meter id="pc-sensor-meter9" min="0" max="40" value="0"></meter><output id="pc-sensor-level9">–</output><input id="pc-sensor-trim9" aria-label="7L trim" type="number" required min="-20" max="20"></label>
+          <label>7R<meter id="pc-sensor-meter10" min="0" max="40" value="0"></meter><output id="pc-sensor-level10">–</output><input id="pc-sensor-trim10" aria-label="7R trim" type="number" required min="-20" max="20"></label>
+          <label>Bell<meter id="pc-sensor-meter11" min="0" max="40" value="0"></meter><output id="pc-sensor-level11">–</output><input id="pc-sensor-trim11" aria-label="Bell trim" type="number" required min="-20" max="20"></label>
+          </div>
+          <label><input id="pc-sensor-auto" type="checkbox"> Automatic noise correction at calibration</label>
+          <button type="button" class="secondary" id="pc-sensor-calibrate">Recalibrate pads</button>
+          <p class="hint">Leave every pad clear for two seconds. Recalibration measures rest levels and preserves trims.</p>
+          <div class="joy-grid">
+            <label>Thumb release delay (ms)<input type="number" required min="0" max="50" id="pc-sensor-release"></label>
+            <label>Thumb hysteresis (counts)<input type="number" required min="1" max="10" id="pc-sensor-gap"></label>
+          </div>
+          <p class="hint">Delay sets the minimum time before a thumb lift registers. Hysteresis sets how far below the trigger the signal must fall.</p>
+          <label><input type="checkbox" id="pc-sensor-enable"> Enable flattement</label>
+          <div class="joy-grid">
+            <label>Open pad<select id="pc-sensor-pad"><option value="2">1</option><option value="3">2</option><option value="4">3</option><option value="5">4</option><option value="6">5</option><option value="7">6L</option><option value="8">6R</option><option value="9">7L</option><option value="10">7R</option></select></label>
+            <label>Depth (cents)<input type="number" required min="1" max="100" id="pc-sensor-depth"></label>
+          </div>
+          <p class="hint">Approach the open pad to lower pitch. Depth assumes a ±2 semitone MIDI bend range. Stop playing before applying or saving.</p>
+          <button type="button" id="pc-sensor-apply">Apply</button>
+          <button type="button" class="secondary" id="pc-sensor-save">Save as default</button>
+          <button type="button" class="secondary" id="pc-sensor-restore">Restore sensor defaults</button>
+        </fieldset>
+        <p role="status" id="pc-sensor-status"></p>
+      </details>
       <details class="chart-toggle" id="pc-joy" hidden>
         <summary>Thumb joystick</summary>
         <p class="hint">GP27 and GP28 replace the two audio pots. Leave all nine switches connected. Release the stick before calibrating.</p>
