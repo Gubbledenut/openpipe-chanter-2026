@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" aria-labelledby="title description" width="210mm" height="435mm" viewBox="0 0 210 435" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" aria-labelledby="title description" width="210mm" height="508mm" viewBox="0 0 210 508" role="img">
   <title id="title">OpenPipe 2026 ESP32-S3-Zero wiring pinout</title>
   <desc id="description">Physical board pin locations, MPR121 wiring for USB and BLE MIDI, optional DAC and volume pots, and MPX5010GP breath sensor wiring and checks.</desc>
   <style>text{font-family:Arial,sans-serif;fill:#192638;font-size:3.4px}.title{font-size:7px;font-weight:700}.sub{font-size:3.5px;fill:#405365}.heading{font-size:4.25px;font-weight:700}.small{font-size:3px;fill:#405365}.pin{font-size:3.35px;font-weight:600}</style>
-  <rect width="210" height="438" fill="#fff" />
+  <rect width="210" height="508" fill="#fff" />
   <path d="M9 10H201" stroke="#246175" stroke-width="1.2" />
   <text x="9" y="21" text-anchor="start" class="title">OpenPipe 2026 ESP32-S3 Mini</text>
-  <text x="9" y="28" text-anchor="start" class="sub">Wiring pinout  |  Source version 26.3.17</text>
+  <text x="9" y="28" text-anchor="start" class="sub">Wiring pinout  |  Source version 26.3.19</text>
   <text x="9" y="34" text-anchor="start" class="sub">Waveshare ESP32-S3-Zero (WS-25081)  |  USB and BLE MIDI</text>
   <rect x="9" y="40" width="192" height="45" rx="2.5" fill="#f2f5f8" stroke="#aabac8" stroke-width=".3" />
   <text x="14" y="47" text-anchor="start" class="heading">Required  |  MIDI and touch sensing</text>
@@ -211,8 +211,8 @@
     <circle cx="162.0" cy="63" r=".7" fill="#becdc3" stroke="#537365" stroke-width=".14" />
     <circle cx="167.25" cy="63" r=".7" fill="#becdc3" stroke="#537365" stroke-width=".14" />
     <circle cx="172.5" cy="63" r=".7" fill="#becdc3" stroke="#537365" stroke-width=".14" />
-    <circle cx="177.75" cy="63" r=".7" fill="#becdc3" stroke="#537365" stroke-width=".14" />
-    <circle cx="183.0" cy="63" r=".7" fill="#246175" stroke="#537365" stroke-width=".14" />
+    <circle cx="177.75" cy="63" r=".7" fill="#c26a00" stroke="#537365" stroke-width=".14" />
+    <text x="177.75" y="61.4" text-anchor="middle" style="font-size:2.35px;font-weight:700;fill:#995000">10</text><circle cx="183.0" cy="63" r=".7" fill="#246175" stroke="#537365" stroke-width=".14" />
     <text x="183.0" y="61.4" text-anchor="middle" class="" style="font-size:2.35px;font-weight:700;fill:#246175">9</text>
     <circle cx="188.25" cy="63" r=".7" fill="#246175" stroke="#537365" stroke-width=".14" />
     <text x="188.25" y="61.4" text-anchor="middle" class="" style="font-size:2.35px;font-weight:700;fill:#246175">8</text>
@@ -275,4 +275,23 @@
 <text x="9" y="114">Measure the junction before attaching the ADC. Never wire OUT directly to the board input.</text>
 <text x="9" y="121">GPIO3 is a strapping pin. Verify startup with the divider attached.</text>
 <text x="9" y="128">Keep the port at rest when entering Breath mode. Set USE_DAC to 0 for MIDI only or 1 for local audio detection.</text>
+</g><g transform="translate(0 435)">
+<path d="M9 1H201" stroke="#246175" stroke-width=".8"/>
+<text x="9" y="9" class="heading">Optional function and USB upload switch   ·   GPIO10 to GND</text>
+<text x="9" y="16">Component side, USB-C down</text>
+<rect x="22" y="20" width="33" height="40" rx="2" fill="#dcece3" stroke="#537365" stroke-width=".4"/>
+<rect x="32" y="55" width="13" height="9" rx="1" fill="#c3ced5"/>
+<text x="38.5" y="61" text-anchor="middle" class="small">USB-C</text>
+<circle cx="23" cy="22.0" r="1.5" fill="white" stroke="#537365" stroke-width=".2"/><circle cx="54" cy="22.0" r="1.5" fill="white" stroke="#537365" stroke-width=".2"/><circle cx="23" cy="26.5" r="1.5" fill="white" stroke="#537365" stroke-width=".2"/><circle cx="54" cy="26.5" r="1.5" fill="white" stroke="#537365" stroke-width=".2"/><circle cx="23" cy="31.0" r="1.5" fill="white" stroke="#537365" stroke-width=".2"/><circle cx="54" cy="31.0" r="1.5" fill="white" stroke="#537365" stroke-width=".2"/><circle cx="23" cy="35.5" r="1.5" fill="#ffaf23" stroke="#537365" stroke-width=".2"/><circle cx="54" cy="35.5" r="1.5" fill="white" stroke="#537365" stroke-width=".2"/><circle cx="23" cy="40.0" r="1.5" fill="white" stroke="#537365" stroke-width=".2"/><circle cx="54" cy="40.0" r="1.5" fill="white" stroke="#537365" stroke-width=".2"/><circle cx="23" cy="44.5" r="1.5" fill="white" stroke="#537365" stroke-width=".2"/><circle cx="54" cy="44.5" r="1.5" fill="white" stroke="#537365" stroke-width=".2"/><circle cx="23" cy="49.0" r="1.5" fill="white" stroke="#537365" stroke-width=".2"/><circle cx="54" cy="49.0" r="1.5" fill="white" stroke="#537365" stroke-width=".2"/><circle cx="23" cy="53.5" r="1.5" fill="white" stroke="#537365" stroke-width=".2"/><circle cx="54" cy="53.5" r="1.5" fill="#246175" stroke="#537365" stroke-width=".2"/><circle cx="23" cy="58.0" r="1.5" fill="white" stroke="#537365" stroke-width=".2"/><circle cx="54" cy="58.0" r="1.5" fill="white" stroke="#537365" stroke-width=".2"/><text x="15" y="23">7</text><text x="15" y="27.5">8</text><text x="15" y="32">9</text><text x="13" y="36.5" class="pin">10</text>
+<text x="58" y="50">3V3</text><text x="58" y="54.5" class="pin">GND</text><text x="58" y="59">5V</text>
+<text x="73" y="18" class="pin">GPIO10</text><path d="M90 17H118L135 12M135 17H161" fill="none" stroke="#246175" stroke-width=".7"/>
+<circle cx="118" cy="17" r="1" fill="#246175"/><circle cx="135" cy="17" r="1" fill="#246175"/>
+<text x="164" y="18" class="pin">GND</text>
+<text x="126" y="24" text-anchor="middle">Normally open momentary switch</text>
+<text x="73" y="32">Install the sketch first with USE_GPIO10_SWITCH set to 1.</text>
+<text x="73" y="39">To upload, hold the switch while plugging in USB power.</text>
+<text x="73" y="45">Release after two seconds. Select the serial port in Arduino IDE.</text>
+<text x="73" y="52">For playing, start with the switch released. Both buttons share</text>
+<text x="73" y="58">the single press, double press and hold actions in Configurator.</text>
+<text x="73" y="65" class="pin">Keep onboard BOOT accessible for recovery if startup fails.</text>
 </g></svg>

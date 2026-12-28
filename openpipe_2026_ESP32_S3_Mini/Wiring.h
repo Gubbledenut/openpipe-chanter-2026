@@ -4,9 +4,11 @@
  * Edit hardware and fingering options in openpipe_2026_ESP32_S3_Mini.ino.
  * Power off before wiring. Use common ground and 3.3 V logic.
  *
- * BOOT / FUNCTION: optional normally open momentary switch from GPIO0
- * to GND, in parallel with BOOT. No connection to EN/RESET or 5 V.
- * Hold during power-up for upload. Release for normal startup.
+ * OPTIONAL FUNCTION / UPLOAD: GPIO10 -- normally open momentary -- GND.
+ * USB-C down, components facing you: 4th pad down left (10), 2nd up right (GND).
+ * USE_GPIO10_SWITCH 1 enables the internal pull-up. No diode needed.
+ * After initial installation, hold while connecting USB and release after 2 s.
+ * Both buttons share gestures during play. Keep onboard B for recovery.
  * Master and drone pots (10 kΩ linear) remain on GPIO1 and GPIO2.
  * Divided breath remains on GPIO3. DAC GPIO4-7 and I2C GPIO8/9 unchanged.
  *

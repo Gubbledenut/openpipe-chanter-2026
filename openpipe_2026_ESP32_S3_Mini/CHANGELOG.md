@@ -2,6 +2,7 @@
 
 ## 26.3.19 · source only
 
+- Added optional GPIO10 switch for the same gestures and startup entry into the ROM USB downloader. Requires a working sketch.
 - Added single press, double press and hold on GPIO0 after startup. Configurator 26.2.55 supports temporary and saved assignments over USB and BLE MIDI.
 - Preserved BOOT recovery, the MPR121, breath calibration, optional TLV320DAC3100 and both 10 kΩ level controls.
 

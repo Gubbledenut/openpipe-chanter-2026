@@ -8,7 +8,14 @@ This sketch reports firmware **26.3.19**. Use the matching OPENPIPE2026 library 
 
 ## BOOT and function button
 
-The onboard BOOT button works as supplied. For a closed instrument, connect a normally open momentary switch across BOOT (GPIO0 to GND) with power disconnected. Leave RESET/EN alone. Holding BOOT during power-up or reset still selects the ESP32 download mode. Release it after connecting USB. No software assignment can change that startup behaviour.
+Install this sketch once using the onboard BOOT button before trying the external shortcut.
+
+1. Disconnect power. Wire a normally open momentary switch between **10 (GPIO10)** and **GND**. With USB-C at the bottom and components facing you, count four pads down the left edge (7, 8, 9, 10). GND is second up on the right. No diode or external resistor is needed.
+2. Leave `USE_GPIO10_SWITCH 1` in the sketch, even if the switch is absent. Set it to `0` to leave pin 10 unused by the sketch.
+3. For uploads, hold the switch while plugging the unpowered chanter into USB. Release after two seconds. If already powered, hold the switch and tap RESET instead. The sketch checks for a continuous 500 ms hold before starting MIDI and sensors.
+4. Select the new USB serial port in Arduino IDE and upload. Restart with the switch released. This uses the ESP32 ROM downloader, not a UF2 drive. To cancel, power cycle with the switch released.
+
+If the sketch cannot start, hold onboard **B** (GPIO0), tap RESET and release B for hardware recovery. Keep B accessible. During playing, both buttons use the same assignments.
 
 For normal playing, start with the button released. Connect by USB or BLE MIDI and expand **Function button** below Fingering. Each gesture has its own menu.
 

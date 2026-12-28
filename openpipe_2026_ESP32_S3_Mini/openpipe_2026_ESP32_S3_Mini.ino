@@ -9,6 +9,13 @@
 #define PRESSURE_SENSOR 2
 // 0 = MIDI only, 1 = detect TLV320DAC3100 breakout.
 #define USE_DAC 1
+// 1 = optional normally open switch from GPIO10 to GND (safe if absent).
+// Hold while powering up for USB upload. Release for normal playing.
+// 0 = leave GPIO10 untouched. Onboard BOOT works in either configuration.
+#define USE_GPIO10_SWITCH 1
+#if USE_GPIO10_SWITCH != 0 && USE_GPIO10_SWITCH != 1
+#error "Select USE_GPIO10_SWITCH 0 or 1"
+#endif
 #if PRESSURE_SENSOR != 1 && PRESSURE_SENSOR != 2
 #error "Select PRESSURE_SENSOR 1 or 2"
 #endif
@@ -27,6 +34,7 @@
 #endif
 
 #include <USB.h>
+#include <esp32-hal-tinyusb.h>
 #include <USBMIDI.h>
 #include <USBCDC.h>
 #include <tusb.h>
@@ -41,6 +49,9 @@
 #include "FunctionButton.h"
 
 constexpr uint8_t FUNCTION_PIN=0; // BOOT, active low after startup
+#if USE_GPIO10_SWITCH
+constexpr uint8_t EXTERNAL_FUNCTION_PIN=10;
+#endif
 FunctionButton bootSwitch;
 OpenPipeConfig::FunctionSettings functions;
 uint16_t lastTouch=0, panicTouch=0;
@@ -226,7 +237,11 @@ void serviceFunctionButton(){
     functionCC(pulseCC,0);
     pulseCC=255;
   }
-  const auto event=bootSwitch.poll(digitalRead(FUNCTION_PIN)==LOW,now);
+  bool down=digitalRead(FUNCTION_PIN)==LOW;
+#if USE_GPIO10_SWITCH
+  down=down || digitalRead(EXTERNAL_FUNCTION_PIN)==LOW;
+#endif
+  const auto event=bootSwitch.poll(down,now);
   if(event==FunctionButton::Idle)return;
   const uint8_t action=functions.values[event];
   switch(action){
@@ -262,6 +277,19 @@ void serviceFunctionButton(){
 void setup() {
   pinMode(FUNCTION_PIN,INPUT_PULLUP);
   if (USE_DAC) holdHeadphonesInReset();
+#if USE_GPIO10_SWITCH
+  // Only a continuous startup hold requests the S3 ROM downloader.
+  pinMode(EXTERNAL_FUNCTION_PIN,INPUT_PULLUP);
+  delay(2);
+  const uint32_t start=millis();
+  while(digitalRead(EXTERNAL_FUNCTION_PIN)==LOW){
+    if(millis()-start>=500){
+      usb_persist_restart(RESTART_BOOTLOADER);
+      break;
+    }
+    delay(5);
+  }
+#endif
   analogReadResolution(10);
   analogSetPinAttenuation(BREATH_PIN, ADC_11db);
   USB.productName(USB_MIDI_NAME);
