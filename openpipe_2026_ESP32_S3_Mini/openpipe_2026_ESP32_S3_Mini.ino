@@ -1,6 +1,6 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 // OpenPipe 2026 ESP32 S3 Mini for Waveshare ESP32-S3-Zero (WS-25081).
-// Firmware version: 26.3.18
+// Firmware version: 26.3.19
 
 // Hardware options. Change the numbers here before compiling.
 // 1 = MPX5010GP, 2 = XGZP6847A (5 V, 0-5 kPa, 0.5-4.5 V).
@@ -38,6 +38,14 @@
 #include "Headphones.h"
 #include <BreathControl.h>
 #include <PlayingGate.h>
+#include "FunctionButton.h"
+
+constexpr uint8_t FUNCTION_PIN=0; // BOOT, active low after startup
+FunctionButton bootSwitch;
+OpenPipeConfig::FunctionSettings functions;
+uint16_t lastTouch=0, panicTouch=0;
+uint8_t pulseCC=255;
+uint32_t pulseStarted=0;
 
 // Fingering: comment out the active #define and uncomment your choice.
 // Keep one active as the startup default. The USB Configurator can override it.
@@ -206,7 +214,53 @@ void serviceBleConfigurator() {
   }
 }
 
+void functionCC(uint8_t cc,uint8_t value){
+  if(tud_mounted())sendMidi(0xB0,cc,value);
+  if(bleMidiReady() && bleMidiSubscribed())sendBleMidi(0xB0,cc,value);
+}
+
+void serviceFunctionButton(){
+  using F=OpenPipeConfig::FunctionSettings;
+  const uint32_t now=millis();
+  if(pulseCC!=255 && now-pulseStarted>=80){
+    functionCC(pulseCC,0);
+    pulseCC=255;
+  }
+  const auto event=bootSwitch.poll(digitalRead(FUNCTION_PIN)==LOW,now);
+  if(event==FunctionButton::Idle)return;
+  const uint8_t action=functions.values[event];
+  switch(action){
+    case F::Drone: functions.drone=!functions.drone;break;
+    case F::NextBank: case F::PreviousBank:
+      OpenPipeConfig::stepBank(action==F::NextBank?1:-1);break;
+    case F::NextPreset: case F::PreviousPreset:
+      OpenPipeConfig::stepPreset(action==F::NextPreset?1:-1);break;
+    case F::Activation: OpenPipeConfig::toggleActivation();break;
+    case F::Up: case F::Down:
+      functions.shift=constrain(int(functions.shift)+(action==F::Up?1:-1),-12,12);
+      break;
+    case F::Calibrate:
+      if(breathActive && !breath.on()){breath.reset();reportedBreathFault=false;}
+      break;
+    case F::Control:
+      if(pulseCC!=255)functionCC(pulseCC,0);
+      pulseCC=functions.values[event+3];
+      functionCC(pulseCC,127);
+      pulseStarted=now;
+      break;
+    case F::Panic:
+      functions.muted=true;
+      panicTouch=lastTouch;
+      hasPlayed=false;
+      if(pulseCC!=255){functionCC(pulseCC,0);pulseCC=255;}
+      functionCC(120,0);functionCC(64,0);functionCC(123,0);functionCC(121,0);
+      usbExpression=bleExpression=255;
+      break;
+  }
+}
+
 void setup() {
+  pinMode(FUNCTION_PIN,INPUT_PULLUP);
   if (USE_DAC) holdHeadphonesInReset();
   analogReadResolution(10);
   analogSetPinAttenuation(BREATH_PIN, ADC_11db);
@@ -222,6 +276,7 @@ void setup() {
   OpenPipeConfig::configureBreathStorage(readBreathSetting, writeBreathSetting);
   OpenPipeConfig::begin(FINGERING, OpenPipeConfig::ESP32S3_BREATH_AUDIO);
   OpenPipeConfig::setAudioStatus(USE_DAC ? OpenPipeConfig::AUDIO_NOT_DETECTED : OpenPipeConfig::AUDIO_UNSUPPORTED);
+  OpenPipeConfig::attachFunctionButton(functions);
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
   touchStartedAt = millis();
@@ -248,6 +303,7 @@ void loop() {
   static uint8_t note = NO_NOTE;
   OpenPipeConfig::poll();
   serviceBleConfigurator();
+  serviceFunctionButton();
 
   const uint8_t preset = OpenPipeConfig::current();
   const bool fingeringChanged = preset != activeFingering;
@@ -295,14 +351,19 @@ void loop() {
     OpenPipeConfig::setTouchMask(touch);
     const bool useOn = FINGERING_USES_ON_SENSOR[activeFingering];
     const bool on = playingGate(breathActive, breath.on(), useOn, Mpr121.isON());
-    note = OpenPipeConfig::filterNote(Mpr121.note, on, micros());
+    lastTouch=touch;
+    if(functions.muted && (!on || (!breathActive && !useOn && touch!=panicTouch)))
+      functions.muted=false;
+    note = OpenPipeConfig::filterNote(Mpr121.note, on && !functions.muted, micros());
   }
 
-  serviceUsbMidi(note);
-  serviceBleMidi(note);
+  const uint8_t played=functions.muted || note==NO_NOTE ? NO_NOTE :
+    constrain(int(note)+functions.shift,0,127);
+  serviceUsbMidi(played);
+  serviceBleMidi(played);
   if (USE_DAC) startHeadphonesWhenReady();
   if (USE_DAC && audioReady) {
-    if (note != NO_NOTE) {
+    if (played != NO_NOTE) {
       hasPlayed = true;
       lastValidNote = millis();
     }
@@ -310,7 +371,7 @@ void loop() {
     const bool droneOn = breathActive || useOn
         ? playingGate(breathActive, breath.on(), useOn, Mpr121.isON())
         : hasPlayed && millis() - lastValidNote < 120;
-    if (!serviceHeadphones(note, droneOn)) {
+    if (!serviceHeadphones(played, droneOn && functions.drone && !functions.muted)) {
       audioReady = false;
       holdHeadphonesInReset();
       OpenPipeConfig::registerSounds(0, OpenPipeConfig::NONE);

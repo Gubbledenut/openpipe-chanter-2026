@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.54, firmware support: 26.3.18
+// OpenPipe 2026 Configurator 26.2.55, firmware support: 26.3.19
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -494,7 +494,7 @@ function renderLive() {
   }
   preview.update(speakerOn, soundState?.sound, played, currentDrone(tonic),
     usingBreath ? latestBreathOn : latestTouchOn,
-    Number(droneLevel.value), soundName(8) === "Traverso");
+    (deviceState?.buttonFlags ?? 1)===1 ? Number(droneLevel.value) : 0, soundName(8) === "Traverso");
 }
 
 const currentDrone = tonic => soundState?.selectedDrone !== undefined && soundState.selectedDrone !== NONE
@@ -549,7 +549,7 @@ function buildLiveChart(connected) {
   const key = activeName && fingeringKey(activeName);
   const table = key && fingeringCharts[key] && liveTable(key);
   byId("live-chart").hidden = !table;
-  const shift = table ? playbackShift() : 0;
+  const shift = table ? playbackShift() + (deviceState?.buttonShift || 0) : 0;
   if (chartTable === table) {
     if (table && shift !== chartShift) {
       // A held fingering may never send a new mask after a tuning change.
@@ -625,11 +625,100 @@ function showTouches(mask) {
   renderLive();
 }
 
+// ESP32-S3 BOOT switch. A valid extended sensor reply confirms support.
+const FN_APPLY=22, FN_SAVE=23;
+const fnNames=["Disabled","Drone on/off","Next sound bank","MIDI Panic","Previous sound bank",
+  "Next fingering","Previous fingering","Touch/Breath toggle","Transpose up 1 semitone",
+  "Transpose down 1 semitone","MIDI CC","Recalibrate breath sensor"];
+const fnSlots=[0,1,2].map(i=>{
+  const action=byId("fn-action-"+i), cc=byId("fn-cc-"+i);
+  action.replaceChildren(...fnNames.map((label,id)=>new Option(label,String(id))));
+  const refresh=()=>{byId("fn-label-"+i).hidden=action.value!=="10";};
+  action.addEventListener("change",refresh);
+  return {action,cc,refresh};
+});
+function supportsButton(state){
+  const [major,minor,patch]=state?.versionParts || [];
+  return state?.variantId===14 && major===26 && (minor>3 || (minor===3 && patch>=19));
+}
+function setButtonFields(values){
+  fnSlots.forEach(({action,cc,refresh},i)=>{
+    action.value=String(values[i]);cc.value=String(values[i+3]);refresh();
+  });
+}
+function validButtonValues(v){
+  return v.length===6 && v.every((n,i)=>Number.isInteger(n) && n>=0 &&
+    (i<3 ? n<fnNames.length : n<=119 && n!==2));
+}
+async function writeButton(command){
+  if(busy || !deviceState?.buttonValues || !output)return;
+  const values=fnSlots.map(s=>Number(s.action.value));
+  fnSlots.forEach(({cc},i)=>values.push(values[i]===10 ?
+    (cc.value==="" ? NaN : Number(cc.value)) : deviceState.buttonValues[i+3]));
+  const msg=byId("fn-status");
+  if(!validButtonValues(values)){
+    msg.textContent="Choose a whole CC number from 0 to 119, except CC2.";return;
+  }
+  const attempt=generation;
+  busy=true;render();
+  try{
+    await request(command,values);
+    if(attempt!==generation)return;
+    deviceState.buttonValues=values;
+    setButtonFields(values);
+    msg.textContent=command===FN_SAVE ? "Assignments saved on the chanter." : "Assignments applied until restart.";
+  }catch(error){if(attempt===generation)msg.textContent=error.message;}
+  finally{if(attempt===generation){busy=false;render();}}
+}
+byId("fn-apply").addEventListener("click",()=>writeButton(FN_APPLY));
+byId("fn-save").addEventListener("click",()=>writeButton(FN_SAVE));
+function readButtonState(data){
+  const s=deviceState, values=Array.from(data.slice(17,23));
+  if(!validButtonValues(values) || data[9]>=s.count || data[23]>3 ||
+     (data[24]!==NONE && (data[24]<3 || data[24]>8)) ||
+     data[25]>5 || data[26]<52 || data[26]>76)return;
+  const first=!s.buttonValues;
+  let changed=first;
+  if(first){setButtonFields(values);byId("fn-status").textContent="Apply lasts until restart.";}
+  s.buttonValues=values;
+  const breath=Number(data[14]!==0);
+  if(s.breathMode!==breath){
+    s.breathMode=breath;
+    byId("breath-choice").value=String(breath);
+    changed=true;
+  }
+  if(data[9]!==s.active){
+    s.active=data[9];updateFingeringChoices();
+    if(soundState){
+      soundState.selectedTonic=soundState.selectedDrone=NONE;
+      soundState.tonic=presetTonic();
+      updateTonicChoice(soundState.tonic);updateDroneChoice();
+    }
+    changed=true;
+  }
+  if(soundState){
+    const delta=first ? 0 : data[25]-s.bankStep;
+    const bank=soundState.browserOnly ? 3+(soundState.sound-3+delta+6)%6 : data[24];
+    if(bank!==NONE && bank!==soundState.sound){
+      soundState.sound=bank;updateSoundChoices();changed=true;
+    }
+  }
+  s.bankStep=data[25];
+  const shift=data[26]-64;
+  if(s.buttonShift!==shift || s.buttonFlags!==data[23]){
+    s.buttonShift=shift;s.buttonFlags=data[23];
+    byId("fn-state").textContent=(data[23]&2 ? "Panic · " : "")+
+      (data[23]&1 ? "Drone enabled" : "Drone muted")+" · Transpose "+(shift>0?"+":"")+shift;
+    changed=true;
+  }
+  if(changed)render();
+}
+
 function pollTouches() {
   if (!deviceState || !output || busy || document.hidden) return;
   touchSequence = (touchSequence + 1) % 128;
   try {
-    output.send([...prefix, TOUCH_GET, touchSequence, deviceState.sensorType ? 1 : 0, 0xf7]);
+    output.send([...prefix, TOUCH_GET, touchSequence, supportsButton(deviceState) ? 2 : deviceState.sensorType ? 1 : 0, 0xf7]);
   } catch {
     return;
   }
@@ -739,6 +828,11 @@ function render() {
   const breathAvailable = connected && deviceState.breathMode !== undefined &&
     (deviceState.breathSupported || (deviceState.variantId === 14 &&
       (supportsAllBreathFingerings(deviceState) || fingeringKey(names[deviceState.active]) === "GAITA GALEGA")));
+  const hasButton=connected && !!deviceState.buttonValues;
+  byId("op-function").hidden=!hasButton;
+  if(!hasButton)byId("op-function").open=false;
+  byId("fn-apply").disabled=byId("fn-save").disabled=busy || !hasButton;
+  for(const slot of fnSlots)slot.action.disabled=slot.cc.disabled=busy || !hasButton;
   const timingAvailable = connected && deviceState.latency !== undefined;
   byId("op-latency").hidden = !timingAvailable;
   byId("op-samples").disabled = byId("op-hold").disabled = !timingAvailable || busy;
@@ -1287,7 +1381,8 @@ function recorderView(show) {
   pc("firmware").textContent = "Firmware version unavailable";
   latencyDirty=false;
   setLatencyPreset(-1);
-  pc("latency").open=false;
+  // Move the same controls so changing instruments retains browser audio settings.
+  byId(show ? "pc-engine" : "op-engine").appendChild(byId("engine-controls"));
   configureSwitches(false);
   setRecorderMode(undefined);
   recorderPressureFault = false;
@@ -1869,10 +1964,11 @@ function receive(event) {
     renderLive();
     return;
   }
-  if (inputId && deviceState && !busy && (data.length === 15 || (deviceState.sensorType && data.length === 18 && data[14]<=3)) &&
+  if (inputId && deviceState && !busy && (data.length === 15 || (deviceState.sensorType && (data.length === 18 || (data.length===28 && supportsButton(deviceState))) && data[14]<=3)) &&
       prefix.every((byte, i) => data[i] === byte) && data[6] === (TOUCH_GET | 0x40) &&
       data[7] === touchSequence && data[8] === 0 && data[data.length-1] === 0xf7) {
-    if (data.length===18) {
+    if(data.length===28)readButtonState(data);
+    if (data.length>=18) {
       const level=data[15]+128*data[16];
       byId("op-pressure").textContent=[tr("Touch"),tr("Calibrating…"),level+" mV",tr("Check sensor at rest")][data[14]];
     }
@@ -1885,6 +1981,7 @@ function receive(event) {
       data[6] !== (pending.command | 0x40) || data[7] !== pending.id) return;
   if (data[11] < 1 || data[11] >= NONE || data[9] >= data[11] ||
       (data[10] !== NONE && data[10] >= data[11])) return;
+  if((pending.command===FN_APPLY || pending.command===FN_SAVE) && data.length!==13)return;
   const breathCapabilityReply = pending.command === GET && pending.argument >= 5;
   const hasBreathCapability = breathCapabilityReply &&
     [21, 22].includes(data.length) && data[data.length - 2] <= 1;
@@ -1932,6 +2029,10 @@ function receive(event) {
   pending = undefined;
   clearTimeout(response.timer);
   if (data[8]) {
+    if(response.command===FN_APPLY || response.command===FN_SAVE){
+      response.reject(new Error(data[8]===2 ? "Could not save the assignments." : "Invalid button assignments."));
+      return;
+    }
     if (rangeWrite) {
       response.reject(new Error(tr(data[8]===2 ? "Could not save breath settings." : "Invalid breath range.")));
       return;
@@ -2014,6 +2115,7 @@ async function selectDevice(id) {
   }
   const warbl = playablePorts().find(item=>item.id===id)?.input;
   warblActive=Boolean(warbl);
+  if(warblActive)byId("warbl-engine").appendChild(byId("engine-controls"));
   warblError="";
   heldNotes.clear();
   expressionByChannel.clear();
@@ -2088,7 +2190,7 @@ async function selectDevice(id) {
     names = labels.map(fingeringLabel);
     deviceState = state;
     if(state.variantId===15 && byId("op-pico")) sendPicoRadio(127);
-    byId("op-latency").open = false;
+
     if (supportsLatency(state)) {
       const timing = await request(LATENCY, NONE);
       if (attempt !== generation) return;

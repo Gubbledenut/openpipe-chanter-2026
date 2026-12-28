@@ -6,23 +6,23 @@
   <meta name="theme-color" content="#111617">
   <link rel="manifest" href="app.webmanifest">
   <link rel="icon" href="openpipe-192.png">
-  <script defer src="offline.js?v=26.2.54"></script>
+  <script defer src="offline.js?v=26.2.55"></script>
   <title>OpenPipe 2026 Configurator</title>
   <meta name="description" content="Select and save your OpenPipe chanter fingering over USB or BLE MIDI.">
-  <link rel="stylesheet" href="styles.css?recorder=2&amp;staff=1&amp;v=26.2.54&amp;buttons=2">
-  <script defer src="i18n.js?v=26.2.54"></script>
-  <script defer src="live-audio.js?level=2&amp;bend=1&amp;v=26.2.54"></script>
+  <link rel="stylesheet" href="styles.css?recorder=2&amp;staff=1&amp;v=26.2.55&amp;buttons=2">
+  <script defer src="i18n.js?v=26.2.55"></script>
+  <script defer src="live-audio.js?level=2&amp;bend=1&amp;v=26.2.55"></script>
   <script defer src="live-fingerings.js?v=1"></script>
-  <script defer src="configurator.js?live=1&amp;recorder=2&amp;level=3&amp;mode=1&amp;latency=1&amp;v=26.2.54&amp;buttons=1&amp;breath=2&amp;tonic=2&amp;thumb=1&amp;warbl=2&amp;solfege=2&amp;single=1"></script>
+  <script defer src="configurator.js?live=1&amp;recorder=2&amp;level=3&amp;mode=1&amp;latency=1&amp;v=26.2.55&amp;buttons=1&amp;breath=2&amp;tonic=2&amp;thumb=1&amp;warbl=2&amp;solfege=2&amp;single=1"></script>
 
-  <script defer src="ble-offline.js?v=26.2.54"></script>
+  <script defer src="ble-offline.js?v=26.2.55"></script>
 </head>
 <body>
   <main>
     <header>
       <div class="header-title">
         <h1>OpenPipe 2026 Configurator</h1>
-        <small class="configurator-version">26.2.54</small>
+        <small class="configurator-version">26.2.55</small>
         <small id="offline-status" role="status"></small>
         <button type="button" id="install-app" hidden>Install app</button>
       </div>
@@ -99,23 +99,6 @@
           <details id="op-credentials" hidden><summary>Show Wi-Fi password</summary><code id="op-key"></code></details>
         </details>
       </div>
-      <div id="engine-controls" hidden>
-        <label for="playback-engine">Audio engine</label>
-        <select id="playback-engine">
-          <option value="standard" selected>Standard</option>
-          <option value="enhanced">Enhanced</option>
-        </select>
-        <label for="sample-rate">Sample rate</label>
-        <select id="sample-rate" aria-describedby="active-rate">
-          <option value="0" selected>Auto</option>
-          <option value="44100">44.1 kHz</option>
-          <option value="48000">48 kHz</option>
-          <option value="android">Android · 48 kHz (recorder −6 dB)</option>
-          <option value="96000">96 kHz</option>
-        </select>
-        <small id="active-rate" role="status"></small>
-        <small id="engine-message" role="status"></small>
-      </div>
       <p id="status" role="status" aria-live="polite"><span data-i18n>Waiting for a connection.</span></p>
     </section>
     <section id="warbl-panel" hidden>
@@ -137,6 +120,9 @@
           <label>Drone level · <output id="warbl-mix-label"></output><input id="warbl-mix" type="range" min="0" max="100" value="35"></label>
         </div>
         <p class="hint">Settings are local to this browser. Match the bend range to your WARBL.</p>
+      </details>
+      <details class="chart-toggle" id="warbl-settings"><summary>Settings</summary>
+        <div id="warbl-engine"></div>
       </details>
       <details class="chart-toggle"><summary>Live fingering · suggestions</summary>
         <div id="warbl-sounding" class="pitch-strip" translate="no"></div>
@@ -176,7 +162,7 @@
             <div>Fingered pitch<strong id="pc-pitch">—</strong></div>
             <div><span class="pc-playing-label">Playing</span><strong id="pc-playing">—</strong><span id="pc-staff"></span></div>
           </div>
-          <p class="hint" id="pc-shift"></p>
+          <div class="pc-shift-slot hint"><span id="pc-shift"></span></div>
         </details>
       </div>
       <details class="chart-toggle" id="pc-fingerings">
@@ -292,8 +278,10 @@
         <p role="status" id="pc-motion-status"></p>
       </details>
       <details class="chart-toggle" id="pc-settings"><summary>Settings</summary>
-        <details class="chart-toggle" id="pc-latency"><summary>Latency</summary>
-          <label id="pc-samples-field" hidden>Configured delay at 44.1 kHz
+        <div id="pc-engine"></div>
+        <div id="pc-latency"><h3>Latency</h3>
+          <div class="timing-fields">
+          <label id="pc-samples-field" hidden>Note delay · 44.1 kHz
             <select id="pc-samples">
               <option value="0">32 samples · 0.726 ms</option>
               <option value="1">48 samples · 1.088 ms</option>
@@ -303,12 +291,12 @@
             </select>
           </label>
           <label id="pc-ms-field">Fingering delay (ms)<input id="pc-delay" type="number" min="0" max="30"></label>
-          <p class="hint">Sensor scanning and audio output add time. This setting leaves the audio buffer unchanged.</p>
-          <details class="chart-toggle"><summary>Advanced settings</summary>
           <label>Transition hold (ms)<input id="pc-hold" type="number" min="4" max="120"></label>
-          <p class="hint">Hold the previous note through brief unclear fingerings. Selecting a preset also sets a suggested hold.</p>
-          </details>
-        </details>
+          </div>
+          <p class="hint"><strong>Note delay</strong> sets how long a new fingering must stay steady. Lower it for faster response or raise it to reduce false notes.</p>
+          <p class="hint"><strong>Transition hold</strong> keeps the last note sounding through a brief gap between fingerings. A valid new note can play before the hold ends.</p>
+          <p class="hint">Choosing a delay preset also sets a suggested hold. You can adjust it afterwards.</p>
+        </div>
         <div class="pc-grid">
           <label>Touch threshold (counts)<input id="pc-touch" type="number" min="3" max="40"></label>
 
@@ -441,22 +429,7 @@
         <button type="button" id="save" class="secondary" disabled><span data-i18n>Save as startup preset</span></button>
       </div>
       <p class="hint"><span data-i18n>Apply changes the playing preset immediately. Save remembers the applied preset after power-off.</span></p>
-        <details class="chart-toggle" id="op-latency" hidden><summary>Latency</summary>
-          <label id="op-samples-field">Configured delay at 44.1 kHz
-            <select id="op-samples">
-              <option value="0">32 samples · 0.726 ms</option>
-              <option value="1">48 samples · 1.088 ms</option>
-              <option value="2">64 samples · 1.451 ms</option>
-              <option value="3">128 samples · 2.902 ms</option>
-              <option value="4">256 samples · 5.805 ms</option>
-            </select>
-          </label>
-          <p class="hint">Changes apply until restart. Each preset resets the transition hold. Sensor scans and audio output add time.</p>
-          <details class="chart-toggle"><summary>Advanced settings</summary>
-            <label>Transition hold (ms)<input id="op-hold" type="number" required min="4" max="120"></label>
-            <p class="hint">Keep the previous note through brief unclear fingerings.</p>
-          </details>
-        </details>
+      </details>
       <div id="breath-controls" hidden>
         <label for="breath-choice"><span data-i18n>Activation</span></label>
         <select id="breath-choice">
@@ -465,7 +438,71 @@
         </select>
         <button type="button" id="apply-breath"><span data-i18n>Apply activation</span></button>
         <button type="button" id="save-breath" class="secondary" hidden><span data-i18n>Save activation</span></button>
+        <p class="hint" id="breath-save-hint" hidden><span data-i18n>Apply changes the activation now; Save remembers it after restart. Leave the breath sensor at rest when entering Breath, including startup.</span></p>
+        <p class="hint" id="breath-legacy-hint"><span data-i18n>Release the breath sensor when switching to breath mode. Touch mode returns after restart.</span></p>
+      </div>
+      <details class="chart-toggle" id="op-function" hidden>
+        <summary>Function button</summary>
+        <p class="hint">Assign the BOOT switch after startup. Holding it during power-up still enters upload mode.</p>
+          <div class="op-breath-fields">
+            <label>Single press<select id="fn-action-0"></select></label>
+            <label id="fn-label-0" hidden>MIDI CC<input type="number" min="0" max="119" step="1" id="fn-cc-0"></label>
+          </div>
+          <div class="op-breath-fields">
+            <label>Double press<select id="fn-action-1"></select></label>
+            <label id="fn-label-1" hidden>MIDI CC<input type="number" min="0" max="119" step="1" id="fn-cc-1"></label>
+          </div>
+          <div class="op-breath-fields">
+            <label>Hold for 2 seconds<select id="fn-action-2"></select></label>
+            <label id="fn-label-2" hidden>MIDI CC<input type="number" min="0" max="119" step="1" id="fn-cc-2"></label>
+          </div>
+        <p class="hint">CC sends a short pulse. CC2 is reserved for breath. Stop blowing before recalibration or switching to Breath.</p>
+        <div class="actions">
+          <button type="button" id="fn-apply">Apply</button>
+          <button type="button" id="fn-save" class="secondary">Save as default</button>
+        </div>
+        <p class="hint" id="fn-status" role="status"></p>
+        <p class="hint" id="fn-state"></p>
+      </details>
+      <details class="chart-toggle" id="op-settings"><summary>Settings</summary>
+        <div id="op-engine">
+      <div id="engine-controls" hidden>
+        <label for="playback-engine">Audio engine</label>
+        <select id="playback-engine">
+          <option value="standard" selected>Standard</option>
+          <option value="enhanced">Enhanced</option>
+        </select>
+        <label for="sample-rate">Sample rate</label>
+        <select id="sample-rate" aria-describedby="active-rate">
+          <option value="0" selected>Auto</option>
+          <option value="44100">44.1 kHz</option>
+          <option value="48000">48 kHz</option>
+          <option value="android">Android · 48 kHz (recorder −6 dB)</option>
+          <option value="96000">96 kHz</option>
+        </select>
+        <small id="active-rate" role="status"></small>
+        <small id="engine-message" role="status"></small>
+      </div>
+        </div>
+        <div id="op-latency" hidden><h3>Latency</h3>
+          <div class="timing-fields">
+          <label id="op-samples-field">Note delay · 44.1 kHz
+            <select id="op-samples">
+              <option value="0">32 samples · 0.726 ms</option>
+              <option value="1">48 samples · 1.088 ms</option>
+              <option value="2">64 samples · 1.451 ms</option>
+              <option value="3">128 samples · 2.902 ms</option>
+              <option value="4">256 samples · 5.805 ms</option>
+            </select>
+          </label>
+          <label>Transition hold (ms)<input id="op-hold" type="number" required min="4" max="120"></label>
+          </div>
+          <p class="hint"><strong>Note delay</strong> sets how long a new fingering must stay steady. Lower it for faster response or raise it to reduce false notes.</p>
+          <p class="hint"><strong>Transition hold</strong> keeps the last note sounding through a brief gap between fingerings. A valid new note can play before the hold ends.</p>
+          <p class="hint">Choosing a delay preset also sets a suggested hold. You can adjust it afterwards. Changes last until restart.</p>
+        </div>
         <div id="op-range" hidden>
+          <h3>Breath sensitivity</h3>
           <p><strong id="op-sensor"></strong> · <output id="op-pressure"></output></p>
           <div class="op-breath-fields">
             <label><span data-i18n>Breath onset (mV)</span><input id="op-low" required type="number" min="5" max="2499" step="1"></label>
@@ -479,10 +516,8 @@
           </div>
           <p class="hint" data-i18n>Save breath as default applies and stores both values. Save activation separately.</p>
         </div>
-        <p class="hint" id="breath-save-hint" hidden><span data-i18n>Apply changes the activation now; Save remembers it after restart. Leave the breath sensor at rest when entering Breath, including startup.</span></p>
-        <p class="hint" id="breath-legacy-hint"><span data-i18n>Release the breath sensor when switching to breath mode. Touch mode returns after restart.</span></p>
-      </div>
-    </details></section>
+      </details>
+    </section>
     <section id="chart-section" aria-labelledby="chart-title">
       <details class="chart-toggle" open><summary id="chart-title"><span data-i18n>Fingering chart</span></summary>
       <p id="chart-status" class="hint"><span data-i18n>Connect your chanter first.</span></p>

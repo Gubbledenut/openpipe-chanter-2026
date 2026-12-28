@@ -29,16 +29,20 @@ On ESP32 builds supporting activation storage, **Apply activation** changes Touc
 
 ### Adjusting breath sensitivity
 
-Firmware 26.3.18 and Configurator 26.2.46 add two controls under Activation. Select **Breath** and **Apply activation** with the sensor at rest. The live reading is the increase in millivolts at the board input above the resting voltage.
+With firmware 26.3.18 or later, select **Breath** and **Apply activation** with the sensor at rest. Open **Settings** and find **Breath sensitivity**. The live reading is the increase in millivolts at the board input above the resting voltage.
 
 1. Blow gently. Set **Breath onset** just below the lowest reading you want to trigger a note, above any idle noise.
 2. Blow as hard as feels comfortable. Use that reading for **Full breath**. Lower values reach maximum MIDI expression sooner. Use whole numbers from 5 to 2500 mV with full breath higher than onset.
 3. Choose **Apply breath** to try both values. **Save breath as default** applies and stores both across power cycles. **Save activation** separately to start in Breath mode.
 4. **Load sensor defaults** fills the fields. Apply or save to use them. XGZP6847A starts at 44 / 889 mV and MPX5010GP at 25 / 500 mV. With the 0–2.5 kPa XGZP6847A, the same settings need roughly half the pressure of the 0–5 kPa model. Saved values are tied to the sensor family.
 
+### ESP32-S3-Zero function button
+
+With firmware 26.3.19 and Configurator 26.2.55, open **Function button** to assign a single press, double press or hold. See [wiring and assignments](openpipe_2026_ESP32_S3_Mini/README.md#boot-and-function-button).
+
 ### Latency
 
-Expand **Latency** to set the note stability interval to 32, 48, 64, 128 or 256 sample equivalents at 44.1 kHz. Each selection resets the transition hold to 20, 25, 30, 40 or 55 ms respectively. Changes apply immediately until restart (default 64 and 30 ms). Sensor polling and audio output add time. Gate release bypasses the hold.
+Open **Settings** and use **Latency** to set the note stability interval to 32, 48, 64, 128 or 256 sample equivalents at 44.1 kHz. Each selection resets the transition hold to 20, 25, 30, 40 or 55 ms respectively. Changes apply immediately until restart (default 64 and 30 ms). Sensor polling and audio output add time. Gate release bypasses the hold.
 
 ### Live note and speaker preview
 
@@ -108,7 +112,7 @@ For Teensy 26.3.11, Configurator uses the historical Gaita chart. See [preset ch
 
 ## Boards and firmware
 
-The four current sketches report **26.3.18**. Open the board guide below for wiring and build instructions.
+ESP32-S3-Zero reports **26.3.19**. Teensy, XIAO RP2040 and Pico 2 W remain at **26.3.18**. Open the board guide below for wiring and build instructions.
 
 | Sketch | Hardware and output |
 | --- | --- |

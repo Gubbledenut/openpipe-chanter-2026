@@ -6,6 +6,7 @@ These versions identify the browser app. Instrument firmware has separate versio
 
 | Version | Applies to | Change |
 | --- | --- | --- |
+| 26.2.55 | Shared | Moved browser engine and sample rate into Settings. Latency is visible directly inside Settings on supported instruments. Reserved space for live notes, staff and status text to prevent jumping. Added the ESP32-S3 chanter function button panel for firmware 26.3.19. |
 | 26.2.54 | PicoRecorder | Detects optional ESP32-S3-Zero v16.0 thumb joystick over USB or BLE MIDI. |
 | 26.2.53 | PicoRecorder | Recognises v16.0 motion controls on Pico 2 W, RF Plus and ESP32-S3-Zero. Preserves joystick discovery on Pico and RF Plus. |
 | 26.2.52 | PicoRecorder | RF Plus motion detection and diagnostics include ICM-20689. |

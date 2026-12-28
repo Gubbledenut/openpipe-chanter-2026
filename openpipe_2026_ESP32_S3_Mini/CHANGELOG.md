@@ -1,5 +1,14 @@
 # ESP32-S3 changelog
 
+## 26.3.19 · source only
+
+- Added single press, double press and hold on GPIO0 after startup. Configurator 26.2.55 supports temporary and saved assignments over USB and BLE MIDI.
+- Preserved BOOT recovery, the MPR121, breath calibration, optional TLV320DAC3100 and both 10 kΩ level controls.
+
+## 26.3.18 · source only
+
+- Added adjustable onset and full breath settings with live millivolt readings.
+
 ## 26.3.17 · source only
 
 - Retired Cornemuse du Centre (16 pouces). Slot 9 stays reserved. Saved selections fall back to Gaita Galega on standard layouts.

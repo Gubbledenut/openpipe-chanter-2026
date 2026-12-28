@@ -510,6 +510,27 @@ assert(element("op-range").hidden,"Legacy activation has no range controls");
  assert(!pending && !busy,"Reject equal thresholds locally");
  receive({target:{id:"input"},data:[...prefix,TOUCH_GET|64,touchSequence,0,0,NONE,13,0,0,2,12,2,247]});
  assert(element("op-pressure").textContent==="268 mV","Live pressure above rest");
+ assert(element("op-function").hidden,"Legacy chanters hide the function panel");
+ deviceState={...deviceState,variantId:14,versionParts:[26,3,19],count:13};
+ const oldSound=soundState;
+ soundState={browserOnly:true,sound:4,mask:0x1f8,tonic:60};
+ pollTouches();
+ assert(messages.at(-1).data[8]===2,"ESP32 requests button state");
+ const fnFrame=[...prefix,TOUCH_GET|64,touchSequence,0,0,NONE,13,0,0,2,12,2,1,2,3,16,17,18,1,NONE,0,64,247];
+ const feedFn=()=>receive({target:{id:"input"},data:fnFrame});
+ feedFn();
+ assert(!element("op-function").hidden && !element("op-function").open,"Function panel initially collapsed");
+ assert(fnSlots.every((slot,i)=>slot.action.options.length===12 && slot.action.value===String(i+1)),"All actions and defaults");
+ fnSlots[0].action.value="10";fnSlots[0].refresh();fnSlots[0].cc.value="2";
+ writeButton(FN_SAVE);assert(!busy && !pending,"CC2 reserved");
+ fnFrame[23]=0;fnFrame[25]=5;fnFrame[26]=65;feedFn();
+ assert(fnSlots[0].action.value==="10" && soundState.sound===3 && deviceState.buttonShift===1 &&
+    preview.lastUpdate[5]===0,"Button polls preserve edits, step back one bank, mute drone and transpose");
+ fnSlots[0].cc.value="42";
+ writeButton(FN_SAVE);
+ assert(messages.at(-1).data.slice(8).join(",")==="10,2,3,42,17,18,247","Save all gestures and CC numbers");
+ clearTimeout(pending.timer);pending=undefined;busy=false;
+ soundState=oldSound;
  deviceState=previous;
  render();
 }

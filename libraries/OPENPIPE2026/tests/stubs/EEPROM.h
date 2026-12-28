@@ -2,7 +2,7 @@
 #pragma once
 #include <cstring>
 struct FakeEEPROM {
-  unsigned char data[8]{};
+  unsigned char data[64]{};
   bool success = true;
   void begin(size_t) {}
   template <typename T> void get(int offset, T &value) { memcpy(&value, data + offset, sizeof(T)); }

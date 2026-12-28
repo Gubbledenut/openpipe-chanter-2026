@@ -3,6 +3,7 @@
 
 #if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO)
 #define OPENPIPE_ESP32S3
+#include <Preferences.h>
 #endif
 
 #if defined(ARDUINO_TEENSY40) || defined(ARDUINO_TEENSY41) || \
@@ -81,6 +82,10 @@ constexpr uint32_t STORAGE_MAGIC = 0x4F503601;
 constexpr uint32_t STANDARD_MAGIC = 0x4F503602;
 constexpr uint32_t OHMI_MAGIC = 0x4F503603;
 uint8_t activePreset;
+#ifdef OPENPIPE_ESP32S3
+FunctionSettings *button=nullptr;
+constexpr uint8_t BUTTON_APPLY=22, BUTTON_SAVE=23;
+#endif
 bool breathSelected = false;
 BreathControl *sensor = nullptr;
 // 0..8 preset and activation, 16..17 Pico activation, 32+ Pico radio.
@@ -209,6 +214,24 @@ bool savePreset() {
 }
 
 void receive(const uint8_t *data, size_t length) {
+#ifdef OPENPIPE_ESP32S3
+  // Six data bytes, separate from the preset, breath and timing records.
+  if (button && length==15 && !memcmp(data,PREFIX,sizeof(PREFIX)) &&
+      (data[6]==BUTTON_APPLY || data[6]==BUTTON_SAVE) && data[7]<128 && data[14]==0xF7) {
+    uint8_t result=button->valid(data+8)?0:1;
+    if(!result && data[6]==BUTTON_SAVE){
+      Preferences prefs;
+      if(!prefs.begin("op-switch") || prefs.putBytes("actions",data+8,6)!=6)result=2;
+      prefs.end();
+    }
+    if(!result)memcpy(button->values,data+8,6);
+    memcpy(reply,PREFIX,sizeof(PREFIX));
+    reply[6]=data[6]|64; reply[7]=data[7]; reply[8]=result;
+    reply[9]=activePreset; reply[10]=savedPreset; reply[11]=TOTAL_FINGERINGS;
+    reply[12]=0xF7; replyLength=13;
+    return;
+  }
+#endif
   if ((length != 10 && length != 13) || memcmp(data, PREFIX, sizeof(PREFIX)) != 0 ||
       data[length - 1] != 0xF7) {
     return;
@@ -328,6 +351,9 @@ void receive(const uint8_t *data, size_t length) {
     for (uint8_t part : version) {
       reply[replyLength++] = part;
     }
+#ifdef OPENPIPE_ESP32S3
+    if(button)reply[15]=19; // ESP32-S3 chanter 26.3.19 only
+#endif
     // GET 1 adds the prefix, GET 2 update support, GET 3 audio status,
     // GET 4 the optional version suffix, and GET 5 feature capabilities.
     if (argument >= 1 && argument <= 5) {
@@ -378,10 +404,19 @@ void receive(const uint8_t *data, size_t length) {
   } else if (command == TOUCH_GET) {
     reply[replyLength++] = touchMask & 0x7F;
     reply[replyLength++] = (touchMask >> 7) & 0x7F;
-    if (argument==1 && sensor) {
+    if ((argument==1 || argument==2) && sensor) {
       reply[replyLength++] = !breathSelected ? 0 : !sensor->ready() ? 1 : sensor->valid() ? 2 : 3;
       reply[replyLength++] = sensor->level() & 127;
       reply[replyLength++] = sensor->level() >> 7;
+#ifdef OPENPIPE_ESP32S3
+      if(argument==2 && button){
+        memcpy(reply+replyLength,button->values,6);replyLength+=6;
+        reply[replyLength++]=button->drone | (button->muted<<1);
+        reply[replyLength++]=activeSound;
+        reply[replyLength++]=button->bankStep;
+        reply[replyLength++]=button->shift+64;
+      }
+#endif
     }
   } else if (command == NAME && status == 0) {
     for (const char *name = fingerings[argument].name; *name && replyLength < MAX_FRAME - 1; ++name) {
@@ -489,6 +524,40 @@ uint8_t filterNote(uint8_t raw, bool gate, uint32_t now) {
   if (now - f.lastGood >= uint32_t(f.hold) * 1000) f.current = 255;
   return f.current;
 }
+
+#ifdef OPENPIPE_ESP32S3
+void attachFunctionButton(FunctionSettings &settings){
+  button=&settings;
+  Preferences prefs;
+  if(prefs.begin("op-switch",true)){
+    uint8_t p[6];
+    if(prefs.getBytes("actions",p,6)==6 && settings.valid(p))memcpy(settings.values,p,6);
+    prefs.end();
+  }
+}
+void stepPreset(int direction){
+  const uint8_t body=layout==NONE ? (activePreset==FINGERING_OHMI_HIGHLAND?OHMI:STANDARD) : layout;
+  for(int i=1;i<TOTAL_FINGERINGS;i++){
+    const uint8_t next=(activePreset+TOTAL_FINGERINGS+direction*i)%TOTAL_FINGERINGS;
+    if(!compatible(next,body))continue;
+    activePreset=next;
+    selectedTonic=selectedDrone=NONE;
+    break;
+  }
+}
+void toggleActivation(){breathSelected=!breathSelected;}
+void stepBank(int direction){
+  if(!soundMask){
+    // Browser-only playback has its own selected bank. Report relative steps.
+    if(button)button->bankStep=(button->bankStep+6+direction)%6;
+    return;
+  }
+  for(int i=1;i<14;i++){
+    const uint8_t next=(activeSound+14+direction*i)%14;
+    if(soundMask & (1u<<next)){activeSound=next;break;}
+  }
+}
+#endif
 
 void attachBreath(BreathControl &control) { sensor=&control; }
 

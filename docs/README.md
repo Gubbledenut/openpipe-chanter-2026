@@ -29,6 +29,8 @@ On macOS, open **Audio MIDI Setup → Window → Show MIDI Studio → Bluetooth 
 
 ## Browser audio
 
+Expand **Settings** in the active instrument view for **Audio engine** and **Sample rate**. Supported chanters and recorders also show **Latency** directly in Settings. It changes note stability timing independently of the browser sample rate.
+
 **Audio engine** — Standard is selected each time the page opens. In supported secure browsers choose Enhanced to try AudioWorklet playback with band-limited interpolation, smoothed pitch and gain, and short crossfades. Switch during a held note to compare the same samples, tuning and level. Browser audio changes only. MIDI output and the instrument’s own Wi-Fi page are unchanged. If Enhanced cannot start the player returns to Standard.
 
 **Sample rate** — Auto lets the browser choose its rendering rate. Choose 44.1, 48 or 96 kHz with either engine. Changing rate during playback briefly restarts browser audio. The browser rate shown is the AudioContext rate. The operating system may resample again for the output device. Source samples and firmware timing remain unchanged.

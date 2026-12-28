@@ -10,10 +10,8 @@ For the Waveshare ESP32-S3-Zero chanter, revisit TinyUF2 before publishing the c
 - Test initial installation, software entry into UF2 mode, drag-and-drop updates, saved settings retention and USB MIDI reconnection on hardware. Document physical BOOT access and the BIN recovery procedure.
 - Keep the ESP32 BIN release plan until the UF2 path is verified. Distinguish first-time installation from routine updates. Keep Teensy HEX and Teensy Loader support.
 
-## Future consideration — ESP32-S3-Zero chanter BOOT button
+## ESP32-S3-Zero chanter BOOT button
 
-Consider a normally open momentary switch wired in parallel with the onboard BOOT button (GPIO0 to GND). Holding it during power-up or reset enters the ESP32 ROM download mode for installation or recovery. Keep this hardware path independent of any TinyUF2 workflow and software assignments. See [Waveshare’s GPIO0 example](https://docs.waveshare.com/ESP32-ESPHome-Tutorials/Extending-Config).
+Source 26.3.19 uses GPIO0 for configurable gestures after startup. Keep physical BOOT recovery independent of the saved actions. See [setup](openpipe_2026_ESP32_S3_Mini/README.md#boot-and-function-button) and [Waveshare’s GPIO0 example](https://docs.waveshare.com/ESP32-ESPHome-Tutorials/Extending-Config).
 
-After normal startup, consider a collapsible **Function button** panel in Configurator for compatible chanters. Proposed defaults are a single press to toggle the drone, a double press for the next sound bank and a two-second hold for MIDI Panic. Other possible assignments include previous bank, next or previous fingering, Touch/Breath toggle, transpose up or down, MIDI CC, breath recalibration and Disabled.
-
-If implemented, debounce the switch, wait for release after startup and ensure each gesture fires only its assigned action. Verify saved assignments, standalone operation, browser playback and hardware recovery with the instrument assembled. These playing functions are proposals only.
+Before a hardware release, check the assembled switch, startup release, saved assignments, standalone and browser playback, and physical download recovery. Preserve the two 10 kΩ pots and the breath input.

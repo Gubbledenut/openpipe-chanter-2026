@@ -4,7 +4,32 @@ Gaita Galega adds C6 with only hole 2 covered among the upper holes and holes 4�
 
 For the Waveshare ESP32-S3-Zero development board (Core Electronics WS-25081). Capacitive touch uses an MPR121 at I²C address `0x5A` and the shared fingering driver used by the Teensy and XIAO sketches. The ESP32 sends MIDI simultaneously over USB-C and Bluetooth Low Energy (BLE MIDI). An optional Adafruit TLV320DAC3100 breakout adds 3.5 mm headphone audio and two optional potentiometers, like the XIAO. Without the DAC, USB and BLE MIDI still work; the Configurator's computer-speaker preview remains available. The default fingering is Gaita Galega.
 
-This sketch reports firmware **26.3.18**.
+This sketch reports firmware **26.3.19**. Use the matching OPENPIPE2026 library and Configurator **26.2.55** or later for the function button.
+
+## BOOT and function button
+
+The onboard BOOT button works as supplied. For a closed instrument, connect a normally open momentary switch across BOOT (GPIO0 to GND) with power disconnected. Leave RESET/EN alone. Holding BOOT during power-up or reset still selects the ESP32 download mode. Release it after connecting USB. No software assignment can change that startup behaviour.
+
+For normal playing, start with the button released. Connect by USB or BLE MIDI and expand **Function button** below Fingering. Each gesture has its own menu.
+
+| Gesture | Default | Timing |
+| --- | --- | --- |
+| Single press | Drone on/off | Waits 300 ms after release for a second tap |
+| Double press | Next sound bank | Start the second press within 300 ms |
+| Hold | MIDI Panic | Activates once after two seconds |
+
+Choose **Apply** to try all three assignments until restart. **Save as default** applies and stores them separately from breath and fingering settings. Button presses change the current session only.
+
+- **Drone on/off** mutes or restores the drone at the level set by the pot or browser. The usual playing gate still applies.
+- **Next / previous sound bank** cycles through the six banks on the DAC or in the connected browser when no DAC is fitted. External MIDI instruments keep their own sounds.
+- **Next / previous fingering** stays within the current layout, skips the retired preset and resets local tuning. The original OHMI layout has only one fingering.
+- **Touch/Breath toggle** changes activation. Leave the sensor at rest when entering Breath. **Recalibrate breath sensor** restarts baseline measurement in Breath mode when not blowing. Keep the port at rest for about 160 ms. Onset and full breath settings are preserved.
+- **Transpose up / down** shifts the melody one semitone per gesture, up to an octave in either direction. The drone keeps its tuning.
+- **MIDI Panic** silences playback and sends All Sound Off, sustain off, All Notes Off and Reset All Controllers on channel 1. Release T2 or stop blowing before playing again. On touch layouts without T2, change fingering.
+- **MIDI CC** sends 127 then 0 about 80 ms later over USB and BLE MIDI. Choose 0–119 separately per gesture. CC2 is reserved for breath.
+- **Disabled** leaves the gesture unused.
+
+Open **Settings** for the browser audio engine and sample rate. Latency appears directly below them on supported firmware.
 
 Select **Traverso** for board audio in firmware 26.3.11 and later. The Configurator's browser audio preview also uses the Traverso recordings, regardless of board firmware. Firmware 26.3.12 corrects the E4 sample's octave; earlier firmware only offers **Sine Wave** for board audio. Traverso samples are by Itai Weissman, [Dgtal Revival](https://www.dgtalrevival.com/), used with permission.
 

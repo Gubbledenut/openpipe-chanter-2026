@@ -33,6 +33,26 @@ bool breathMode();
 void attachBreath(BreathControl &control);
 void configureBreathStorage(bool (*read)(uint8_t &), bool (*write)(uint8_t));
 void poll();
+#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO)
+struct FunctionSettings {
+  enum Action : uint8_t { Disabled, Drone, NextBank, Panic, PreviousBank, NextPreset,
+                          PreviousPreset, Activation, Up, Down, Control, Calibrate };
+  // Single, double, hold, then their respective CC numbers.
+  uint8_t values[6]={Drone,NextBank,Panic,16,17,18};
+  bool valid(const uint8_t *p) const {
+    for(int i=0;i<3;++i)
+      if(p[i]>Calibrate || p[i+3]>119 || p[i+3]==2)return false;
+    return true;
+  }
+  bool drone=true, muted=false;
+  uint8_t bankStep=0;
+  int8_t shift=0;
+};
+void attachFunctionButton(FunctionSettings &settings);
+void stepPreset(int direction);
+void stepBank(int direction);
+void toggleActivation();
+#endif
 #if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO) || defined(ARDUINO_RASPBERRY_PI_PICO_2W) || defined(ARDUINO_Seeed_XIAO_nRF52840_Plus)
 bool processBleSysEx(const uint8_t *data, size_t length, uint8_t *response,
                      size_t capacity, size_t &responseLength);

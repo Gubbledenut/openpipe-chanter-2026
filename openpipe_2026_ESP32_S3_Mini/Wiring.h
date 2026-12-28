@@ -4,6 +4,12 @@
  * Edit hardware and fingering options in openpipe_2026_ESP32_S3_Mini.ino.
  * Power off before wiring. Use common ground and 3.3 V logic.
  *
+ * BOOT / FUNCTION: optional normally open momentary switch from GPIO0
+ * to GND, in parallel with BOOT. No connection to EN/RESET or 5 V.
+ * Hold during power-up for upload. Release for normal startup.
+ * Master and drone pots (10 kΩ linear) remain on GPIO1 and GPIO2.
+ * Divided breath remains on GPIO3. DAC GPIO4-7 and I2C GPIO8/9 unchanged.
+ *
  * 1. TOUCH ELECTRODES AND MPR121
  * One-hand OHMI chanter: touch pads to MPR121
  * Presets: OHMI Highland and legacy OH 4 C and OH 4 D.
