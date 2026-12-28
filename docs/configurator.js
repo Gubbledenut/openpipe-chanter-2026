@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.59, firmware support: 26.3.20
+// OpenPipe 2026 Configurator 26.2.60, firmware support: 26.3.20
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -211,6 +211,53 @@ let identification;
 let names = [], deviceState, soundState, busy = false;
 let liveNote = null, speakerOn = false, speakerStarting = false;
 const preview = new ChanterPreview();
+const stopDelay = byId("stop-delay");
+let releaseTimer, lastMelody;
+stopDelay.value="12";
+try {
+  const saved=window.localStorage.getItem("openpipe.stopDelayMs");
+  if (saved!==null && /^([0-9]|[1-4][0-9]|50)$/.test(saved)) stopDelay.value=saved;
+} catch {}
+function showStopDelay(){
+  const text=stopDelay.value+" ms";
+  byId("stop-delay-value").textContent=text;
+  stopDelay.setAttribute("aria-valuetext",text);
+}
+showStopDelay();
+stopDelay.addEventListener("input",()=>{
+  showStopDelay();
+  try { window.localStorage.setItem("openpipe.stopDelayMs",stopDelay.value); } catch {}
+  if(releaseTimer!==undefined && Number(stopDelay.value)===0) finishRelease();
+});
+function cancelRelease(){
+  clearTimeout(releaseTimer);
+  releaseTimer=undefined;
+  lastMelody=undefined;
+}
+function finishRelease(){
+  cancelRelease();
+  renderLive();
+}
+// Arm only on a real MIDI release. Polls and CC2 must never restart the timer.
+function delayRelease(){
+  const ms=Number(stopDelay.value);
+  if(!ms || !lastMelody || document.hidden || releaseTimer!==undefined) return;
+  releaseTimer=setTimeout(finishRelease,ms);
+}
+document.addEventListener?.("visibilitychange",()=>{
+  if(document.hidden && releaseTimer!==undefined) finishRelease();
+});
+function playPreview(enabled,bank,note,drone,gate,level,...controls){
+  // Keep only the existing melody voice alive. Drone controls and the live
+  // note display follow input immediately, even during a short gap.
+  if(!enabled || note!==null || lastMelody?.bank!==bank) cancelRelease();
+  if(releaseTimer!==undefined){
+    preview.update(enabled,bank,lastMelody.note,drone,gate ?? false,level,...lastMelody.controls);
+    return;
+  }
+  lastMelody=enabled && note!==null ? {bank,note,controls} : undefined;
+  preview.update(enabled,bank,note,drone,gate,level,...controls);
+}
 const playbackEngine = byId("playback-engine");
 const sampleRateChoice = byId("sample-rate");
 let previousRateChoice="0";
@@ -456,7 +503,7 @@ function playWarbl() {
   wb("level").textContent=wb("volume").value+"%";
   wb("mix-label").textContent=wb("mix").value+"%";
   wb("help").textContent=warblError || (speakerOn ? "Play your WARBL to hear "+(bank===8?"Traverso":soundNames[bank])+"." : "Turn on the computer speaker above, then play.");
-  preview.update(speakerOn,bank,pitch,drone,Boolean(drone && last && strength),Number(wb("mix").value),bank===8,
+  playPreview(speakerOn,bank,pitch,drone,Boolean(drone && last && strength),Number(wb("mix").value),bank===8,
     Number(wb("volume").value)/100 * strength/127,bend);
 }
 function warblMidi(event) {
@@ -473,11 +520,14 @@ function warblMidi(event) {
   } else if (kind===144 && value) {
     heldNotes.delete(id);
     heldNotes.set(id,{channel,note:key,velocity:value});
-  } else if (kind===128 || kind===144) heldNotes.delete(id);
+  } else if (kind===128 || kind===144) {
+    if(heldNotes.delete(id) && !heldNotes.size) delayRelease();
+  }
   else if (kind===176 && [2,7,11].includes(key)) expressionByChannel.set(channel,value);
   else if (kind===208) expressionByChannel.set(channel,key);
   else if (kind===176 && key===121) { expressionByChannel.delete(channel); bends.delete(channel); }
   else if (kind===176 && (key===120 || key===123)) {
+    cancelRelease();
     for (const [k,n] of heldNotes) if (n.channel===channel) heldNotes.delete(k);
   } else return;
   playWarbl();
@@ -521,12 +571,12 @@ function renderLive() {
   if (deviceState?.variantId === 15) {
     const master = Number(byId("op-master").value)/100;
     const level = usingBreath ? picoExpression ** 0.4 : 1;
-    preview.update(speakerOn, soundState?.sound, played, currentDrone(tonic),
+    playPreview(speakerOn, soundState?.sound, played, currentDrone(tonic),
       usingBreath ? latestBreathOn : latestTouchOn, Number(droneLevel.value)*master,
       soundName(8)==="Traverso", master*level);
     return;
   }
-  preview.update(speakerOn, soundState?.sound, played, currentDrone(tonic),
+  playPreview(speakerOn, soundState?.sound, played, currentDrone(tonic),
     usingBreath ? latestBreathOn : latestTouchOn,
     muted ? 0 : Number(droneLevel.value), soundName(8) === "Traverso");
 }
@@ -1353,6 +1403,7 @@ function updatePressure(pressure, onset, full) {
   warning.hidden = !fault;
   warning.textContent = fault ? "Breath input at "+pressure+" of 4095. Browser muted. Check the pressure sensor and its wiring." : "";
   if (fault) {
+    cancelRelease();
     liveNote = null;
     recorderBreath = 0;
     updatePitches();
@@ -1375,7 +1426,7 @@ function playRecorder() {
   // Keep either melody below 0.60 peak before mixing in the drone.
   const level = recorderBreath / 127;
   const expression = recorderMode === 0 ? Math.pow(level, 0.4) : level;
-  preview.update(speakerOn, bank, liveNote, droneOn ? Number(pc("drone").value) : 0,
+  playPreview(speakerOn, bank, liveNote, droneOn ? Number(pc("drone").value) : 0,
     droneOn, mix, traverso, volume / 100 * expression * (joyGain*joyExpr/16129),
     recorderBend, traverso ? 1.62 : 0.59, sampleRateChoice?.value === "android", joyMod);
 }
@@ -1402,6 +1453,7 @@ function recorderMidi(event) {
     recorderBreath = value;
   } else if (kind === 0x80 || kind === 0x90) {
     if (liveNote !== key) return; // Legato sends the new note before the previous Note Off.
+    delayRelease();
     liveNote = null;
   } else if (kind === 0xe0) {
     recorderBend = ((value << 7) + key - 8192) * recorderSpan() / 8192;
@@ -1414,6 +1466,7 @@ function recorderMidi(event) {
     recorderBreath = value;
     if (!value) liveNote = null;
   } else if (kind === 0xb0 && (key === 120 || key === 123)) {
+    cancelRelease();
     recorderBend = 0;
     liveNote = null;
   } else return;
@@ -2015,6 +2068,13 @@ function receive(event) {
     return;
   }
   if (inputId && event.target.id !== inputId) return;
+  if(inputId && deviceState && data.length===3 && (data[0]&240)===176 && (data[1]===120 || data[1]===123)){
+    cancelRelease();
+    liveNote=null;
+    latestBreathOn=latestTouchOn=false;
+    renderLive();
+    return;
+  }
   if (inputId && (deviceState?.breathSupported || deviceState?.variantId === 14) && data.length === 3 &&
       (data[0] & 0xf0) === 0xb0 && data[1] === 2) {
     picoExpression = data[2]/127;
@@ -2024,7 +2084,7 @@ function receive(event) {
   }
   if (inputId && deviceState && data.length === 3 && ((data[0] & 0xf0) === 0x90 || (data[0] & 0xf0) === 0x80)) {
     if ((data[0] & 0xf0) === 0x90 && data[2]) liveNote = data[1];
-    else if (liveNote === data[1]) liveNote = null;
+    else if (liveNote === data[1]) { delayRelease(); liveNote = null; }
     renderLive();
     return;
   }
@@ -2181,6 +2241,7 @@ async function selectDevice(id) {
   warblActive=Boolean(warbl);
   if(warblActive)byId("warbl-engine").appendChild(byId("engine-controls"));
   warblError="";
+  cancelRelease();
   heldNotes.clear();
   expressionByChannel.clear();
   bends.clear();

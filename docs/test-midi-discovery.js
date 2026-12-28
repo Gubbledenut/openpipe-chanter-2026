@@ -58,7 +58,8 @@ class Option { constructor(text, value) { this.text = text; this.value = value; 
 class ChanterPreview { update(...args) { this.lastUpdate = args; } }
 let timerId = 0;
 const timers = new Map();
-function setTimeout(fn) { const id = ++timerId; timers.set(id, fn); return id; }
+function setTimeout(fn,ms) { const id = ++timerId; timers.set(id, fn); timeoutMs.set(id,ms); return id; }
+const timeoutMs = new Map();
 function clearTimeout(id) { timers.delete(id); }
 function setInterval() {}
 `;
@@ -575,6 +576,31 @@ deviceState.breathMode = 0;
 latestTouchOn = true;
 renderLive();
 assert(preview.lastUpdate[4] === true, "touch activation continues to use the T2 state");
+{
+  const prevSpeaker=speakerOn, priorSound=soundState;
+  speakerOn=true; soundState={sound:4,mask:504};
+  const midiEvent=(...data)=>receive({target:{id:"input"},data});
+  midiEvent(144,69,127);midiEvent(128,69,0);
+  const timer=releaseTimer;
+  assert(timeoutMs.get(timer)===12 && liveNote===null && preview.lastUpdate[2]===69,"Default delay holds melody only");
+  renderLive();midiEvent(128,69,0);
+  assert(releaseTimer===timer,"Polls and duplicate note offs do not extend delay");
+  midiEvent(144,69,127);
+  assert(!timers.has(timer) && preview.lastUpdate[2]===69,"Returning pitch cancels pending release");
+  midiEvent(144,69,0);midiEvent(144,71,127);
+  assert(releaseTimer===undefined && preview.lastUpdate[2]===71,"New note starts immediately");
+  midiEvent(128,71,0);midiEvent(176,123,0);
+  assert(releaseTimer===undefined && preview.lastUpdate[2]===null && !preview.lastUpdate[4],"Chanter panic bypasses delay");
+  stopDelay.value="50";stopDelay.listeners.input();
+  midiEvent(144,72,127);midiEvent(128,72,0);
+  assert(timeoutMs.get(releaseTimer)===50,"Maximum delay");
+  stopDelay.value="0";stopDelay.listeners.input();
+  assert(releaseTimer===undefined && preview.lastUpdate[2]===null,"Turning off flushes release");
+  midiEvent(144,72,127);midiEvent(128,72,0);
+  assert(releaseTimer===undefined && preview.lastUpdate[2]===null,"Zero restores immediate release");
+  stopDelay.value="12";stopDelay.listeners.input();
+  speakerOn=prevSpeaker;soundState=priorSound;
+}
 names = ["Gaita Galega", "OHMI Highland", "Cornemuse du Centre (16 pouces)", "OH 4 C"];
 deviceState.layout = 0;
 updateFingeringChoices();
@@ -886,6 +912,13 @@ return (async () => {
   }
   play([0x80,64,0]);
   check(!preview.lastUpdate[4],"Recorder note off stops drone");
+  const offTimer=releaseTimer;
+  play([0xb0,2,0]);
+  check(releaseTimer===offTimer && preview.lastUpdate[2]===64 && preview.lastUpdate[7]===0.75,"Recorder CC2 after Note Off preserves release");
+  timers.get(offTimer)();
+  check(preview.lastUpdate[2]===null && !timers.has(offTimer),"Recorder release expires");
+  play([0x90,64,127]);play([0x80,64,0]);play([0xb0,120,0]);
+  check(!releaseTimer && preview.lastUpdate[2]===null,"Recorder panic releases immediately");
   play([0x90,64,127]);
   pc("mix").value="0";pc("mix").listeners.input();
   check(!preview.lastUpdate[4] && preview.lastUpdate[2]===64,"Mute drone while holding note");
@@ -1185,11 +1218,15 @@ return (async () => {
   sendWarbl([0x82,74,0]);
   check(preview.lastUpdate[2]===76,"WARBL legato");
   sendWarbl([0x92,76,0]);
+  check(preview.lastUpdate[2]===76 && releaseTimer,"WARBL zero-velocity note holds");
+  timers.get(releaseTimer)();
   check(preview.lastUpdate[2]===null,"WARBL note off");
   sendWarbl([0x92,69,100]);
+  sendWarbl([0x82,69,0]);
+  const unplugTimer=releaseTimer;
   midi.inputs.clear();
   refreshPorts();
-  check(!warblActive && byId("warbl-panel").hidden && !preview.lastUpdate[0] && sent.length===count,"WARBL unplug stops playback");
+  check(!timers.has(unplugTimer) && !warblActive && byId("warbl-panel").hidden && !preview.lastUpdate[0] && sent.length===count,"WARBL unplug stops playback");
 })();
 `;
 

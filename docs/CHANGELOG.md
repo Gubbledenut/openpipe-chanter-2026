@@ -6,6 +6,7 @@ These versions identify the browser app. Instrument firmware has separate versio
 
 | Version | Applies to | Change |
 | --- | --- | --- |
+| 26.2.60 | Shared | Added Chanter stop delay to Settings for browser playback. The 0–50 ms control defaults to 12 ms. |
 | 26.2.59 | PicoRecorder | Double Hole Recorder replaces V8 in the menu. Original remains supported for saved profiles. All three charts follow the hole 7 changes in firmware 16.1 and XIAO RP2040 14.2. |
 | 26.2.58 | Shared | OpenPipe and WARBL use recorder-style SVG highlights. Multi-row charts span both columns. PicoRecorder can now use all six banks. Separate melody and drone sliders, selectable drone note and muted drone on connection. |
 | 26.2.57 | OpenPipe | Show 4-hole Highland for both old and new firmware names, including in the simulator and Pico 2 W Wi-Fi view. |

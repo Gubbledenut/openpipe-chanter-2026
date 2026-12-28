@@ -294,7 +294,11 @@ body:has(#pc-panel:not([hidden])) .configurator-version {color:#86e4b4;font-weig
 #op-function select, #engine-controls select {width:100%;max-width:100%;min-width:0}
 #engine-controls {display:grid;grid-template-columns:auto minmax(0,1fr)}
 #engine-controls #sample-rate {min-width:0}
-#engine-message, #active-rate {grid-column:1/-1}
+#engine-message, #active-rate, #stop-delay-help {grid-column:1/-1}
+.stop-delay-row{display:flex;align-items:center;gap:.5rem;min-width:0}
+#stop-delay{flex:1;min-width:0;width:100%;margin:0;accent-color:#86e4b4}
+#stop-delay-value{min-width:5ch;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#stop-delay-help{color:#bdcec6;line-height:1.4}
 #pc-latency h3, #op-latency h3 {margin:.9rem 0 .3rem;font-size:1rem}
 
 #breath-controls select {margin-bottom:.5rem}

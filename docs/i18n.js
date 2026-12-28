@@ -1,6 +1,8 @@
 "use strict";
 
 const translations = {
+  "Chanter stop delay": ["Retardo de corte", "Délai d’arrêt du chanter", "Abschaltverzögerung"],
+  "Bridges short gaps between notes in browser audio. New notes start immediately. Set to 0 ms to turn off.": ["Cubre pausas breves entre notas en el navegador. Las notas nuevas suenan de inmediato. 0 ms desactiva la función.", "Comble les courtes interruptions entre les notes dans le navigateur. Les nouvelles notes démarrent immédiatement. 0 ms désactive la fonction.", "Überbrückt kurze Pausen zwischen Tönen im Browser. Neue Töne starten sofort. 0 ms schaltet die Funktion aus."],
   "Breath onset (mV)": ["Umbral de soplo (mV)", "Seuil de souffle (mV)", "Atemschwelle (mV)"],
   "Full breath (mV)": ["Soplo máximo (mV)", "Souffle maximal (mV)", "Voller Atemdruck (mV)"],
   "Apply breath": ["Aplicar soplo", "Appliquer le souffle", "Atemwerte übernehmen"],

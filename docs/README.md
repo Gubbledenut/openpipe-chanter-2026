@@ -29,6 +29,8 @@ On macOS, open **Audio MIDI Setup → Window → Show MIDI Studio → Bluetooth 
 
 ## Browser audio
 
+**Chanter stop delay** in Settings keeps the browser melody sounding briefly after MIDI Note Off. It starts at 12 ms and is adjustable from 0 (off) to 50 ms. A new note starts immediately. The same note returning within the delay continues without another attack. Reduce the delay for crisper repeated notes. This setting is shared locally by OpenPipe, PicoRecorder and WARBL and does not change outgoing MIDI, hardware audio or the firmware hold time.
+
 Expand **Settings** in the active instrument view for **Audio engine** and **Sample rate**. Supported chanters and recorders also show **Latency** directly in Settings. It changes note stability timing independently of the browser sample rate.
 
 **Recorder playback** — Turn on the speaker and choose a sample set. Change it while holding a note to compare sounds. The melody and drone have separate level sliders. The drone starts muted on every connection. Choose a drone note (initially C3) and raise its slider to hear it while playing. Return it to 0% for melody alone. These controls affect browser audio only.
