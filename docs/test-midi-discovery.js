@@ -44,7 +44,7 @@ function element(id) {
   });
   return elements.get(id);
 }
-const document = {getElementById: element, createElement: () => ({
+const document = {getElementById: element, createElement: () => ({style:{},
   children: [], appendChild(child) { this.children.push(child); },
   classList: {
     values: new Set(),
@@ -96,7 +96,7 @@ const tests = `
   showSoundingPitch("live",null,50);
   assert(!element("live-sounding").innerHTML.includes("<svg") && element("live-sounding").innerHTML.includes("Drone D3 · Re3"),"Text-only drone at rest");
   renderLive();
-  assert(countHits()===2 && chartColumns.every(p=>p.node.children[0].textContent==="G5") &&
+  assert(countHits()===2 && chartColumns.every(p=>chartPitch(p)==="G5") &&
     element("live-match").textContent==="G5  ·  G5" && preview.lastUpdate[2]===79,
     "Applied tonic shifts playback and both held fingering labels together");
   soundState.tonic=57;
@@ -104,7 +104,7 @@ const tests = `
   assert(element("live-match").textContent==="F4  ·  F4","Downward octave follows absolute tonic");
   soundState.tonic=69;
   buildLiveChart(true);
-  assert(chartColumns.every(p=>p.node.children[0].textContent==="F5" && p.node.children[1].innerHTML===miniStaff(77)) && countHits()===2,
+  assert(chartColumns.every(p=>chartPitch(p)==="F5") && countHits()===2,
     "Default tonic restores labels without losing matches");
   soundState=preview.samples=undefined;
   liveNote=null;
@@ -122,10 +122,11 @@ const tests = `
     buildLiveChart(true);
     preset.value="0";
     renderChart(true);
-    assert(chartImage.hidden && !chartLink.hidden && !element("live-chart").hidden,"Only live chart plus SVG link");
+    assert(element("chanter-layout").options.includes(element("chart-section")),"Multi-row Gaita spans the full layout");
+    assert(!element("live-grid").hidden && !chartLink.hidden && !element("live-chart").hidden,"Only live chart plus SVG link");
     names.push("GAITA ASTURIANA");
     preset.value="1";renderChart(true);
-    assert(!chartImage.hidden && element("live-chart").hidden,"Preview replaces live chart");
+    assert(element("live-grid").hidden && element("live-chart").hidden,"Preview replaces live chart");
     names.pop();preset.value="0";renderChart(true);
     highlightChart(0x420);
     assert(!element("live-chart").hidden && countHits()===1 &&
@@ -684,6 +685,7 @@ return (async () => {
       profile,5,82,1,26,8,4,30,2,4,8,0,22,1,247])});
   };
   port.value="rec";
+  pc("mix").value="66";
   const selection=selectDevice("rec");
   check(pc("panel").hidden && sent[0][6]===GET,"No recorder controls before identification");
   replyPC();
@@ -872,6 +874,21 @@ return (async () => {
   play([0x90,64,127]);
   check(pc("playing").textContent==="E4 · 64" && pc("buttons").hidden,"V9 still displays MIDI notes");
   check(preview.lastUpdate.join(",")==="true,8,64,0,false,0,true,0.75,0,1.62,false,0","Traverso with no drone");
+  check(pc("bank").options.length===6 && pc("mix").value==="0" && pc("mix-label").textContent==="Drone muted","Six banks, muted on connect");
+  pc("mix").value="32";pc("mix").listeners.input();
+  check(preview.lastUpdate[3]===48 && preview.lastUpdate[4] && preview.lastUpdate[5]===32,"Optional C3 drone");
+  pc("drone").value="50";pc("drone").listeners.change();
+  for(const id of [3,4,5,6,7,8]){
+    pc("bank").value=String(id);pc("bank").listeners.change();
+    const args=preview.lastUpdate;
+    check(args[1]===id && args[2]===64 && args[3]===50 && args[4] && args[6]===(id===8) &&
+      args[9]===(id===8?1.62:0.59),"Bank change retains held melody and D3 drone");
+  }
+  play([0x80,64,0]);
+  check(!preview.lastUpdate[4],"Recorder note off stops drone");
+  play([0x90,64,127]);
+  pc("mix").value="0";pc("mix").listeners.input();
+  check(!preview.lastUpdate[4] && preview.lastUpdate[2]===64,"Mute drone while holding note");
   sampleRateChoice.value="android";
   playRecorder();
   check(selectedRate()===48000 && preview.lastUpdate[10]===true,"Android recorder preset");

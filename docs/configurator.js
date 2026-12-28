@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.57, firmware support: 26.3.20
+// OpenPipe 2026 Configurator 26.2.58, firmware support: 26.3.20
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -113,7 +113,14 @@ function renderChart(connected) {
   // A pending preset shows its static preview until applied.
   const live = Boolean(chartTable && name && Number(preset.value) === deviceState.active);
   byId("live-chart").hidden = !live;
-  chartImage.hidden = live;
+  byId("live-grid").hidden = !live;
+  // Multi-row SVGs need both columns, including a pending preset preview.
+  const previewTable = !live && file && liveTable(fingeringKey(name));
+  const count = live ? chartColumns.length : previewTable ?
+    chartPatterns(previewTable,deviceState.versionParts).length : 0;
+  const section = byId("chart-section");
+  const host = byId(count > 15 ? "chanter-layout" : "chanter-right");
+  if (section.parentElement !== host) host.appendChild(section);
   if (file !== displayedChart) {
     displayedChart = file;
     failedChart = false;
@@ -124,15 +131,15 @@ function renderChart(connected) {
   chartStatus.hidden = Boolean(file) && !failedChart;
   if (!file) {
     chartStatus.textContent = tr(name ? "No chart is available for this fingering." : "Connect your chanter first.");
+    clearLiveImage(chartImage);
     chartImage.removeAttribute("src");
     chartLink.removeAttribute("href");
     return;
   }
   if (failedChart) return;
   const path = `fingering-charts/${file}?v=26.2.57`;
-  if (chartImage.getAttribute("src") !== path) chartImage.src = path;
   chartImage.alt = tr("Fingering chart for {name}", {name});
-  chartLink.href = path;
+  setLiveImage(chartImage,chartLink,path,live ? chartShift : 0,chartColumns,chartStatus);
 }
 chartImage.addEventListener("error", () => {
   failedChart = true;
@@ -373,7 +380,9 @@ function choices(id,values,label,initial) {
   wb(id).replaceChildren(...values.map(v=>new Option(label(v),String(v))));
   wb(id).value=String(initial);
 }
-choices("bank",[8,3,4,5,6,7],n=>n===8?"Traverso":soundNames[n],8);
+const sampleBanks = [8,3,4,5,6,7];
+const sampleLabel = n => n === 8 ? "Traverso" : soundNames[n];
+choices("bank",sampleBanks,sampleLabel,8);
 choices("shift",seq(-24,49),n=>n>0?"+"+n:String(n),0);
 choices("range",[0,1,2,3,5,7,12,24,48],n=>n?"±"+n+" semitones":"Off",2);
 choices("drone",[0,...seq(24,49)],n=>n?pcNote(n):"Off",0);
@@ -395,30 +404,36 @@ for(const id of wbSettings) {
 }
 async function loadReferences() {
   try { await preview.loadSamples?.(); }
-  catch { wb("grid").textContent="Reference charts unavailable."; return; }
+  catch { wb("match").textContent="Reference charts unavailable."; return; }
   if(!warblActive || !preview.fingerings?.length) return;
   choices("reference",seq(0,preview.fingerings.length).filter(i=>!retiredFingerings.has(fingeringKey(preview.fingerings[i].name))),i=>preview.fingerings[i].name+" · "+pcNote(preview.fingerings[i].tonic),0);
   restoreWarbl("reference");
   suggestionKey=undefined;
   playWarbl();
 }
+let suggestedTable, suggestedColumns=[];
 function suggestions(note,pitch) {
   const table=preview.fingerings?.[wb("reference").value];
-  const key=[table?.name,note,pitch].join("/");
+  const shift=Number(wb("shift").value);
+  const key=[table?.name,note,pitch,shift].join("/");
   if(key===suggestionKey) return;
   suggestionKey=key;
-  const grid=wb("grid");
-  if(!table || note==null) { grid.textContent="Play a note to see suggested fingerings."; return; }
-  const sensors=chartSensors(fingeringKey(table.name));
-  const patterns=chartPatterns(table,[26,3,15]).filter(p=>p.note===note);
-  grid.textContent=patterns.length?"":"No matching pitch in this chart.";
-  for(let i=0;i<patterns.length;i+=8) {
-    const bank=document.createElement("div");
-    bank.className="chart-bank";
-    bank.appendChild(chartColumn(["",null,...sensors.map(s=>s[0])],"hole-labels"));
-    for(const pattern of patterns.slice(i,i+8)) bank.appendChild(patternColumn(pattern,sensors,pitch));
-    grid.appendChild(bank);
+  const link=wb("chart"), img=wb("image"), status=wb("match");
+  const name=table && fingeringKey(table.name);
+  const file=fingeringCharts[name];
+  link.hidden=!file;
+  if(!file){ status.textContent="Choose a reference fingering."; return; }
+  if(table!==suggestedTable){
+    suggestedTable=table;
+    suggestedColumns=chartPatterns(table,[26,3,20]);
+    mountHighlights(wb("grid"),suggestedColumns,chartSensors(name).length);
+    img.alt=fingeringLabel(table.name)+" fingering chart";
   }
+  const matches=suggestedColumns.filter(p=>p.note===note);
+  for(const p of suggestedColumns) p.node.classList.toggle("matching",p.note===note);
+  status.textContent=note==null ? "Play a note to see suggested fingerings." :
+    matches.length ? pcNote(pitch)+" · "+matches.length+" possible fingering"+(matches.length===1?"":"s") : "No matching pitch in this chart.";
+  setLiveImage(img,link,"fingering-charts/"+file+"?v=26.2.57",shift,suggestedColumns,status);
 }
 function playWarbl() {
   const last=Array.from(heldNotes.values()).pop();
@@ -544,24 +559,49 @@ function chartSensors(key) {
   return key === "OHMI HIGHLAND" ? ohmiSensors :
     key === "OHMI HIGHLAND (7-HOLE)" ? ohmi7HoleSensors : legacySensors.filter(([name]) => name !== "T2");
 }
-function chartColumn(values,role,n) {
-  const node=document.createElement("div");
-  node.className=role;
-  for(const value of values) {
-    const cell=document.createElement("span");
-    if(value===null) cell.innerHTML=n===undefined?"𝄞":miniStaff(n);
-    else {
-      cell.textContent=value;
-      if (value==="⊖" || value==="●" || value==="○")
-        cell.setAttribute("aria-label",value==="⊖"?"Either":value==="●"?"Closed":"Open");
-    }
-    node.appendChild(cell);
-  }
-  return node;
+// All exported charts share a 1400-unit viewBox with 15 columns per row.
+// Each additional hole adds 36 units to a row, including the recorder bell.
+function positionHighlight(node,index,count,holes) {
+  const stride=176+36*holes;
+  const height=165+stride*Math.ceil(count/15);
+  node.style.left=(126+index%15*82)/14+"%";
+  node.style.top=(120+Math.floor(index/15)*stride)*100/height+"%";
+  node.style.width=78/14+"%";
+  node.style.height=(stride-16)*100/height+"%";
 }
-function patternColumn(p,sensors,n) {
-  const dots=sensors.map(([,bit])=>holeSymbol(1<<bit,p.closed,~p.care));
-  return chartColumn([pcNote(n),null,...dots],"hole-pattern",n);
+function mountHighlights(grid,columns,holes) {
+  grid.replaceChildren(...columns.map((pattern,i)=>{
+    const node=document.createElement("span");
+    node.className="chart-hit";
+    positionHighlight(node,i,columns.length,holes);
+    pattern.node=node;
+    return node;
+  }));
+}
+function clearLiveImage(img) {
+  if(img.chartURL) URL.revokeObjectURL(img.chartURL);
+  img.chartURL=img.chartKey=undefined;
+  img.chartRequest=null;
+}
+async function setLiveImage(img,link,path,shift,columns,status) {
+  const key=path+"@"+shift;
+  if(img.chartKey===key) return;
+  clearLiveImage(img);
+  img.chartKey=key;
+  const request=img.chartRequest={};
+  link.href=img.src=path;
+  if(!shift) return;
+  try {
+    const source=await chartSource(path);
+    if(img.chartRequest!==request) return;
+    const svg=shiftedChartSVG(source,columns.map(p=>p.note),shift);
+    link.href=img.src=img.chartURL=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));
+  } catch {
+    if(img.chartRequest===request){
+      status.hidden=false;
+      status.textContent="Chart shown at original pitch. The live note follows transposition.";
+    }
+  }
 }
 function buildLiveChart(connected) {
   const activeName = connected && names[deviceState.active];
@@ -573,10 +613,6 @@ function buildLiveChart(connected) {
     if (table && shift !== chartShift) {
       // A held fingering may never send a new mask after a tuning change.
       chartShift = shift;
-      for (const pattern of chartColumns) {
-        pattern.node.children[0].textContent=chartPitch(pattern);
-        pattern.node.children[1].innerHTML=miniStaff(soundingNote(pattern.note,chartShift));
-      }
       updateMatchLabel(lastChartMask);
     }
     return;
@@ -589,20 +625,8 @@ function buildLiveChart(connected) {
   grid.replaceChildren();
   if (!table) return;
   byId("live-preset").textContent = fingeringLabel(activeName);
-  const sensors=chartSensors(key);
   chartColumns=chartPatterns(table,deviceState.versionParts);
-  const labels=["",null,...sensors.map(([name])=>name)];
-  // Repeat hole labels in each bank so they remain visible on narrow screens.
-  for (let i=0; i<chartColumns.length; i+=8) {
-    const bank = document.createElement("div");
-    bank.className = "chart-bank";
-    bank.appendChild(chartColumn(labels,"hole-labels"));
-    for (const p of chartColumns.slice(i,i+8)) {
-      p.node=patternColumn(p,sensors,soundingNote(p.note,chartShift));
-      bank.appendChild(p.node);
-    }
-    grid.appendChild(bank);
-  }
+  mountHighlights(grid,chartColumns,chartSensors(key).length);
   byId("live-match").textContent = "Waiting for sensors…";
 }
 function highlightChart(mask) {
@@ -1335,21 +1359,38 @@ function updatePressure(pressure, onset, full) {
   }
 }
 let recorderBreath = 0, recorderBend = 0;
+// Browser-only mixer. Never send these settings to the instrument.
+pc("bank").replaceChildren(...sampleBanks.map(id=>new Option(sampleLabel(id),String(id))));
+pc("bank").value="8";
+pc("drone").replaceChildren(...seq(24,49).map(n=>new Option(pcNote(n),String(n))));
+pc("drone").value="48";
 function playRecorder() {
+  const bank = Number(pc("bank").value);
+  const traverso = bank === 8;
+  const mix = Number(pc("mix").value);
+  const droneOn = mix > 0 && liveNote !== null && recorderBreath > 0 && !recorderPressureFault;
   const volume = Number(pc("volume").value);
-  // Traverso peaks at 12000/32768. With no recorder drone, 1.62 leaves
-  // over 4 dB of single-voice headroom even at maximum breath and volume.
-  // Lift gentle blowing while preserving silence and full scale. Keep the
-  // volume slider linear and leave Touch and unidentified modes unchanged.
+  // Pipe loops peak near full scale. Traverso peaks at 12000/32768.
+  // Keep either melody below 0.60 peak before mixing in the drone.
   const level = recorderBreath / 127;
   const expression = recorderMode === 0 ? Math.pow(level, 0.4) : level;
-  preview.update(speakerOn, 8, liveNote, 0, false, 0, true, volume / 100 * expression * (joyGain*joyExpr/16129), recorderBend, 1.62,
-    sampleRateChoice?.value === "android",joyMod);
+  preview.update(speakerOn, bank, liveNote, droneOn ? Number(pc("drone").value) : 0,
+    droneOn, mix, traverso, volume / 100 * expression * (joyGain*joyExpr/16129),
+    recorderBend, traverso ? 1.62 : 0.59, sampleRateChoice?.value === "android", joyMod);
 }
-pc("volume").addEventListener("input", () => {
+function recorderMixerLabels() {
+  const muted = Number(pc("mix").value) === 0;
+  pc("mix-label").textContent = tr(muted ? "Drone muted" : "Drone level");
+  pc("mix-label").classList.toggle("muted",muted);
+  pc("mix-level").textContent = pc("mix").value + "%";
   pc("level").textContent = pc("volume").value + "%";
-  if (recorderActive) playRecorder();
-});
+}
+for (const id of ["bank","drone","volume","mix"]) {
+  pc(id).addEventListener(id==="volume" || id==="mix" ? "input" : "change", () => {
+    recorderMixerLabels();
+    if (recorderActive) playRecorder();
+  });
+}
 function recorderMidi(event) {
   if (recorderPressureFault || event.target.id !== inputId || event.data.length !== 3) return;
   lastPerformance=Date.now();
@@ -1384,6 +1425,10 @@ function recorderView(show) {
   motionReset();
   clearRecorderImage();
   recorderActive = show;
+  if (show) {
+    pc("mix").value="0";
+    recorderMixerLabels();
+  }
   recorderBend = 0;
   appliedConfig = appliedPreset = appliedExtra = undefined;
   pc("pending").hidden = true;
@@ -1468,15 +1513,24 @@ function clearRecorderImage() {
   chartURL = undefined;
   chartOffset = undefined;
 }
+function chartSource(path) {
+    if (!chartSources.has(path)) chartSources.set(path,fetch(path).then(response=>{
+      if (!response.ok) throw new Error("Chart unavailable");
+      return response.text();
+    }).catch(error=>{chartSources.delete(path);throw error;}));
+    return chartSources.get(path);
+}
 function shiftedRecorderSVG(source, profile, offset) {
-  const rows = recorderCharts[profile];
+  return shiftedChartSVG(source,recorderCharts[profile].map(row=>row[1]),offset);
+}
+function shiftedChartSVG(source, rows, offset) {
   let index=0;
   // The editable charts contain one centred heading per fingering, including duplicates.
   const svg=source.replace(/(<text x="0" y="28"[^>]*>)[^<]+/g, (_, tag) =>
-    tag + pcNote(soundingNote(rows[index++][1], offset)));
+    tag + pcNote(soundingNote(rows[index++], offset)));
   if (index!==rows.length) throw new Error("Unexpected fingering chart layout");
   index=0;
-  return svg.replace(/<svg x="-36"[^>]*class="mini-staff".*?<\/svg>/g,()=>chartStaff(soundingNote(rows[index++][1],offset)));
+  return svg.replace(/<svg x="-36"[^>]*class="mini-staff".*?<\/svg>/g,()=>chartStaff(soundingNote(rows[index++],offset)));
 }
 async function setRecorderImage(profile, offset) {
   clearRecorderImage();
@@ -1498,11 +1552,7 @@ async function setRecorderImage(profile, offset) {
   }
   link.hidden=true;
   try {
-    if (!chartSources.has(path)) chartSources.set(path,fetch(path).then(response=>{
-      if (!response.ok) throw new Error("Chart unavailable");
-      return response.text();
-    }).catch(error=>{chartSources.delete(path);throw error;}));
-    const source=await chartSources.get(path);
+    const source=await chartSource(path);
     if (request!==imageRequest) return;
     const svg=shiftedRecorderSVG(source,profile,offset);
     chartURL=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));
@@ -1539,13 +1589,7 @@ function renderRecorderChart(profile,mask,pressure) {
   const column = rows.indexOf(note);
   const highlight = pc("highlight");
   highlight.hidden = column < 0;
-  if (column >= 0) {
-    const height = 165 + 500 * Math.ceil(rows.length / 15);
-    highlight.style.left = (126 + (column % 15) * 82) / 14 + "%";
-    highlight.style.top = (120 + Math.floor(column / 15) * 500) * 100 / height + "%";
-    highlight.style.width = 78 / 14 + "%";
-    highlight.style.height = 48400 / height + "%";
-  }
+  if (column >= 0) positionHighlight(highlight,column,rows.length,9);
   recorderMask=mask;
   recorderProfile=profile;
   pc("caption").textContent = rows.length+" fingerings · "+pitch(rows[0][1])+" to "+pitch(rows[rows.length-1][1]);

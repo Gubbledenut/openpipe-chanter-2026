@@ -7,7 +7,7 @@ Choose the guide for your instrument. The connected firmware determines which se
 | Instrument | Guide |
 | --- | --- |
 | [OpenPipe Chanter](../README.md) | 4-hole and 7-hole chanter layouts, breath, live fingering, sound banks, tonic and drone |
-| [PicoRecorder](https://github.com/Gubbledenut/PicoRecorder_2026#configurator) | Recorder fingerings, switches, joystick, motion and Traverso playback |
+| [PicoRecorder](https://github.com/Gubbledenut/PicoRecorder_2026#configurator) | Recorder fingerings, switches, joystick, motion and six browser sample sets |
 
 ## USB and system MIDI
 
@@ -30,6 +30,8 @@ On macOS, open **Audio MIDI Setup → Window → Show MIDI Studio → Bluetooth 
 ## Browser audio
 
 Expand **Settings** in the active instrument view for **Audio engine** and **Sample rate**. Supported chanters and recorders also show **Latency** directly in Settings. It changes note stability timing independently of the browser sample rate.
+
+**Recorder playback** — Turn on the speaker and choose a sample set. Change it while holding a note to compare sounds. The melody and drone have separate level sliders. The drone starts muted on every connection. Choose a drone note (initially C3) and raise its slider to hear it while playing. Return it to 0% for melody alone. These controls affect browser audio only.
 
 **Audio engine** — Standard is selected each time the page opens. In supported secure browsers choose Enhanced to try AudioWorklet playback with band-limited interpolation, smoothed pitch and gain, and short crossfades. Switch during a held note to compare the same samples, tuning and level. Browser audio changes only. MIDI output and the instrument’s own Wi-Fi page are unchanged. If Enhanced cannot start the player returns to Standard.
 

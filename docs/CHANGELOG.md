@@ -6,6 +6,7 @@ These versions identify the browser app. Instrument firmware has separate versio
 
 | Version | Applies to | Change |
 | --- | --- | --- |
+| 26.2.58 | Shared | OpenPipe and WARBL use recorder-style SVG highlights. Multi-row charts span both columns. PicoRecorder can now use all six banks. Separate melody and drone sliders, selectable drone note and muted drone on connection. |
 | 26.2.57 | OpenPipe | Show 4-hole Highland for both old and new firmware names, including in the simulator and Pico 2 W Wi-Fi view. |
 | 26.2.56 | OpenPipe | Name the layouts by their front holes (4 or 7). Show drone mute at the level control and restore the previous level on unmute. Show live matches inside Fingering chart, with a full-size SVG link. |
 | 26.2.55 | Shared | Moved browser engine and sample rate into Settings. Latency is visible directly inside Settings on supported instruments. Reserved space for live notes, staff and status text to prevent jumping. Added the ESP32-S3 chanter function button panel for firmware 26.3.19. |
