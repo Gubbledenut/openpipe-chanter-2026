@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.58, firmware support: 26.3.20
+// OpenPipe 2026 Configurator 26.2.59, firmware support: 26.3.20
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -1135,7 +1135,7 @@ function motionReply(d){
   motionPending=undefined;mo("fields").disabled=false;
   if(d[9]===4 && cmd===40 && (d[10]===68 || /nRF/i.test(output?.name||""))){
     const detailed=d[10]===68;
-    motionMissing(detailed?sensorReport(d):"Recorder reports no motion sensor. Check wiring and use v16.0 for chip diagnostics.",detailed);
+    motionMissing(detailed?sensorReport(d):"Recorder reports no motion sensor. Check wiring and use v16.0 or later for chip diagnostics.",detailed);
     return true;
   }
   if(d[9]){
