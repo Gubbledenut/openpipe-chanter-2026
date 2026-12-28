@@ -351,9 +351,6 @@ void receive(const uint8_t *data, size_t length) {
     for (uint8_t part : version) {
       reply[replyLength++] = part;
     }
-#ifdef OPENPIPE_ESP32S3
-    if(button)reply[15]=19; // ESP32-S3 chanter 26.3.19 only
-#endif
     // GET 1 adds the prefix, GET 2 update support, GET 3 audio status,
     // GET 4 the optional version suffix, and GET 5 feature capabilities.
     if (argument >= 1 && argument <= 5) {

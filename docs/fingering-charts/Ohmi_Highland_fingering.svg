@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="877" viewBox="0 0 1400 877">
-<title>OHMI Highland</title>
+<title>4-hole Highland</title>
 <desc>Closed, open and either positions. Treble staff. Original OpenPipe by Xulio Coira / OpenPipe Labs.</desc>
 <rect width="1400" height="877" fill="white"/>
-<text x="42" y="54" font-family="Arial, sans-serif" font-size="37" font-weight="700" text-anchor="start" fill="#18362e">OHMI Highland</text>
+<text x="42" y="54" font-family="Arial, sans-serif" font-size="37" font-weight="700" text-anchor="start" fill="#18362e">4-hole Highland</text>
 <text x="42" y="94" font-family="Arial, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#18362e">Numbered holes run from top to bottom. Repeated notes show alternate fingerings.</text>
 <circle cx="970" cy="44" r="11" fill="#18362e" stroke="#18362e" stroke-width="2"/>
 <text x="991" y="51" font-family="Arial, sans-serif" font-size="21" font-weight="600" text-anchor="start" fill="#18362e">Closed</text>

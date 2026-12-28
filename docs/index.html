@@ -6,23 +6,23 @@
   <meta name="theme-color" content="#111617">
   <link rel="manifest" href="app.webmanifest">
   <link rel="icon" href="openpipe-192.png">
-  <script defer src="offline.js?v=26.2.55"></script>
+  <script defer src="offline.js?v=26.2.57"></script>
   <title>OpenPipe 2026 Configurator</title>
   <meta name="description" content="Select and save your OpenPipe chanter fingering over USB or BLE MIDI.">
-  <link rel="stylesheet" href="styles.css?recorder=2&amp;staff=1&amp;v=26.2.55&amp;buttons=2">
-  <script defer src="i18n.js?v=26.2.55"></script>
-  <script defer src="live-audio.js?level=2&amp;bend=1&amp;v=26.2.55"></script>
-  <script defer src="live-fingerings.js?v=1"></script>
-  <script defer src="configurator.js?live=1&amp;recorder=2&amp;level=3&amp;mode=1&amp;latency=1&amp;v=26.2.55&amp;buttons=1&amp;breath=2&amp;tonic=2&amp;thumb=1&amp;warbl=2&amp;solfege=2&amp;single=1"></script>
+  <link rel="stylesheet" href="styles.css?recorder=2&amp;staff=1&amp;v=26.2.57&amp;buttons=2">
+  <script defer src="i18n.js?v=26.2.57"></script>
+  <script defer src="live-audio.js?level=2&amp;bend=1&amp;v=26.2.57"></script>
+  <script defer src="live-fingerings.js?v=26.2.57"></script>
+  <script defer src="configurator.js?live=1&amp;recorder=2&amp;level=3&amp;mode=1&amp;latency=1&amp;v=26.2.57&amp;buttons=1&amp;breath=2&amp;tonic=2&amp;thumb=1&amp;warbl=2&amp;solfege=2&amp;single=1"></script>
 
-  <script defer src="ble-offline.js?v=26.2.55"></script>
+  <script defer src="ble-offline.js?v=26.2.57"></script>
 </head>
 <body>
   <main>
     <header>
       <div class="header-title">
         <h1>OpenPipe 2026 Configurator</h1>
-        <small class="configurator-version">26.2.55</small>
+        <small class="configurator-version">26.2.57</small>
         <small id="offline-status" role="status"></small>
         <button type="button" id="install-app" hidden>Install app</button>
       </div>
@@ -70,7 +70,7 @@
         <p id="pc-audio-status" role="status"></p>
       </div>
       <div class="drone-level" id="chanter-level">
-        <label for="drone-level"><span data-i18n>Drone level</span></label>
+        <label for="drone-level"><span id="drone-level-label" aria-live="polite" data-i18n>Drone level</span></label>
         <div><input id="drone-level" type="range" min="0" max="100" value="35" aria-describedby="drone-level-help">
           <output id="drone-level-value" for="drone-level">35%</output></div>
         <div id="drone-level-help" class="hint"><span data-i18n>Computer speaker</span></div>
@@ -326,15 +326,6 @@
         <button id="pc-apply">Apply</button><button class="secondary" id="pc-save">Save as startup</button>
         <p id="pc-result" role="status">Apply until restart or save all settings to the recorder.</p></details>
     </div>
-    <section id="live-chart" aria-labelledby="live-preset" hidden>
-      <details class="chart-toggle">
-      <summary>Live fingering · <span id="live-preset"></span></summary>
-      <div id="live-sounding" class="pitch-strip" translate="no"></div>
-        <output id="live-match"></output>
-      <p class="hint">● Closed · ○ Open · ⊖ Either &nbsp; · &nbsp; All matching fingerings are highlighted, even without sound. Treble staff · Notes follow tuning.</p>
-      <div id="live-grid"></div>
-      </details>
-    </section>
     <div class="playing-layout" id="chanter-layout">
     <div class="left-column">
     <section class="live-panel" aria-labelledby="live-title">
@@ -403,8 +394,8 @@
       <div class="layout-controls">
       <select id="layout-choice" disabled>
         <option value="">—</option>
-        <option value="0" data-i18n>Standard</option>
-        <option value="1">OHMI</option>
+        <option value="0" data-i18n>7-hole chanter</option>
+        <option value="1" data-i18n>4-hole chanter</option>
       </select>
       </div>
       </div>
@@ -520,10 +511,18 @@
     </section>
     <section id="chart-section" aria-labelledby="chart-title">
       <details class="chart-toggle" open><summary id="chart-title"><span data-i18n>Fingering chart</span></summary>
+    <div id="live-chart" aria-labelledby="live-preset" hidden>
+      <strong>Live fingering · <span id="live-preset"></span></strong>
+      <div id="live-sounding" class="pitch-strip" translate="no"></div>
+        <output id="live-match"></output>
+      <p class="hint">● Closed · ○ Open · ⊖ Either &nbsp; · &nbsp; All matching fingerings are highlighted, even without sound. Treble staff · Notes follow tuning.</p>
+      <div id="live-grid"></div>
+    </div>
       <p id="chart-status" class="hint"><span data-i18n>Connect your chanter first.</span></p>
       <p id="chart-help" class="hint" hidden><span data-i18n>Open the chart at full size to see more detail.</span></p>
       <div id="chart-scroll" class="chart-preview" hidden>
       <a id="chart-link" target="_blank" rel="noopener" hidden>
+        <span data-i18n>Open full-size chart</span>
         <img id="chart-image" alt="">
       </a>
       </div>

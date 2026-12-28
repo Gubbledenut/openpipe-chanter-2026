@@ -204,7 +204,7 @@ one_handed_D=(
 # Five-bit OHMI patterns are in thumb, fingers 1–4 order (1 = touched).
 # Hazel uses the distinct B pattern from the working file.
 ohmi_highland = (
-    "OHMI HIGHLAND",
+    "4-hole Highland",
     67, 69, 57,  # Base, tonic and drone MIDI notes
     (0, ('11111',)),  # MIDI 67
     (2, ('11110', '01110')),  # MIDI 69
@@ -506,6 +506,7 @@ def generate_header():
         lines.append(f"#define {symbol} {index}  // E5 = {role}")
     lines += [
         "",
+        "#define FINGERING_OHMI_HIGHLAND FINGERING_4_HOLE_HIGHLAND  // Legacy sketches",
         "typedef struct {",
         "    char* name;",
         "    unsigned long* table;",

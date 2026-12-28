@@ -1,5 +1,5 @@
 // ohmi_2026_XIAO_Audio: OHMI USB MIDI and headphone chanter for Seeed Studio XIAO RP2040.
-// Firmware version: 26.3.18
+// Firmware version: 26.3.20
 
 // Hardware options. Change the numbers here before compiling.
 // 1 = MPX5010GP, 2 = XGZP6847A (5 V, 0-5 kPa, 0.5-4.5 V).
@@ -55,7 +55,7 @@ constexpr uint8_t NO_NOTE = 0xFF;
 // Leave one active as the firmware default. The USB Configurator can override it.
 // To edit custom fingerings, use ../libraries/OPENPIPE2026/fingerings.py.
 #ifndef FINGERING
-//#define FINGERING FINGERING_OHMI_HIGHLAND                // E5 = note (finger 4), A tonic
+//#define FINGERING FINGERING_4_HOLE_HIGHLAND                // E5 = note (finger 4), A tonic
 //#define FINGERING FINGERING_OHMI_HIGHLAND_7_HOLE        // T1 and holes 1-4
 //#define FINGERING FINGERING_GREAT_HIGHLAND_BAGPIPE     // E5 = ON
 //#define FINGERING FINGERING_UILLEANN_PIPES             // E5 = ON

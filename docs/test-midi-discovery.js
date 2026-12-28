@@ -120,6 +120,13 @@ const tests = `
   for (const patch of [11,17]) {
     deviceState={active:0,versionParts:[26,3,patch]};
     buildLiveChart(true);
+    preset.value="0";
+    renderChart(true);
+    assert(chartImage.hidden && !chartLink.hidden && !element("live-chart").hidden,"Only live chart plus SVG link");
+    names.push("GAITA ASTURIANA");
+    preset.value="1";renderChart(true);
+    assert(!chartImage.hidden && element("live-chart").hidden,"Preview replaces live chart");
+    names.pop();preset.value="0";renderChart(true);
     highlightChart(0x420);
     assert(!element("live-chart").hidden && countHits()===1 &&
       chartMatches(chartColumns,0x420)[0].note===(patch===11?94:84),"Live Gaita without browser audio");
@@ -325,13 +332,13 @@ liveNote = null;
 names = ["OHMI Highland", "OHMI Highland (7-hole)", "Säckpipa", "Unknown"];
 preset.value = "0";
 renderChart(true);
-assert(!chartLink.hidden && chartImage.src === "fingering-charts/Ohmi_Highland_fingering.svg?v=26.2.39", "original OHMI chart is shown");
+assert(!chartLink.hidden && chartImage.src === "fingering-charts/Ohmi_Highland_fingering.svg?v=26.2.57", "original OHMI chart is shown");
 preset.value = "1";
 renderChart(true);
-assert(chartImage.src === "fingering-charts/Ohmi_Highland_7_Hole_fingering.svg?v=26.2.39", "seven-hole OHMI uses the matching chart");
+assert(chartImage.src === "fingering-charts/Ohmi_Highland_7_Hole_fingering.svg?v=26.2.57", "seven-hole OHMI uses the matching chart");
 preset.value = "2";
 renderChart(true);
-assert(chartImage.src === "fingering-charts/Sackpipa_fingering.svg?v=26.2.39", "accented preset selects its chart");
+assert(chartImage.src === "fingering-charts/Sackpipa_fingering.svg?v=26.2.57", "accented preset selects its chart");
 chartImage.listeners.error();
 renderChart(true);
 assert(chartLink.hidden && !chartStatus.hidden && element("chart-help").hidden, "failed image reports an error");
@@ -358,7 +365,8 @@ assert(!touchMarkers.hidden && touchMarkers.options.length === 5, "touches are s
 assert(touchMarkers.options[0].textContent === "T1" && touchMarkers.options[0].classList.values.has("touched"), "thumb touch is highlighted");
 assert(touchMarkers.options[1].textContent === "1" && touchMarkers.options[1].classList.values.has("touched"), "first hole touch is highlighted");
 
-names = ["OHMI Highland", "OHMI Highland (7-hole)", "Gaita Galega"];
+assert(fingeringLabel("OHMI HIGHLAND")==="4-hole Highland" && fingeringKey("4-hole Highland")==="OHMI HIGHLAND","Four-hole display name retains firmware mapping");
+names = ["4-hole Highland", "OHMI Highland (7-hole)", "Gaita Galega"];
 deviceState = {active: 2, layout: 0};
 updateFingeringChoices();
 assert(preset.options.some(option => option.value === "1") && !preset.options.some(option => option.value === "0"),
@@ -523,9 +531,15 @@ assert(element("op-range").hidden,"Legacy activation has no range controls");
  assert(fnSlots.every((slot,i)=>slot.action.options.length===12 && slot.action.value===String(i+1)),"All actions and defaults");
  fnSlots[0].action.value="10";fnSlots[0].refresh();fnSlots[0].cc.value="2";
  writeButton(FN_SAVE);assert(!busy && !pending,"CC2 reserved");
+ droneLevel.value="63";
  fnFrame[23]=0;fnFrame[25]=5;fnFrame[26]=65;feedFn();
  assert(fnSlots[0].action.value==="10" && soundState.sound===3 && deviceState.buttonShift===1 &&
     preview.lastUpdate[5]===0,"Button polls preserve edits, step back one bank, mute drone and transpose");
+ assert(element("drone-level-label").textContent==="Drone muted" && droneLevel.disabled &&
+   droneLevelValue.textContent==="0%" && droneLevel.value==="0","Mute zeroes displayed level");
+ fnFrame[23]=1;feedFn();
+ assert(element("drone-level-label").textContent==="Drone level" && !droneLevel.disabled &&
+   droneLevelValue.textContent==="63%" && preview.lastUpdate[5]===63,"Unmute restores level");
  fnSlots[0].cc.value="42";
  writeButton(FN_SAVE);
  assert(messages.at(-1).data.slice(8).join(",")==="10,2,3,42,17,18,247","Save all gestures and CC numbers");

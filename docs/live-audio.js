@@ -8,7 +8,7 @@ class ChanterPreview {
         return response.json();
       });
     this.loading ??= Promise.all([
-      load("preview-samples.json"), load("simulation-data.json?v=26.2.39"),
+      load("preview-samples.json"), load("simulation-data.json?v=26.2.57"),
     ]).then(([samples, simulation]) => {
       this.samples = samples;
       this.fingerings = simulation.fingerings;
@@ -112,7 +112,7 @@ class ChanterPreview {
     if (!this.context || !this.samples || this.processor) return;
     try {
       this.moduleReady ??= this.context.audioWorklet.addModule(
-        new URL("loop-engine.js?v=26.2.55",document.baseURI));
+        new URL("loop-engine.js?v=26.2.57",document.baseURI));
       await this.moduleReady;
       if (!this.wantEnhanced || this.processor) return;
       const node = new AudioWorkletNode(this.context,"openpipe-loops",{

@@ -1,4 +1,4 @@
-// pico2w_openpipe_wifi 26.3.18 | OpenPipe by Xulio Coira / OpenPipe Labs.
+// pico2w_openpipe_wifi 26.3.20 | OpenPipe by Xulio Coira / OpenPipe Labs.
 // GPL-3.0-or-later. See repository credits and LICENSE.
 // Raspberry Pi Pico 2 W, Adafruit TinyUSB, IPv4 + Bluetooth.
 // See Wiring.h. Leave the sensor at rest when enabling Breath.
@@ -9,7 +9,7 @@
 // Leave one active as the firmware default. The USB Configurator can override it.
 // To edit custom fingerings, use ../libraries/OPENPIPE2026/fingerings.py.
 #ifndef FINGERING
-//#define FINGERING FINGERING_OHMI_HIGHLAND                // E5 = note (finger 4), A tonic
+//#define FINGERING FINGERING_4_HOLE_HIGHLAND                // E5 = note (finger 4), A tonic
 //#define FINGERING FINGERING_OHMI_HIGHLAND_7_HOLE        // T1 and holes 1-4
 //#define FINGERING FINGERING_GREAT_HIGHLAND_BAGPIPE     // E5 = ON
 //#define FINGERING FINGERING_UILLEANN_PIPES             // E5 = ON

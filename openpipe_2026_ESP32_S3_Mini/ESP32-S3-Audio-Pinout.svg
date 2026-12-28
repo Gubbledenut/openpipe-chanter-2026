@@ -6,7 +6,7 @@
   <rect width="210" height="508" fill="#fff" />
   <path d="M9 10H201" stroke="#246175" stroke-width="1.2" />
   <text x="9" y="21" text-anchor="start" class="title">OpenPipe 2026 ESP32-S3 Mini</text>
-  <text x="9" y="28" text-anchor="start" class="sub">Wiring pinout  |  Source version 26.3.19</text>
+  <text x="9" y="28" text-anchor="start" class="sub">Wiring pinout  |  Source version 26.3.20</text>
   <text x="9" y="34" text-anchor="start" class="sub">Waveshare ESP32-S3-Zero (WS-25081)  |  USB and BLE MIDI</text>
   <rect x="9" y="40" width="192" height="45" rx="2.5" fill="#f2f5f8" stroke="#aabac8" stroke-width=".3" />
   <text x="14" y="47" text-anchor="start" class="heading">Required  |  MIDI and touch sensing</text>
@@ -95,7 +95,7 @@
   <text x="14" y="210" text-anchor="start" class="small" transform="translate(0 78)">MIDI only: leave GP1, GP2 and GP4–GP7 unconnected.</text>
   <rect x="9" y="90" width="192" height="66" rx="2.5" fill="#f2f5f8" stroke="#aabac8" stroke-width=".3" />
   <text x="14" y="97" text-anchor="start" class="heading">MPR121 touch sensors  |  Choose one layout</text>
-  <text x="14" y="104" text-anchor="start" class="pin">OHMI Highland</text>
+  <text x="14" y="104" text-anchor="start" class="pin">4-hole Highland</text>
   <text x="14" y="110.15" text-anchor="start" class="small">Thumb (T1)</text>
   <path d="M47 109.0H59" stroke="#246175" stroke-width=".4" fill="none" />
   <circle cx="47" cy="109.0" r=".65" fill="#246175" />
@@ -147,7 +147,7 @@
   <circle cx="110" cy="127.0" r=".65" fill="#866107" />
   <circle cx="122" cy="127.0" r=".65" fill="#866107" />
   <text x="125" y="128.15" text-anchor="start" class="pin">E4</text>
-  <text x="140" y="104" text-anchor="start" class="pin">Standard seven-finger</text>
+  <text x="140" y="104" text-anchor="start" class="pin">7-hole chanter</text>
   <text x="140" y="110.15" text-anchor="start" class="small">Upper thumb (T1)</text>
   <path d="M173 109.0H185" stroke="#246175" stroke-width=".4" fill="none" />
   <circle cx="173" cy="109.0" r=".65" fill="#246175" />
@@ -197,7 +197,7 @@
   <path d="M136 101V151" stroke="#aabac8" stroke-width=".3" />
   <text x="14" y="137" text-anchor="start" class="small">E5 plays notes.</text>
   <text x="77" y="137" text-anchor="start" class="small">Leave E5 unconnected.</text>
-  <text x="14" y="150" text-anchor="start" class="small">On the standard layout, T2 acts as ON or selects notes, depending on the preset.</text>
+  <text x="14" y="150" text-anchor="start" class="small">On the 7-hole chanter, T2 acts as ON or selects notes, depending on the preset.</text>
   <g id="physical-board-pin-map">
     <title>Waveshare ESP32-S3-Zero physical pad positions</title>
     <desc>Component side with USB-C to the left. Reference: https://docs.waveshare.com/ESP32-S3-Zero#pinout</desc>

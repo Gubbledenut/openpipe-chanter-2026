@@ -136,8 +136,8 @@ const unsigned long fingering_table_4[] = {
     0xFFFFFFFF
 };
 
-// OHMI HIGHLAND
-const char fingering_name_5[] = {"OHMI HIGHLAND"};
+// 4-hole Highland
+const char fingering_name_5[] = {"4-hole Highland"};
 const unsigned long fingering_table_5[] = {
     67, 69, 57,
     0x848E048E, 0x00000000,
@@ -323,7 +323,7 @@ const unsigned long fingering_table_12[] = {
 #define FINGERING_GREAT_HIGHLAND_BAGPIPE 2  // E5 = ON
 #define FINGERING_OH_4_C 3  // E5 = ON
 #define FINGERING_OH_4_D 4  // E5 = ON
-#define FINGERING_OHMI_HIGHLAND 5  // E5 = note (finger 4)
+#define FINGERING_4_HOLE_HIGHLAND 5  // E5 = note (finger 4)
 #define FINGERING_SOPRANO_RECORDER_SINGLE_HOLES 6  // E5 = ON
 #define FINGERING_SACKPIPA 7  // E5 = ON
 #define FINGERING_UILLEANN_PIPES 8  // E5 = ON
@@ -332,6 +332,7 @@ const unsigned long fingering_table_12[] = {
 #define FINGERING_MUSETTE_DE_COUR_SIX_FINGER_TONIC 11  // E5 = ON
 #define FINGERING_OHMI_HIGHLAND_7_HOLE 12  // E5 = unused (T1 and holes 1-4)
 
+#define FINGERING_OHMI_HIGHLAND FINGERING_4_HOLE_HIGHLAND  // Legacy sketches
 typedef struct {
     char* name;
     unsigned long* table;

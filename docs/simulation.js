@@ -16,7 +16,7 @@ const charts = {
   "GAITA GALEGA": "Gaita_Galega_fingering.svg",
   "GAITA ASTURIANA": "Gaita_Asturiana_fingering.svg",
   "GREAT HIGHLAND BAGPIPE": "Great_Highland_Bagpipe_fingering.svg",
-  "OHMI HIGHLAND": "Ohmi_Highland_fingering.svg",
+  "4-hole Highland": "Ohmi_Highland_fingering.svg",
   "OHMI HIGHLAND (7-HOLE)": "Ohmi_Highland_7_Hole_fingering.svg",
   "OH 4 C": "OH_4_C_fingering.svg",
   "OH 4 D": "OH_4_D_fingering.svg",
@@ -28,7 +28,7 @@ const charts = {
 };
 const labels = {
   "GAITA GALEGA": "Gaita Galega", "GAITA ASTURIANA": "Gaita Asturiana",
-  "GREAT HIGHLAND BAGPIPE": "Great Highland Bagpipe", "OHMI HIGHLAND": "OHMI Highland",
+  "GREAT HIGHLAND BAGPIPE": "Great Highland Bagpipe", "4-hole Highland": "4-hole Highland",
   "OHMI HIGHLAND (7-HOLE)": "OHMI Highland (7-hole)", "Sackpipa": "Säckpipa",
 };
 
@@ -92,7 +92,7 @@ async function enableAudio() {
 
 function renderSensors() {
   const current = preset();
-  const sensors = current.name === "OHMI HIGHLAND" ? ohmiSensors :
+  const sensors = current.name === "4-hole Highland" ? ohmiSensors :
     current.name === "OHMI HIGHLAND (7-HOLE)" ? ohmi7Sensors : standardSensors;
   const mask = touchMask();
   sim("sim-auto-on-label").hidden = !current.usesOn;
@@ -126,7 +126,7 @@ function renderChart() {
   sim("sim-chart-status").textContent = "No chart is available for this fingering.";
   sim("sim-chart-link").hidden = !file;
   if (file) {
-    const path = `fingering-charts/${file}?v=26.2.39`;
+    const path = `fingering-charts/${file}?v=26.2.57`;
     sim("sim-chart").src = path;
     sim("sim-chart").alt = `Fingering chart for ${labels[name] || name}`;
     sim("sim-chart-link").href = path;
@@ -151,7 +151,7 @@ async function loadJSON(path) {
 async function initialize() {
   try {
     const [data, preview] = await Promise.all([
-      loadJSON("simulation-data.json?v=26.2.39"), loadJSON("preview-samples.json"),
+      loadJSON("simulation-data.json?v=26.2.57"), loadJSON("preview-samples.json"),
     ]);
     presets = data.fingerings.filter(item=>charts[item.name]);
     banks = simulationBanks(preview, data.traverso);

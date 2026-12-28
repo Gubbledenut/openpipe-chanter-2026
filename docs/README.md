@@ -6,7 +6,7 @@ Choose the guide for your instrument. The connected firmware determines which se
 
 | Instrument | Guide |
 | --- | --- |
-| [OpenPipe Chanter](../README.md) | Standard and OHMI layouts, breath, live fingering, sound banks, tonic and drone |
+| [OpenPipe Chanter](../README.md) | 4-hole and 7-hole chanter layouts, breath, live fingering, sound banks, tonic and drone |
 | [PicoRecorder](https://github.com/Gubbledenut/PicoRecorder_2026#configurator) | Recorder fingerings, switches, joystick, motion and Traverso playback |
 
 ## USB and system MIDI

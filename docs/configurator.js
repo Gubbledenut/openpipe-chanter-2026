@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.55, firmware support: 26.3.19
+// OpenPipe 2026 Configurator 26.2.57, firmware support: 26.3.20
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -65,11 +65,11 @@ droneChoice.replaceChildren(...Array.from({length: 48}, (_, i) =>
 // Sound IDs are kept stable across firmware builds.
 // Display order is independent of the firmware IDs used by Apply and Save.
 const fingeringLabels = [
-  "OHMI Highland", "OHMI Highland (7-hole)", "Great Highland Bagpipe", "Uilleann Pipes",
+  "4-hole Highland", "OHMI Highland (7-hole)", "Great Highland Bagpipe", "Uilleann Pipes",
   "Gaita Galega", "Gaita Asturiana", "Säckpipa",
   "Northumbrian Smallpipes (High G)", "Musette de Cour (Six-Finger Tonic)", "Soprano Recorder (Single Holes)",
 ];
-const fingeringKey = label => label.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
+const fingeringKey = label => label.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase().replace(/^4-HOLE HIGHLAND$/, "OHMI HIGHLAND");
 const fingeringOrder = fingeringLabels.map(fingeringKey);
 function fingeringLabel(label) {
   return fingeringLabels[fingeringOrder.indexOf(fingeringKey(label))] ?? label;
@@ -110,13 +110,17 @@ function renderChart(connected) {
   const name = connected && preset.value !== "" ? names[Number(preset.value)] : "";
   const file = name && fingeringKey(name)==="GAITA GALEGA" && !revisedGaita(deviceState?.versionParts)
     ? (shortGaita(deviceState?.versionParts) ? "Gaita_Galega_through_26_3_11.svg" : "Gaita_Galega_pre_26_3_15.svg") : name && fingeringCharts[fingeringKey(name)];
+  // A pending preset shows its static preview until applied.
+  const live = Boolean(chartTable && name && Number(preset.value) === deviceState.active);
+  byId("live-chart").hidden = !live;
+  chartImage.hidden = live;
   if (file !== displayedChart) {
     displayedChart = file;
     failedChart = false;
   }
   chartLink.hidden = !file || failedChart;
   byId("chart-scroll").hidden = !file || failedChart;
-  byId("chart-help").hidden = !file || failedChart;
+  byId("chart-help").hidden = live || !file || failedChart;
   chartStatus.hidden = Boolean(file) && !failedChart;
   if (!file) {
     chartStatus.textContent = tr(name ? "No chart is available for this fingering." : "Connect your chanter first.");
@@ -125,7 +129,7 @@ function renderChart(connected) {
     return;
   }
   if (failedChart) return;
-  const path = `fingering-charts/${file}?v=26.2.39`;
+  const path = `fingering-charts/${file}?v=26.2.57`;
   if (chartImage.getAttribute("src") !== path) chartImage.src = path;
   chartImage.alt = tr("Fingering chart for {name}", {name});
   chartLink.href = path;
@@ -265,9 +269,9 @@ if (playbackEngine && window.isSecureContext && window.AudioWorkletNode && previ
 
 const speaker = byId("speaker");
 const droneLevel = byId("drone-level");
+let levelBeforeMute;
 const droneLevelValue = byId("drone-level-value");
 droneLevel.addEventListener("input", () => {
-  droneLevelValue.textContent = `${droneLevel.value}%`;
   renderLive();
 });
 const touchMarkers = byId("touch-markers");
@@ -472,6 +476,21 @@ function renderLive() {
     if (warblActive) playWarbl(); else playRecorder();
     return;
   }
+  const muted = (deviceState?.buttonFlags ?? 1) !== 1;
+  const label = byId("drone-level-label");
+  const caption = tr(muted ? "Drone muted" : "Drone level");
+  if (label.textContent !== caption) label.textContent = caption;
+  label.classList.toggle("muted", muted);
+  if (muted && levelBeforeMute === undefined) {
+    levelBeforeMute = droneLevel.value;
+    droneLevel.value = "0";
+  } else if (!muted && levelBeforeMute !== undefined) {
+    droneLevel.value = levelBeforeMute;
+    levelBeforeMute = undefined;
+  }
+  droneLevel.disabled = muted;
+  const percent = muted ? "0%" : droneLevel.value + "%";
+  if (droneLevelValue.textContent !== percent) droneLevelValue.textContent = percent;
   const tonic = soundState?.tonic ?? presetTonic();
   const played = liveNote === null ? null : soundingNote(liveNote, playbackShift());
   showSoundingPitch("live",played,soundState?.tonic===undefined ? null : currentDrone(tonic));
@@ -494,7 +513,7 @@ function renderLive() {
   }
   preview.update(speakerOn, soundState?.sound, played, currentDrone(tonic),
     usingBreath ? latestBreathOn : latestTouchOn,
-    (deviceState?.buttonFlags ?? 1)===1 ? Number(droneLevel.value) : 0, soundName(8) === "Traverso");
+    muted ? 0 : Number(droneLevel.value), soundName(8) === "Traverso");
 }
 
 const currentDrone = tonic => soundState?.selectedDrone !== undefined && soundState.selectedDrone !== NONE
@@ -813,8 +832,8 @@ function render() {
     byId("drone-current").textContent = noteLabel(currentDrone(soundState.tonic));
   }
   renderLive();
-  renderChart(connected);
   buildLiveChart(connected);
+  renderChart(connected);
   const supportsLayout = connected && deviceState.layout !== undefined;
   layoutChoice.disabled = !supportsLayout || busy;
   saveLayout.disabled = layoutChoice.disabled || layoutChoice.value === "" ||

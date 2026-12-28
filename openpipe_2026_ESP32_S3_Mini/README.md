@@ -4,7 +4,7 @@ Gaita Galega adds C6 with only hole 2 covered among the upper holes and holes 4�
 
 For the Waveshare ESP32-S3-Zero development board (Core Electronics WS-25081). Capacitive touch uses an MPR121 at I²C address `0x5A` and the shared fingering driver used by the Teensy and XIAO sketches. The ESP32 sends MIDI simultaneously over USB-C and Bluetooth Low Energy (BLE MIDI). An optional Adafruit TLV320DAC3100 breakout adds 3.5 mm headphone audio and two optional potentiometers, like the XIAO. Without the DAC, USB and BLE MIDI still work; the Configurator's computer-speaker preview remains available. The default fingering is Gaita Galega.
 
-This sketch reports firmware **26.3.19**. Use the matching OPENPIPE2026 library and Configurator **26.2.55** or later for the function button.
+This sketch reports firmware **26.3.20**. Use the matching OPENPIPE2026 library and Configurator **26.2.55** or later for the function button.
 
 ## BOOT and function button
 
@@ -75,7 +75,7 @@ Connect the MPR121 to the ESP32-S3-Zero as shown. The sketch configures these I�
 | GND / 0 V | GND |
 | IRQ | Leave unconnected |
 
-| Standard chanter contact | MPR121 electrode | Original OHMI | OHMI 7-hole |
+| 7-hole chanter contact | MPR121 electrode | Original OHMI | OHMI 7-hole |
 | --- | --- | --- | --- |
 | T1 | E9 | Thumb | Thumb |
 | Hole 1 | E10 | — | Finger 1 |
@@ -87,7 +87,7 @@ Connect the MPR121 to the ESP32-S3-Zero as shown. The sketch configures these I�
 | Hole 6 | E1 | Finger 3 | — |
 | Hole 7 | E0 | — | — |
 
-The original OHMI Highland uses E9, E4, E2, E1 and E5. The separate **OHMI Highland (7-hole)** uses T1 and holes 1–4 (E9, E10, E6, E7 and E4), leaving E5 unused. Other presets may use E5 as an ON switch.
+The original 4-hole Highland uses E9, E4, E2, E1 and E5. The separate **OHMI Highland (7-hole)** uses T1 and holes 1–4 (E9, E10, E6, E7 and E4), leaving E5 unused. Other presets may use E5 as an ON switch.
 
 [Waveshare board and pinout](https://docs.waveshare.com/ESP32-S3-Zero)
 
@@ -123,8 +123,8 @@ For either sensor wire **OUT → 10 kΩ → GPIO3 → 15 kΩ → GND**. Use one 
 
 Select Touch without a sensor. For Breath, keep the port at rest for the first 32 readings at startup or when switching modes. Switch to Touch and back to Breath to recalibrate.
 
-In the updated Configurator choose **Touch** or **Breath** for any fingering and either layout. **Apply activation** changes the current mode; **Save activation** separately saves the applied mode for startup. With no valid saved mode, startup uses Touch. Older firmware without the Save control still resets to Touch. Breath gates all fingerings independently of the touch pads, which continue to select notes normally. In Touch mode, fingerings with a dedicated T2 ON sensor use T2 as before; OHMI Highland uses E5 to select notes, while OHMI Highland (7-hole) has no separate ON sensor. These fingerings retain their existing touch-playing behavior rather than requiring an additional pad. Leave the sensor at rest for the initial 32 readings (about 160 ms) when entering Breath, including startup with saved Breath; an invalid baseline disables breath notes and reports a serial diagnostic. Return to Touch and select Breath again to retry. Gaita Galega is the default fingering unless a different startup fingering was saved; Gaita Galega is also the default DAC sample bank.
+In the updated Configurator choose **Touch** or **Breath** for any fingering and either layout. **Apply activation** changes the current mode; **Save activation** separately saves the applied mode for startup. With no valid saved mode, startup uses Touch. Older firmware without the Save control still resets to Touch. Breath gates all fingerings independently of the touch pads, which continue to select notes normally. In Touch mode, fingerings with a dedicated T2 ON sensor use T2 as before; 4-hole Highland uses E5 to select notes, while OHMI Highland (7-hole) has no separate ON sensor. These fingerings retain their existing touch-playing behavior rather than requiring an additional pad. Leave the sensor at rest for the initial 32 readings (about 160 ms) when entering Breath, including startup with saved Breath; an invalid baseline disables breath notes and reports a serial diagnostic. Return to Touch and select Breath again to retry. Gaita Galega is the default fingering unless a different startup fingering was saved; Gaita Galega is also the default DAC sample bank.
 
 Breath gates MIDI notes and the optional DAC chanter and drone; MIDI CC2 carries pressure on USB and BLE. DAC volume is not pressure-controlled. On returning to Touch, CC2 is restored to full scale. On the MPX scale, provisional thresholds are 25 mV above the baseline for on, 12 mV for off and 500 mV for maximum CC2, after smoothing. The XGZP profile scales the signal by 9/16 before these comparisons. Sensitivity has been reported as low and these values have not been calibrated for every sensor or player.
 
-The Configurator shows Standard or OHMI based on the loaded fingering when no layout was saved, without changing stored settings. **Save layout** makes the selection persistent and restricts fingerings to that layout. Standard includes OHMI Highland (7-hole); OHMI uses the original five-pad OHMI Highland. Existing explicitly saved layouts remain in effect.
+The Configurator shows **7-hole chanter** or **4-hole chanter** based on the loaded fingering when no layout was saved, without changing stored settings. **Save layout** makes the selection persistent and restricts fingerings to that layout. The 7-hole chanter includes OHMI Highland (7-hole). The 4-hole chanter uses the original five-pad 4-hole Highland. Existing explicitly saved layouts remain in effect.

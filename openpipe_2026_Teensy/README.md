@@ -12,9 +12,9 @@ Use Configurator 26.2.46 or later to [adjust and save breath onset and full brea
 
 Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a fingering over USB. With local audio enabled, it shows the installed Highland sound.
 
-**Defaults:** OHMI Highland (A tonic) fingering and Great Highland Bagpipe samples.
+**Defaults:** 4-hole Highland (A tonic) fingering and Great Highland Bagpipe samples.
 
-Source version **26.3.18** supports optional XGZP6847A or MPX5010GP breath activation alongside USB MIDI and touch input. Local audio and its pots remain optional. See the [wiring SVG](Teensy-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
+Source version **26.3.20** supports optional XGZP6847A or MPX5010GP breath activation alongside USB MIDI and touch input. Local audio and its pots remain optional. See the [wiring SVG](Teensy-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
 
 ## Wiring pinout
 
@@ -34,7 +34,7 @@ See the [fingering charts](../README.md#fingering-charts) for note patterns.
 
 ### One-hand touch pads
 
-For OHMI Highland, E5 selects notes.
+For 4-hole Highland, E5 selects notes.
 The separate **OHMI Highland (7-hole)** preset instead uses T1 and holes 1–4 (E9, E10, E6, E7, E4); E5 is unused.
 
 | Touch pad | MPR121 electrode | Wire colour |
@@ -45,7 +45,7 @@ The separate **OHMI Highland (7-hole)** preset instead uses T1 and holes 1–4 (
 | Finger 3 | E1 | Red |
 | Finger 4 (bottom) | E5 | Green |
 
-### Legacy standard touch pads
+### 7-hole chanter touch pads
 
 For Gaita Galega, Gaita Asturiana and Great Highland Bagpipe.
 
@@ -118,7 +118,7 @@ All audio banks are embedded in the sketch, with Great Highland Bagpipe as the d
 
 ## Säckpipa and Uilleann fingerings
 
-Both use the eight standard pads and the separate right-thumb ON pad.
+Both use the seven front pads and T1 and the separate right-thumb ON pad.
 Säckpipa plays D4–E5 with an A tonic. Uilleann Pipes plays D4–D6 with a D tonic.
 For Uilleann Pipes, cover the rear thumb for the first octave and lift it for the second.
 The top D6 uses the separate pattern shown in the chart.

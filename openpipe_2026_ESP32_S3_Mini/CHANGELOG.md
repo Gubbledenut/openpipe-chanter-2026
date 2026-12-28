@@ -1,5 +1,9 @@
 # ESP32-S3 changelog
 
+## 26.3.20 · source only
+
+Renamed OHMI Highland to 4-hole Highland. Preset 5 keeps its mapping and saved settings. OHMI Highland (7-hole) remains separate. Use the matching OPENPIPE2026 library and Configurator 26.2.57.
+
 ## 26.3.19 · source only
 
 - Added optional GPIO10 switch for the same gestures and startup entry into the ROM USB downloader. Requires a working sketch.

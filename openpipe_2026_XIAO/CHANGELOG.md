@@ -1,5 +1,9 @@
 # OpenPipe 2026 XIAO changelog
 
+## 26.3.20 · source only
+
+Renamed OHMI Highland to 4-hole Highland. Preset 5 keeps its mapping and saved settings. OHMI Highland (7-hole) remains separate. Use the matching OPENPIPE2026 library and Configurator 26.2.57.
+
 ## 26.3.17 · source only
 
 - Retired Cornemuse du Centre (16 pouces). Slot 9 stays reserved. Saved selections fall back to Gaita Galega on standard layouts.

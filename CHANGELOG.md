@@ -4,6 +4,10 @@
 
 These are source milestones. Firmware downloads remain paused. For detailed changes and earlier releases see [Teensy](openpipe_2026_Teensy/CHANGELOG.md), [XIAO RP2040](openpipe_2026_XIAO/CHANGELOG.md) and [ESP32-S3](openpipe_2026_ESP32_S3_Mini/CHANGELOG.md). The [Pico 2 W guide](pico2w_openpipe_wifi/README.md) covers its onboard Wi-Fi page and BLE MIDI.
 
+## 26.3.20 · source only
+
+Renamed OHMI Highland to 4-hole Highland. Preset 5 keeps its mapping and saved settings. OHMI Highland (7-hole) remains separate. Use the matching OPENPIPE2026 library and Configurator 26.2.57.
+
 ## 26.3.19 · ESP32-S3-Zero only
 
 Added [programmable BOOT button gestures](openpipe_2026_ESP32_S3_Mini/README.md#boot-and-function-button) with separate saved assignments. Use the matching OPENPIPE2026 library. Other chanter boards retain their firmware versions.

@@ -1,6 +1,6 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 // OpenPipe 2026 ESP32 S3 Mini for Waveshare ESP32-S3-Zero (WS-25081).
-// Firmware version: 26.3.19
+// Firmware version: 26.3.20
 
 // Hardware options. Change the numbers here before compiling.
 // 1 = MPX5010GP, 2 = XGZP6847A (5 V, 0-5 kPa, 0.5-4.5 V).
@@ -62,7 +62,7 @@ uint32_t pulseStarted=0;
 // Keep one active as the startup default. The USB Configurator can override it.
 // Edit custom fingerings in ../libraries/OPENPIPE2026/fingerings.py.
 #ifndef FINGERING
-//#define FINGERING FINGERING_OHMI_HIGHLAND                        // Original five-pad layout; E5 is finger 4.
+//#define FINGERING FINGERING_4_HOLE_HIGHLAND                        // Original five-pad layout; E5 is finger 4.
 //#define FINGERING FINGERING_OHMI_HIGHLAND_7_HOLE                 // T1 and holes 1-4
 //#define FINGERING FINGERING_GREAT_HIGHLAND_BAGPIPE              // T2 = ON
 //#define FINGERING FINGERING_UILLEANN_PIPES                     // T2 = ON

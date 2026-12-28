@@ -5,19 +5,19 @@
  * Power off before wiring. Use common ground and 3.3 V logic.
  *
  * 1. TOUCH ELECTRODES AND MPR121
- * One-hand OHMI chanter: touch pads to MPR121
- * Presets: OHMI Highland and legacy OH 4 C and OH 4 D.
+ * 4-hole chanter: touch pads to MPR121
+ * Presets: 4-hole Highland and legacy OH 4 C and OH 4 D.
  * Touch pad              MPR121       Wire colour
  * Thumb (rear)          -> E9         Blue
  * Finger 1 (top front)  -> E4         Yellow
  * Finger 2              -> E2         Orange
  * Finger 3              -> E1         Red
  * Finger 4 (bottom)     -> E5         Green
- * E5 selects notes in OHMI Highland.
+ * E5 selects notes in 4-hole Highland.
  * OHMI Highland (7-hole): T1 and holes 1-4 use E9, E10, E6, E7, E4.
  * E5 is the ON switch for the legacy OH 4 C and OH 4 D presets.
  *
- * Legacy standard chanter: touch pads to MPR121
+ * 7-hole chanter: touch pads to MPR121
  * Presets: Gaita Galega, Gaita Asturiana, and Great Highland Bagpipe.
  * Touch pad              MPR121       Wire colour
  * Left thumb (rear)     -> E9         Grey

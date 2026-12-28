@@ -1,6 +1,6 @@
 # OpenPipe Pico 2W
 
-OpenPipe chanter firmware **26.3.18** for Raspberry Pi Pico 2 W. Open [pico2w_openpipe_wifi.ino](pico2w_openpipe_wifi.ino) with its companion files. This build uses the OpenPipe electrode map, presets and playing gate. Audio plays in a browser. No DAC, display, SD card or separate filesystem upload is required.
+OpenPipe chanter firmware **26.3.20** for Raspberry Pi Pico 2 W. Open [pico2w_openpipe_wifi.ino](pico2w_openpipe_wifi.ino) with its companion files. This build uses the OpenPipe electrode map, presets and playing gate. Audio plays in a browser. No DAC, display, SD card or separate filesystem upload is required.
 
 Use Configurator 26.2.46 or later to [adjust and save breath onset and full breath](../README.md#adjusting-breath-sensitivity). Install the matching OPENPIPE2026 library with this sketch.
 

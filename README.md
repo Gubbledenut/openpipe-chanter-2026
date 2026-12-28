@@ -19,7 +19,7 @@ The Configurator still recognizes earlier Pico 2 W and XIAO nRF52840 Plus chante
 
 ### Layout and live fingering
 
-On builds with layout support, select and **Save layout** as Standard or OHMI before choosing a fingering. Standard offers the usual fingerings plus OHMI Highland (7-hole). OHMI offers the original OHMI Highland mapping. Saving a layout also saves the current compatible fingering as the startup preset. If it is incompatible, the firmware selects and saves Gaita Galega for Standard or OHMI Highland for OHMI. Earlier saved settings are preserved on upgrade until a layout is saved. Until then the full list remains available. ESP32 firmware 26.3.14 displays an inferred layout based on the loaded fingering until a layout is explicitly saved. Older firmware cannot enforce layouts.
+On builds with layout support, count the front holes, excluding thumb contacts. Select **4-hole chanter** or **7-hole chanter** and click **Save layout** before choosing a fingering. The 4-hole chanter uses the **4-hole Highland** mapping (called OHMI Highland in earlier versions). The 7-hole chanter includes OHMI Highland (7-hole) alongside the other fingerings. Saving a layout also saves the current compatible fingering as the startup preset. If it is incompatible, the firmware selects and saves Gaita Galega for the 7-hole chanter or 4-hole Highland for the 4-hole chanter. Earlier saved settings are preserved on upgrade until a layout is saved. Until then the full list remains available. ESP32 firmware 26.3.14 displays an inferred layout based on the loaded fingering until a layout is explicitly saved. Older firmware cannot enforce layouts.
 
 The live chart follows the active preset and highlights every matching column, including alternatives that overlap. It shows finger positions independently of breath or T2 activation. The reference image follows the selected preset before it is applied. Open it at full size to see more detail. Both OHMI presets share the same notes but use different physical sensor mappings.
 
@@ -90,7 +90,7 @@ These presets use the chanter electrode layout. Soprano Recorder (Single Holes) 
 | Great Highland Bagpipe | [SVG](docs/fingering-charts/Great_Highland_Bagpipe_fingering.svg) | [PDF](docs/fingering-charts/Great_Highland_Bagpipe_fingering.pdf) |
 | OH 4 C | [SVG](docs/fingering-charts/OH_4_C_fingering.svg) | [PDF](docs/fingering-charts/OH_4_C_fingering.pdf) |
 | OH 4 D | [SVG](docs/fingering-charts/OH_4_D_fingering.svg) | [PDF](docs/fingering-charts/OH_4_D_fingering.pdf) |
-| OHMI Highland | [SVG](docs/fingering-charts/Ohmi_Highland_fingering.svg) | [PDF](docs/fingering-charts/Ohmi_Highland_fingering.pdf) |
+| 4-hole Highland | [SVG](docs/fingering-charts/Ohmi_Highland_fingering.svg) | [PDF](docs/fingering-charts/Ohmi_Highland_fingering.pdf) |
 | Soprano Recorder (Single Holes) | [SVG](docs/fingering-charts/Soprano_Recorder_Single_Holes_fingering.svg) | [PDF](docs/fingering-charts/Soprano_Recorder_Single_Holes_fingering.pdf) |
 | Säckpipa | [SVG](docs/fingering-charts/Sackpipa_fingering.svg) | [PDF](docs/fingering-charts/Sackpipa_fingering.pdf) |
 | Uilleann Pipes | [SVG](docs/fingering-charts/Uilleann_Pipes_fingering.svg) | [PDF](docs/fingering-charts/Uilleann_Pipes_fingering.pdf) |
@@ -104,7 +104,7 @@ Gaita Galega adds C6 with only hole 2 covered among the upper holes and holes 4�
 
 For Teensy 26.3.11, Configurator uses the historical Gaita chart. See [preset changes](CHANGELOG.md) before comparing older fingerings.
 
-**OHMI Highland (7-hole)** uses the original OHMI notes with T1 and front holes 1–4 (MPR121 E9, E10, E6, E7 and E4). The original OHMI Highland mapping remains unchanged.
+**OHMI Highland (7-hole)** uses the original OHMI notes with T1 and front holes 1–4 (MPR121 E9, E10, E6, E7 and E4). The original 4-hole Highland mapping remains unchanged.
 
 **Northumbrian Smallpipes (High G)** has a sounding G5 tonic. Fully closed silences the chanter while T2 is held. The chart staff is written an octave below sounding pitch.
 
@@ -112,7 +112,7 @@ For Teensy 26.3.11, Configurator uses the historical Gaita chart. See [preset ch
 
 ## Boards and firmware
 
-ESP32-S3-Zero reports **26.3.19**. Teensy, XIAO RP2040 and Pico 2 W remain at **26.3.18**. Open the board guide below for wiring and build instructions.
+Teensy, XIAO RP2040, ESP32-S3-Zero and Pico 2 W report **26.3.20**. Use Configurator **26.2.57** and the matching OPENPIPE2026 library. Open the board guide below for wiring and build instructions.
 
 | Sketch | Hardware and output |
 | --- | --- |
