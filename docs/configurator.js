@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.67, firmware support: XIAO 26.3.21, others 26.3.20
+// OpenPipe 2026 Configurator 26.2.68, firmware support: XIAO 26.3.21, others 26.3.20
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -1461,7 +1461,8 @@ pc("joy").addEventListener("input",()=>joy("status").textContent="Joystick edits
 
 const pcKeys = ["profile","touch","low","high","delay","hold","aux1","aux2"];
 const pcActions = ["Disabled","Pitch bend up","Pitch bend down","Sustain","Modulation","Portamento","Drone hold","Next program","Previous program"];
-pcActions.push("MIDI CC (momentary)", "MIDI Panic");
+pcActions.push("MIDI CC (momentary)", "MIDI Panic", "DAC volume +", "DAC volume −");
+let picoDacKeys=false;
 const switchNumbers = [7,8,5,6]; // Preserve Aux 1 and 2 in the legacy packet.
 let extendedSwitches = false;
 let confirmedAux = [0,0];
@@ -1478,7 +1479,7 @@ function configureSwitches(enabled) {
   for (let i=1;i<=4;i++) {
     const select=pc("aux"+i);
     const value=select.value || "0";
-    select.replaceChildren(...pcActions.slice(0,enabled ? 11 : 9).map((s,j)=>new Option(s,String(j))));
+    select.replaceChildren(...pcActions.slice(0,enabled ? (picoDacKeys ? 13 : 11) : 9).map((s,j)=>new Option(s,String(j))));
     select.value=enabled ? (value || "0") : "0";
     showCC(i);
   }
@@ -1692,6 +1693,7 @@ function recorderView(show) {
   setLatencyPreset(-1);
   // Move the same controls so changing instruments retains browser audio settings.
   byId(show ? "pc-engine" : "op-engine").appendChild(byId("engine-controls"));
+  picoDacKeys=false;
   configureSwitches(false);
   setRecorderMode(undefined);
   recorderPressureFault = false;
@@ -1922,6 +1924,9 @@ function recorderReply(event) {
       const atLeast15 = minor => d[11]>15 || (d[11]===15 && d[12]>=minor);
       const rfPlus=/nRF/i.test(output?.name||"");
       const s3Recorder=/PicoRecorder\s+S3\b/i.test(output?.name||"");
+      picoDacKeys=!rfPlus && !s3Recorder && !/XIAO|2040/i.test(output?.name||"") &&
+        (d[11]>16 || (d[11]===16 && d[12]>=3));
+      if(picoDacKeys && extendedSwitches)configureSwitches(true);
       if (s3Recorder ? d[11]>=16 : atLeast15(17)) joySend(35);
       sensorProbe=rfPlus && (d[11]>16 || (d[11]===16 && d[12]>=2));
       motionProbe=s3Recorder ? d[11]>=16 :
@@ -1938,7 +1943,7 @@ function recorderReply(event) {
   if (d.length===18 && prefix.every((b,i)=>b===d[i]) && d[6]===99 &&
       d[8]===80 && d[9]===67 && d[10]===12 && d[17]===247) {
     if (recorderActive && event.target.id===inputId && d[7]===monitorSequence &&
-        recorderMode!==undefined && d[11]<=10 && d[12]<=10 && d.slice(13,17).every(v=>v<120))
+        recorderMode!==undefined && d[11]<=(picoDacKeys?12:10) && d[12]<=(picoDacKeys?12:10) && d.slice(13,17).every(v=>v<120))
       monitorAssignments(d);
     return true;
   }

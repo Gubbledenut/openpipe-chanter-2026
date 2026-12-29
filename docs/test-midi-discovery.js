@@ -961,6 +961,15 @@ return (async () => {
   newIdentity();
   receive({target:{id:"in"},data:Uint8Array.from([...prefix,101,sent.at(-1)[7],80,67,15,87,247])});
   check(recorderPortLabel(output)==="Pico 2W Wireless · BLE MIDI","Combined BLE identity");
+  for(const [name,count] of [["Pico 2W Wireless",13],["PicoRecorder nRF",11],["PicoRecorder S3",11]]){
+    out.name=name;
+    recorderVersionSequence=58;
+    receive({target:{id:"in"},data:Uint8Array.from([...prefix,100,58,80,67,13,16,3,247])});
+    configureSwitches(true);
+    check(pc("aux3").options.length===count,"DAC assignments for "+name);
+  }
+  configureSwitches(false);
+  out.name="Pico 2W Wireless";
   recorderVersionSequence=61;
   receive({target:{id:"in"},data:Uint8Array.from([...prefix,100,61,80,67,13,15,10,247])});
   check(pc("profile-save").disabled && !pc("profile-warning").hidden,"Old SH1106 cannot store a profile");
