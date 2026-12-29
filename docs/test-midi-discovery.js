@@ -560,6 +560,10 @@ assert(element("op-range").hidden,"Legacy activation has no range controls");
  assert(element("op-pressure").textContent==="268 mV","Live pressure above rest");
  assert(element("op-function").hidden,"Legacy chanters hide the function panel");
  deviceState={...deviceState,variantId:14,versionParts:[26,3,19],count:13};
+ for (const variantId of [1,3]) {
+   assert(supportsButton({variantId,versionParts:[26,3,21]}),"XIAO button");
+   assert(!supportsButton({variantId,versionParts:[26,3,20]}),"Legacy XIAO");
+ }
  const oldSound=soundState;
  soundState={browserOnly:true,sound:4,mask:0x1f8,tonic:60};
  pollTouches();

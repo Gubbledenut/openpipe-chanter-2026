@@ -1,5 +1,5 @@
 // ohmi_2026_XIAO_Audio: OHMI USB MIDI and headphone chanter for Seeed Studio XIAO RP2040.
-// Firmware version: 26.3.20
+// Firmware version: 26.3.21
 
 // Hardware options. Change the numbers here before compiling.
 // 1 = MPX5010GP, 2 = XGZP6847A (5 V, 0-5 kPa, 0.5-4.5 V).
@@ -8,6 +8,8 @@
 #define PRESSURE_SENSOR 2
 // 0 = MIDI only, 1 = detect TLV320DAC3100 breakout.
 #define USE_DAC 1
+// Optional normally open button from D10 (GPIO3) to GND. Leave open if absent.
+// Playing gestures only. Release the switch after startup to arm it.
 #if PRESSURE_SENSOR != 1 && PRESSURE_SENSOR != 2
 #error "Select PRESSURE_SENSOR 1 or 2"
 #endif
@@ -46,6 +48,15 @@
 #include <BreathControl.h>
 #include <PlayingGate.h>
 #include "Headphones.h"
+#include "FunctionButton.h"
+
+constexpr uint8_t FUNCTION_PIN=D10;
+FunctionButton functionSwitch;
+OpenPipeConfig::FunctionSettings functions;
+uint16_t lastTouch=0, panicTouch=0;
+uint8_t pulseCC=255;
+uint32_t pulseStarted=0;
+bool reportedBreathFault=false;
 
 constexpr uint8_t MIDI_CHANNEL = 1;
 constexpr uint8_t MIDI_PROGRAM = 66;  // Tenor sax, zero-based MIDI program
@@ -114,12 +125,12 @@ void serviceBreathExpression(bool active) {
     lastExpression = 255;
     return;
   }
-  const uint8_t expression = active ? breath.expression() : 0;
-  if ((active || lastExpression != 255) && expression != lastExpression) {
-    sendMidi(0xB0, MIDI_EXPRESSION_CC, expression);
+  const uint8_t expression = active ? breath.expression() : 127;
+  if ((active || lastExpression != 255) && expression != lastExpression &&
+      sendMidi(0xB0, MIDI_EXPRESSION_CC, expression)) {
     lastExpression = expression;
   }
-  if (!active && lastExpression == 0) lastExpression = 255;
+  if (!active && lastExpression == 127) lastExpression = 255;
 }
 
 bool sendMidi(uint8_t message, uint8_t data1, uint8_t data2) {
@@ -141,7 +152,52 @@ void readPots(uint32_t now) {
   setHeadphoneControls(master, expression);
 }
 
+void functionCC(uint8_t cc,uint8_t value){
+  if(TinyUSBDevice.mounted())sendMidi(0xB0,cc,value);
+}
+
+void serviceFunctionButton(){
+  using F=OpenPipeConfig::FunctionSettings;
+  const uint32_t now=millis();
+  if(pulseCC!=255 && now-pulseStarted>=80){
+    functionCC(pulseCC,0);
+    pulseCC=255;
+  }
+  const auto event=functionSwitch.poll(digitalRead(FUNCTION_PIN)==LOW,now);
+  if(event==FunctionButton::Idle)return;
+  const uint8_t action=functions.values[event];
+  switch(action){
+    case F::Drone: functions.drone=!functions.drone;break;
+    case F::NextBank: case F::PreviousBank:
+      OpenPipeConfig::stepBank(action==F::NextBank?1:-1);break;
+    case F::NextPreset: case F::PreviousPreset:
+      OpenPipeConfig::stepPreset(action==F::NextPreset?1:-1);break;
+    case F::Activation: OpenPipeConfig::toggleActivation();break;
+    case F::Up: case F::Down:
+      functions.shift=constrain(int(functions.shift)+(action==F::Up?1:-1),-12,12);
+      break;
+    case F::Calibrate:
+      if(breathActive && !breath.on()){breath.reset();reportedBreathFault=false;}
+      break;
+    case F::Control:
+      if(pulseCC!=255)functionCC(pulseCC,0);
+      pulseCC=functions.values[event+3];
+      functionCC(pulseCC,127);
+      pulseStarted=now;
+      break;
+    case F::Panic:
+      functions.muted=true;
+      panicTouch=lastTouch;
+      hasPlayed=false;
+      if(pulseCC!=255){functionCC(pulseCC,0);pulseCC=255;}
+      functionCC(120,0);functionCC(64,0);functionCC(123,0);functionCC(121,0);
+      lastExpression=255;
+      break;
+  }
+}
+
 void setup() {
+  pinMode(FUNCTION_PIN,INPUT_PULLUP);
   // Hold the powered DAC in reset before starting the shared I²C bus.
   if (USE_DAC) holdHeadphonesInReset();
   Wire.setTimeout(20, true);
@@ -159,6 +215,7 @@ void setup() {
   OpenPipeConfig::attachBreath(breath);
   OpenPipeConfig::configureBreathStorage(readBreathSetting, writeBreathSetting);
   OpenPipeConfig::begin(FINGERING, USE_DAC ? OpenPipeConfig::XIAO_AUDIO : OpenPipeConfig::XIAO_MIDI);
+  OpenPipeConfig::attachFunctionButton(functions);
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
   OpenPipeConfig::setAudioStatus(USE_DAC ? OpenPipeConfig::AUDIO_NOT_DETECTED : OpenPipeConfig::AUDIO_UNSUPPORTED);
@@ -181,6 +238,7 @@ void startHeadphonesWhenReady() {
 
 void loop() {
   OpenPipeConfig::poll();
+  serviceFunctionButton();
   const bool fingeringChanged = activeFingering != OpenPipeConfig::current();
   if (fingeringChanged) {
     activeFingering = OpenPipeConfig::current();
@@ -190,11 +248,16 @@ void loop() {
   const bool requestedBreath = OpenPipeConfig::breathMode();
   if (requestedBreath != breathActive) {
     breathActive = requestedBreath;
+    reportedBreathFault=false;
     breath.reset();
   }
   if (breathActive && millis() - lastBreathRead >= 5) {
     lastBreathRead = millis();
     breath.update(uint32_t(analogRead(BREATH_PIN)) * 3300 / 1023);
+    if(breath.ready() && !breath.valid() && !reportedBreathFault){
+      if(Serial)Serial.println("OpenPipe: invalid breath baseline. Check wiring or select Touch.");
+      reportedBreathFault=true;
+    }
   }
   if (USE_DAC && audioReady) {
     static uint8_t activeDrone = OpenPipeConfig::NONE;
@@ -211,11 +274,16 @@ void loop() {
     }
     readPots(millis());
   }
-  OpenPipeConfig::setTouchMask(Mpr121.readFingers());
+  lastTouch=Mpr121.readFingers();
+  OpenPipeConfig::setTouchMask(lastTouch);
   const bool on = Mpr121.isON();
   const bool useOnSensor = FINGERING_USES_ON_SENSOR[activeFingering];
   const bool playing = playingGate(breathActive, breath.on(), useOnSensor, on);
-  const uint8_t note = OpenPipeConfig::filterNote(Mpr121.note, playing, micros());
+  if(functions.muted && (!playing || (!breathActive && !useOnSensor && lastTouch!=panicTouch)))
+    functions.muted=false;
+  const uint8_t raw=OpenPipeConfig::filterNote(Mpr121.note, playing && !functions.muted, micros());
+  const uint8_t note=functions.muted || raw==NO_NOTE ? NO_NOTE :
+    constrain(int(raw)+functions.shift,0,127);
   if (USE_DAC) startHeadphonesWhenReady();
   if (USE_DAC && audioReady) {
     if (note != NO_NOTE) {
@@ -224,7 +292,7 @@ void loop() {
     }
     const bool droneOn = breathActive || useOnSensor ? playing :
       hasPlayed && millis() - lastValidNote < 120;
-    serviceHeadphones(note, droneOn);
+    serviceHeadphones(note, droneOn && functions.drone && !functions.muted);
   }
 
   if (!TinyUSBDevice.mounted()) {

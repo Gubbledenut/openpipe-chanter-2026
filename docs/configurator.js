@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.62, firmware support: 26.3.20
+// OpenPipe 2026 Configurator 26.2.63, firmware support: XIAO 26.3.21, others 26.3.20
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -60,8 +60,16 @@ function noteLabel(note) {
 }
 tonicChoice.replaceChildren(...Array.from({length: 24}, (_, i) =>
   new Option(noteLabel(i + 60), String(i + 60))));
-droneChoice.replaceChildren(...Array.from({length: 48}, (_, i) =>
+let droneLimit;
+function setDroneLimit(limit) {
+  if (droneLimit === limit) return;
+  droneLimit = limit;
+  const previous = droneChoice.value;
+  droneChoice.replaceChildren(...Array.from({length: limit - 23}, (_, i) =>
   new Option(noteLabel(i + 24), String(i + 24))));
+  if (previous && Number(previous)<=limit) droneChoice.value=previous;
+}
+setDroneLimit(83);
 // Sound IDs are kept stable across firmware builds.
 // Display order is independent of the firmware IDs used by Apply and Save.
 const fingeringLabels = [
@@ -541,7 +549,7 @@ const chanterMixer=(()=>{
     const mute=control("mute"+i), choice=i>1 && control("note"+i), apply=i>1 && control("apply"+i);
     const d={i,slider,mute,choice,apply,note:null,previous:i===1?35:25};
     if(i>1){
-      choice.replaceChildren(new Option(tr("No note"),""),...Array.from({length:48},(_,j)=>new Option(noteLabel(j+24),j+24)));
+      choice.replaceChildren(new Option(tr("No note"),""),...Array.from({length:60},(_,j)=>new Option(noteLabel(j+24),j+24)));
       choice.onchange=()=>{apply.disabled=choice.value===String(d.note??"");};
       apply.onclick=()=>{
         d.note=choice.value===""?null:Number(choice.value);
@@ -789,7 +797,7 @@ function showTouches(mask) {
   renderLive();
 }
 
-// ESP32-S3 BOOT switch. A valid extended sensor reply confirms support.
+// Optional chanter switch. A valid extended sensor reply confirms support.
 const FN_APPLY=22, FN_SAVE=23;
 const fnNames=["Disabled","Drone on/off","Next sound bank","MIDI Panic","Previous sound bank",
   "Next fingering","Previous fingering","Touch/Breath toggle","Transpose up 1 semitone",
@@ -803,7 +811,8 @@ const fnSlots=[0,1,2].map(i=>{
 });
 function supportsButton(state){
   const [major,minor,patch]=state?.versionParts || [];
-  return state?.variantId===14 && major===26 && (minor>3 || (minor===3 && patch>=19));
+  const minimum = isXiao(state?.variantId) ? 21 : state?.variantId===14 ? 19 : null;
+  return minimum!==null && major===26 && (minor>3 || (minor===3 && patch>=minimum));
 }
 function setButtonFields(values){
   fnSlots.forEach(({action,cc,refresh},i)=>{
@@ -970,6 +979,7 @@ function render() {
   byId("drone-controls").hidden = !droneAvailable;
   byId("op-reset").hidden=byId("reset-tuning-help").hidden=!tonicAvailable;
   byId("drone-unavailable").hidden = !tonicAvailable || droneAvailable;
+  setDroneLimit(soundState?.browserOnly || (deviceState?.variantId===3 && supportsButton(deviceState)) ? 83 : 71);
   droneChoice.disabled = !droneAvailable || busy;
   applyDrone.disabled = droneChoice.disabled || Number(droneChoice.value) === currentDrone(soundState.tonic);
   byId("reset-tonic").disabled = tonicChoice.disabled;
@@ -994,6 +1004,9 @@ function render() {
     (deviceState.breathSupported || (deviceState.variantId === 14 &&
       (supportsAllBreathFingerings(deviceState) || fingeringKey(names[deviceState.active]) === "GAITA GALEGA")));
   const hasButton=connected && !!deviceState.buttonValues;
+  if(hasButton) byId("fn-help").textContent=isXiao(deviceState.variantId)
+    ? "XIAO RP2040 · Connect a normally open momentary switch between D10 (GPIO3) and GND. Release it after startup."
+    : "ESP32-S3 · Assign the function switch after startup.";
   byId("op-function").hidden=!hasButton;
   if(!hasButton)byId("op-function").open=false;
   byId("fn-apply").disabled=byId("fn-save").disabled=busy || !hasButton;
@@ -2312,7 +2325,7 @@ function receive(event) {
   if (soundReply) {
     if ((tonicReply || droneReply) ? !extendedSound || (droneReply && !droneSound) : (!extendedSound && data.length !== 15 && data.length !== 16)) return;
     if (extendedSound && ((data[15] !== NONE && (data[15] < 60 || data[15] > 83)) || data[16] > 127)) return;
-    if (droneSound && ((data[17] !== NONE && (data[17] < 24 || data[17] > 71)) || data[18] > 127)) return;
+    if (droneSound && ((data[17] !== NONE && (data[17] < 24 || data[17] > 83)) || data[18] > 127)) return;
     soundMask = data[13] | (data.length >= 16 ? data[14] << 7 : 0);
     if (soundMask >= 1 << soundNames.length ||
         (soundMask && (data[12] >= soundNames.length || !(soundMask & (1 << data[12]))))) return;
@@ -2622,7 +2635,7 @@ function updateTonicChoice(tonic) {
 
 function updateDroneChoice() {
   const drone = currentDrone(soundState.tonic);
-  droneChoice.value = String(drone >= 24 && drone <= 71 ? drone : 24 + drone % 12);
+  droneChoice.value = String(drone >= 24 && drone <= 83 ? drone : 24 + drone % 12);
 }
 
 async function updateTonicAfterFingering(previousPreset, attempt) {

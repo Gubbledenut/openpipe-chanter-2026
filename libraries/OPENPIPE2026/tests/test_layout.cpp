@@ -77,7 +77,7 @@ int main() {
   assert(reply[8] == 1 && reply[13] == 40);
   command(GET, 3);
   assert(reply[12] == ESP32S3_BREATH_AUDIO && reply[13] == 26 && reply[14] == 3 &&
-         reply[15] == 20 && reply[16] == 'A' && reply[17] == 0);
+         reply[15] == FIRMWARE_VERSION[2] && reply[16] == 'A' && reply[17] == 0);
   command(LAYOUT_GET);
   assert(replyLength == 15 && reply[12] == STANDARD && reply[13] == 0 && layout == NONE);
   for (uint8_t byte : EEPROM.data) assert(byte == 0);
@@ -120,7 +120,7 @@ int main() {
     assert(reply[8] == (supportsBreath ? 0 : 1) && breathMode() == supportsBreath);
     command(GET, 3);
     assert(reply[13] == 26 && reply[14] == 3 &&
-           reply[15] == 20);
+           reply[15] == FIRMWARE_VERSION[2]);
     command(GET, 5);
     assert(reply[19] == 0);
   }
@@ -133,7 +133,7 @@ int main() {
     begin(FINGERING_GAITA_GALEGA, board);
     command(GET, 5);
     assert(replyLength == 21 && reply[12] == board && reply[13] == 26 &&
-           reply[14] == 3 && reply[15] == 20 && reply[19] == FEATURE_BREATH_CONTROL);
+           reply[14] == 3 && reply[15] == FIRMWARE_VERSION[2] && reply[19] == FEATURE_BREATH_CONTROL);
     command(BREATH_SET, 1);
     assert(reply[8] == 0 && breathMode());
     command(BREATH_SAVE);
@@ -201,7 +201,7 @@ int main() {
     begin(FINGERING_GAITA_GALEGA, XIAO_MIDI);
     assert(current() == FINGERING_GAITA_GALEGA && savedPreset == NONE);
     command(GET);
-    assert(reply[11] == 13 && reply[13] == 26 && reply[14] == 3 && reply[15] == 20);
+    assert(reply[11] == 13 && reply[13] == 26 && reply[14] == 3 && reply[15] == FIRMWARE_VERSION[2]);
   }
   const SavedPreset old{STORAGE_MAGIC, nameHash(fingerings[FINGERING_OHMI_HIGHLAND].name)};
   EEPROM.put(0, old);
@@ -235,6 +235,7 @@ int main() {
   begin(FINGERING_GAITA_GALEGA, XIAO_MIDI);
   assert(layout == OHMI && current() == FINGERING_OHMI_HIGHLAND);
 
+  begin(FINGERING_GAITA_GALEGA, XIAO_AUDIO);
   setAudioStatus(AUDIO_READY);
   registerSounds(8, 3);
   command(SOUND_GET, 1);
@@ -249,7 +250,14 @@ int main() {
   assert(audioTonic() == 74 && audioDrone() == 43);
   command(DRONE_APPLY, 23);
   assert(reply[8] == 1 && audioDrone() == 43);
+#ifdef ARDUINO_SEEED_XIAO_RP2040
+  command(DRONE_APPLY, 83);
+  assert(reply[8] == 0 && audioDrone() == 83);
+  command(DRONE_APPLY, 43);
+  command(DRONE_APPLY, 84);
+#else
   command(DRONE_APPLY, 72);
+#endif
   assert(reply[8] == 1 && audioDrone() == 43);
   command(TONIC_APPLY, NONE);
   assert(audioTonic() == fingerings[current()].table[1] && audioDrone() == audioTonic() - 24);
@@ -280,4 +288,18 @@ int main() {
   assert(reply[8] == 0 && storedBreath == 1);
   begin(FINGERING_GAITA_GALEGA, PICO2W_WIRELESS);
   assert(breathMode() && current() == FINGERING_GREAT_HIGHLAND_BAGPIPE);
+#ifdef ARDUINO_SEEED_XIAO_RP2040
+  begin(FINGERING_GAITA_GALEGA,XIAO_MIDI);
+  FunctionSettings buttons;
+  attachFunctionButton(buttons);
+  uint8_t save[] = {0xf0,0x7d,'O','P',0x26,1,23,1,8,9,10,16,17,18,0xf7};
+  receive(save,sizeof save);
+  assert(reply[8]==0 && buttons.values[0]==8);
+  save[8]=12;
+  receive(save,sizeof save);
+  assert(reply[8]==1 && buttons.values[0]==8);
+  FunctionSettings reload;
+  attachFunctionButton(reload);
+  assert(reload.values[0]==8 && reload.values[2]==10);
+#endif
 }

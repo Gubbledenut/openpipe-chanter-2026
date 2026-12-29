@@ -82,7 +82,28 @@ constexpr uint32_t STORAGE_MAGIC = 0x4F503601;
 constexpr uint32_t STANDARD_MAGIC = 0x4F503602;
 constexpr uint32_t OHMI_MAGIC = 0x4F503603;
 uint8_t activePreset;
-#ifdef OPENPIPE_ESP32S3
+#ifdef OPENPIPE_FUNCTION_BUTTON
+#if defined(ARDUINO_SEEED_XIAO_RP2040)
+// XIAO bytes 0..8 hold preset and breath mode. Range starts at byte 20.
+constexpr int SWITCH_ADDRESS=9;
+struct SwitchRecord { uint8_t tag, values[6], check; };
+static_assert(SWITCH_ADDRESS+sizeof(SwitchRecord)<=20,"Button storage overlaps breath range");
+uint8_t switchCheck(const uint8_t *values){
+  uint8_t sum=0x53;
+  for(int i=0;i<6;i++)sum=uint8_t(sum*31+values[i]);
+  return sum;
+}
+bool saveSwitch(const uint8_t *values){
+  SwitchRecord old{}, next{0xB1,{},switchCheck(values)};
+  memcpy(next.values,values,6);
+  EEPROM.get(SWITCH_ADDRESS,old);
+  if(!memcmp(&old,&next,sizeof(next)))return true;
+  EEPROM.put(SWITCH_ADDRESS,next);
+  if(EEPROM.commit())return true;
+  EEPROM.put(SWITCH_ADDRESS,old);
+  return false;
+}
+#endif
 FunctionSettings *button=nullptr;
 constexpr uint8_t BUTTON_APPLY=22, BUTTON_SAVE=23;
 #endif
@@ -214,15 +235,19 @@ bool savePreset() {
 }
 
 void receive(const uint8_t *data, size_t length) {
-#ifdef OPENPIPE_ESP32S3
+#ifdef OPENPIPE_FUNCTION_BUTTON
   // Six data bytes, separate from the preset, breath and timing records.
   if (button && length==15 && !memcmp(data,PREFIX,sizeof(PREFIX)) &&
       (data[6]==BUTTON_APPLY || data[6]==BUTTON_SAVE) && data[7]<128 && data[14]==0xF7) {
     uint8_t result=button->valid(data+8)?0:1;
     if(!result && data[6]==BUTTON_SAVE){
+#if defined(ARDUINO_SEEED_XIAO_RP2040)
+      if(!saveSwitch(data+8))result=2;
+#else
       Preferences prefs;
       if(!prefs.begin("op-switch") || prefs.putBytes("actions",data+8,6)!=6)result=2;
       prefs.end();
+#endif
     }
     if(!result)memcpy(button->values,data+8,6);
     memcpy(reply,PREFIX,sizeof(PREFIX));
@@ -311,7 +336,7 @@ void receive(const uint8_t *data, size_t length) {
       if (argument == NONE) selectedDrone = NONE;
     }
   } else if (command == DRONE_APPLY) {
-    if (audioStatus != AUDIO_READY || (argument != NONE && (argument < 24 || argument > 71))) {
+    if (audioStatus != AUDIO_READY || (argument != NONE && (argument < 24 || argument > (variant == XIAO_AUDIO && FIRMWARE_VERSION[2] >= 21 ? 83 : 71)))) {
       status = 1;
     } else {
       selectedDrone = argument;
@@ -405,7 +430,7 @@ void receive(const uint8_t *data, size_t length) {
       reply[replyLength++] = !breathSelected ? 0 : !sensor->ready() ? 1 : sensor->valid() ? 2 : 3;
       reply[replyLength++] = sensor->level() & 127;
       reply[replyLength++] = sensor->level() >> 7;
-#ifdef OPENPIPE_ESP32S3
+#ifdef OPENPIPE_FUNCTION_BUTTON
       if(argument==2 && button){
         memcpy(reply+replyLength,button->values,6);replyLength+=6;
         reply[replyLength++]=button->drone | (button->muted<<1);
@@ -522,15 +547,22 @@ uint8_t filterNote(uint8_t raw, bool gate, uint32_t now) {
   return f.current;
 }
 
-#ifdef OPENPIPE_ESP32S3
+#ifdef OPENPIPE_FUNCTION_BUTTON
 void attachFunctionButton(FunctionSettings &settings){
   button=&settings;
+#if defined(ARDUINO_SEEED_XIAO_RP2040)
+  SwitchRecord record{};
+  EEPROM.get(SWITCH_ADDRESS,record);
+  if(record.tag==0xB1 && record.check==switchCheck(record.values) && settings.valid(record.values))
+    memcpy(settings.values,record.values,6);
+#else
   Preferences prefs;
   if(prefs.begin("op-switch",true)){
     uint8_t p[6];
     if(prefs.getBytes("actions",p,6)==6 && settings.valid(p))memcpy(settings.values,p,6);
     prefs.end();
   }
+#endif
 }
 void stepPreset(int direction){
   const uint8_t body=layout==NONE ? (activePreset==FINGERING_OHMI_HIGHLAND?OHMI:STANDARD) : layout;

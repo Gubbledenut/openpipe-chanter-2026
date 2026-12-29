@@ -1,6 +1,7 @@
 #pragma once
 /*
  * openpipe_2026_XIAO | Wiring reference only
+ * Optional normally open momentary switch between D10 (GPIO3) and GND. The internal pull-up needs no external resistor. Tap to toggle the drone, double-tap for the next bank or hold for 2 seconds for MIDI panic. Assign gestures in Configurator 26.2.63 or Local Configurator 1.4.1-L. A switch held at startup must be released before use. Uploading is unchanged.
  * Edit hardware and fingering options in openpipe_2026_XIAO.ino.
  * Power off before wiring. Use common ground and 3.3 V logic.
  *

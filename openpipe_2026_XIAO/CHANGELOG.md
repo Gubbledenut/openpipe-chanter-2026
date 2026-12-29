@@ -1,5 +1,9 @@
 # OpenPipe 2026 XIAO changelog
 
+## 26.3.21 · XIAO RP2040 source only
+
+Optional normally open momentary switch between D10 (GPIO3) and GND. The internal pull-up needs no external resistor. Tap to toggle the drone, double-tap for the next bank or hold for 2 seconds for MIDI panic. Assign gestures in Configurator 26.2.63 or Local Configurator 1.4.1-L. A switch held at startup must be released before use. Uploading is unchanged. The DAC drone now reaches B5. Touch mode restores CC2 to full level. Invalid breath baselines now trigger a warning.
+
 ## 26.3.20 · source only
 
 Renamed OHMI Highland to 4-hole Highland. Preset 5 keeps its mapping and saved settings. OHMI Highland (7-hole) remains separate. Use the matching OPENPIPE2026 library and Configurator 26.2.57.

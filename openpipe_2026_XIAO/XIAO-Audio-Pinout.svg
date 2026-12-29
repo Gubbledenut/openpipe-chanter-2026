@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" aria-labelledby="title description" width="210mm" height="435mm" viewBox="0 0 210 435" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" aria-labelledby="title description" width="210mm" height="475mm" viewBox="0 0 210 475" role="img">
   <title id="title">OpenPipe 2026 XIAO RP2040 wiring pinout</title>
   <desc id="description">Required USB MIDI and MPR121 wiring, optional XGZP6847A or MPX5010GP breath sensor, audio module and volume pots, and touch sensor mappings.</desc>
   <style>text{font-family:Arial,sans-serif;fill:#192638;font-size:3.4px}.title{font-size:7px;font-weight:700}.sub{font-size:3.5px;fill:#405365}.heading{font-size:4.25px;font-weight:700}.small{font-size:3px;fill:#405365}.pin{font-size:3.35px;font-weight:600}</style>
   <rect width="210" height="297" fill="#fff" />
   <path d="M9 10H201" stroke="#246175" stroke-width="1.2" />
   <text x="9" y="21" text-anchor="start" class="title">OpenPipe 2026 XIAO RP2040</text>
-  <text x="9" y="28" text-anchor="start" class="sub">Wiring pinout  |  Source version 26.3.20</text>
+  <text x="9" y="28" text-anchor="start" class="sub">Wiring pinout  |  Source version 26.3.21</text>
   <text x="9" y="34" text-anchor="start" class="sub">USB MIDI board: Seeed Studio XIAO RP2040</text>
   <rect x="9" y="40" width="192" height="45" rx="2.5" fill="#f2f5f8" stroke="#aabac8" stroke-width=".3" />
   <text x="14" y="47" text-anchor="start" class="heading">Required  |  USB MIDI and touch sensing</text>
@@ -186,7 +186,7 @@
     <text x="158.65" y="61.4" text-anchor="middle" style="font-size:2.35px;font-weight:700;fill:#344154">GND</text>
     <circle cx="165.3" cy="63" r=".65" fill="#a62f42" stroke="#537365" stroke-width=".14" />
     <text x="165.3" y="61.4" text-anchor="middle" style="font-size:2.35px;font-weight:700;fill:#a62f42">3V3</text>
-    <circle cx="171.95" cy="63" r=".65" fill="#192638" stroke="#537365" stroke-width=".14" />
+    <circle cx="171.95" cy="63" r=".65" fill="#da6529" stroke="#537365" stroke-width=".14" />
     <text x="171.95" y="61.4" text-anchor="middle" style="font-size:2.35px;font-weight:700;fill:#192638">D10</text>
     <circle cx="178.6" cy="63" r=".65" fill="#56438b" stroke="#537365" stroke-width=".14" />
     <text x="178.6" y="61.4" text-anchor="middle" style="font-size:2.35px;font-weight:700;fill:#56438b">D9</text>
@@ -245,4 +245,11 @@
 <text x="9" y="114">Measure the junction before attaching the ADC. Never wire OUT directly to the board input.</text>
 <text x="9" y="121">D2 is ADC2. Reserve D0 and D1 for the optional audio pots.</text>
 <text x="9" y="128">Keep the port at rest when entering Breath mode. Set USE_DAC to 0 for MIDI only or 1 for local audio detection.</text>
-</g></svg>
+</g><g transform="translate(0 435)" font-family="sans-serif" fill="#192638" font-size="3.3">
+<rect width="210" height="40" fill="white"/>
+<text x="9" y="6" font-weight="bold" font-size="4.5">Optional function button · normally open</text>
+<text x="9" y="16">D10 (GPIO3)</text><path d="M36 15H66 L81 10 M82 15H110" stroke="#da6529" stroke-width=".7" fill="none"/>
+<circle cx="66" cy="15" r="1"/><circle cx="82" cy="15" r="1"/><text x="114" y="16">GND</text>
+<text x="9" y="23">Momentary switch · internal pull-up · no diode or resistor required. Leave D10 open if unused.</text>
+<text x="9" y="29">Tap — drone on/off     ·     Double-tap — next bank     ·     Hold 2 seconds — MIDI panic</text>
+<text x="9" y="35">Reassign in Configurator. Release after startup to arm. Upload procedure unchanged.</text></g></svg>

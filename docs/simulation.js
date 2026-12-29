@@ -164,7 +164,7 @@ async function initialize() {
     sim("sim-sound").replaceChildren(...banks.map((item, index) => new Option(item.name, String(index))));
     sim("sim-tonic").replaceChildren(...Array.from({length: 24}, (_, i) =>
       new Option(noteLabel(i + 60), String(i + 60))));
-    sim("sim-drone").replaceChildren(...Array.from({length: 48}, (_, i) =>
+    sim("sim-drone").replaceChildren(...Array.from({length: 60}, (_, i) =>
       new Option(noteLabel(i + 24), String(i + 24))));
     resetTuning();
     for (const id of ["sim-preset", "sim-sound", "sim-tonic", "sim-drone",

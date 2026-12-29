@@ -6,6 +6,7 @@ These versions identify the browser app. Instrument firmware has separate versio
 
 | Version | Applies to | Change |
 | --- | --- | --- |
+| 26.2.63 | OpenPipe | Configure single tap, double tap and hold on XIAO RP2040 from 26.3.21. Browser drones now reach B5. |
 | 26.2.62 | OpenPipe | Moved bass level below the tonic and added two optional browser drones. Both start with No note and 0% level. |
 | 26.2.61 | RF Plus | Added optional Sensor calibration with live levels, trims, thumb release controls and flattement. Appears only after a supported reply. |
 | 26.2.60 | Shared | Added Chanter stop delay to Settings for browser playback. The 0–50 ms control defaults to 12 ms. |

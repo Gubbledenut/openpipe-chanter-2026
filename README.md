@@ -112,7 +112,7 @@ For Teensy 26.3.11, Configurator uses the historical Gaita chart. See [preset ch
 
 ## Boards and firmware
 
-Teensy, XIAO RP2040, ESP32-S3-Zero and Pico 2 W report **26.3.20**. Use Configurator **26.2.57** and the matching OPENPIPE2026 library. Open the board guide below for wiring and build instructions.
+XIAO RP2040 reports **26.3.21**. Teensy, ESP32-S3-Zero and Pico 2 W report **26.3.20**. Use Configurator **26.2.63** and the matching OPENPIPE2026 library. Open the board guide below for wiring and build instructions.
 
 | Sketch | Hardware and output |
 | --- | --- |
