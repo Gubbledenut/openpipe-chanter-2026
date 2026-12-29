@@ -6,23 +6,23 @@
   <meta name="theme-color" content="#111617">
   <link rel="manifest" href="app.webmanifest">
   <link rel="icon" href="openpipe-192.png">
-  <script defer src="offline.js?v=26.2.68"></script>
+  <script defer src="offline.js?v=26.2.70"></script>
   <title>OpenPipe 2026 Configurator</title>
   <meta name="description" content="Select and save your OpenPipe chanter fingering over USB or BLE MIDI.">
-  <link rel="stylesheet" href="styles.css?recorder=2&amp;staff=1&amp;v=26.2.68&amp;buttons=2">
-  <script defer src="i18n.js?v=26.2.68"></script>
-  <script defer src="live-audio.js?level=2&amp;bend=1&amp;v=26.2.68"></script>
-  <script defer src="live-fingerings.js?v=26.2.68"></script>
-  <script defer src="configurator.js?live=1&amp;recorder=2&amp;level=3&amp;mode=1&amp;latency=1&amp;v=26.2.68&amp;buttons=1&amp;breath=2&amp;tonic=2&amp;thumb=1&amp;warbl=2&amp;solfege=2&amp;single=3"></script>
+  <link rel="stylesheet" href="styles.css?recorder=2&amp;staff=1&amp;v=26.2.70&amp;buttons=2">
+  <script defer src="i18n.js?v=26.2.70"></script>
+  <script defer src="live-audio.js?level=2&amp;bend=1&amp;v=26.2.70"></script>
+  <script defer src="live-fingerings.js?v=26.2.70"></script>
+  <script defer src="configurator.js?live=1&amp;recorder=2&amp;level=3&amp;mode=1&amp;latency=1&amp;v=26.2.70&amp;buttons=1&amp;breath=2&amp;tonic=2&amp;thumb=1&amp;warbl=2&amp;solfege=2&amp;single=3"></script>
 
-  <script defer src="ble-offline.js?v=26.2.68"></script>
+  <script defer src="ble-offline.js?v=26.2.70"></script>
 </head>
 <body>
   <main>
     <header>
       <div class="header-title">
         <h1>OpenPipe 2026 Configurator</h1>
-        <small class="configurator-version">26.2.68</small>
+        <small class="configurator-version">26.2.70</small>
         <small id="offline-status" role="status"></small>
         <button type="button" id="install-app" hidden>Install app</button>
       </div>
@@ -192,12 +192,48 @@
         <details class="chart-toggle" id="pc-buttons" hidden>
           <summary>Buttons</summary>
           <div class="pc-button-grid">
-            <span id="pc-b0">Octave +</span><span id="pc-b1">Octave −</span>
-            <span id="pc-b2">Semitone +</span><span id="pc-b3">Semitone −</span>
-            <span id="pc-b4">Channel +</span><span id="pc-b5">Channel −</span>
-            <span id="pc-b6">Aux 1</span><span id="pc-b7">Aux 2</span>
-            <span id="pc-b8">Reset / recalibrate</span>
+            <span id="pc-b0">SW1 · Octave +</span><span id="pc-b1">SW2 · Octave −</span>
+            <small id="pc-oct-reset" hidden>Press SW1 + SW2 together to reset the octave to 0.</small>
+            <span id="pc-b2">SW3 · Semitone +</span><span id="pc-b3">SW4 · Semitone −</span>
+            <small id="pc-semi-reset" hidden>Press SW3 + SW4 together to reset semitones to 0.</small>
+            <div>
+              <span id="pc-b4">SW5</span>
+              <div id="pc-switch3" hidden>
+                <select aria-label="SW5 assignment" id="pc-aux3"></select>
+                <label id="pc-ccfield3" hidden>CC number<input id="pc-cc3" type="number" min="0" max="119" step="1"></label>
+              </div>
+            </div>
+            <div>
+              <span id="pc-b5">SW6</span>
+              <div id="pc-switch4" hidden>
+                <select aria-label="SW6 assignment" id="pc-aux4"></select>
+                <label id="pc-ccfield4" hidden>CC number<input id="pc-cc4" type="number" min="0" max="119" step="1"></label>
+              </div>
+            </div>
+            <div>
+              <span id="pc-b6">SW7</span>
+              <div id="pc-switch1">
+                <select aria-label="SW7 assignment" id="pc-aux1"></select>
+                <label id="pc-ccfield1" hidden>CC number<input id="pc-cc1" type="number" min="0" max="119" step="1"></label>
+              </div>
+            </div>
+            <div>
+              <span id="pc-b7">SW8</span>
+              <div id="pc-switch2">
+                <select aria-label="SW8 assignment" id="pc-aux2"></select>
+                <label id="pc-ccfield2" hidden>CC number<input id="pc-cc2" type="number" min="0" max="119" step="1"></label>
+              </div>
+            </div>
+            <span id="pc-b8">SW9 · Panic / reset / recalibrate</span>
           </div>
+          <div id="pc-dac-help" hidden>
+            <p class="hint">Hold a volume button to repeat. Press both volume buttons together to mute or restore headphones. Motion assignments take priority. Use SW7 and SW8 for motion to free SW5 and SW6.</p>
+            <button id="pc-dac-defaults" type="button" class="secondary">Use DAC volume defaults</button>
+          </div>
+          <p id="pc-cchelp" hidden>Channel 1 · MIDI CC sends 127 on press and 0 on release. CC2 carries breath. MIDI Panic stops notes and resets controllers. Release the switch and stop blowing or lift all fingers to resume.</p>
+          <button id="pc-buttons-apply" type="button">Apply buttons</button>
+          <button id="pc-buttons-save" type="button" class="secondary">Save as startup</button>
+          <p id="pc-buttons-result" role="status"></p>
         </details>
         <details class="chart-toggle" id="pc-wireless" hidden>
           <summary>Wireless · <span id="pc-radio-now"></span></summary>
@@ -358,25 +394,6 @@
           <label>Full breath (ADC)<input id="pc-high" type="number" min="2" max="4095"></label>
 
         </div>
-        <div class="pc-grid pc-switches">
-          <div id="pc-switch3" hidden>
-            <label>SW5<select id="pc-aux3"></select></label>
-            <label id="pc-ccfield3" hidden>SW5 CC number<input id="pc-cc3" type="number" min="0" max="119" step="1"></label>
-          </div>
-          <div id="pc-switch4" hidden>
-            <label>SW6<select id="pc-aux4"></select></label>
-            <label id="pc-ccfield4" hidden>SW6 CC number<input id="pc-cc4" type="number" min="0" max="119" step="1"></label>
-          </div>
-          <div id="pc-switch1">
-            <label>SW7<select id="pc-aux1"></select></label>
-            <label id="pc-ccfield1" hidden>SW7 CC number<input id="pc-cc1" type="number" min="0" max="119" step="1"></label>
-          </div>
-          <div id="pc-switch2">
-            <label>SW8<select id="pc-aux2"></select></label>
-            <label id="pc-ccfield2" hidden>SW8 CC number<input id="pc-cc2" type="number" min="0" max="119" step="1"></label>
-          </div>
-        </div>
-        <p id="pc-cchelp" hidden>Channel 1 · MIDI CC sends 127 on press and 0 on release. CC2 carries breath. MIDI Panic stops notes and resets controllers. Release the switch and stop blowing or lift all fingers to resume.</p>
         <button id="pc-apply">Apply</button><button class="secondary" id="pc-save">Save as startup</button>
         <p id="pc-result" role="status">Apply until restart or save all settings to the recorder.</p></details>
     </div>

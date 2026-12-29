@@ -6,6 +6,8 @@ These versions identify the browser app. Instrument firmware has separate versio
 
 | Version | Applies to | Change |
 | --- | --- | --- |
+| 26.2.70 | PicoRecorder | Enable Sensor calibration for Pico 2 W v16.6 over MIDI. |
+| 26.2.69 | PicoRecorder | Edit SW5–SW8 under Buttons. Show paired resets and offer SW5/SW6 headphone defaults on compatible recorders. |
 | 26.2.68 | PicoRecorder | Assign DAC volume up and down to SW5–SW8 on Pico 2 W v16.3. |
 | 26.2.67 | PicoRecorder | Separate expression from 8 ms note attacks and 12 ms releases in Standard and Enhanced playback. |
 | 26.2.66 | PicoRecorder | Show Bressan and its credit only in recorder mode. Cache recordings on first recorder playback. |

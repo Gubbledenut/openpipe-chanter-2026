@@ -849,6 +849,14 @@ return (async () => {
   check(mo("read").textContent.includes("Heading offset 10.0°") && mo("quality").textContent.includes("Ready"),"Compass status and heading");
   motionReset();
   joystickReset();
+  for(const [name,minor,supported] of [["Pico 2W",5,false],["Pico 2W",6,true],
+      ["Pico 2W Wireless BLE MIDI",6,true],["PicoRecorder S3",6,false]]){
+    out.name=name;
+    recorderVersionSequence=55;
+    receive({target:{id:"in"},data:Uint8Array.from([...prefix,100,55,80,67,13,16,minor,247])});
+    check(sensorProbe===supported && pc("sensors").hidden,"Pico pad support gated until sensor reply "+name);
+    motionReset();joystickReset();sensorReset();
+  }
   out.name="PicoRecorder nRF";
   for(const minor of [1,2]){
     recorderVersionSequence=55;
@@ -870,6 +878,10 @@ return (async () => {
   sensorLive=45;
   sensorFrame(49,45,[...Array(12).fill(9),...Array(12).fill(5)]);
   check(sensor("level2").textContent==="9 / 5","Live pad levels");
+  sensorSend(50);
+  check(sent.at(-1)[6]===50 && sensor("fields").disabled,"Wait for recalibration");
+  sensorFrame(50,sent.at(-1)[7],settingsBytes);
+  check(!sensor("fields").disabled && sensor("status").textContent==="Pads recalibrated.","Calibration completed");
   sensorReset();
   check(pc("sensors").hidden,"Hide on reset");
   out.name="Pico";
@@ -982,7 +994,7 @@ return (async () => {
   await speaker.listeners.click();
   const play=(data,id="in")=>receive({target:{id},data});
   play([0x90,64,127]);
-  check(pc("playing").textContent==="E4 · 64" && pc("buttons").hidden,"V9 still displays MIDI notes");
+  check(pc("playing").textContent==="E4 · 64" && !pc("buttons").hidden,"V9 still displays MIDI notes");
   check(preview.lastUpdate.join(",")==="true,9,64,0,false,0,false,0.75,0,1.62,false,0,true","Bressan with no drone");
   check(pc("bank").options.length===7 && pc("mix").value==="0" && pc("mix-label").textContent==="Drone muted","Seven banks, muted on connect");
   pc("mix").value="32";pc("mix").listeners.input();
@@ -1040,7 +1052,7 @@ return (async () => {
   const buttons=(offset,id="in",flags=0)=>receive({target:{id},data:Uint8Array.from(
     [...prefix,98,monitorSequence,80,67,10,1,2,(8192+offset)&127,(8192+offset)>>7,2,0,flags,247])});
   buttons(12,"other");
-  check(pc("buttons").hidden,"Ignore other ports");
+  check(recorderShift===undefined,"Ignore other ports");
   for (const [profile,svg] of recorderImages.entries()) {
     check(shiftedRecorderSVG(svg,profile,0)===svg,"Original chart labels match the fingering table");
     const shifted=shiftedRecorderSVG(svg,profile,12);
@@ -1165,8 +1177,29 @@ return (async () => {
   assignments("wrong");
   check(pc("switch3").hidden,"Ignore assignments from another port");
   assignments();
-  check(!pc("switch3").hidden && pc("b4").textContent==="SW5 · CC 18" &&
-    pc("b5").textContent==="SW6 · MIDI Panic","Map SW5 and SW6");
+  check(!pc("switch3").hidden && pc("aux3").value==="9" && pc("cc3").value==="18" &&
+    pc("aux4").value==="10","Map SW5 and SW6");
+  {
+    const oldName=out.name;
+    out.name="Pico 2W Wireless";
+    recorderVersionSequence=58;
+    receive({target:{id:"in"},data:Uint8Array.from([...prefix,100,58,80,67,13,16,3,247])});
+    check(!pc("oct-reset").hidden && !pc("semi-reset").hidden && !pc("dac-help").hidden,"Pico paired controls");
+    const before=sent.length;
+    pc("dac-defaults").listeners.click();
+    check(sent.length===before && pc("aux3").value==="11" && pc("aux4").value==="12","Preview DAC defaults");
+    pc("profile").value="2";pc("mode").value="1";
+    pc("buttons-apply").listeners.click();
+    const frame=sent.at(-1);
+    check(frame[6]===32 && frame[11]===0 && frame[21]===0 && frame[22]===11 && frame[23]===12,"Buttons only");
+    replyPC("in",0);
+    check(pc("profile").value==="2" && pc("mode").value==="1","Retain drafts");
+    pc("aux3").value="9";pc("aux4").value="10";
+    pc("buttons-save").listeners.click();
+    check(sent.at(-1)[6]===33 && sent.at(-1)[22]===9,"Save buttons");
+    replyPC("in",0);
+    out.name=oldName;
+  }
   buttons(0,"in",4 | (2<<4));
   pc("profile").value="2";
   pc("mode").value="1";

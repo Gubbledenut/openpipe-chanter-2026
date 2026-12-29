@@ -368,3 +368,10 @@ body:has(#pc-panel:not([hidden])) .configurator-version {color:#86e4b4;font-weig
  .op-fader{grid-template-columns:3rem 1fr 6rem}
  .op-fader label{display:none}
 }
+
+.pc-button-grid>div{min-width:0}
+.pc-button-grid>div>span{display:block;margin-bottom:.25rem}
+.pc-button-grid small{grid-column:1/-1;text-align:center}
+.pc-button-grid select,.pc-button-grid input{width:100%;min-width:0;font-size:.9rem}
+#pc-buttons button{margin:.35rem .25rem .15rem 0}
+@media(max-width:500px){.pc-button-grid>div{grid-column:1/-1}}

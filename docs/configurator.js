@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.68, firmware support: XIAO 26.3.21, others 26.3.20
+// OpenPipe 2026 Configurator 26.2.70, firmware support: XIAO 26.3.21, others 26.3.20
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -1471,10 +1471,12 @@ function showCC(i) {
 }
 function configureSwitches(enabled) {
   extendedSwitches = enabled;
+  pc("dac-help").hidden=!(enabled && picoDacKeys);
+  for(let n=5;n<=8;n++)pc("b"+(n-1)).textContent="SW"+n;
   pc("cchelp").hidden = pc("switch3").hidden = pc("switch4").hidden = !enabled;
   if (!enabled) {
-    pc("b4").textContent = "Channel +";
-    pc("b5").textContent = "Channel −";
+    pc("b4").textContent = "SW5 · Channel +";
+    pc("b5").textContent = "SW6 · Channel −";
   }
   for (let i=1;i<=4;i++) {
     const select=pc("aux"+i);
@@ -1498,12 +1500,10 @@ function monitorAssignments(d) {
       showCC(i);
     }
   }
-  const modes=[...confirmedAux,d[11],d[12]];
-  switchNumbers.forEach((n,i)=>{
+  switchNumbers.forEach(n=>{
     const override=motionCfg && (motionCfg[0]&1) &&
       (motionCfg[8]===n-4?"Pause motion":motionCfg[9]===n-4?"Calibrate motion":"");
-    const action=override || (modes[i]===9 ? "CC "+d[13+i] : pcActions[modes[i]]);
-    pc("b"+(n-1)).textContent="SW"+n+" · "+action;
+    pc("b"+(n-1)).textContent="SW"+n+(override?" · "+override+" active":"");
   });
 }
 let monitorSequence, recorderShift, fingeredNote;
@@ -1693,13 +1693,15 @@ function recorderView(show) {
   setLatencyPreset(-1);
   // Move the same controls so changing instruments retains browser audio settings.
   byId(show ? "pc-engine" : "op-engine").appendChild(byId("engine-controls"));
+  pc("oct-reset").hidden=pc("semi-reset").hidden=true;
+  pc("buttons-result").textContent="";
   picoDacKeys=false;
   configureSwitches(false);
   setRecorderMode(undefined);
   recorderPressureFault = false;
   pc("pressure-warning").hidden = true;
   recorderShift = fingeredNote = monitorSequence = undefined;
-  pc("buttons").hidden = true;
+  pc("buttons").hidden = !show;
   pc("shift").textContent = "Physical buttons and transposition require Picocorder V10.";
   if (show) updatePitches();
   pc("connection").hidden = pc("panel").hidden = !show;
@@ -1745,10 +1747,7 @@ function showRecorder(data, load) {
     pcKeys.forEach((k,i)=>pc(k).value=String(values[i]));
   }
   confirmedAux=[data[20],data[21]];
-  if (!extendedSwitches) {
-    pc("b6").textContent = "SW7 · "+pcActions[data[20]];
-    pc("b7").textContent = "SW8 · "+pcActions[data[21]];
-  }
+
   renderRecorderChart(profile,mask,pair(24));
 }
 
@@ -1926,9 +1925,13 @@ function recorderReply(event) {
       const s3Recorder=/PicoRecorder\s+S3\b/i.test(output?.name||"");
       picoDacKeys=!rfPlus && !s3Recorder && !/XIAO|2040/i.test(output?.name||"") &&
         (d[11]>16 || (d[11]===16 && d[12]>=3));
+      const pitchPairs=picoDacKeys || (rfPlus && (d[11]>16 || (d[11]===16 && d[12]>=3)));
+      pc("oct-reset").hidden=pc("semi-reset").hidden=!pitchPairs;
       if(picoDacKeys && extendedSwitches)configureSwitches(true);
       if (s3Recorder ? d[11]>=16 : atLeast15(17)) joySend(35);
-      sensorProbe=rfPlus && (d[11]>16 || (d[11]===16 && d[12]>=2));
+      const pico2w=/pico[ _-]*2[ _-]*w/i.test(output?.name||"");
+      sensorProbe=(rfPlus && (d[11]>16 || (d[11]===16 && d[12]>=2))) ||
+                  (pico2w && (d[11]>16 || (d[11]===16 && d[12]>=6)));
       motionProbe=s3Recorder ? d[11]>=16 :
         atLeast15(18) && (rfPlus || !/S3|XIAO/i.test(output?.name||""));
       combinedRadio = atLeast15(15);
@@ -2024,7 +2027,17 @@ pc("apply-all").addEventListener("click",()=>{
   writeRecorder(32);
   refreshPending(pc("result").textContent);
 });
-function writeRecorder(cmd) {
+pc("dac-defaults").addEventListener("click",()=>{
+  if(!picoDacKeys || !extendedSwitches || recorderWrite)return;
+  pc("aux3").value="11";
+  pc("aux4").value="12";
+  showCC(3);showCC(4);
+  pc("buttons-result").textContent="SW5 and SW6 selected. Apply or save to confirm.";
+  refreshPending();
+});
+pc("buttons-apply").addEventListener("click",()=>writeRecorder(32,true));
+pc("buttons-save").addEventListener("click",()=>writeRecorder(33,true));
+function writeRecorder(cmd,buttonsOnly=false) {
   if (!recorderActive || recorderWrite || !output) return;
   const extra=[];
   if (extendedSwitches) {
@@ -2036,7 +2049,7 @@ function writeRecorder(cmd) {
         extra.push(appliedExtra[i+1]);
       } else if (field.value==="" || !Number.isInteger(cc) || cc<0 || cc>119) {
         if (pc("aux"+i).value==="9") {
-          pc("result").textContent="Choose a CC number from 0 to 119 for SW"+switchNumbers[i-1]+".";
+          pc(buttonsOnly?"buttons-result":"result").textContent="Choose a CC number from 0 to 119 for SW"+switchNumbers[i-1]+".";
           return;
         }
         extra.push(15+i);
@@ -2044,6 +2057,13 @@ function writeRecorder(cmd) {
     }
   }
   const [p,t,a,b,s,h,x,y]=pcKeys.map(k=>Number(pc(k).value));
+  if(buttonsOnly){
+    if(!appliedConfig || !pc("aux1").value || !pc("aux2").value)return;
+    const config=appliedConfig.slice();
+    config[8]=x;config[9]=y;
+    sendRecorder(cmd,config,appliedPreset,extra,"buttons");
+    return;
+  }
   if (pcKeys.some(k=>!pc(k).value || pc(k).checkValidity?.()===false) || a>=b || h<s+4) {
     pc("result").textContent="Check ranges. Full breath must exceed onset and hold must exceed delay by at least 4 ms.";
     return;
@@ -2051,7 +2071,7 @@ function writeRecorder(cmd) {
   sendRecorder(cmd,[p,t,a&127,a>>7,b&127,b>>7,s,h,x,y],latencyPreset<0 ? undefined : latencyPreset,extra,"settings");
 }
 function setRecorderBusy(busy) {
-  for (const key of [...pcKeys,"apply","save","mode","mode-apply","mode-save","profile-save","profile-apply",
+  for (const key of [...pcKeys,"apply","save","buttons-apply","buttons-save","dac-defaults","mode","mode-apply","mode-save","profile-save","profile-apply",
       "samples","aux3","aux4","cc1","cc2","cc3","cc4"]) pc(key).disabled=busy;
 }
 function writeRecorderMode(cmd) {
@@ -2062,7 +2082,7 @@ function writeRecorderMode(cmd) {
 function sendRecorder(cmd,config,preset,extra,scope) {
   if(retryRecorder)return;
   const id=sequence=(sequence+1)%128;
-  const mode = scope==="profile" || recorderMode===undefined ? recorderMode : Number(pc("mode").value);
+  const mode = scope==="profile" || scope==="buttons" || recorderMode===undefined ? recorderMode : Number(pc("mode").value);
   const values = [...config];
   if (preset!==undefined) values[6]=64+preset;
   recorderWrite={cmd,id,mode,scope,preset,extra,started:Date.now()};
