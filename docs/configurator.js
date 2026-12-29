@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.63, firmware support: XIAO 26.3.21, others 26.3.20
+// OpenPipe 2026 Configurator 26.2.64, firmware support: XIAO 26.3.21, others 26.3.20
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -553,6 +553,7 @@ const chanterMixer=(()=>{
       choice.onchange=()=>{apply.disabled=choice.value===String(d.note??"");};
       apply.onclick=()=>{
         d.note=choice.value===""?null:Number(choice.value);
+        d.interval=d.note===null ? null : d.note-droneTonic();
         if(d.note===null)slider.value="0";
         apply.disabled=true;
         renderLive();
@@ -582,6 +583,14 @@ const chanterMixer=(()=>{
     const muted=(deviceState?.buttonFlags??1)!==1;
     const bankData=b===8 && traverso?preview.traverso:preview.samples?.banks?.[b-3];
     for(const d of drones){
+      if(d.i>1 && d.note!==null && soundState?.tonic!=null){
+        const next=fitDrone(droneTonic()+d.interval);
+        if(next!==d.note){
+          if(d.apply.disabled)d.choice.value=String(next);
+          d.note=next;
+          d.apply.disabled=d.choice.value===String(next);
+        }
+      }
       const off=d.i>1 && d.note===null;
       const level=muted?0:Number(d.slider.value);
       d.mute.disabled=off || muted;
@@ -660,6 +669,15 @@ function renderLive() {
     muted ? 0 : Number(droneLevel.value), soundName(8) === "Traverso");
 }
 
+function droneTonic() {
+  return soundState.tonic;
+}
+// Preserve the pitch class at the ends of the available drone range.
+function fitDrone(note,limit=83) {
+  while(note<24)note+=12;
+  while(note>limit)note-=12;
+  return note;
+}
 const currentDrone = tonic => soundState?.selectedDrone !== undefined && soundState.selectedDrone !== NONE
   ? soundState.selectedDrone : droneFor(tonic);
 
@@ -2678,13 +2696,23 @@ async function change(command, override) {
       command === DRONE_APPLY ? Number(droneChoice.value) :
       command === APPLY ? Number(preset.value) : 0);
     const resetTonic = command === TONIC_APPLY && argument === NONE;
+    const followBass = command === TONIC_APPLY && !resetTonic &&
+      soundState?.selectedDrone != null && soundState.selectedDrone !== NONE;
+    const interval = followBass ? soundState.bassInterval ?? (soundState.selectedDrone - droneTonic()) : null;
     if (soundState?.browserOnly && (command === SOUND_APPLY || command === TONIC_APPLY || command === DRONE_APPLY)) {
       if (command === SOUND_APPLY) soundState.sound = argument;
-      else if (command === DRONE_APPLY) soundState.selectedDrone = argument;
+      else if (command === DRONE_APPLY) {
+        soundState.selectedDrone = argument;
+        soundState.bassInterval = argument - droneTonic();
+      }
       else {
         soundState.selectedTonic = resetTonic ? undefined : argument;
         soundState.tonic = resetTonic ? presetTonic() : argument;
         if (resetTonic) soundState.selectedDrone = undefined;
+        if (followBass) {
+          soundState.bassInterval = interval;
+          soundState.selectedDrone = fitDrone(droneTonic()+interval);
+        }
         updateTonicChoice(soundState.tonic);
       }
       updateDroneChoice();
@@ -2698,7 +2726,22 @@ async function change(command, override) {
     if (command === SOUND_APPLY || command === TONIC_APPLY || command === DRONE_APPLY) {
       soundState = {...soundState, ...state};
       soundChoice.value = String(state.sound);
+      if (command === DRONE_APPLY) soundState.bassInterval = argument - droneTonic();
       if (command === TONIC_APPLY) {
+        if (followBass) {
+          const target = fitDrone(droneTonic()+interval,droneLimit);
+          updateTonicChoice(state.tonic);
+          try {
+            const tuned = await request(DRONE_APPLY,target);
+            if (attempt !== generation) return;
+            soundState = {...soundState,...tuned,bassInterval:interval};
+          } catch(error) {
+            if (attempt !== generation) return;
+            delete soundState.bassInterval;
+            updateDroneChoice();
+            throw new Error("Tonic applied, but bass drone did not follow. " + error.message);
+          }
+        }
         if (resetTonic && soundState.selectedDrone !== undefined) soundState.selectedDrone = NONE;
         updateTonicChoice(state.tonic);
       }

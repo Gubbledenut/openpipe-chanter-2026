@@ -32,7 +32,7 @@ const labels = {
   "OHMI HIGHLAND (7-HOLE)": "OHMI Highland (7-hole)", "Sackpipa": "Säckpipa",
 };
 
-let presets, banks, audio, manualMask = 0, droneOverride = false;
+let presets, banks, audio, manualMask = 0, droneOverride = null;
 let enabled = false, userMuted = false, starting;
 const preset = () => presets[Number(sim("sim-preset").value)];
 const bankIndex = () => Number(sim("sim-sound").value);
@@ -137,7 +137,7 @@ function renderChart() {
 }
 
 function resetTuning() {
-  droneOverride = false;
+  droneOverride = null;
   sim("sim-tonic").value = String(preset().tonic);
   sim("sim-drone").value = String(preset().tonic - 24);
 }
@@ -198,10 +198,13 @@ sim("sim-preset").addEventListener("change", () => {
 });
 sim("sim-sound").addEventListener("change", updateAudio);
 sim("sim-tonic").addEventListener("change", () => {
-  if (!droneOverride) sim("sim-drone").value = String(tonic() - 24);
+  let pitch=tonic()+(droneOverride ?? -24);
+  while(pitch<24)pitch+=12;
+  while(pitch>83)pitch-=12;
+  sim("sim-drone").value=String(pitch);
   updateAudio();
 });
-sim("sim-drone").addEventListener("change", () => { droneOverride = true; updateAudio(); });
+sim("sim-drone").addEventListener("change", () => { droneOverride = droneNote()-tonic(); updateAudio(); });
 sim("sim-reset-tuning").addEventListener("click", () => { resetTuning(); updateAudio(); });
 sim("sim-auto-on").addEventListener("change", () => { renderSensors(); updateAudio(); });
 sim("sim-clear").addEventListener("click", () => { manualMask = 0; renderSensors(); updateAudio(); });

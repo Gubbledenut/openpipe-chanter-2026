@@ -452,7 +452,7 @@ assert(!element("drone-controls").hidden && element("drone-unavailable").hidden,
   const active=new Set();
   preview.samples={banks:[{drone:[0,1]}]};
   preview.context={currentTime:0};
-  preview.playVoice=(_,note)=>{const v={note};active.add(v);return v;};
+  preview.playVoice=(_,note)=>{const v={note};v.source=v;active.add(v);return v;};
   preview.stopVoice=v=>active.delete(v);
   speakerOn=latestTouchOn=true;
   chanterMixer.clearDrones();
@@ -466,6 +466,11 @@ assert(!element("drone-controls").hidden && element("drone-unavailable").hidden,
     level.value="23";level.oninput();
   }
   assert([...active].map(v=>v.note).join(",")==="50,57","Two independent browser drones");
+  preview.tuneVoice=(source,note)=>{source.note=note;};
+  soundState.tonic+=2;renderLive();
+  assert([...active].map(v=>v.note).join(",")==="52,59" && element("op-note2").value==="52","Extra drones follow tonic");
+  soundState.tonic-=2;renderLive();
+  delete preview.tuneVoice;
   element("op-mute2").onclick();
   assert(active.size===1 && [...active][0].note===57,"Mute only one drone");
   element("op-mute2").onclick();
@@ -680,6 +685,8 @@ return (async () => {
   renderLive();
   assert(soundState.tonic === 74 && preview.lastUpdate[3] === 43 && droneChoice.value === "43",
     "browser drone changes independently without changing the tonic");
+  await change(TONIC_APPLY,76);
+  assert(soundState.selectedDrone===45 && droneChoice.value==="45","Browser bass follows tonic");
   await change(TONIC_APPLY, NONE);
   renderLive();
   assert(soundState.tonic === 72 && soundState.selectedDrone === undefined && preview.lastUpdate[3] === 48,
@@ -714,9 +721,12 @@ return (async () => {
   renderLive();
   assert(soundState.tonic === 72 && preview.lastUpdate[3] === 43,
     "board drone response also updates computer playback without changing the tonic");
+  request = async (cmd,arg) => cmd===TONIC_APPLY ? {tonic:74} : {selectedDrone:arg};
+  await change(TONIC_APPLY,74);
+  assert(soundState.selectedDrone===45,"Hardware bass follows tonic");
   request = async () => { throw new Error("offline"); };
   await change(TONIC_APPLY, NONE);
-  assert(soundState.selectedDrone === 43 && status.textContent === "offline",
+  assert(soundState.selectedDrone === 45 && status.textContent === "offline",
     "a failed reset preserves the displayed drone and reports the error");
 
   calls.length = 0;
