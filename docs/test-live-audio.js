@@ -1,5 +1,6 @@
 // Run with JavaScriptCore: jsc docs/test-live-audio.js
 const source = readFile("docs/live-audio.js");
+const bressanData=JSON.parse(readFile("docs/bressan-a440.json"));
 const previewData = JSON.parse(readFile("docs/preview-samples.json"));
 const simulationData = JSON.parse(readFile("docs/simulation-data.json"));
 const tests = `
@@ -13,7 +14,7 @@ let fail = true;
 function fetch(url) {
   if (fail && url.pathname.endsWith("simulation-data.json")) return Promise.resolve({ok: false});
   return Promise.resolve({ok: true, json: () => Promise.resolve(
-    url.pathname.endsWith("preview-samples.json") ? previewData : simulationData)});
+    url.pathname.endsWith("preview-samples.json") ? previewData : url.pathname.endsWith("bressan-a440.json") ? bressanData : simulationData)});
 }
 const sources = [];
 function setTimeout(fn){fn();}
@@ -133,7 +134,7 @@ return (async () => {
   assert(audio.context===kept && !kept.closed,"Unsupported rate preserves playback");
 })();`;
 let finished = false, failure;
-new Function("previewData", "simulationData", source + "\n" + tests)(previewData, simulationData).then(
+new Function("bressanData","previewData", "simulationData", source + "\n" + tests)(bressanData,previewData, simulationData).then(
   () => { finished = true; }, error => { failure = error; finished = true; }
 );
 drainMicrotasks();

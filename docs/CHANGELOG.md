@@ -6,6 +6,7 @@ These versions identify the browser app. Instrument firmware has separate versio
 
 | Version | Applies to | Change |
 | --- | --- | --- |
+| 26.2.65 | PicoRecorder | Default to Bressan Alto at A440. Traverso (c. 1740) remains selectable. |
 | 26.2.64 | OpenPipe | Assigned drone notes follow changes to the chanter tonic. |
 | 26.2.63 | OpenPipe | Configure single tap, double tap and hold on XIAO RP2040 from 26.3.21. Browser drones now reach B5. |
 | 26.2.62 | OpenPipe | Moved bass level below the tonic and added two optional browser drones. Both start with No note and 0% level. |

@@ -26,6 +26,16 @@ async function check(sampleRate) {
     assert(result.every(Number.isFinite));
     return result;
   }
+  assert.equal(audio.bressan.notes.length,32);
+  for(let note=65;note<=96;note++){
+    audio.update(true,9,note,0,false,0,false,1,0,1.62);
+    render(20);
+    const samples=render(36);
+    assert(Math.max(...samples)>.05 && Math.max(...samples.map(Math.abs))<.65);
+    const period=Math.round(sampleRate/(440*2**((note-69)/12)));
+    const diff=samples.slice(period).reduce((s,x,i)=>s+(x-samples[i])**2,0);
+    assert(diff/samples.reduce((s,x)=>s+x*x,0)<.35,"Bressan pitch "+note);
+  }
   for(const note of [60,69,71,74]){
     audio.update(true,8,note,0,false,0,true,1,0,1.62);
     render(16);

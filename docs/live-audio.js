@@ -8,8 +8,8 @@ class ChanterPreview {
         return response.json();
       });
     this.loading ??= Promise.all([
-      load("preview-samples.json"), load("simulation-data.json?v=26.2.57"),
-    ]).then(([samples, simulation]) => {
+      load("preview-samples.json"), load("bressan-a440.json"), load("simulation-data.json?v=26.2.57"),
+    ]).then(([samples, bressan, simulation]) => {
       this.samples = samples;
       this.fingerings = simulation.fingerings;
       this.traverso = {
@@ -22,6 +22,7 @@ class ChanterPreview {
         drone: simulation.traverso.drone.pcm,
         droneRootHz: simulation.traverso.drone.rootHz,
       };
+      this.bressan = {...this.traverso, notes:bressan.notes};
     }).catch(error => {
       this.loading = undefined;
       throw error;
@@ -73,7 +74,7 @@ class ChanterPreview {
       loops.push(Float32Array.from({length:size+taps}, (_,i) =>
         pcm[((i - taps/2 + 1) % size + size) % size] / 32768));
     };
-    for (const bank of [...this.samples.banks,this.traverso]) {
+    for (const bank of [...this.samples.banks,this.traverso,this.bressan]) {
       for (const [,pcm] of bank.notes) add(pcm);
       add(bank.drone);
     }
@@ -112,7 +113,7 @@ class ChanterPreview {
     if (!this.context || !this.samples || this.processor) return;
     try {
       this.moduleReady ??= this.context.audioWorklet.addModule(
-        new URL("loop-engine.js?v=26.2.64",document.baseURI));
+        new URL("loop-engine.js?v=26.2.65",document.baseURI));
       await this.moduleReady;
       if (!this.wantEnhanced || this.processor) return;
       const node = new AudioWorkletNode(this.context,"openpipe-loops",{
@@ -198,7 +199,7 @@ class ChanterPreview {
   }
 
   update(enabled, bankId, note, droneNote, touchOn, droneLevel = 35, useTraverso = false, expression = 1, bend = 0, melodyLevel = 0.27, smooth = false, mod = 0) {
-    const bank = bankId === 8 && useTraverso ? this.traverso : this.samples?.banks[bankId - 3];
+    const bank = bankId === 9 ? this.bressan : bankId === 8 && useTraverso ? this.traverso : this.samples?.banks[bankId - 3];
     const bankKey = bankId === 8 && useTraverso ? "traverso" : bankId;
     const playing = enabled && bank && note !== null;
     const noteKey = playing ? bankKey + ":" + note : "";

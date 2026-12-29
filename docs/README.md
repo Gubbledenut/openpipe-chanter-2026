@@ -54,6 +54,7 @@ Record browser changes in [the app changelog](CHANGELOG.md). Keep board releases
 ## Credits
 
 - **Xulio Coira** — original OpenPipe developer. Fingering generator and original sound samples used by this continuation.
+- **[The Bate Collection, University of Oxford](https://www.bate.ox.ac.uk/soundfonts)** — Bressan Alto recorder, retuned to A440 and adapted into 32 level-matched loops in `bressan-a440.json`. The recordings are separate from the software licence. Confirm non-commercial redistribution terms before publication.
 - **Itai Weissman**, [Dgtal Revival](https://www.dgtalrevival.com/) — Traverso (ca. 1740) recordings, used with permission.
 - [Teensycorder](https://www.koopinstruments.com/instrument-projects/teensycorder) was developed by **Michael Koopman of KOOP Instruments**. The original Teensy 3.2 sketch is © 2020 Michael Koopman, licensed under the [GNU GPL version 3 or later](https://www.gnu.org/licenses/gpl-3.0.html). The Picocorder’s Original Teensycorder profile and live chart use his Baroque recorder fingerings.
 - **David Jacobs** — further development and maintenance of OpenPipe Chanter 2026.
