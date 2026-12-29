@@ -447,6 +447,44 @@ soundState.selectedDrone = NONE;
 render();
 assert(!element("drone-controls").hidden && element("drone-unavailable").hidden,
   "new board firmware enables independent drone tuning");
+{
+  const original={...preview}, wasOn=speakerOn, previousGate=latestTouchOn;
+  const active=new Set();
+  preview.samples={banks:[{drone:[0,1]}]};
+  preview.context={currentTime:0};
+  preview.playVoice=(_,note)=>{const v={note};active.add(v);return v;};
+  preview.stopVoice=v=>active.delete(v);
+  speakerOn=latestTouchOn=true;
+  chanterMixer.clearDrones();
+  renderLive();
+  for(const i of [2,3]){
+    const note=element("op-note"+i),level=element("op-level"+i),apply=element("op-apply"+i);
+    assert(note.value==="" && level.value==="0" && level.disabled,"Optional drone starts empty and silent");
+    note.value=String(i===2?50:57);note.onchange();
+    assert(!apply.disabled && level.disabled,"Selecting a pitch waits for Apply");
+    apply.onclick();
+    level.value="23";level.oninput();
+  }
+  assert([...active].map(v=>v.note).join(",")==="50,57","Two independent browser drones");
+  element("op-mute2").onclick();
+  assert(active.size===1 && [...active][0].note===57,"Mute only one drone");
+  element("op-mute2").onclick();
+  assert(active.size===2 && element("op-level2").value==="23","Restore independent level");
+  latestTouchOn=false;renderLive();
+  assert(active.size===0,"Touch release stops both loops");
+  latestTouchOn=true;renderLive();
+  deviceState.buttonFlags=0;renderLive();
+  assert(active.size===0,"Hardware mute stops both loops");
+  delete deviceState.buttonFlags;renderLive();
+  assert(active.size===2,"Hardware unmute restores both loops");
+  element("op-note2").value="";element("op-note2").onchange();element("op-apply2").onclick();
+  assert(active.size===1 && element("op-level2").value==="0","Clear assigned pitch");
+  chanterMixer.clearDrones();
+  assert(active.size===0,"Clear all extra drones on device change");
+  for(const k of Object.keys(preview))delete preview[k];
+  Object.assign(preview,original);
+  speakerOn=wasOn;latestTouchOn=previousGate;
+}
 names = ["Gaita Galega", "OHMI Highland"];
 deviceState = {active: 0, breathMode: 0, variantId: 14, versionLabel: "A26.3.13", versionParts: [26, 3, 13]};
 element("breath-choice").value = "0";

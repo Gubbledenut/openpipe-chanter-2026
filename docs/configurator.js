@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.61, firmware support: 26.3.20
+// OpenPipe 2026 Configurator 26.2.62, firmware support: 26.3.20
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -533,6 +533,75 @@ function warblMidi(event) {
   playWarbl();
 }
 
+const chanterMixer=(()=>{
+  // Two computer-only loops share the selected bass timbre and chanter gate.
+  const control=key=>byId("op-"+key);
+  const drones=[1,2,3].map(i=>{
+    const slider=i===1?droneLevel:control("level"+i);
+    const mute=control("mute"+i), choice=i>1 && control("note"+i), apply=i>1 && control("apply"+i);
+    const d={i,slider,mute,choice,apply,note:null,previous:i===1?35:25};
+    if(i>1){
+      choice.replaceChildren(new Option(tr("No note"),""),...Array.from({length:48},(_,j)=>new Option(noteLabel(j+24),j+24)));
+      choice.onchange=()=>{apply.disabled=choice.value===String(d.note??"");};
+      apply.onclick=()=>{
+        d.note=choice.value===""?null:Number(choice.value);
+        if(d.note===null)slider.value="0";
+        apply.disabled=true;
+        renderLive();
+      };
+      slider.oninput=()=>renderLive();
+    }
+    mute.onclick=()=>{
+      if(Number(slider.value)>0){d.previous=Number(slider.value);slider.value="0";}
+      else slider.value=String(d.previous);
+      renderLive();
+    };
+    return d;
+  });
+  function releaseDrone(d){
+    if(d.loop && d.ctx===preview.context && d.ctx.state!=="closed")preview.stopVoice(d.loop);
+    d.loop=null;
+  }
+  function clearDrones(){
+    for(const d of drones.slice(1)){
+      releaseDrone(d);
+      d.note=null;d.choice.value="";d.slider.value="0";d.previous=25;
+      d.apply.disabled=true;d.slider.disabled=true;
+    }
+  }
+  function renderDrones(b,gate,traverso){
+    const master=deviceState?.variantId===15 ? Number(byId("op-master").value)/100 : 1;
+    const muted=(deviceState?.buttonFlags??1)!==1;
+    const bankData=b===8 && traverso?preview.traverso:preview.samples?.banks?.[b-3];
+    for(const d of drones){
+      const off=d.i>1 && d.note===null;
+      const level=muted?0:Number(d.slider.value);
+      d.mute.disabled=off || muted;
+      d.mute.textContent=tr(level?"Mute":off || muted?"Muted":"Unmute");
+      d.mute.setAttribute("aria-label",d.mute.textContent+" "+(d.i===1?"bass drone":"drone "+d.i));
+      if(d.i===1)continue;
+      d.slider.disabled=off || muted;
+      control("value"+d.i).textContent=level+"%";
+      const ctx=preview.context;
+      if(!deviceState || !speakerOn || !gate || !level || off || !ctx || !bankData?.drone){
+        releaseDrone(d);continue;
+      }
+      const pitch=d.note;
+      const gain=.085*level/35*master;
+      if(!d.loop || d.ctx!==ctx || d.pcm!==bankData.drone){
+        releaseDrone(d);
+        d.loop=preview.playVoice(bankData.drone,pitch,gain,bankData.droneRootHz,true);
+        d.ctx=ctx;d.pcm=bankData.drone;
+      }else{
+        if(d.pitch!==pitch)preview.tuneVoice(d.loop.source,pitch,d.loop.rootHz);
+        if(d.gain!==gain)d.loop.gain.gain.setTargetAtTime(gain,ctx.currentTime,.008);
+      }
+      d.pitch=pitch;d.gain=gain;
+    }
+  }
+  return {renderDrones,clearDrones};
+})();
+
 function renderLive() {
   if (recorderActive || warblActive) {
     speaker.disabled = speakerStarting;
@@ -568,6 +637,8 @@ function renderLive() {
     (deviceState?.variantId === 14 && deviceState?.breathMode === 1 &&
       (supportsAllBreathFingerings(deviceState) ||
         fingeringKey(names[deviceState.active]) === "GAITA GALEGA"));
+  const gate=usingBreath ? latestBreathOn : latestTouchOn;
+  chanterMixer.renderDrones(soundState?.sound,gate??(played!==null),soundName(8)==="Traverso");
   if (deviceState?.variantId === 15) {
     const master = Number(byId("op-master").value)/100;
     const level = usingBreath ? picoExpression ** 0.4 : 1;
@@ -897,6 +968,7 @@ function render() {
   applyTonic.disabled = tonicChoice.disabled || Number(tonicChoice.value) === soundState?.selectedTonic;
   const droneAvailable = tonicAvailable && (soundState.browserOnly || soundState.selectedDrone !== undefined);
   byId("drone-controls").hidden = !droneAvailable;
+  byId("op-reset").hidden=byId("reset-tuning-help").hidden=!tonicAvailable;
   byId("drone-unavailable").hidden = !tonicAvailable || droneAvailable;
   droneChoice.disabled = !droneAvailable || busy;
   applyDrone.disabled = droneChoice.disabled || Number(droneChoice.value) === currentDrone(soundState.tonic);
@@ -1554,6 +1626,7 @@ function recorderMidi(event) {
   playRecorder();
 }
 function recorderView(show) {
+  chanterMixer.clearDrones();
   clearRecorderRetry();
   joystickReset();
   motionReset();
@@ -2602,6 +2675,7 @@ async function change(command, override) {
         updateTonicChoice(soundState.tonic);
       }
       updateDroneChoice();
+      if(resetTonic)chanterMixer.clearDrones();
       status.textContent = resetTonic ? tr("Default tuning restored.") : tr("Computer playback settings applied.");
       return;
     }
@@ -2616,6 +2690,7 @@ async function change(command, override) {
         updateTonicChoice(state.tonic);
       }
       updateDroneChoice();
+      if(resetTonic)chanterMixer.clearDrones();
       status.textContent = resetTonic ? tr("Default tuning restored.") :
         command === TONIC_APPLY ? tr("Chanter tonic applied.") :
         command === DRONE_APPLY ? tr("Drone note applied.") : tr("Sample set applied.");

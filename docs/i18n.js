@@ -1,6 +1,16 @@
 "use strict";
 
 const translations = {
+  "Bass drone": ["Bordón grave", "Bourdon basse", "Bassbordun"],
+  "Drone 2": ["Bordón 2", "Bourdon 2", "Bordun 2"],
+  "Drone 3": ["Bordón 3", "Bourdon 3", "Bordun 3"],
+  "No note": ["Sin nota", "Aucune note", "Kein Ton"],
+  "Level": ["Nivel", "Niveau", "Pegel"],
+  "Mute": ["Silenciar", "Couper", "Stumm"],
+  "Muted": ["Silenciado", "Coupé", "Stumm"],
+  "Unmute": ["Activar", "Activer", "Ein"],
+  "Apply each note, then adjust its level. Drones 2 and 3 play in the browser only. Choose No note and Apply to clear a drone.": ["Aplica cada nota y ajusta su nivel. Los bordones 2 y 3 solo suenan en el navegador. Aplica Sin nota para borrar un bordón.", "Appliquez chaque note puis réglez son niveau. Les bourdons 2 et 3 jouent uniquement dans le navigateur. Appliquez Aucune note pour effacer un bourdon.", "Jeden Ton anwenden und den Pegel einstellen. Bordun 2 und 3 erklingen nur im Browser. Zum Löschen Kein Ton anwenden."],
+  "Restores the default tonic and bass drone and clears drones 2 and 3.": ["Restablece la tónica y el bordón grave y borra los bordones 2 y 3.", "Rétablit la tonique et le bourdon basse et efface les bourdons 2 et 3.", "Setzt Grundton und Bassbordun zurück und löscht Bordun 2 und 3."],
   "Chanter stop delay": ["Retardo de corte", "Délai d’arrêt du chanter", "Abschaltverzögerung"],
   "Bridges short gaps between notes in browser audio. New notes start immediately. Set to 0 ms to turn off.": ["Cubre pausas breves entre notas en el navegador. Las notas nuevas suenan de inmediato. 0 ms desactiva la función.", "Comble les courtes interruptions entre les notes dans le navigateur. Les nouvelles notes démarrent immédiatement. 0 ms désactive la fonction.", "Überbrückt kurze Pausen zwischen Tönen im Browser. Neue Töne starten sofort. 0 ms schaltet die Funktion aus."],
   "Breath onset (mV)": ["Umbral de soplo (mV)", "Seuil de souffle (mV)", "Atemschwelle (mV)"],

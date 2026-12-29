@@ -33,6 +33,8 @@ On macOS, open **Audio MIDI Setup → Window → Show MIDI Studio → Bluetooth 
 
 Expand **Settings** in the active instrument view for **Audio engine** and **Sample rate**. Supported chanters and recorders also show **Latency** directly in Settings. It changes note stability timing independently of the browser sample rate.
 
+**Chanter drones** — Enable the speaker and expand Audio. The bass drone keeps its existing settings. For Drone 2 or 3, select a note, click Apply and raise its level. Mute remembers that level. Choose No note and click Apply to clear a voice. Both extra drones use the selected bank in the browser only. They reset to No note and 0% when you reconnect or reset tuning. No firmware update is needed for these two voices.
+
 **Recorder playback** — Turn on the speaker and choose a sample set. Change it while holding a note to compare sounds. The melody and drone have separate level sliders. The drone starts muted on every connection. Choose a drone note (initially C3) and raise its slider to hear it while playing. Return it to 0% for melody alone. These controls affect browser audio only.
 
 **Audio engine** — Standard is selected each time the page opens. In supported secure browsers choose Enhanced to try AudioWorklet playback with band-limited interpolation, smoothed pitch and gain, and short crossfades. Switch during a held note to compare the same samples, tuning and level. Browser audio changes only. MIDI output and the instrument’s own Wi-Fi page are unchanged. If Enhanced cannot start the player returns to Standard.

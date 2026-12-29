@@ -342,3 +342,29 @@ body:has(#pc-panel:not([hidden])) .configurator-version {color:#86e4b4;font-weig
   #pc-sensors .pad-levels > *{grid-template-columns:3rem 1fr 4rem 3.5rem;font-size:.75rem}
   #pc-sensors .pad-levels input{padding:.35rem}
 }
+
+/* Chanter drone controls */
+#tonic-controls,#op-drones{container-type:inline-size}
+#drone-controls{display:contents}
+#drone-controls[hidden]+.op-fader:before{content:"Bass drone";grid-column:1/-1;grid-row:1}
+#drone-controls[hidden]+.op-fader{padding-top:1.5rem;position:relative}
+#drone-controls[hidden]+.op-fader:before{position:absolute;top:-1.5rem}
+.op-tonic,.op-drone{display:grid;grid-template-columns:minmax(6.4rem,1fr) minmax(7.6rem,1.45fr) 6rem;align-items:center;gap:.45rem;padding:.65rem 0}
+.op-drone{border-top:1px solid #364743}
+:is(.op-tonic,.op-drone) :is(label,select,button){margin:0;min-width:0;font-size:.88rem}
+:is(.op-tonic,.op-drone) :is(select,button){padding:.4rem;min-height:2.3rem}
+.op-fader{grid-column:1/-1;display:grid;grid-template-columns:minmax(6.4rem,1fr) minmax(2rem,1.45fr) 6rem;align-items:center;gap:.45rem}
+.op-fader label{font-weight:400;color:#c2d2cc}
+.op-fader input[type=range],.op-fader #drone-level{width:100%;min-width:0;margin:0;accent-color:#86e4b4;grid-column:2;grid-row:1}
+.op-fader output{grid-column:1;grid-row:1;justify-self:end;color:#86e4b4;font-size:.85rem;font-variant-numeric:tabular-nums}
+.op-fader label{grid-row:1;grid-column:1}
+.op-fader button{grid-column:3;grid-row:1}
+.op-fader #drone-level-label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+
+
+@container(max-width:22rem){
+ .op-tonic,.op-drone{grid-template-columns:1fr 6rem}
+ #drone-controls label,:is(.op-tonic,.op-drone)>label{grid-column:1/-1}
+ .op-fader{grid-template-columns:3rem 1fr 6rem}
+ .op-fader label{display:none}
+}
