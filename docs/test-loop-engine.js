@@ -14,6 +14,10 @@ async function check(sampleRate) {
   const Preview=vm.runInNewContext(read("live-audio.js")+"\nChanterPreview",env);
   const audio=new Preview();
   await audio.loadSamples();
+  assert.equal(audio.bressan,undefined);
+  const chanterLoops=audio.prepareLoops().loops.length;
+  await audio.loadSamples(true);
+  assert.equal(audio.prepareLoops().loops.length,chanterLoops+32);
   audio.context={sampleRate};
   const engine=new Processor({processorOptions:audio.prepareLoops()});
   audio.processor={port:{postMessage:data=>engine.port.onmessage({data})}};

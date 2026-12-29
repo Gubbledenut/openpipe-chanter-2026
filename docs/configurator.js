@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.65, firmware support: XIAO 26.3.21, others 26.3.20
+// OpenPipe 2026 Configurator 26.2.66, firmware support: XIAO 26.3.21, others 26.3.20
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -293,7 +293,7 @@ if (sampleRateChoice && window.AudioContext) {
     speakerStarting=true;
     renderLive();
     try {
-      await preview.start(selectedRate());
+      await preview.start(selectedRate(), recorderActive);
       previousRateChoice=sampleRateChoice.value;
     } catch {
       sampleRateChoice.value=previousRateChoice;
@@ -938,11 +938,11 @@ speaker.addEventListener("click", async () => {
     audioControlsBusy(true);
     const rate=selectedRate();
     try {
-      await preview.start(rate);
+      await preview.start(rate, recorderActive);
     } catch (error) {
       if (!rate) throw error;
       previousRateChoice=sampleRateChoice.value="0";
-      await preview.start(0);
+      await preview.start(0, recorderActive);
       byId("engine-message").textContent="Requested rate unavailable. Using Auto.";
     }
     if (attempt === generation) speakerOn = true;
@@ -1595,9 +1595,13 @@ function updatePressure(pressure, onset, full) {
 }
 let recorderBreath = 0, recorderBend = 0;
 // Browser-only mixer. Never send these settings to the instrument.
-pc("bank").replaceChildren(new Option("Bressan Alto · A440","9"),
+function recorderBanks(show){
+  pc("bressan-credit").hidden=!show;
+  if(!show){pc("bank").replaceChildren();return;}
+  pc("bank").replaceChildren(new Option("Bressan Alto · A440","9"),
   ...sampleBanks.map(id=>new Option(id===8?"Traverso · c. 1740":sampleLabel(id),String(id))));
-pc("bank").value="9";
+  pc("bank").value="9";
+}
 pc("drone").replaceChildren(...seq(24,49).map(n=>new Option(pcNote(n),String(n))));
 pc("drone").value="48";
 function playRecorder() {
@@ -1665,6 +1669,7 @@ function recorderView(show) {
   sensorReset();
   clearRecorderImage();
   recorderActive = show;
+  recorderBanks(show);
   if (show) {
     pc("mix").value="0";
     recorderMixerLabels();

@@ -1,10 +1,10 @@
 // Bump with each Configurator release. Only cache public assets in this app.
 const root = self.registration.scope;
 const prefix = "openpipe:" + root + ":";
-const cacheName = prefix + "26.2.65";
+const cacheName = prefix + "26.2.66";
 const files = [
   "index.html", "styles.css", "configurator.js", "i18n.js", "live-audio.js", "loop-engine.js",
-  "live-fingerings.js", "simulation-data.json", "preview-samples.json", "bressan-a440.json",
+  "live-fingerings.js", "simulation-data.json", "preview-samples.json",
   "simulation.html", "simulation.css", "simulation-core.js", "simulation.js",
   "ble-offline.js", "offline.js", "app.webmanifest", "openpipe-192.png", "openpipe-512.png",
   "fingering-charts/Gaita_Asturiana_fingering.svg",
@@ -46,6 +46,17 @@ self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
   url.search = "";
   if (url.href === root) url.pathname += "index.html";
+  if(url.href===new URL("bressan-a440.json",root).href){
+    event.respondWith((async()=>{
+      const cache=await caches.open(cacheName);
+      const hit=await cache.match(url.href);
+      if(hit)return hit;
+      const response=await fetch(event.request);
+      if(response.ok)await cache.put(url.href,response.clone()).catch(()=>{});
+      return response;
+    })());
+    return;
+  }
   if (!assets.has(url.href)) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);

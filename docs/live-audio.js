@@ -1,15 +1,15 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 // Browser playback uses the firmware's PCM loops; see the project README for credits.
 class ChanterPreview {
-  async loadSamples() {
+  async loadSamples(recorder=false) {
     const load = path => fetch(new URL(path, document.baseURI))
       .then(response => {
         if (!response.ok) throw new Error(tr("Could not load the sample banks."));
         return response.json();
       });
     this.loading ??= Promise.all([
-      load("preview-samples.json"), load("bressan-a440.json"), load("simulation-data.json?v=26.2.57"),
-    ]).then(([samples, bressan, simulation]) => {
+      load("preview-samples.json"), load("simulation-data.json?v=26.2.57"),
+    ]).then(([samples, simulation]) => {
       this.samples = samples;
       this.fingerings = simulation.fingerings;
       this.traverso = {
@@ -22,23 +22,35 @@ class ChanterPreview {
         drone: simulation.traverso.drone.pcm,
         droneRootHz: simulation.traverso.drone.rootHz,
       };
-      this.bressan = {...this.traverso, notes:bressan.notes};
+
     }).catch(error => {
       this.loading = undefined;
       throw error;
     });
     await this.loading;
+    if(recorder && !this.bressan){
+      this.recorderLoad ??= load("bressan-a440.json").then(bank=>{
+        this.bressan={...this.traverso,notes:bank.notes};
+        this.loopData=null;
+        if(this.processor){
+          this.processor.port.postMessage(null);
+          this.processor=null;
+          this.lastFrame=null;
+        }
+      }).catch(error=>{this.recorderLoad=null;throw error;});
+      await this.recorderLoad;
+    }
   }
 
-  async start(rate = 0) {
+  async start(rate = 0, recorder=false) {
     if (this.context && this.requestedRate === rate) {
-      await Promise.all([this.context.resume(), this.loadSamples()]);
+      await Promise.all([this.context.resume(), this.loadSamples(recorder)]);
     } else {
       // A context's rendering rate is fixed at creation. Keep the current
       // player intact until the browser accepts and starts the replacement.
       const next = rate ? new AudioContext({sampleRate:rate}) : new AudioContext();
       try {
-        await Promise.all([next.resume(), this.loadSamples()]);
+        await Promise.all([next.resume(), this.loadSamples(recorder)]);
       } catch (error) {
         next.close?.().catch(()=>{});
         throw error;
@@ -74,7 +86,7 @@ class ChanterPreview {
       loops.push(Float32Array.from({length:size+taps}, (_,i) =>
         pcm[((i - taps/2 + 1) % size + size) % size] / 32768));
     };
-    for (const bank of [...this.samples.banks,this.traverso,this.bressan]) {
+    for (const bank of [...this.samples.banks,this.traverso,this.bressan].filter(Boolean)) {
       for (const [,pcm] of bank.notes) add(pcm);
       add(bank.drone);
     }
@@ -113,7 +125,7 @@ class ChanterPreview {
     if (!this.context || !this.samples || this.processor) return;
     try {
       this.moduleReady ??= this.context.audioWorklet.addModule(
-        new URL("loop-engine.js?v=26.2.65",document.baseURI));
+        new URL("loop-engine.js?v=26.2.66",document.baseURI));
       await this.moduleReady;
       if (!this.wantEnhanced || this.processor) return;
       const node = new AudioWorkletNode(this.context,"openpipe-loops",{
