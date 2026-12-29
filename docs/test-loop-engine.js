@@ -32,13 +32,28 @@ async function check(sampleRate) {
   }
   assert.equal(audio.bressan.notes.length,32);
   for(let note=65;note<=96;note++){
-    audio.update(true,9,note,0,false,0,false,1,0,1.62);
+    audio.update(true,9,note,0,false,0,false,1,0,1.62,false,0,true);
     render(20);
     const samples=render(36);
     assert(Math.max(...samples)>.05 && Math.max(...samples.map(Math.abs))<.65);
     const period=Math.round(sampleRate/(440*2**((note-69)/12)));
     const diff=samples.slice(period).reduce((s,x,i)=>s+(x-samples[i])**2,0);
     assert(diff/samples.reduce((s,x)=>s+x*x,0)<.35,"Bressan pitch "+note);
+  }
+  for(const smooth of [false,true]){
+    const play=(n,e)=>audio.update(true,9,n,0,false,0,false,e,0,1.62,smooth,0,true);
+    play(69,1);
+    render(1);
+    const held=engine.voices.find(v=>v.key==="rec:9:69");
+    const start=held.envelope;
+    play(69,.4);
+    render(1);
+    assert(held.envelope>start && held.expression<held.target/.4);
+    play(71,1);
+    render(1);
+    assert(held.envelope>0 && held.envelope<2*start);
+    render(Math.ceil(.012*sampleRate/128));
+    assert(held.gain<1e-6);
   }
   for(const note of [60,69,71,74]){
     audio.update(true,8,note,0,false,0,true,1,0,1.62);

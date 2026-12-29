@@ -125,7 +125,7 @@ class ChanterPreview {
     if (!this.context || !this.samples || this.processor) return;
     try {
       this.moduleReady ??= this.context.audioWorklet.addModule(
-        new URL("loop-engine.js?v=26.2.66",document.baseURI));
+        new URL("loop-engine.js?v=26.2.67",document.baseURI));
       await this.moduleReady;
       if (!this.wantEnhanced || this.processor) return;
       const node = new AudioWorkletNode(this.context,"openpipe-loops",{
@@ -170,7 +170,14 @@ class ChanterPreview {
     if (!voice) return;
     const time = this.context.currentTime;
     if(voice.lfo)voice.lfo.stop(time+.020);
-    if (voice.smooth) {
+    if (voice.envelope) {
+      // Preserve the instantaneous level even if the attack is unfinished.
+      const param = voice.envelope.gain;
+      const level = Math.min(1, Math.max(0, (time - voice.start) / .008));
+      param.cancelScheduledValues(time);
+      param.linearRampToValueAtTime(level, time);
+      param.linearRampToValueAtTime(0, time + .012);
+    } else if (voice.smooth) {
       const param = voice.gain.gain;
       if (param.cancelAndHoldAtTime) param.cancelAndHoldAtTime(time);
       else {
@@ -189,7 +196,7 @@ class ChanterPreview {
       this.context.currentTime);
   }
 
-  playVoice(pcm, note, gain, rootHz, smooth = false) {
+  playVoice(pcm, note, gain, rootHz, smooth = false, recorder = false) {
     const context = this.context;
     if (smooth && !this.buffers) this.buffers = new WeakMap();
     let buffer = smooth && this.buffers.get(pcm);
@@ -203,6 +210,18 @@ class ChanterPreview {
     source.loop = true;
     this.tuneVoice(source, note, rootHz);
     const volume = context.createGain();
+    if (recorder) {
+      // Expression changes affect volume only, never the note envelope.
+      const envelope = context.createGain();
+      const start = context.currentTime;
+      volume.gain.value = gain;
+      envelope.gain.value = 0;
+      envelope.gain.setValueAtTime(0, start);
+      envelope.gain.linearRampToValueAtTime(1, start + .008);
+      source.connect(envelope).connect(volume).connect(context.destination);
+      source.start(start);
+      return {source, gain:volume, envelope, start, rootHz, smooth};
+    }
     volume.gain.setValueAtTime(0, context.currentTime);
     volume.gain.linearRampToValueAtTime(gain, context.currentTime + (smooth ? 0.012 : 0.008));
     source.connect(volume).connect(context.destination);
@@ -210,11 +229,11 @@ class ChanterPreview {
     return {source, gain: volume, rootHz, smooth};
   }
 
-  update(enabled, bankId, note, droneNote, touchOn, droneLevel = 35, useTraverso = false, expression = 1, bend = 0, melodyLevel = 0.27, smooth = false, mod = 0) {
+  update(enabled, bankId, note, droneNote, touchOn, droneLevel = 35, useTraverso = false, expression = 1, bend = 0, melodyLevel = 0.27, smooth = false, mod = 0, recorder = false) {
     const bank = bankId === 9 ? this.bressan : bankId === 8 && useTraverso ? this.traverso : this.samples?.banks[bankId - 3];
     const bankKey = bankId === 8 && useTraverso ? "traverso" : bankId;
     const playing = enabled && bank && note !== null;
-    const noteKey = playing ? bankKey + ":" + note : "";
+    const noteKey = playing ? (recorder ? "rec:" : "") + bankKey + ":" + note : "";
     const dronePlaying = enabled && bank && (touchOn ?? playing);
     const droneBank = dronePlaying ? bankKey : null;
     const droneGain = 0.085 * droneLevel / 35;
@@ -228,6 +247,7 @@ class ChanterPreview {
         const [,pcm,root] = this.nearest(bank,note);
         melody = this.loopVoice(noteKey,pcm,root,note+bend,melodyGain);
         melody.mod=mod;
+        melody.recorder=recorder;
       }
       if (dronePlaying) drone = this.loopVoice(droneBank,bank.drone,bank.droneRootHz,droneNote,droneGain);
       this.processor.port.postMessage({melody,drone,smooth});
@@ -238,7 +258,7 @@ class ChanterPreview {
       this.chanter = null;
       if (playing) {
         const [, pcm, rootHz] = this.nearest(bank,note);
-        this.chanter = this.playVoice(pcm, note, melodyGain, rootHz, smooth);
+        this.chanter = this.playVoice(pcm, note, melodyGain, rootHz, smooth, recorder);
       }
       this.noteKey = noteKey;
     }

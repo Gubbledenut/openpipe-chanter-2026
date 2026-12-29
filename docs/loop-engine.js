@@ -10,9 +10,12 @@ class OpenPipeLoops extends AudioWorkletProcessor {
     this.phases = phases;
     this.glide = 1 - Math.exp(-1 / (sampleRate * .002));
     this.softFade = 1 - Math.exp(-1 / (sampleRate * .004));
+    this.attackStep = 1 / Math.round(sampleRate * .008);
+    this.releaseFrames = Math.round(sampleRate * .012);
+    this.expressionStep = 1 - Math.exp(-1 / (sampleRate * .006));
     this.vibratoStep=2*Math.PI*5.5/sampleRate;
     this.voices = Array.from({length:8}, () => ({
-      vibrato:0,depth:0,mod:0,key:null, gain:0, target:0, offset:0, rate:0, speed:0, filter:0, wave:null
+      recorder:false, envelope:0, expression:0, releaseStep:0, vibrato:0,depth:0,mod:0,key:null, gain:0, target:0, offset:0, rate:0, speed:0, filter:0, wave:null
     }));
     this.port.onmessage = ({data}) => {
       if (data === null) this.closing = true;
@@ -29,6 +32,10 @@ class OpenPipeLoops extends AudioWorkletProcessor {
       const v = this.voices[i];
       if (next && v.key === next.key) slot = v;
       else {
+        if (v.recorder && v.key !== null) {
+          // Freeze expression while the previous note fades independently.
+          v.releaseStep = v.envelope / this.releaseFrames;
+        }
         v.target = 0;
         v.key = null;
         if (slot.key !== next?.key && v.gain < slot.gain) slot = v;
@@ -37,6 +44,11 @@ class OpenPipeLoops extends AudioWorkletProcessor {
     if (!next) return;
     if (slot.key !== next.key) {
       slot.key = next.key;
+      slot.recorder = !!next.recorder;
+      slot.envelope = 0;
+      slot.expression = next.gain;
+      slot.releaseStep = 0;
+      if (slot.recorder) slot.depth = slot.vibrato = 0;
       slot.offset = 0;
       slot.gain = 0;
       slot.rate = next.rate;
@@ -66,7 +78,15 @@ class OpenPipeLoops extends AudioWorkletProcessor {
         const base = Math.floor((x - pos) * phases + .5) * taps;
         let sample = 0;
         for (let j=0; j<taps; ++j) sample += pcm[pos+j] * table[base+j];
-        gain += fade * (v.target - gain);
+        if (v.recorder) {
+          if (v.key === null) {
+            v.envelope = Math.max(0, v.envelope - v.releaseStep);
+          } else {
+            v.envelope = Math.min(1, v.envelope + this.attackStep);
+            v.expression += this.expressionStep * (v.target - v.expression);
+          }
+          gain = v.envelope * v.expression;
+        } else gain += fade * (v.target - gain);
         rate += this.glide * (v.speed - rate);
         out[i] += gain * sample;
         if(v.mod || v.depth>1e-6){

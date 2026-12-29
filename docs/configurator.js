@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.66, firmware support: XIAO 26.3.21, others 26.3.20
+// OpenPipe 2026 Configurator 26.2.67, firmware support: XIAO 26.3.21, others 26.3.20
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -1616,7 +1616,7 @@ function playRecorder() {
   const expression = recorderMode === 0 ? Math.pow(level, 0.4) : level;
   playPreview(speakerOn, bank, liveNote, droneOn ? Number(pc("drone").value) : 0,
     droneOn, mix, traverso, volume / 100 * expression * (joyGain*joyExpr/16129),
-    recorderBend, (bank===9 || traverso) ? 1.62 : 0.59, sampleRateChoice?.value === "android", joyMod);
+    recorderBend, (bank===9 || traverso) ? 1.62 : 0.59, sampleRateChoice?.value === "android", joyMod, true);
 }
 function recorderMixerLabels() {
   const muted = Number(pc("mix").value) === 0;

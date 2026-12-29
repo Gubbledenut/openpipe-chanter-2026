@@ -20,6 +20,7 @@ const sources = [];
 function setTimeout(fn){fn();}
 class Param {
   cancelAndHoldAtTime() {}
+  cancelScheduledValues() {}
   setValueAtTime(value) { this.value = value; }
   setTargetAtTime(value) { this.value = value; }
   linearRampToValueAtTime(value) { this.value = value; }
@@ -129,6 +130,15 @@ return (async () => {
   assert(first.source.stopped && first.gain.gain.value===0,"Outgoing voice released");
   play(71);
   assert(first.source.buffer===audio.chanter.source.buffer,"Reuse B4 PCM");
+  await audio.loadSamples(true);
+  const recorder=(n,e)=>audio.update(true,9,n,0,false,0,false,e,0,1.62,false,0,true);
+  recorder(69,1);
+  const held=audio.chanter;
+  audio.context.currentTime+=.003;
+  recorder(69,.3);
+  assert(held===audio.chanter && held.envelope.gain.value===1,"Expression preserves recorder attack");
+  recorder(71,1);
+  assert(held.source.stopped && held.envelope.gain.value===0,"Short recorder release");
   const kept=audio.context;
   try { await audio.start(12345); } catch {}
   assert(audio.context===kept && !kept.closed,"Unsupported rate preserves playback");
