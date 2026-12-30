@@ -77,7 +77,7 @@ Independent drone tuning on the board requires firmware compiled from the update
 
 ## Fingering charts
 
-These presets use the chanter electrode layout. Soprano Recorder (Single Holes) is a chanter preset. For the separate recorder instrument, see the [PicoRecorder profiles](https://github.com/Gubbledenut/PicoRecorder_2026#fingering-profiles).
+These presets use the chanter electrode layout. Single Hole Recorder uses T1 and holes 1–7. T2 is unused. Cover all eight for C4. Play half-thumb notes with T1 open. T1 alone gives C♯5 and holes 1 and 2 give A5. Bell-only notes are omitted. Older firmware retains the soprano chart. For the separate recorder instrument, see the [PicoRecorder profiles](https://github.com/Gubbledenut/PicoRecorder_2026#fingering-profiles).
 
 ● Closed · ○ Open · ⊖ Either. The note and treble staff appear above the holes. Repeated pitches show alternate fingerings.
 
@@ -91,7 +91,7 @@ These presets use the chanter electrode layout. Soprano Recorder (Single Holes) 
 | OH 4 C | [SVG](docs/fingering-charts/OH_4_C_fingering.svg) | [PDF](docs/fingering-charts/OH_4_C_fingering.pdf) |
 | OH 4 D | [SVG](docs/fingering-charts/OH_4_D_fingering.svg) | [PDF](docs/fingering-charts/OH_4_D_fingering.pdf) |
 | 4-hole Highland | [SVG](docs/fingering-charts/Ohmi_Highland_fingering.svg) | [PDF](docs/fingering-charts/Ohmi_Highland_fingering.pdf) |
-| Soprano Recorder (Single Holes) | [SVG](docs/fingering-charts/Soprano_Recorder_Single_Holes_fingering.svg) | [PDF](docs/fingering-charts/Soprano_Recorder_Single_Holes_fingering.pdf) |
+| Single Hole Recorder | [SVG](docs/fingering-charts/OpenPipe_Single_Hole_Recorder.svg) | [PDF](docs/fingering-charts/OpenPipe_Single_Hole_Recorder.pdf) |
 | Säckpipa | [SVG](docs/fingering-charts/Sackpipa_fingering.svg) | [PDF](docs/fingering-charts/Sackpipa_fingering.pdf) |
 | Uilleann Pipes | [SVG](docs/fingering-charts/Uilleann_Pipes_fingering.svg) | [PDF](docs/fingering-charts/Uilleann_Pipes_fingering.pdf) |
 | Northumbrian Smallpipes (High G) | [SVG](docs/fingering-charts/Northumbrian_Smallpipes_High_G_fingering.svg) | [PDF](docs/fingering-charts/Northumbrian_Smallpipes_High_G_fingering.pdf) |
@@ -112,7 +112,7 @@ For Teensy 26.3.11, Configurator uses the historical Gaita chart. See [preset ch
 
 ## Boards and firmware
 
-XIAO RP2040 reports **26.3.21**. Teensy, ESP32-S3-Zero and Pico 2 W report **26.3.20**. Use Configurator **26.2.63** and the matching OPENPIPE2026 library. Open the board guide below for wiring and build instructions.
+XIAO RP2040, Teensy, ESP32-S3-Zero and Pico 2 W report **26.3.22**. Use Configurator **26.2.71** and the matching OPENPIPE2026 library. Open the board guide below for wiring and build instructions.
 
 | Sketch | Hardware and output |
 | --- | --- |

@@ -20,7 +20,7 @@ const charts = {
   "OHMI HIGHLAND (7-HOLE)": "Ohmi_Highland_7_Hole_fingering.svg",
   "OH 4 C": "OH_4_C_fingering.svg",
   "OH 4 D": "OH_4_D_fingering.svg",
-  "Soprano Recorder (Single Holes)": "Soprano_Recorder_Single_Holes_fingering.svg",
+  "Single Hole Recorder": "OpenPipe_Single_Hole_Recorder.svg",
   "Sackpipa": "Sackpipa_fingering.svg",
   "Uilleann Pipes": "Uilleann_Pipes_fingering.svg",
   "Northumbrian Smallpipes (High G)": "Northumbrian_Smallpipes_High_G_fingering.svg",
@@ -93,7 +93,8 @@ async function enableAudio() {
 function renderSensors() {
   const current = preset();
   const sensors = current.name === "4-hole Highland" ? ohmiSensors :
-    current.name === "OHMI HIGHLAND (7-HOLE)" ? ohmi7Sensors : standardSensors;
+    current.name === "OHMI HIGHLAND (7-HOLE)" ? ohmi7Sensors :
+    current.name === "Single Hole Recorder" ? standardSensors.filter(([,bit]) => bit !== 10) : standardSensors;
   const mask = touchMask();
   sim("sim-auto-on-label").hidden = !current.usesOn;
   sim("sim-touch-help").textContent = current.name === "GAITA GALEGA"
@@ -151,7 +152,7 @@ async function loadJSON(path) {
 async function initialize() {
   try {
     const [data, preview] = await Promise.all([
-      loadJSON("simulation-data.json?v=26.2.57"), loadJSON("preview-samples.json"),
+      loadJSON("simulation-data.json?v=26.2.71"), loadJSON("preview-samples.json"),
     ]);
     presets = data.fingerings.filter(item=>charts[item.name]);
     banks = simulationBanks(preview, data.traverso);

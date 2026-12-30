@@ -1,7 +1,7 @@
 // Bump with each Configurator release. Only cache public assets in this app.
 const root = self.registration.scope;
 const prefix = "openpipe:" + root + ":";
-const cacheName = prefix + "26.2.70";
+const cacheName = prefix + "26.2.71";
 const files = [
   "index.html", "styles.css", "configurator.js", "i18n.js", "live-audio.js", "loop-engine.js",
   "live-fingerings.js", "simulation-data.json", "preview-samples.json",
@@ -20,6 +20,7 @@ const files = [
   "fingering-charts/Ohmi_Highland_fingering.svg",
   "fingering-charts/Picocorder_V8_fingering.svg",
   "fingering-charts/Sackpipa_fingering.svg",
+  "fingering-charts/OpenPipe_Single_Hole_Recorder.svg",
   "fingering-charts/Soprano_Recorder_Single_Holes_fingering.svg",
   "fingering-charts/Teensycorder_Original_fingering.svg",
   "fingering-charts/Teensycorder_single_fingering.svg",

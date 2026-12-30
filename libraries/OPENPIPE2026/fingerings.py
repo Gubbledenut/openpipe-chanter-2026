@@ -220,38 +220,42 @@ ohmi_highland = (
 ohmi_highland_7_hole = ("OHMI HIGHLAND (7-HOLE)", *ohmi_highland[1:])
 
 
-# Mollenhauer Kynseker soprano in C, fingering chart (2012).
-# Sounding pitches follow the chart's octave-up treble clef.
-# C#5 and Eb5 duplicate D5 and E5 when partial holes are open.
-# Digital alternatives: C#6 uses T1 alone, A6 uses front holes 1 and 2.
-soprano_recorder = (
-    "Soprano Recorder (Single Holes)",
-    72, 72, 48,
-    (0, ("CCCCCCCC",)),
-    (2, ("CCCCCCCO",)),
-    (4, ("CCCCCCOO",)),
-    (5, ("CCCCCOCC",)),
-    (6, ("CCCCOCCO",)),
-    (7, ("CCCCOOOO",)),
-    (8, ("CCCOCCCO",)),
-    (9, ("CCCOOOOO",)),
-    (10, ("CCOCCO?O",)),
-    (11, ("CCOOOOOO",)),
-    (12, ("COCOOOOO",)),
-    (13, ("COOOOOOO",)),
-    (14, ("OOCOOOOO",)),
-    (15, ("OOCCCCCO",)),
-    (16, ("OCCCCCOO",)),
-    (17, ("OCCCCOCO",)),
-    (18, ("OCCCOCOO",)),
-    (19, ("OCCCOOOO",)),
-    (20, ("OCCOCOOO",)),
-    (21, ("OCCOOOOO",)),
-    (22, ("OCCOCCCO",)),
-    (23, ("OCCOCCOO",)),
-    (24, ("OCOOCCOO",)),
-    (25, ("OCOCCOCC",)),
-    (26, ("OCOCCOCO",)),
+# PicoRecorder singleTable (Michael Koopman's Teensycorder adaptation).
+# T1 replaces both thumb contacts. Half-thumb plays open. Omit bell notes.
+# OCCOOOO? stays A5 because C#5 also has a thumb-only fingering.
+single_hole_recorder = (
+    "Single Hole Recorder",
+    60, 60, 36,
+    (0, ("CCCCCCCC",)),  # C4
+    (2, ("CCCCCCCO",)),  # D4
+    (4, ("CCCCCCO?",)),  # E4
+    (5, ("CCCCCOCC",)),  # F4
+    (6, ("CCCCOCC?",)),  # F#4
+    (7, ("CCCCOOO?",)),  # G4
+    (8, ("CCCOCC??",)),  # G#4
+    (9, ("CCCOOOO?",)),  # A4
+    (10, ("CCOCOCC?",)),  # A#4
+    (10, ("CCOC??O?",)),  # A#4
+    (11, ("COCCOOO?",)),  # B4
+    (11, ("CCOOOOO?",)),  # B4
+    (12, ("COCOOOO?",)),  # C5
+    (13, ("COOOOOO?",)),  # C#5
+    (14, ("OCCCCCCC",)),  # D5
+    (14, ("OOCOOOO?",)),  # D5
+    (15, ("O?CCCCCO",)),  # D#5
+    (16, ("OCCCCCO?",)),  # E5
+    (17, ("OCCCCOC?",)),  # F5
+    (18, ("OCCCOC??",)),  # F#5
+    (19, ("OCCCOOO?",)),  # G5
+    (20, ("OCCOCOO?",)),  # G#5
+    (21, ("OCCOOOO?",)),  # A5
+    (22, ("OCCOOCC?",)),  # A#5
+    (23, ("OCCOCCO?",)),  # B5
+    (24, ("OCOOCCO?",)),  # C6
+    (26, ("OCOCCOC?",)),  # D6
+    (27, ("OOCCO???",)),  # D#6
+    (30, ("OCOCCCO?",)),  # F#6
+    (31, ("OCOOCOO?",)),  # G6
 )
 
 
@@ -277,7 +281,7 @@ sackpipa = (
 # D uilleann closed fingering, adapted for touch sensors.
 # https://uilleannpipesbelgium.be/learn-more
 # Rear thumb covered selects the first octave and open selects the second.
-# E5 is the separate ON pad. The top D pattern is an electronic extension.
+# E5 is outside the pitch mask. The top D pattern is an electronic extension.
 uilleann_lower = (
     (0, "CCCCCCC"),  # D
     (1, "CCCCCCO"),  # E flat
@@ -380,7 +384,7 @@ PRESETS = (
     (one_handed, True),
     (one_handed_D, True),
     (ohmi_highland, False),
-    (soprano_recorder, True),
+    (single_hole_recorder, False),
     (sackpipa, True),
     (uilleann_pipes, True),
     (cornemuse_du_centre, False),
@@ -400,8 +404,8 @@ def encode_pattern(pattern, e5_is_on, five_position_bits=(7, 3, 2, 1, 10)):
         # T1 uses E9. T2 uses E5. Front holes keep the standard pad order.
         positions = zip((7, 10, 6, 5, 4, 3, 2, 1, 0), pattern)
         closed = "1"
-    elif len(pattern) == 8 and set(pattern) <= set("CO?") and e5_is_on:
-        # E9, E10, E6, E7, E4, E2, E1, E0. E5 is the separate ON pad.
+    elif len(pattern) == 8 and set(pattern) <= set("CO?"):
+        # E9, E10, E6, E7, E4, E2, E1, E0. E5 is outside the pitch mask.
         positions = zip((7, 6, 5, 4, 3, 2, 1, 0), pattern.replace("?", "-"))
         closed = "C"
     elif (len(pattern) == 11 and pattern[2] == pattern[6] == " "
@@ -474,7 +478,9 @@ def generate_header():
         if e5_is_on:
             definitions[symbol] = "ON"
         else:
-            if mapping:
+            if len(rows[0][1][0]) == 8:
+                definitions[symbol] = "unused (T1 and holes 1-7)"
+            elif mapping:
                 definitions[symbol] = "unused (T1 and holes 1-4)"
             else:
                 definitions[symbol] = "note (lower thumb T2)" if len(rows[0][1][0]) == 9 else "note (finger 4)"
@@ -506,6 +512,7 @@ def generate_header():
         lines.append(f"#define {symbol} {index}  // E5 = {role}")
     lines += [
         "",
+        "#define FINGERING_SOPRANO_RECORDER_SINGLE_HOLES FINGERING_SINGLE_HOLE_RECORDER  // Legacy sketches",
         "#define FINGERING_OHMI_HIGHLAND FINGERING_4_HOLE_HIGHLAND  // Legacy sketches",
         "typedef struct {",
         "    char* name;",

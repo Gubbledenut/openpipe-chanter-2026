@@ -134,6 +134,27 @@ const tests = `
       chartMatches(chartColumns,0x420)[0].note===(patch===11?94:84),"Live Gaita without browser audio");
     buildLiveChart(false);
   }
+  names=["Single Hole Recorder"];
+  deviceState={active:0,versionParts:[26,3,22]};
+  buildLiveChart(true);
+  renderChart(true);
+  assert(chartColumns.length===30 && chartImage.src.includes("OpenPipe_Single_Hole_Recorder.svg"),
+    "Single Hole Recorder uses the eight-pad chanter chart");
+  for (let mask=0; mask<256; ++mask) {
+    const hits=chartMatches(chartColumns,mask);
+    assert(hits.length<=1 && hits[0]===chartMatches(chartColumns,mask|1024)[0],
+      "Single Hole Recorder has no clashes and ignores T2");
+  }
+  highlightChart(0x60);
+  assert(countHits()===1 && chartMatches(chartColumns,0x60)[0].note===81,"Open thumb 12 gives A5");
+  buildLiveChart(false);
+  names=["Soprano Recorder (Single Holes)"];
+  deviceState={active:0,versionParts:[26,3,11]};
+  buildLiveChart(true);
+  renderChart(true);
+  assert(chartImage.src.includes("Soprano_Recorder_Single_Holes_fingering.svg") &&
+    chartMatches(chartColumns,0x4ff)[0].note===72,"Older firmware keeps soprano C5");
+  buildLiveChart(false);
   delete window.openPipeFingerings;
   deviceState=undefined;
   names=[];

@@ -30,6 +30,10 @@ public:
 	void power(char vcc_pin, char gnd_pin);
 	void setFingering(int fing);
 	int readFingers();
+#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO)
+    uint32_t readErrors = 0;
+    bool lastReadOK = false;
+#endif
 	void printFingers();
 	char isON(void);
 

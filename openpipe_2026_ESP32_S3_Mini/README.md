@@ -4,7 +4,7 @@ Gaita Galega adds C6 with only hole 2 covered among the upper holes and holes 4�
 
 For the Waveshare ESP32-S3-Zero development board (Core Electronics WS-25081). Capacitive touch uses an MPR121 at I²C address `0x5A` and the shared fingering driver used by the Teensy and XIAO sketches. The ESP32 sends MIDI simultaneously over USB-C and Bluetooth Low Energy (BLE MIDI). An optional Adafruit TLV320DAC3100 breakout adds 3.5 mm headphone audio and two optional potentiometers, like the XIAO. Without the DAC, USB and BLE MIDI still work; the Configurator's computer-speaker preview remains available. The default fingering is Gaita Galega.
 
-This sketch reports firmware **26.3.20**. Use the matching OPENPIPE2026 library and Configurator **26.2.55** or later for the function button.
+This sketch reports firmware **26.3.22**. Use the matching OPENPIPE2026 library and Configurator **26.2.55** or later for the function button.
 
 ## BOOT and function button
 
@@ -128,3 +128,14 @@ In the updated Configurator choose **Touch** or **Breath** for any fingering and
 Breath gates MIDI notes and the optional DAC chanter and drone; MIDI CC2 carries pressure on USB and BLE. DAC volume is not pressure-controlled. On returning to Touch, CC2 is restored to full scale. On the MPX scale, provisional thresholds are 25 mV above the baseline for on, 12 mV for off and 500 mV for maximum CC2, after smoothing. The XGZP profile scales the signal by 9/16 before these comparisons. Sensitivity has been reported as low and these values have not been calibrated for every sensor or player.
 
 The Configurator shows **7-hole chanter** or **4-hole chanter** based on the loaded fingering when no layout was saved, without changing stored settings. **Save layout** makes the selection persistent and restricts fingerings to that layout. The 7-hole chanter includes OHMI Highland (7-hole). The 4-hole chanter uses the original five-pad 4-hole Highland. Existing explicitly saved layouts remain in effect.
+
+## Checking the shared I²C bus
+
+Open Serial Monitor at 115200 baud. With I2C_DIAGNOSTICS set to 1, a report appears every two seconds. Leave the holes clear and stop blowing. The DAC starts about 1.2 seconds after touch setup.
+
+- SDA8 and SCL9 should normally read 1 at rest. A persistent 0 suggests a line held low. Check the shared wiring and power with USB disconnected before changing connections.
+- MPR121 0x5A reports the most recent touch read. Errors count failed or short reads since startup.
+- DAC 0x18 reports startup status. Wire is the startup address probe result (0 means success when probed). A setup/audio failure after a successful probe can involve codec configuration or I²S.
+- Send **i** with no note playing to probe a running DAC once. Look for ACK. The immediate line shows the new Wire result. probeErrors counts failed manual checks. A failed DAC stays in reset until restart. Normal reports add no I²C traffic.
+
+Set I2C_DIAGNOSTICS to 0 to disable reporting. USB MIDI continues independently.

@@ -14,7 +14,7 @@ Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a 
 
 **Defaults:** 4-hole Highland (A tonic) fingering and Great Highland Bagpipe samples.
 
-Source version **26.3.20** supports optional XGZP6847A or MPX5010GP breath activation alongside USB MIDI and touch input. Local audio and its pots remain optional. See the [wiring SVG](Teensy-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
+Source version **26.3.22** supports optional XGZP6847A or MPX5010GP breath activation alongside USB MIDI and touch input. Local audio and its pots remain optional. See the [wiring SVG](Teensy-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
 
 ## Wiring pinout
 

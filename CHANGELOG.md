@@ -4,6 +4,12 @@
 
 These are source milestones. Firmware downloads remain paused. For detailed changes and earlier releases see [Teensy](openpipe_2026_Teensy/CHANGELOG.md), [XIAO RP2040](openpipe_2026_XIAO/CHANGELOG.md) and [ESP32-S3](openpipe_2026_ESP32_S3_Mini/CHANGELOG.md). The [Pico 2 W guide](pico2w_openpipe_wifi/README.md) covers its onboard Wi-Fi page and BLE MIDI.
 
+## 26.3.22 · all four chanter sketches
+
+Preset 6 now uses Single Hole Recorder at C4. Saved selections keep their slot. T1 is binary, half-thumb maps to open and T2 is unused. The alternate C♯5 yields to A5. Bell-dependent notes are unavailable.
+
+ESP32-S3 now reports MPR121 read errors and DAC startup status in Serial Monitor. Send i at rest to check the running DAC.
+
 ## 26.3.21 · XIAO RP2040 source only
 
 Optional normally open momentary switch between D10 (GPIO3) and GND. The internal pull-up needs no external resistor. Tap to toggle the drone, double-tap for the next bank or hold for 2 seconds for MIDI panic. Assign gestures in Configurator 26.2.63 or Local Configurator 1.4.1-L. A switch held at startup must be released before use. Uploading is unchanged. The DAC drone now reaches B5. Touch mode restores CC2 to full level. Invalid breath baselines now trigger a warning.

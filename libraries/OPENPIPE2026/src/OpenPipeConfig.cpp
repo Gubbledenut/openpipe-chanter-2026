@@ -620,6 +620,9 @@ void begin(uint8_t defaultPreset, Variant sketch) {
 #endif
   if (record.magic == STORAGE_MAGIC || record.magic == STANDARD_MAGIC || record.magic == OHMI_MAGIC) {
     layout = record.magic == STANDARD_MAGIC ? STANDARD : record.magic == OHMI_MAGIC ? OHMI : NONE;
+    // Settings store names by hash, so migrate the former slot 6 name in RAM.
+    if (record.nameHash == nameHash("Soprano Recorder (Single Holes)"))
+      record.nameHash = nameHash(fingerings[FINGERING_SINGLE_HOLE_RECORDER].name);
     for (uint8_t i = 0; i < TOTAL_FINGERINGS; ++i) {
       if (record.nameHash == nameHash(fingerings[i].name)) {
         activePreset = savedPreset = i;

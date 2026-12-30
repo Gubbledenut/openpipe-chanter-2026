@@ -152,35 +152,40 @@ const unsigned long fingering_table_5[] = {
     0xFFFFFFFF
 };
 
-// Soprano Recorder (Single Holes)
-const char fingering_name_6[] = {"Soprano Recorder (Single Holes)"};
+// Single Hole Recorder
+const char fingering_name_6[] = {"Single Hole Recorder"};
 const unsigned long fingering_table_6[] = {
-    72, 72, 48,
+    60, 60, 36,
     0x80FF00FF, 0x00000000,
     0x80FE00FF, 0x02000000,
-    0x80FC00FF, 0x04000000,
+    0x80FC00FE, 0x04000000,
     0x80FB00FF, 0x05000000,
-    0x80F600FF, 0x06000000,
-    0x80F000FF, 0x07000000,
-    0x80EE00FF, 0x08000000,
-    0x80E000FF, 0x09000000,
-    0x80D800FD, 0x0A000000,
-    0x80C000FF, 0x0B000000,
-    0x80A000FF, 0x0C000000,
-    0x808000FF, 0x0D000000,
-    0x802000FF, 0x0E000000,
-    0x803E00FF, 0x0F000000,
-    0x807C00FF, 0x10000000,
-    0x807A00FF, 0x11000000,
-    0x807400FF, 0x12000000,
-    0x807000FF, 0x13000000,
-    0x806800FF, 0x14000000,
-    0x806000FF, 0x15000000,
-    0x806E00FF, 0x16000000,
-    0x806C00FF, 0x17000000,
-    0x804C00FF, 0x18000000,
-    0x805B00FF, 0x19000000,
-    0x805A00FF, 0x1A000000,
+    0x80F600FE, 0x06000000,
+    0x80F000FE, 0x07000000,
+    0x80EC00FC, 0x08000000,
+    0x80E000FE, 0x09000000,
+    0x80D600FE, 0x0A000000,
+    0x80D000F2, 0x0A000000,
+    0x80B000FE, 0x0B000000,
+    0x80C000FE, 0x0B000000,
+    0x80A000FE, 0x0C000000,
+    0x808000FE, 0x0D000000,
+    0x807F00FF, 0x0E000000,
+    0x802000FE, 0x0E000000,
+    0x803E00BF, 0x0F000000,
+    0x807C00FE, 0x10000000,
+    0x807A00FE, 0x11000000,
+    0x807400FC, 0x12000000,
+    0x807000FE, 0x13000000,
+    0x806800FE, 0x14000000,
+    0x806000FE, 0x15000000,
+    0x806600FE, 0x16000000,
+    0x806C00FE, 0x17000000,
+    0x804C00FE, 0x18000000,
+    0x805A00FE, 0x1A000000,
+    0x803000F8, 0x1B000000,
+    0x805C00FE, 0x1E000000,
+    0x804800FE, 0x1F000000,
     0xFFFFFFFF
 };
 
@@ -324,7 +329,7 @@ const unsigned long fingering_table_12[] = {
 #define FINGERING_OH_4_C 3  // E5 = ON
 #define FINGERING_OH_4_D 4  // E5 = ON
 #define FINGERING_4_HOLE_HIGHLAND 5  // E5 = note (finger 4)
-#define FINGERING_SOPRANO_RECORDER_SINGLE_HOLES 6  // E5 = ON
+#define FINGERING_SINGLE_HOLE_RECORDER 6  // E5 = unused (T1 and holes 1-7)
 #define FINGERING_SACKPIPA 7  // E5 = ON
 #define FINGERING_UILLEANN_PIPES 8  // E5 = ON
 #define FINGERING_CORNEMUSE_DU_CENTRE_16_POUCES 9  // E5 = note (lower thumb T2)
@@ -332,6 +337,7 @@ const unsigned long fingering_table_12[] = {
 #define FINGERING_MUSETTE_DE_COUR_SIX_FINGER_TONIC 11  // E5 = ON
 #define FINGERING_OHMI_HIGHLAND_7_HOLE 12  // E5 = unused (T1 and holes 1-4)
 
+#define FINGERING_SOPRANO_RECORDER_SINGLE_HOLES FINGERING_SINGLE_HOLE_RECORDER  // Legacy sketches
 #define FINGERING_OHMI_HIGHLAND FINGERING_4_HOLE_HIGHLAND  // Legacy sketches
 typedef struct {
     char* name;
@@ -340,7 +346,7 @@ typedef struct {
 
 #define TOTAL_FINGERINGS 13
 constexpr bool FINGERING_USES_ON_SENSOR[TOTAL_FINGERINGS] = {
-    true, true, true, true, true, false, true, true, true, false, true, true, false
+    true, true, true, true, true, false, false, true, true, false, true, true, false
 };
 const fingering_t fingerings[TOTAL_FINGERINGS] = {
     {(char*)fingering_name_0, (unsigned long*)fingering_table_0},

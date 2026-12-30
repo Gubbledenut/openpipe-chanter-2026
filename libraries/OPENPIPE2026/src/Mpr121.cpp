@@ -111,12 +111,19 @@ int  Mpr121Class::readFingers(){
   Wire.write(uint8_t{0});  // Start at the touch status registers.
   if (Wire.endTransmission(false) != 0 ||
       Wire.requestFrom(uint8_t{0x5A}, uint8_t{2}) != 2) {
+#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO)
+    ++readErrors;
+    lastReadOK = false;
+#endif
     fingers = 0;
     control = 0;
     note = 0xFF;
     return 0;
   }
 
+#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO)
+  lastReadOK = true;
+#endif
   const uint8_t buffer[] = {static_cast<uint8_t>(Wire.read()),
                             static_cast<uint8_t>(Wire.read())};
 

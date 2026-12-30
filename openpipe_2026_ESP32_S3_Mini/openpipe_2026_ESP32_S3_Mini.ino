@@ -1,6 +1,6 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 // OpenPipe 2026 ESP32 S3 Mini for Waveshare ESP32-S3-Zero (WS-25081).
-// Firmware version: 26.3.20
+// Firmware version: 26.3.22
 
 // Hardware options. Change the numbers here before compiling.
 // 1 = MPX5010GP, 2 = XGZP6847A (5 V, 0-5 kPa, 0.5-4.5 V).
@@ -9,6 +9,9 @@
 #define PRESSURE_SENSOR 2
 // 0 = MIDI only, 1 = detect TLV320DAC3100 breakout.
 #define USE_DAC 1
+// 1 = USB Serial Monitor report every 2 seconds at 115200. Send i at rest
+// to recheck the DAC address. 0 = disable reporting.
+#define I2C_DIAGNOSTICS 1
 // 1 = optional normally open switch from GPIO10 to GND (safe if absent).
 // Hold while powering up for USB upload. Release for normal playing.
 // 0 = leave GPIO10 untouched. Onboard BOOT works in either configuration.
@@ -71,7 +74,7 @@ uint32_t pulseStarted=0;
 //#define FINGERING FINGERING_SACKPIPA                           // T2 = ON
 //#define FINGERING FINGERING_NORTHUMBRIAN_SMALLPIPES_HIGH_G      // T2 = ON
 //#define FINGERING FINGERING_MUSETTE_DE_COUR_SIX_FINGER_TONIC    // T2 = ON
-//#define FINGERING FINGERING_SOPRANO_RECORDER_SINGLE_HOLES      // T2 = ON
+//#define FINGERING FINGERING_SINGLE_HOLE_RECORDER // T1 and 1-7, T2 unused
 //#define FINGERING FINGERING_OH_4_C                             // Legacy; T2 = ON
 //#define FINGERING FINGERING_OH_4_D                             // Legacy; T2 = ON
 #endif
@@ -327,6 +330,43 @@ void startHeadphonesWhenReady() {
   }
 }
 
+#if I2C_DIAGNOSTICS
+// Periodic reports reuse normal transactions. Only an explicit request at
+// rest adds an address probe. Never release a failed codec from reset here.
+void reportI2C(bool playing) {
+#if ARDUINO_USB_CDC_ON_BOOT
+  auto &port = Serial;
+#else
+  auto &port = usbSerial;
+#endif
+  static uint32_t lastReport = 0;
+  static uint32_t probeErrors = 0;
+  const int input = port.available() ? port.read() : -1;
+  const bool probe = input == 'i' || input == 'I';
+  if (!probe && millis() - lastReport < 2000) return;
+  lastReport = millis();
+  if (port.availableForWrite() < 48) return;
+  const bool sda = digitalRead(MPR121_SDA_PIN);
+  const bool scl = digitalRead(MPR121_SCL_PIN);
+  const char *dac = !USE_DAC ? "off" : audioStartupPending ? "starting" :
+    dacStartupWireError() ? "startup probe failed" : !audioReady ? "setup/audio failed" : "started";
+  int status = dacStartupWireError();
+  if (probe && USE_DAC && audioReady) {
+    if (playing) dac = "busy, retry at rest";
+    else if (!sda || !scl) dac = "bus low, skipped";
+    else {
+      Wire.beginTransmission(0x18);
+      status = Wire.endTransmission();
+      if (status) ++probeErrors;
+      dac = status ? "probe failed" : "ACK";
+    }
+  }
+  port.printf("I2C SDA8=%d SCL9=%d | MPR121 0x5A %s errors=%lu | DAC 0x18 %s Wire=%d probeErrors=%lu\r\n",
+    int(sda), int(scl), Mpr121.lastReadOK ? "ready" : "read failed",
+    (unsigned long)Mpr121.readErrors, dac, status, (unsigned long)probeErrors);
+}
+#endif
+
 void loop() {
   static uint8_t note = NO_NOTE;
   OpenPipeConfig::poll();
@@ -406,4 +446,7 @@ void loop() {
       OpenPipeConfig::setAudioStatus(OpenPipeConfig::AUDIO_SETUP_FAILED);
     }
   }
+#if I2C_DIAGNOSTICS
+  reportI2C(played != NO_NOTE);
+#endif
 }

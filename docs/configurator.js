@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.70, firmware support: XIAO 26.3.21, others 26.3.20
+// OpenPipe 2026 Configurator 26.2.71, OpenPipe firmware 26.3.22
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -75,7 +75,7 @@ setDroneLimit(83);
 const fingeringLabels = [
   "4-hole Highland", "OHMI Highland (7-hole)", "Great Highland Bagpipe", "Uilleann Pipes",
   "Gaita Galega", "Gaita Asturiana", "Säckpipa",
-  "Northumbrian Smallpipes (High G)", "Musette de Cour (Six-Finger Tonic)", "Soprano Recorder (Single Holes)",
+  "Northumbrian Smallpipes (High G)", "Musette de Cour (Six-Finger Tonic)", "Single Hole Recorder", "Soprano Recorder (Single Holes)",
 ];
 const fingeringKey = label => label.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase().replace(/^4-HOLE HIGHLAND$/, "OHMI HIGHLAND");
 const fingeringOrder = fingeringLabels.map(fingeringKey);
@@ -95,6 +95,7 @@ const fingeringCharts = {
   "SACKPIPA": "Sackpipa_fingering.svg",
   "NORTHUMBRIAN SMALLPIPES (HIGH G)": "Northumbrian_Smallpipes_High_G_fingering.svg",
   "MUSETTE DE COUR (SIX-FINGER TONIC)": "Musette_de_Cour_Six_Finger_Tonic_fingering.svg",
+  "SINGLE HOLE RECORDER": "OpenPipe_Single_Hole_Recorder.svg",
   "SOPRANO RECORDER (SINGLE HOLES)": "Soprano_Recorder_Single_Holes_fingering.svg",
 };
 const chartImage = byId("chart-image");
@@ -343,7 +344,10 @@ const legacySensors = [["T1", 7], ["1", 6], ["2", 5], ["3", 4], ["4", 3], ["5", 
   ["T2", 10], ["6", 1], ["7", 0]];
 const ohmiSensors = [["T1", 7], ["1", 3], ["2", 2], ["3", 1], ["4", 10]];
 const ohmi7HoleSensors = [["T1", 7], ["1", 6], ["2", 5], ["3", 4], ["4", 3]];
+// Older firmware still reports the original soprano preset by name.
+const legacySoprano = {"name":"Soprano Recorder (Single Holes)","tonic":72,"drone":48,"usesOn":true,"rows":[{"note":72,"patterns":[2164195583]},{"note":74,"patterns":[2164130047]},{"note":76,"patterns":[2163998975]},{"note":77,"patterns":[2163933439]},{"note":78,"patterns":[2163605759]},{"note":79,"patterns":[2163212543]},{"note":80,"patterns":[2163081471]},{"note":81,"patterns":[2162163967]},{"note":82,"patterns":[2161639677]},{"note":83,"patterns":[2160066815]},{"note":84,"patterns":[2157969663]},{"note":85,"patterns":[2155872511]},{"note":86,"patterns":[2149581055]},{"note":87,"patterns":[2151547135]},{"note":88,"patterns":[2155610367]},{"note":89,"patterns":[2155479295]},{"note":90,"patterns":[2155086079]},{"note":91,"patterns":[2154823935]},{"note":92,"patterns":[2154299647]},{"note":93,"patterns":[2153775359]},{"note":94,"patterns":[2154692863]},{"note":95,"patterns":[2154561791]},{"note":96,"patterns":[2152464639]},{"note":97,"patterns":[2153447679]},{"note":98,"patterns":[2153382143]}]};
 function liveTable(key) {
+  if (key === fingeringKey(legacySoprano.name)) return legacySoprano;
   return (window.openPipeFingerings ?? preview.fingerings)?.find(t => fingeringKey(t.name) === key);
 }
 function presetTonic() {
@@ -488,7 +492,7 @@ function suggestions(note,pitch) {
   for(const p of suggestedColumns) p.node.classList.toggle("matching",p.note===note);
   status.textContent=note==null ? "Play a note to see suggested fingerings." :
     matches.length ? pcNote(pitch)+" · "+matches.length+" possible fingering"+(matches.length===1?"":"s") : "No matching pitch in this chart.";
-  setLiveImage(img,link,"fingering-charts/"+file+"?v=26.2.57",shift,suggestedColumns,status);
+  setLiveImage(img,link,"fingering-charts/"+file+"?v=26.2.71",shift,suggestedColumns,status);
 }
 function playWarbl() {
   const last=Array.from(heldNotes.values()).pop();

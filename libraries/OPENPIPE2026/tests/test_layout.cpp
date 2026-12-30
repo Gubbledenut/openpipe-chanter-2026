@@ -191,6 +191,10 @@ int main() {
   configureBreathStorage(nullptr, nullptr);
   EEPROM = FakeEEPROM{};
   assert(TOTAL_FINGERINGS == 13);
+  const SavedPreset soprano{STANDARD_MAGIC, nameHash("Soprano Recorder (Single Holes)")};
+  EEPROM.put(0, soprano);
+  begin(FINGERING_GAITA_GALEGA, XIAO_MIDI);
+  assert(current() == FINGERING_SINGLE_HOLE_RECORDER && savedPreset == current());
   for (uint8_t i = 0; i < TOTAL_FINGERINGS; ++i) {
     assert(strcmp(fingerings[i].name, "Grande Cornemuse (20 pouces)") != 0);
     assert(strcmp(fingerings[i].name, "Low G Chanter (Seven-Finger Tonic)") != 0);
@@ -250,14 +254,11 @@ int main() {
   assert(audioTonic() == 74 && audioDrone() == 43);
   command(DRONE_APPLY, 23);
   assert(reply[8] == 1 && audioDrone() == 43);
-#ifdef ARDUINO_SEEED_XIAO_RP2040
+  // The simulated board here is XIAO_AUDIO regardless of host build flags.
   command(DRONE_APPLY, 83);
   assert(reply[8] == 0 && audioDrone() == 83);
   command(DRONE_APPLY, 43);
   command(DRONE_APPLY, 84);
-#else
-  command(DRONE_APPLY, 72);
-#endif
   assert(reply[8] == 1 && audioDrone() == 43);
   command(TONIC_APPLY, NONE);
   assert(audioTonic() == fingerings[current()].table[1] && audioDrone() == audioTonic() - 24);

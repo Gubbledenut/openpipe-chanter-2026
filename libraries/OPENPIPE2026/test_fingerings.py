@@ -121,5 +121,26 @@ class GaitaGalegaExtendedTest(unittest.TestCase):
                     self.assertEqual(note_for(touch, rows), preset[1] + offset)
 
 
+class SingleHoleRecorderTest(unittest.TestCase):
+    def test_binary_thumb_and_no_overlaps(self):
+        preset, uses_on = fingerings.PRESETS[6]
+        self.assertFalse(uses_on)
+        notes = {}
+        for offset, patterns in preset[4:]:
+            for pattern in patterns:
+                code = fingerings.encode_pattern(pattern, uses_on)
+                mask = code & 0xffff
+                self.assertLessEqual(mask, 255)
+                for touch in range(256):
+                    if touch & mask == (code >> 16) & 0x7fff:
+                        self.assertNotIn(touch, notes)
+                        notes[touch] = preset[1] + offset
+        self.assertEqual(notes[255], 60)
+        self.assertNotIn(0, notes)
+        for little in (0, 1):
+            self.assertEqual(notes[0x80 | little], 73)
+            self.assertEqual(notes[0x60 | little], 81)
+
+
 if __name__ == "__main__":
     unittest.main()
