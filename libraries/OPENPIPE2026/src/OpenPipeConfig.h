@@ -16,7 +16,11 @@ enum Layout : uint8_t { STANDARD = 0, OHMI = 1 };
 enum AudioStatus : uint8_t { AUDIO_UNSUPPORTED, AUDIO_NOT_DETECTED, AUDIO_READY, AUDIO_SETUP_FAILED };
 constexpr uint8_t NONE = 127;
 constexpr uint8_t MAX_FRAME = 64;
+#if defined(ARDUINO_SEEED_XIAO_RP2040) || defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO)
+constexpr uint8_t FIRMWARE_VERSION[] = {26, 3, 25};
+#else
 constexpr uint8_t FIRMWARE_VERSION[] = {26, 3, 22};
+#endif
 constexpr uint8_t LEGACY_VERSION[] = {26, 3, 15};
 uint8_t filterNote(uint8_t raw, bool gate, uint32_t now);
 constexpr char FIRMWARE_VERSION_SUFFIX = '\0';
@@ -37,12 +41,42 @@ void poll();
 #define OPENPIPE_FUNCTION_BUTTON
 struct FunctionSettings {
   enum Action : uint8_t { Disabled, Drone, NextBank, Panic, PreviousBank, NextPreset,
-                          PreviousPreset, Activation, Up, Down, Control, Calibrate };
+                          PreviousPreset, Activation, Up, Down, Control, Calibrate,
+                          MasterDown, MasterUp, DroneDown, DroneUp };
   // Single, double, hold, then their respective CC numbers.
   uint8_t values[6]={Drone,NextBank,Panic,16,17,18};
+  uint8_t extra[2][6]={{NextBank,PreviousBank,Activation,19,20,21},
+                        {NextPreset,PreviousPreset,Disabled,22,23,24}};
+  uint8_t count=1, pressMask=0;
+  uint8_t *assignments(uint8_t index) { return index ? extra[index-1] : values; }
+  // Percent of knob travel. Headphones.cpp handles the taper and gain ramp.
+  uint8_t masterLevel=30, droneLevel=35;
+  bool potsFitted=true;
+  bool assigned(uint8_t first) const {
+    for(uint8_t i=0;i<count;++i){
+      const uint8_t *row=i ? extra[i-1] : values;
+      for(uint8_t j=0;j<3;++j)
+        if(row[j]==first || row[j]==first+1)return true;
+    }
+    return false;
+  }
+  void adjustLevel(uint8_t action) {
+    auto &level=action<=MasterUp ? masterLevel : droneLevel;
+    const int delta=(action==MasterUp || action==DroneUp) ? 5 : -5;
+    const int next=level+delta;
+    level=next<0 ? 0 : next>100 ? 100 : next;
+  }
+  uint16_t levelInput(bool master, uint16_t pot) {
+    auto &level=master ? masterLevel : droneLevel;
+    if(potsFitted && !assigned(master ? MasterDown : DroneDown)){
+      level=(pot*100u+511)/1023;
+      return pot;
+    }
+    return (level*1023u+50)/100;
+  }
   bool valid(const uint8_t *p) const {
     for(int i=0;i<3;++i)
-      if(p[i]>Calibrate || p[i+3]>119 || p[i+3]==2)return false;
+      if(p[i]>DroneUp || p[i+3]>119 || p[i+3]==2)return false;
     return true;
   }
   bool drone=true, muted=false;

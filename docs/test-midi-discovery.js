@@ -148,6 +148,17 @@ const tests = `
   highlightChart(0x60);
   assert(countHits()===1 && chartMatches(chartColumns,0x60)[0].note===81,"Open thumb 12 gives A5");
   buildLiveChart(false);
+  for (const variantId of [1,3,14]) {
+    deviceState={active:0,variantId,versionParts:[26,3,24]};
+    buildLiveChart(true);
+    renderChart(true);
+    assert(chartColumns.length===37 && chartImage.src.includes("OpenPipe_Single_Hole_Bell.svg"),"T2 bell chart");
+    for(let touch=0;touch<256;++touch){
+      for(const mask of [touch,touch|1024])assert(chartMatches(chartColumns,mask).length<=1,"No bell conflicts");
+    }
+    assert(chartMatches(chartColumns,255)[0].note===60 && chartMatches(chartColumns,1279)[0].note===59,"Bell lowers C4 to B3");
+    buildLiveChart(false);
+  }
   names=["Soprano Recorder (Single Holes)"];
   deviceState={active:0,versionParts:[26,3,11]};
   buildLiveChart(true);
@@ -613,6 +624,36 @@ assert(element("op-range").hidden,"Legacy activation has no range controls");
  fnSlots[0].cc.value="42";
  writeButton(FN_SAVE);
  assert(messages.at(-1).data.slice(8).join(",")==="10,2,3,42,17,18,247","Save all gestures and CC numbers");
+ clearTimeout(pending.timer);pending=undefined;busy=false;
+ deviceState.versionParts=[26,3,24];
+ pollTouches();
+ assert(messages.at(-1).data[8]===3,"Request sequential switch assignments");
+ const three=[...fnFrame.slice(0,27),2,4,7,19,20,21,5,6,0,22,23,24,247];
+ three[7]=touchSequence;
+ receive({target:{id:"input"},data:three});
+ assert(!element("fn-choose").hidden && deviceState.switchValues.length===3,"Three switches visible");
+ element("fn-select").value="2";
+ element("fn-select").listeners.change();
+ assert(fnSlots[0].action.value==="5","SW3 defaults");
+ writeButton(FN_SAVE);
+ assert(messages.at(-1).data.slice(8).join(",")==="2,5,6,0,22,23,24,247","Save only SW3");
+ clearTimeout(pending.timer);pending=undefined;busy=false;
+ deviceState.versionParts=[26,3,25];
+ deviceState.buttonValues=null;
+ pollTouches();
+ assert(messages.at(-1).data[8]===4,"Poll press flags and levels");
+ const live=[...three.slice(0,39),61,35,50,247];
+ live[7]=touchSequence;
+ receive({target:{id:"input"},data:live});
+ assert(element("fn-live-0").textContent==="SW1 · Pressed" && element("fn-live-1").textContent==="SW2" &&
+   element("fn-live-2").textContent==="SW3 · Pressed","Simultaneous press indicators");
+ assert(element("fn-dac").textContent.includes("35% switch") && fnSlots[0].action.options.length===16,"DAC actions available");
+ live[39]=8;
+ receive({target:{id:"input"},data:live});
+ assert(element("fn-live-0").textContent==="SW1" && element("fn-dac").textContent.includes("50% pot"),"Release and pot feedback");
+ fnSlots[0].action.value="14";fnSlots[1].action.value="15";
+ writeButton(FN_APPLY);
+ assert(messages.at(-1).data.slice(8,11).join(",")==="2,14,15","Assign drone down/up to SW3");
  clearTimeout(pending.timer);pending=undefined;busy=false;
  soundState=oldSound;
  deviceState=previous;

@@ -1,5 +1,5 @@
 // ohmi_2026_XIAO_Audio: OHMI USB MIDI and headphone chanter for Seeed Studio XIAO RP2040.
-// Firmware version: 26.3.22
+// Firmware version: 26.3.25
 
 // Hardware options. Change the numbers here before compiling.
 // 1 = MPX5010GP, 2 = XGZP6847A (5 V, 0-5 kPa, 0.5-4.5 V).
@@ -8,7 +8,22 @@
 #define PRESSURE_SENSOR 2
 // 0 = MIDI only, 1 = detect TLV320DAC3100 breakout.
 #define USE_DAC 1
-// Optional normally open button from D10 (GPIO3) to GND. Leave open if absent.
+// D0/D1 are unused. SW2 master and SW3 drone: tap down, double-tap up.
+// All gestures are reassignable in Configurator. No switch is mandatory.
+// 1 = ELE0 T1, ELE1-7 fingers, ELE8 T2, optional SW1-3 on ELE9-11.
+// 0 = original OpenPipe touch wiring. See Wiring.h before upgrading.
+#define ELECTRODE_LAYOUT 1
+// 1 = independent DAC control bus. 0 = original shared SDA/SCL.
+// Split: DAC SDA D9, SCL D3, RESET D10. REMOVE any D10 switch first!
+// Original build with D10 switch: set BOTH options to 0.
+#define SEPARATE_DAC_I2C 1
+#if (ELECTRODE_LAYOUT != 0 && ELECTRODE_LAYOUT != 1) || (SEPARATE_DAC_I2C != 0 && SEPARATE_DAC_I2C != 1)
+#error "Select 0 or 1 for both wiring options"
+#endif
+// 1 = USB Serial Monitor at 115200, report every 2 seconds. Send i at rest
+// to check both addresses. 0 = disable diagnostic output.
+#define I2C_DIAGNOSTICS 1
+// With legacy electrodes and split DAC, move the D10 switch to ELE11.
 // Playing gestures only. Release the switch after startup to arm it.
 #if PRESSURE_SENSOR != 1 && PRESSURE_SENSOR != 2
 #error "Select PRESSURE_SENSOR 1 or 2"
@@ -50,8 +65,10 @@
 #include "Headphones.h"
 #include "FunctionButton.h"
 
+constexpr bool splitDAC = USE_DAC && SEPARATE_DAC_I2C;
+constexpr bool directSwitch = !ELECTRODE_LAYOUT && !splitDAC;
 constexpr uint8_t FUNCTION_PIN=D10;
-FunctionButton functionSwitch;
+FunctionButton switches[3];
 OpenPipeConfig::FunctionSettings functions;
 uint16_t lastTouch=0, panicTouch=0;
 uint8_t pulseCC=255;
@@ -66,18 +83,18 @@ constexpr uint8_t NO_NOTE = 0xFF;
 // Leave one active as the firmware default. The USB Configurator can override it.
 // To edit custom fingerings, use ../libraries/OPENPIPE2026/fingerings.py.
 #ifndef FINGERING
-//#define FINGERING FINGERING_4_HOLE_HIGHLAND                // E5 = note (finger 4), A tonic
+//#define FINGERING FINGERING_4_HOLE_HIGHLAND                // Finger 4 selects notes, A tonic
 //#define FINGERING FINGERING_OHMI_HIGHLAND_7_HOLE        // T1 and holes 1-4
-//#define FINGERING FINGERING_GREAT_HIGHLAND_BAGPIPE     // E5 = ON
-//#define FINGERING FINGERING_UILLEANN_PIPES             // E5 = ON
-#define FINGERING FINGERING_GAITA_GALEGA               // Default. E5 = ON
-//#define FINGERING FINGERING_GAITA_ASTURIANA            // E5 = ON
-//#define FINGERING FINGERING_SACKPIPA                   // E5 = ON, A tonic
-//#define FINGERING FINGERING_NORTHUMBRIAN_SMALLPIPES_HIGH_G // E5 = ON, G5 tonic
-//#define FINGERING FINGERING_MUSETTE_DE_COUR_SIX_FINGER_TONIC // E5 = ON, G4 tonic
-//#define FINGERING FINGERING_SINGLE_HOLE_RECORDER // T1 and 1-7, T2 unused
-//#define FINGERING FINGERING_OH_4_C            // E5 = ON, C tonic
-//#define FINGERING FINGERING_OH_4_D          // E5 = ON, D tonic
+//#define FINGERING FINGERING_GREAT_HIGHLAND_BAGPIPE     // T2 = ON
+//#define FINGERING FINGERING_UILLEANN_PIPES             // T2 = ON
+#define FINGERING FINGERING_GAITA_GALEGA               // Default. T2 = ON
+//#define FINGERING FINGERING_GAITA_ASTURIANA            // T2 = ON
+//#define FINGERING FINGERING_SACKPIPA                   // T2 = ON, A tonic
+//#define FINGERING FINGERING_NORTHUMBRIAN_SMALLPIPES_HIGH_G // T2 = ON, G5 tonic
+//#define FINGERING FINGERING_MUSETTE_DE_COUR_SIX_FINGER_TONIC // T2 = ON, G4 tonic
+//#define FINGERING FINGERING_SINGLE_HOLE_RECORDER // T1 and 1-7, T2 = bell
+//#define FINGERING FINGERING_OH_4_C            // T2 = ON, C tonic
+//#define FINGERING FINGERING_OH_4_D          // T2 = ON, D tonic
 #endif
 
 uint8_t activeSound = DEFAULT_SOUND_BANK;
@@ -96,12 +113,9 @@ uint8_t soundingNote = NO_NOTE;
 bool programSent = false;
 uint32_t lastValidNote = 0;
 bool hasPlayed = false;
-constexpr uint8_t MASTER_POT = 26;      // XIAO D0
-constexpr uint8_t EXPRESSION_POT = 27;  // XIAO D1
 constexpr uint8_t BREATH_PIN = 28;      // XIAO D2 / GPIO28 / ADC2
 constexpr int BREATH_STORAGE_ADDRESS = 8;
 constexpr uint8_t MIDI_EXPRESSION_CC = 2;
-uint32_t lastPotRead = 0;
 uint32_t lastBreathRead = 0;
 BreathControl breath{PRESSURE_SENSOR};
 bool breathActive = false;
@@ -142,30 +156,18 @@ bool sendMidi(uint8_t message, uint8_t data1, uint8_t data2) {
   return usbMidi.writePacket(packet);
 }
 
-void readPots(uint32_t now) {
-  if (now - lastPotRead < 10) {
-    return;
-  }
-  lastPotRead = now;
-  const uint16_t master = analogRead(MASTER_POT);
-  const uint16_t expression = analogRead(EXPRESSION_POT);
-  setHeadphoneControls(master, expression);
+void applyDacLevels() {
+  setHeadphoneControls(functions.levelInput(true,0), functions.levelInput(false,0));
 }
 
 void functionCC(uint8_t cc,uint8_t value){
   if(TinyUSBDevice.mounted())sendMidi(0xB0,cc,value);
 }
 
-void serviceFunctionButton(){
+void runGesture(uint8_t index, uint8_t event, uint32_t now) {
   using F=OpenPipeConfig::FunctionSettings;
-  const uint32_t now=millis();
-  if(pulseCC!=255 && now-pulseStarted>=80){
-    functionCC(pulseCC,0);
-    pulseCC=255;
-  }
-  const auto event=functionSwitch.poll(digitalRead(FUNCTION_PIN)==LOW,now);
-  if(event==FunctionButton::Idle)return;
-  const uint8_t action=functions.values[event];
+  const auto *bindings=functions.assignments(index);
+  const uint8_t action=bindings[event];
   switch(action){
     case F::Drone: functions.drone=!functions.drone;break;
     case F::NextBank: case F::PreviousBank:
@@ -176,12 +178,18 @@ void serviceFunctionButton(){
     case F::Up: case F::Down:
       functions.shift=constrain(int(functions.shift)+(action==F::Up?1:-1),-12,12);
       break;
+    case F::MasterDown: case F::MasterUp: case F::DroneDown: case F::DroneUp:
+      if(audioReady){
+        functions.adjustLevel(action);
+        applyDacLevels();
+      }
+      break;
     case F::Calibrate:
       if(breathActive && !breath.on()){breath.reset();reportedBreathFault=false;}
       break;
     case F::Control:
       if(pulseCC!=255)functionCC(pulseCC,0);
-      pulseCC=functions.values[event+3];
+      pulseCC=bindings[event+3];
       functionCC(pulseCC,127);
       pulseStarted=now;
       break;
@@ -196,10 +204,30 @@ void serviceFunctionButton(){
   }
 }
 
+void serviceFunctionButton(){
+  const uint32_t now=millis();
+  if(pulseCC!=255 && now-pulseStarted>=80){
+    functionCC(pulseCC,0);
+    pulseCC=255;
+  }
+  static uint32_t lastScan=0;
+  if(now-lastScan<5)return;
+  lastScan=now;
+  functions.pressMask=0;
+  uint8_t down=0;
+  if(directSwitch) down=digitalRead(FUNCTION_PIN)==LOW;
+  else if(!Mpr121.readSwitches(down))return;
+  for(uint8_t i=0;i<functions.count;++i){
+    const auto event=switches[i].poll((down & (1u<<i))!=0,now);
+    if(switches[i].indicated(now)) functions.pressMask |= 1u<<i;
+    if(event!=FunctionButton::Idle)runGesture(i,event,now);
+  }
+}
+
 void setup() {
-  pinMode(FUNCTION_PIN,INPUT_PULLUP);
+  if (directSwitch) pinMode(FUNCTION_PIN,INPUT_PULLUP);
   // Hold the powered DAC in reset before starting the shared I²C bus.
-  if (USE_DAC) holdHeadphonesInReset();
+  if (USE_DAC) { selectDacBus(SEPARATE_DAC_I2C); holdHeadphonesInReset(); }
   Wire.setTimeout(20, true);
   analogReadResolution(10);
   // Arduino-Pico starts USB before setup. Reattach with the complete descriptor.
@@ -211,10 +239,20 @@ void setup() {
   delay(500);
   TinyUSBDevice.attach();
   // Arduino-Pico's XIAO variant uses D4 and D5 for the default Wire bus.
-  Mpr121.config();
+  Mpr121.config(ELECTRODE_LAYOUT, !ELECTRODE_LAYOUT && splitDAC);
   OpenPipeConfig::attachBreath(breath);
   OpenPipeConfig::configureBreathStorage(readBreathSetting, writeBreathSetting);
   OpenPipeConfig::begin(FINGERING, USE_DAC ? OpenPipeConfig::XIAO_AUDIO : OpenPipeConfig::XIAO_MIDI);
+  functions.potsFitted = false;
+  // Set defaults before loading saved per-switch assignments.
+  if(USE_DAC){
+    using F=OpenPipeConfig::FunctionSettings;
+    functions.extra[0][0]=F::MasterDown;
+    functions.extra[0][1]=F::MasterUp;
+    functions.extra[1][0]=F::DroneDown;
+    functions.extra[1][1]=F::DroneUp;
+  }
+  functions.count = ELECTRODE_LAYOUT ? 3 : 1;
   OpenPipeConfig::attachFunctionButton(functions);
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
@@ -230,11 +268,64 @@ void startHeadphonesWhenReady() {
   audioReady = audioStatus == OpenPipeConfig::AUDIO_READY;
   OpenPipeConfig::setAudioStatus(audioStatus);
   if (USE_DAC && audioReady) {
+    applyDacLevels();
     OpenPipeConfig::registerSounds(AUDIO_BANK_MASK, DEFAULT_SOUND_BANK);
   } else {
     holdHeadphonesInReset();
   }
 }
+
+#if I2C_DIAGNOSTICS
+// Only an explicit request adds bus transactions. Stream in small chunks
+// so a slow or closed Serial Monitor cannot hold up the audio loop.
+void reportI2C(bool playing) {
+  static char line[224];
+  static size_t sent = 0, length = 0;
+  static uint32_t lastReport = 0;
+  if (sent < length) {
+    const int space = Serial.availableForWrite();
+    if (space > 0) {
+      const size_t count = length - sent < size_t(space) ? length - sent : size_t(space);
+      sent += Serial.write((const uint8_t*)line + sent, count);
+    }
+    if (!Serial) sent = length;
+    return;
+  }
+  const int input = Serial.available() ? Serial.read() : -1;
+  const bool check = input == 'i' || input == 'I';
+  if (!check && millis() - lastReport < 2000) return;
+  lastReport = millis();
+  if (!Serial) return;
+  const bool sda = digitalRead(D4), scl = digitalRead(D5);
+  const char *dac = !USE_DAC ? "off" : audioStartupPending ? "starting" :
+    dacStartupWireError() ? "startup no ACK" : audioReady ? "started" : "setup failed";
+  char result[68] = "";
+  if (check) {
+    if (playing) snprintf(result, sizeof(result), " | retry at rest");
+
+    else {
+      const char *touchAck = "bus low";
+      if (sda && scl) {
+        Wire.beginTransmission(0x5A);
+        touchAck = Wire.endTransmission() == 0 ? "ACK" : "no ACK";
+      }
+      const char *dacAck = "skipped";
+      // A failed DAC is held in reset. Do not disturb it during diagnostics.
+      if (USE_DAC && audioReady && digitalRead(splitDAC ? D9 : D4) && digitalRead(splitDAC ? D3 : D5)) {
+        dacWire().beginTransmission(0x18);
+        dacAck = dacWire().endTransmission() == 0 ? "ACK" : "no ACK";
+      }
+      snprintf(result, sizeof(result), " | probe 0x5A %s 0x18 %s", touchAck, dacAck);
+    }
+  }
+  snprintf(line, sizeof(line),
+    "v26.3.25 SDA(D4)=%d SCL(D5)=%d | MPR121 0x5A %s errors=%lu touch=0x%03X | DAC 0x18 %s SDA/SCL=%d/%d Wire=%u%s\r\n",
+    int(sda), int(scl), Mpr121.lastReadOK ? "ready" : "read failed",
+    (unsigned long)Mpr121.readErrors, unsigned(lastTouch), dac, int(digitalRead(splitDAC ? D9 : D4)), int(digitalRead(splitDAC ? D3 : D5)), unsigned(dacStartupWireError()), result);
+  length = strlen(line);
+  sent = 0;
+}
+#endif
 
 void loop() {
   OpenPipeConfig::poll();
@@ -272,7 +363,6 @@ void loop() {
       const int8_t transpose = int16_t(activeAudioTonic) - fingeringTonic;
       setHeadphoneBank(activeAudioTonic, audioBank(activeSound), transpose, activeDrone);
     }
-    readPots(millis());
   }
   lastTouch=Mpr121.readFingers();
   OpenPipeConfig::setTouchMask(lastTouch);
@@ -295,6 +385,9 @@ void loop() {
     serviceHeadphones(note, droneOn && functions.drone && !functions.muted);
   }
 
+#if I2C_DIAGNOSTICS
+  reportI2C(note != NO_NOTE);
+#endif
   if (!TinyUSBDevice.mounted()) {
     programSent = false;
     soundingNote = NO_NOTE;

@@ -6,7 +6,11 @@
 
 #include <stddef.h>
 
+#include <Wire.h>
+void selectDacBus(bool split);
+TwoWire &dacWire();
 void holdHeadphonesInReset();
+uint8_t dacStartupWireError();
 OpenPipeConfig::AudioStatus beginHeadphones(uint8_t tonic, const AudioBank &bank);
 void serviceHeadphones(uint8_t note, bool droneOn);
 void setHeadphoneControls(uint16_t master, uint16_t expression);

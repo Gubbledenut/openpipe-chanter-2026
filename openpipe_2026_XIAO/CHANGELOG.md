@@ -1,5 +1,17 @@
 # OpenPipe 2026 XIAO changelog
 
+## 26.3.25 · XIAO RP2040 and ESP32-S3
+
+XIAO uses programmable switches instead of pots for DAC volume. ESP32-S3 retains pot control unless overridden by assigned DAC actions. Report debounced switch activity to Configurator 26.2.73. Older clients still receive the original response sizes.
+
+## 26.3.24 · XIAO RP2040 and ESP32-S3
+
+New builds default to sequential electrodes and independent DAC control. For an existing instrument with original wiring set both ELECTRODE_LAYOUT and SEPARATE_DAC_I2C to 0 before upload. D10 on the XIAO becomes DAC reset with the split bus. Single Hole Recorder alone uses T2 as bell. Configurator 26.2.72 adds the bell chart and independent settings for three optional switches.
+
+## 26.3.23 · XIAO RP2040 source only
+
+Serial Monitor reports shared bus levels, MPR121 read health and touch mask, and DAC startup status every two seconds. Send i at rest to probe the active devices.
+
 ## 26.3.21 · XIAO RP2040 source only
 
 Optional normally open momentary switch between D10 (GPIO3) and GND. The internal pull-up needs no external resistor. Tap to toggle the drone, double-tap for the next bank or hold for 2 seconds for MIDI panic. Assign gestures in Configurator 26.2.63 or Local Configurator 1.4.1-L. A switch held at startup must be released before use. Uploading is unchanged. The DAC drone now reaches B5. Touch mode restores CC2 to full level. Invalid breath baselines now trigger a warning.

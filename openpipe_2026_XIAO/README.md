@@ -16,9 +16,9 @@ Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a 
 
 **Defaults:** Gaita Galega fingering and Great Highland Bagpipe samples.
 
-Optional normally open momentary switch between D10 (GPIO3) and GND. The internal pull-up needs no external resistor. Tap to toggle the drone, double-tap for the next bank or hold for 2 seconds for MIDI panic. Assign gestures in Configurator 26.2.63 or Local Configurator 1.4.1-L. A switch held at startup must be released before use. Uploading is unchanged.
+See the wiring options below before connecting any switches.
 
-Source version **26.3.22** supports optional XGZP6847A or MPX5010GP breath activation alongside USB MIDI and touch input. Local audio and its pots remain optional. See the [wiring SVG](XIAO-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
+Source version **26.3.25** supports optional XGZP6847A or MPX5010GP breath activation alongside USB MIDI and touch input. Local audio is optional. D0 and D1 are unused. See the [wiring SVG](XIAO-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
 
 ## Wiring pinout
 
@@ -36,69 +36,67 @@ Set the MPR121 I²C address to `0x5A`. Connect the controller to the computer wi
 
 See the [fingering charts](../README.md#fingering-charts) for note patterns.
 
-### One-hand touch pads
+## Wiring options in the main sketch
 
-For 4-hole Highland, E5 selects notes.
-The separate **OHMI Highland (7-hole)** preset instead uses T1 and holes 1–4 (E9, E10, E6, E7, E4); E5 is unused.
+**Existing builds** — set both `ELECTRODE_LAYOUT` and `SEPARATE_DAC_I2C` to **0** for original wiring. Both default to **1** for new builds. Disconnect power before changing connections.
 
-| Touch pad | MPR121 electrode | Wire colour |
-| --- | --- | --- |
-| Rear thumb | E9 | Blue |
-| Finger 1 (top front) | E4 | Yellow |
-| Finger 2 | E2 | Orange |
-| Finger 3 | E1 | Red |
-| Finger 4 (bottom) | E5 | Green |
+**Remove any D10 switch before using split DAC wiring.** D10 becomes an output for DAC reset. Move DAC SDA to D9, SCL to D3 and RST to D10. With shared wiring use D4, D5 and D9 respectively. With legacy electrodes SW1 uses ELE11 for split audio and D10 otherwise. With sequential electrodes always use ELE9 for SW1.
 
-### 7-hole chanter touch pads
+| Contact | Sequential 4-hole | Sequential 7-hole | Original 4-hole | Original 7-hole |
+|---|---|---|---|---|
+| T1 | E0 | E0 | E9 | E9 |
+| Finger 1 | E1 | E1 | E4 | E10 |
+| Finger 2 | E2 | E2 | E2 | E6 |
+| Finger 3 | E3 | E3 | E1 | E7 |
+| Finger 4 | E4 | E4 | E5 | E4 |
+| Finger 5 | — | E5 | — | E2 |
+| Finger 6 | — | E6 | — | E1 |
+| Finger 7 | — | E7 | — | E0 |
+| T2 | — | E8 | — | E5 |
 
-For Gaita Galega, Gaita Asturiana and Great Highland Bagpipe.
+On the four-hole body select **4-hole Highland** and leave E5–E8 unconnected with sequential wiring. **OHMI Highland (7-hole)** uses T1 and fingers 1–4. Only **Single Hole Recorder** uses T2 as the [bell](../docs/fingering-charts/OpenPipe_Single_Hole_Bell.pdf). Cover T1 and 1–7 for C4, then add T2 for B3. A half-thumb fingering uses T1 open.
 
-| Touch pad | MPR121 electrode | Wire colour |
-| --- | --- | --- |
-| Left thumb (rear) | E9 | Grey |
-| Left finger 1 | E10 | White |
-| Left finger 2 | E6 | Violet |
-| Left finger 3 | E7 | Blue |
-| Right finger 1 | E4 | Yellow |
-| Right thumb (ON) | E5 | Green |
-| Right finger 2 | E2 | Orange |
-| Right finger 3 | E1 | Red |
-| Right finger 4 | E0 | Brown |
+### Optional switches on either sequential layout
+
+Connect each normally open switch individually to GND. The MPR121 supplies internal pull-ups. Leave unused contacts open. No diodes are needed. In Configurator 26.2.72 expand **Function button**, select the switch and apply or save before changing switches.
+
+| Switch | Single press | Double press | Hold 2 seconds |
+|---|---|---|---|
+| SW1 · E9 | Drone toggle | Next bank | MIDI panic |
+| SW2 · E10 | DAC master down | DAC master up | Touch/Breath |
+| SW3 · E11 | DAC drone down | DAC drone up | Disabled |
+
+Previously saved switch assignments take precedence. Configurator 26.2.73 shows a brief highlight on each press, including disabled actions. The indicators show activity only. An open switch and an unfitted one look identical.
 
 ### Headphone audio board
 
-Power the Adafruit DAC breakout’s VIN from the XIAO **5V (USB VBUS)** pin. Keep the **MPR121 and both pots on 3V3** and join all grounds. Wire D4 (SDA) to both boards’ SDA pins and D5 (SCL) to both boards’ SCL pins in parallel. All signal lines use 3.3 V logic. Plug headphones into the DAC’s 3.5 mm jack. The current firmware disables the speaker output. [A4 wiring diagram](XIAO-Audio-Pinout.svg)
+Power the Adafruit DAC breakout’s VIN from the XIAO **5V (USB VBUS)** pin. Keep the **MPR121 on 3V3** and join all grounds. Use D9 and D3 for DAC control by default. All signal lines use 3.3 V logic. Plug headphones into the DAC’s 3.5 mm jack. The current firmware disables the speaker output. [Wiring diagram](XIAO-Audio-Pinout.svg)
 
 | TLV320DAC3100 pin | XIAO RP2040 |
 | --- | --- |
 | VIN | 5V (USB VBUS) |
 | GND | GND |
-| SDA | D4 (GPIO6) |
-| SCL | D5 (GPIO7) |
+| SDA | D9 (GPIO4) |
+| SCL | D3 (GPIO29) |
 | BCK | D6 (GPIO0) |
 | WSEL | D7 (GPIO1) |
 | DIN | D8 (GPIO2) |
-| RST | D9 (GPIO4) |
+| RST | D10 (GPIO3) |
 | MCK | Leave unconnected |
 
 After plugging in USB, allow about two seconds for the DAC to start before connecting in the Configurator. If you connect during startup, reconnect once to refresh the audio-module status.
 
 ### Optional local-audio controls
 
-For adjustable headphone audio, fit two 10 kΩ linear potentiometers.
+Leave D0 and D1 disconnected. The XIAO no longer reads volume pots. With USE_DAC 1, SW2 controls master volume and SW3 controls drone level. A tap lowers the level by 5 percentage points. Double-tap within 300 ms to raise it by 5. The two-second holds remain programmable. Drone mute preserves its level.
 
-| Pot | Centre wiper | Outer terminals |
-| --- | --- | --- |
-| Master volume | D0 (GPIO26) | 3V3 and GND |
-| Drone level | D1 (GPIO27) | 3V3 and GND |
-
-If you fit the DAC without pots, tie D0 to 3V3 and D1 to GND.
+Master starts at 30% and drone at 35% on each power-up. Save as default stores the assignments only. Check the live levels in Configurator before putting on headphones. These controls affect only the onboard audio. With USE_DAC 0, the factory tap/double-tap choices are next/previous bank on SW2 and next/previous fingering on SW3.
 
 ### Hardware options and breath wiring
 
 Set the numbers at the top of the main sketch before compiling. See the [wiring SVG](XIAO-Audio-Pinout.svg) or [PDF](XIAO-Audio-Pinout.pdf).
 
-- `USE_DAC 1` (default) detects the TLV320DAC3100 breakout. Choose `USE_DAC 0` to skip local audio and pot reads. MIDI and browser playback remain available.
+- `USE_DAC 1` (default) detects the TLV320DAC3100 breakout. Choose `USE_DAC 0` to skip local audio. MIDI and browser playback remain available.
 - `PRESSURE_SENSOR 2` (default) selects the 5 V XGZP6847A module, 0–5 kPa, 0.5–4.5 V. Leave pin 1 open. Pins 2 and 4 are +5 V, 3 and 6 are common ground, and 5 is OUT. Verify the module pin 1 mark before wiring.
 - `PRESSURE_SENSOR 1` selects MPX5010GP. Pin 1 is OUT, 2 is ground and 3 is +5 V.
 
@@ -108,9 +106,9 @@ Select Touch without a sensor. For Breath, keep the port at rest for the first 3
 
 ## Wiring and controls
 
-Open [XIAO Audio pinout](XIAO-Audio-Pinout.svg) for the XIAO, MPR121, TLV320DAC3100 and two B10K linear potentiometers. Use the DAC breakout's 3.5 mm jack. Turn the master knob down before the first test. The mix is mono on both channels. The second knob controls drone level.
+Open [XIAO Audio pinout](XIAO-Audio-Pinout.svg) for the DAC and optional switches. The headphone mix is mono on both channels.
 
-In the legacy presets, the E5 ON pad gates the drone and chanter. In either OHMI preset, a valid fingering starts the drone, which continues for up to 120 ms after the last valid fingering before fading. E5 is finger 4 only in the original five-pad preset.
+In presets with an ON pad, T2 gates the drone and chanter. In either OHMI preset, a valid fingering starts the drone, which continues for up to 120 ms after the last valid fingering before fading. The four-hole preset has no separate ON pad.
 
 ## Build and upload
 
@@ -156,3 +154,15 @@ Switching banks applies immediately and lasts until restart. See the waveform so
 MIDI note from C4 through B5. The local chanter transposes to that tonic
 and the drone sounds two octaves below the selected tonic. USB MIDI pitches stay
 the same. The audio tonic resets to the fingering’s tonic on restart.
+
+## Checking touch and DAC wiring
+
+Set `I2C_DIAGNOSTICS 1` in the main sketch and open Serial Monitor at **115200 baud**. Wait for DAC startup. Read the report every two seconds, first with the holes clear and then while holding several pads.
+
+- SDA (D4, GPIO6) and SCL (D5, GPIO7) normally read 1 at rest. A persistent 0 suggests a held line. Disconnect power before changing wiring.
+- **MPR121 0x5A ready** means the last two-byte read succeeded. **read failed** means the register write or read failed. Errors accumulate until restart. A zero mask during a failed read does not establish whether the holes are covered.
+- **touch=0x000** with successful reads means no mapped pads are registering. The mask should change as you cover holes, even without a sounding note.
+- **DAC 0x18** shows the startup result. Wire=2 means no address acknowledgement. Wire=0 after a probe means the address responded. Setup can still fail later. Off and starting have no probe result.
+- Send **i** while silent for an extra address check. A low bus skips that device’s check. A failed DAC stays in reset and is skipped until the board restarts. Routine reports use existing reads and add no bus traffic.
+
+Set `I2C_DIAGNOSTICS 0` to disable reports. Close Serial Monitor before uploading.

@@ -375,3 +375,8 @@ body:has(#pc-panel:not([hidden])) .configurator-version {color:#86e4b4;font-weig
 .pc-button-grid select,.pc-button-grid input{width:100%;min-width:0;font-size:.9rem}
 #pc-buttons button{margin:.35rem .25rem .15rem 0}
 @media(max-width:500px){.pc-button-grid>div{grid-column:1/-1}}
+
+#fn-activity:not([hidden]) {display:flex;gap:.4rem;margin:.5rem 0}
+#fn-activity span {flex:1;text-align:center;font-size:.8rem;font-weight:650;background:#e5eeea;color:#23483e;border-radius:.45rem;padding:.5rem .1rem;min-height:2.6em;display:grid;place-items:center}
+#fn-activity span[hidden] {display:none}
+#fn-activity .pressed {background:#12634c;color:white}

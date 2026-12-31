@@ -80,6 +80,16 @@ void setHeadphoneBank(uint8_t tonic, const AudioBank &bank, int8_t transpose, ui
   selectVoice(drone, *bank.drone, noteHz(droneNote == OpenPipeConfig::NONE ? (tonic >= 24 ? tonic - 24 : tonic % 12) : droneNote));
 }
 
+static TwoWire *bus = &Wire;
+void selectDacBus(bool split) {
+  if (split) {
+    bus = &Wire1;
+    bus->begin(11, 12, 100000);
+    bus->setTimeOut(20);
+  }
+}
+TwoWire &dacWire() { return *bus; }
+
 static uint8_t startupWireError = 0;
 uint8_t dacStartupWireError() { return startupWireError; }
 
@@ -91,10 +101,10 @@ void holdHeadphonesInReset() {
 OpenPipeConfig::AudioStatus beginHeadphones(uint8_t tonic, const AudioBank &bank) {
   digitalWrite(RESET_PIN, HIGH);
   delay(10);
-  Wire.beginTransmission(0x18);
-  startupWireError = Wire.endTransmission();
+  bus->beginTransmission(0x18);
+  startupWireError = bus->endTransmission();
   if (startupWireError != 0) return OpenPipeConfig::AUDIO_NOT_DETECTED;
-  if (!codec.begin(0x18, &Wire)) return OpenPipeConfig::AUDIO_SETUP_FAILED;
+  if (!codec.begin(0x18, bus)) return OpenPipeConfig::AUDIO_SETUP_FAILED;
   audio.setPins(BCLK_PIN, WS_PIN, DATA_PIN);
   if (!audio.begin(I2S_MODE_STD, SAMPLE_RATE, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO)) {
     return OpenPipeConfig::AUDIO_SETUP_FAILED;

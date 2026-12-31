@@ -4,7 +4,7 @@ Gaita Galega adds C6 with only hole 2 covered among the upper holes and holes 4�
 
 For the Waveshare ESP32-S3-Zero development board (Core Electronics WS-25081). Capacitive touch uses an MPR121 at I²C address `0x5A` and the shared fingering driver used by the Teensy and XIAO sketches. The ESP32 sends MIDI simultaneously over USB-C and Bluetooth Low Energy (BLE MIDI). An optional Adafruit TLV320DAC3100 breakout adds 3.5 mm headphone audio and two optional potentiometers, like the XIAO. Without the DAC, USB and BLE MIDI still work; the Configurator's computer-speaker preview remains available. The default fingering is Gaita Galega.
 
-This sketch reports firmware **26.3.22**. Use the matching OPENPIPE2026 library and Configurator **26.2.55** or later for the function button.
+This sketch reports firmware **26.3.25**. Use the matching OPENPIPE2026 library and Configurator **26.2.55** or later for the function button.
 
 ## BOOT and function button
 
@@ -75,39 +75,57 @@ Connect the MPR121 to the ESP32-S3-Zero as shown. The sketch configures these I�
 | GND / 0 V | GND |
 | IRQ | Leave unconnected |
 
-| 7-hole chanter contact | MPR121 electrode | Original OHMI | OHMI 7-hole |
-| --- | --- | --- | --- |
-| T1 | E9 | Thumb | Thumb |
-| Hole 1 | E10 | — | Finger 1 |
-| Hole 2 | E6 | — | Finger 2 |
-| Hole 3 | E7 | — | Finger 3 |
-| Hole 4 | E4 | Finger 1 | Finger 4 |
-| T2 | E5 | Finger 4 | — |
-| Hole 5 | E2 | Finger 2 | — |
-| Hole 6 | E1 | Finger 3 | — |
-| Hole 7 | E0 | — | — |
+## Wiring options in the main sketch
 
-The original 4-hole Highland uses E9, E4, E2, E1 and E5. The separate **OHMI Highland (7-hole)** uses T1 and holes 1–4 (E9, E10, E6, E7 and E4), leaving E5 unused. Other presets may use E5 as an ON switch.
+**Existing builds** — set both `ELECTRODE_LAYOUT` and `SEPARATE_DAC_I2C` to **0** for original wiring. Both default to **1** for new builds. Disconnect power before changing connections.
+
+The separate DAC bus uses GPIO11 SDA and GPIO12 SCL. Shared wiring uses GPIO8 and GPIO9. GPIO10 and onboard BOOT retain their upload functions and mirror SW1 during play.
+
+| Contact | Sequential 4-hole | Sequential 7-hole | Original 4-hole | Original 7-hole |
+|---|---|---|---|---|
+| T1 | E0 | E0 | E9 | E9 |
+| Finger 1 | E1 | E1 | E4 | E10 |
+| Finger 2 | E2 | E2 | E2 | E6 |
+| Finger 3 | E3 | E3 | E1 | E7 |
+| Finger 4 | E4 | E4 | E5 | E4 |
+| Finger 5 | — | E5 | — | E2 |
+| Finger 6 | — | E6 | — | E1 |
+| Finger 7 | — | E7 | — | E0 |
+| T2 | — | E8 | — | E5 |
+
+On the four-hole body select **4-hole Highland** and leave E5–E8 unconnected with sequential wiring. **OHMI Highland (7-hole)** uses T1 and fingers 1–4. Only **Single Hole Recorder** uses T2 as the [bell](../docs/fingering-charts/OpenPipe_Single_Hole_Bell.pdf). Cover T1 and 1–7 for C4, then add T2 for B3. A half-thumb fingering uses T1 open.
+
+### Optional switches on either sequential layout
+
+Connect each normally open switch individually to GND. The MPR121 supplies internal pull-ups. Leave unused contacts open. No diodes are needed. In Configurator 26.2.72 expand **Function button**, select the switch and apply or save before changing switches.
+
+| Switch | Single press | Double press | Hold 2 seconds |
+|---|---|---|---|
+| SW1 · E9 | Drone toggle | Next bank | MIDI panic |
+| SW2 · E10 | Next bank | Previous bank | Touch/Breath |
+| SW3 · E11 | Next fingering | Previous fingering | Disabled |
+
+Previously saved SW1 assignments take precedence. Configurator 26.2.73 shows a brief highlight on each press, including disabled actions. The indicators show activity only. An open switch and an unfitted one look identical.
 
 [Waveshare board and pinout](https://docs.waveshare.com/ESP32-S3-Zero)
 
 ## Optional headphone audio
 
-See the wiring diagram as [SVG](ESP32-S3-Audio-Pinout.svg) or [PDF](ESP32-S3-Audio-Pinout.pdf). Connect the Adafruit TLV320DAC3100 breakout as below. Its I²C address is `0x18`, shared with the MPR121 on GPIO8/GPIO9. Use the breakout's 3.5 mm headphone jack, not a direct connection to an ESP32 pin.
+See the wiring diagram as [SVG](ESP32-S3-Audio-Pinout.svg) or [PDF](ESP32-S3-Audio-Pinout.pdf). Connect the Adafruit TLV320DAC3100 breakout as below. Its I²C address is `0x18`, on GPIO11/GPIO12 by default. Use the breakout's 3.5 mm headphone jack, not a direct connection to an ESP32 pin.
 
 | TLV320DAC3100 | ESP32-S3-Zero |
 | --- | --- |
 | VIN | 5V (USB VBUS) |
 | GND | GND |
-| SDA | GPIO8 |
-| SCL | GPIO9 |
+| SDA | GPIO11 |
+| SCL | GPIO12 |
 | BCK | GPIO4 |
 | WSEL | GPIO5 |
 | DIN | GPIO6 |
 | RST | GPIO7 |
 | MCK | Leave unconnected |
 
-Use two optional 10 kΩ linear potentiometers: connect both outer terminals to **3V3** and GND, the master-volume wiper to **GPIO1**, and the drone-level wiper to **GPIO2**. Never connect either wiper to 5V. If the DAC is fitted without pots, tie GPIO1 to 3V3 and GPIO2 to GND. All grounds must be common. The DAC VIN is powered from USB 5V; the MPR121 and potentiometers use 3V3. Turn volume down before connecting headphones.
+Use two optional 10 kΩ linear potentiometers: connect both outer terminals to **3V3** and GND, the master-volume wiper to **GPIO1**, and the drone-level wiper to **GPIO2**. Never connect either wiper to 5V. With no pots set USE_VOLUME_POTS to 0 and leave GPIO1 and GPIO2 open. With pots fitted leave it at 1. Assigning either DAC up or down action takes over that level from its pot. Remove both actions for that level to return to the pot, first turning it down. Levels change by 5 percentage points. Save stores assignments, not levels. All grounds must be common. The DAC VIN is powered from USB 5V; the MPR121 and potentiometers use 3V3. Turn volume down before connecting headphones.
 
 On startup the firmware checks for the DAC; if absent or setup fails, it continues with MIDI and touch. If fitted, allow about two seconds before connecting the Configurator so it can report the audio status. The headphone mix is mono on both channels; the two controls adjust master and drone levels. Sample set and tonic follow the XIAO's Configurator controls. MIDI pitches are unchanged.
 
@@ -129,7 +147,7 @@ Breath gates MIDI notes and the optional DAC chanter and drone; MIDI CC2 carries
 
 The Configurator shows **7-hole chanter** or **4-hole chanter** based on the loaded fingering when no layout was saved, without changing stored settings. **Save layout** makes the selection persistent and restricts fingerings to that layout. The 7-hole chanter includes OHMI Highland (7-hole). The 4-hole chanter uses the original five-pad 4-hole Highland. Existing explicitly saved layouts remain in effect.
 
-## Checking the shared I²C bus
+## Checking the I²C buses
 
 Open Serial Monitor at 115200 baud. With I2C_DIAGNOSTICS set to 1, a report appears every two seconds. Leave the holes clear and stop blowing. The DAC starts about 1.2 seconds after touch setup.
 

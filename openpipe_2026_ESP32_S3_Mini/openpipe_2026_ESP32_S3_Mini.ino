@@ -1,6 +1,6 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 // OpenPipe 2026 ESP32 S3 Mini for Waveshare ESP32-S3-Zero (WS-25081).
-// Firmware version: 26.3.22
+// Firmware version: 26.3.25
 
 // Hardware options. Change the numbers here before compiling.
 // 1 = MPX5010GP, 2 = XGZP6847A (5 V, 0-5 kPa, 0.5-4.5 V).
@@ -9,6 +9,22 @@
 #define PRESSURE_SENSOR 2
 // 0 = MIDI only, 1 = detect TLV320DAC3100 breakout.
 #define USE_DAC 1
+// 1 = read both pots unless a switch is assigned to that level.
+// 0 = no pots fitted. Leave wipers disconnected. Start at master 30%, drone 35%.
+// Assign DAC level down/up to any gesture in Configurator and Save as default.
+#define USE_VOLUME_POTS 1
+#if USE_VOLUME_POTS != 0 && USE_VOLUME_POTS != 1
+#error "Select USE_VOLUME_POTS 0 or 1"
+#endif
+// 1 = ELE0 T1, ELE1-7 fingers, ELE8 T2, optional SW1-3 on ELE9-11.
+// 0 = original OpenPipe touch wiring. See Wiring.h before upgrading.
+#define ELECTRODE_LAYOUT 1
+// 1 = independent DAC control bus. 0 = original shared SDA/SCL.
+// Split: DAC SDA GPIO11, SCL GPIO12. GPIO10 upload switch is unchanged.
+#define SEPARATE_DAC_I2C 1
+#if (ELECTRODE_LAYOUT != 0 && ELECTRODE_LAYOUT != 1) || (SEPARATE_DAC_I2C != 0 && SEPARATE_DAC_I2C != 1)
+#error "Select 0 or 1 for both wiring options"
+#endif
 // 1 = USB Serial Monitor report every 2 seconds at 115200. Send i at rest
 // to recheck the DAC address. 0 = disable reporting.
 #define I2C_DIAGNOSTICS 1
@@ -55,7 +71,7 @@ constexpr uint8_t FUNCTION_PIN=0; // BOOT, active low after startup
 #if USE_GPIO10_SWITCH
 constexpr uint8_t EXTERNAL_FUNCTION_PIN=10;
 #endif
-FunctionButton bootSwitch;
+FunctionButton switches[3];
 OpenPipeConfig::FunctionSettings functions;
 uint16_t lastTouch=0, panicTouch=0;
 uint8_t pulseCC=255;
@@ -65,7 +81,7 @@ uint32_t pulseStarted=0;
 // Keep one active as the startup default. The USB Configurator can override it.
 // Edit custom fingerings in ../libraries/OPENPIPE2026/fingerings.py.
 #ifndef FINGERING
-//#define FINGERING FINGERING_4_HOLE_HIGHLAND                        // Original five-pad layout; E5 is finger 4.
+//#define FINGERING FINGERING_4_HOLE_HIGHLAND                        // T1 and front holes 1-4.
 //#define FINGERING FINGERING_OHMI_HIGHLAND_7_HOLE                 // T1 and holes 1-4
 //#define FINGERING FINGERING_GREAT_HIGHLAND_BAGPIPE              // T2 = ON
 //#define FINGERING FINGERING_UILLEANN_PIPES                     // T2 = ON
@@ -74,7 +90,7 @@ uint32_t pulseStarted=0;
 //#define FINGERING FINGERING_SACKPIPA                           // T2 = ON
 //#define FINGERING FINGERING_NORTHUMBRIAN_SMALLPIPES_HIGH_G      // T2 = ON
 //#define FINGERING FINGERING_MUSETTE_DE_COUR_SIX_FINGER_TONIC    // T2 = ON
-//#define FINGERING FINGERING_SINGLE_HOLE_RECORDER // T1 and 1-7, T2 unused
+//#define FINGERING FINGERING_SINGLE_HOLE_RECORDER // T1 and 1-7, T2 = bell
 //#define FINGERING FINGERING_OH_4_C                             // Legacy; T2 = ON
 //#define FINGERING FINGERING_OH_4_D                             // Legacy; T2 = ON
 #endif
@@ -233,20 +249,10 @@ void functionCC(uint8_t cc,uint8_t value){
   if(bleMidiReady() && bleMidiSubscribed())sendBleMidi(0xB0,cc,value);
 }
 
-void serviceFunctionButton(){
+void runGesture(uint8_t index, uint8_t event, uint32_t now) {
   using F=OpenPipeConfig::FunctionSettings;
-  const uint32_t now=millis();
-  if(pulseCC!=255 && now-pulseStarted>=80){
-    functionCC(pulseCC,0);
-    pulseCC=255;
-  }
-  bool down=digitalRead(FUNCTION_PIN)==LOW;
-#if USE_GPIO10_SWITCH
-  down=down || digitalRead(EXTERNAL_FUNCTION_PIN)==LOW;
-#endif
-  const auto event=bootSwitch.poll(down,now);
-  if(event==FunctionButton::Idle)return;
-  const uint8_t action=functions.values[event];
+  const auto *bindings=functions.assignments(index);
+  const uint8_t action=bindings[event];
   switch(action){
     case F::Drone: functions.drone=!functions.drone;break;
     case F::NextBank: case F::PreviousBank:
@@ -257,12 +263,15 @@ void serviceFunctionButton(){
     case F::Up: case F::Down:
       functions.shift=constrain(int(functions.shift)+(action==F::Up?1:-1),-12,12);
       break;
+    case F::MasterDown: case F::MasterUp: case F::DroneDown: case F::DroneUp:
+      if(audioReady)functions.adjustLevel(action);
+      break;
     case F::Calibrate:
       if(breathActive && !breath.on()){breath.reset();reportedBreathFault=false;}
       break;
     case F::Control:
       if(pulseCC!=255)functionCC(pulseCC,0);
-      pulseCC=functions.values[event+3];
+      pulseCC=bindings[event+3];
       functionCC(pulseCC,127);
       pulseStarted=now;
       break;
@@ -277,9 +286,32 @@ void serviceFunctionButton(){
   }
 }
 
+void serviceFunctionButton(){
+  const uint32_t now=millis();
+  if(pulseCC!=255 && now-pulseStarted>=80){
+    functionCC(pulseCC,0);
+    pulseCC=255;
+  }
+  static uint32_t lastScan=0;
+  if(now-lastScan<5)return;
+  lastScan=now;
+  functions.pressMask=0;
+  uint8_t down=0;
+  if(ELECTRODE_LAYOUT && !Mpr121.readSwitches(down))return;
+  if(digitalRead(FUNCTION_PIN)==LOW) down|=1;
+#if USE_GPIO10_SWITCH
+  if(digitalRead(EXTERNAL_FUNCTION_PIN)==LOW) down|=1;
+#endif
+  for(uint8_t i=0;i<functions.count;++i){
+    const auto event=switches[i].poll((down & (1u<<i))!=0,now);
+    if(switches[i].indicated(now)) functions.pressMask |= 1u<<i;
+    if(event!=FunctionButton::Idle)runGesture(i,event,now);
+  }
+}
+
 void setup() {
   pinMode(FUNCTION_PIN,INPUT_PULLUP);
-  if (USE_DAC) holdHeadphonesInReset();
+  if (USE_DAC) { selectDacBus(SEPARATE_DAC_I2C); holdHeadphonesInReset(); }
 #if USE_GPIO10_SWITCH
   // Only a continuous startup hold requests the S3 ROM downloader.
   pinMode(EXTERNAL_FUNCTION_PIN,INPUT_PULLUP);
@@ -302,11 +334,13 @@ void setup() {
 #endif
   USB.begin();
   Wire.setPins(MPR121_SDA_PIN, MPR121_SCL_PIN);
-  Mpr121.config();
+  Mpr121.config(ELECTRODE_LAYOUT);
   OpenPipeConfig::attachBreath(breath);
   OpenPipeConfig::configureBreathStorage(readBreathSetting, writeBreathSetting);
   OpenPipeConfig::begin(FINGERING, OpenPipeConfig::ESP32S3_BREATH_AUDIO);
   OpenPipeConfig::setAudioStatus(USE_DAC ? OpenPipeConfig::AUDIO_NOT_DETECTED : OpenPipeConfig::AUDIO_UNSUPPORTED);
+  functions.potsFitted = USE_VOLUME_POTS;
+  functions.count = ELECTRODE_LAYOUT ? 3 : 1;
   OpenPipeConfig::attachFunctionButton(functions);
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
@@ -353,17 +387,17 @@ void reportI2C(bool playing) {
   int status = dacStartupWireError();
   if (probe && USE_DAC && audioReady) {
     if (playing) dac = "busy, retry at rest";
-    else if (!sda || !scl) dac = "bus low, skipped";
+    else if (!digitalRead(SEPARATE_DAC_I2C ? 11 : 8) || !digitalRead(SEPARATE_DAC_I2C ? 12 : 9)) dac = "bus low, skipped";
     else {
-      Wire.beginTransmission(0x18);
-      status = Wire.endTransmission();
+      dacWire().beginTransmission(0x18);
+      status = dacWire().endTransmission();
       if (status) ++probeErrors;
       dac = status ? "probe failed" : "ACK";
     }
   }
-  port.printf("I2C SDA8=%d SCL9=%d | MPR121 0x5A %s errors=%lu | DAC 0x18 %s Wire=%d probeErrors=%lu\r\n",
+  port.printf("I2C SDA8=%d SCL9=%d | MPR121 0x5A %s errors=%lu | DAC 0x18 %s SDA/SCL=%d/%d Wire=%d probeErrors=%lu\r\n",
     int(sda), int(scl), Mpr121.lastReadOK ? "ready" : "read failed",
-    (unsigned long)Mpr121.readErrors, dac, status, (unsigned long)probeErrors);
+    (unsigned long)Mpr121.readErrors, dac, int(digitalRead(SEPARATE_DAC_I2C ? 11 : 8)), int(digitalRead(SEPARATE_DAC_I2C ? 12 : 9)), status, (unsigned long)probeErrors);
 }
 #endif
 
@@ -408,7 +442,9 @@ void loop() {
     }
     if (millis() - lastPotRead >= 10) {
       lastPotRead = millis();
-      setHeadphoneControls(analogRead(MASTER_POT_PIN), analogRead(DRONE_POT_PIN));
+      const auto master=functions.levelInput(true, USE_VOLUME_POTS ? analogRead(MASTER_POT_PIN) : 0);
+      const auto drone=functions.levelInput(false, USE_VOLUME_POTS ? analogRead(DRONE_POT_PIN) : 0);
+      setHeadphoneControls(master, drone);
     }
   }
 

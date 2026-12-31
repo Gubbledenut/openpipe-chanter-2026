@@ -4,6 +4,9 @@
 #include <OpenPipeConfig.h>
 #include "OpenPipeSamples.h"
 
+#include <Wire.h>
+void selectDacBus(bool split);
+TwoWire &dacWire();
 void holdHeadphonesInReset();
 uint8_t dacStartupWireError();
 OpenPipeConfig::AudioStatus beginHeadphones(uint8_t tonic, const AudioBank &bank);

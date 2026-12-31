@@ -19,6 +19,7 @@
 
 #ifndef OPENPIPE2026_MPR121_H
 #define OPENPIPE2026_MPR121_H
+#include <stdint.h>
 
 class Mpr121Class
 {
@@ -26,11 +27,12 @@ public:
 	unsigned char note;
 	unsigned char drone_note;
 	Mpr121Class();
-	void config();
+	void config(bool sequential = false, bool singleSwitch = false);
+    bool readSwitches(uint8_t &pressed);
 	void power(char vcc_pin, char gnd_pin);
 	void setFingering(int fing);
 	int readFingers();
-#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO)
+#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO) || defined(ARDUINO_SEEED_XIAO_RP2040)
     uint32_t readErrors = 0;
     bool lastReadOK = false;
 #endif
@@ -38,7 +40,9 @@ public:
 	char isON(void);
 
 private:
-	int fingering;
+	bool sequentialPins = false;
+    uint8_t switchMask = 0;
+    int fingering;
 	unsigned long * fingering_table;
 	unsigned int fingers;
 	unsigned int control;

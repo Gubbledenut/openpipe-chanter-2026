@@ -11,7 +11,7 @@
 namespace {
 constexpr uint8_t BCLK_PIN = 0;    // XIAO D6; WSEL uses GPIO1 (D7).
 constexpr uint8_t DATA_PIN = 2;    // XIAO D8
-constexpr uint8_t RESET_PIN = 4;   // XIAO D9
+uint8_t RESET_PIN = D9;
 constexpr uint8_t NO_NOTE = 0xFF;
 constexpr uint32_t PHASE_ONE = 1U << 16;
 constexpr uint8_t BUFFER_FRAMES = 32;
@@ -96,6 +96,22 @@ void setHeadphoneBank(uint8_t tonic, const AudioBank &bank, int8_t transpose, ui
   retuneDrone(droneNote == OpenPipeConfig::NONE ? (tonic >= 24 ? tonic - 24 : tonic % 12) : droneNote, bank);
 }
 
+// On the XIAO the primary Wire uses i2c1. Wire1 is not exported.
+static TwoWire independentDac(i2c0, D9, D3);
+static TwoWire *bus = &Wire;
+void selectDacBus(bool split) {
+  RESET_PIN = split ? D10 : D9;
+  if (split) {
+    bus = &independentDac;
+    bus->begin();
+    bus->setTimeout(20, true);
+  }
+}
+TwoWire &dacWire() { return *bus; }
+
+static uint8_t startupWireError = 0;
+uint8_t dacStartupWireError() { return startupWireError; }
+
 void holdHeadphonesInReset() {
   pinMode(RESET_PIN, OUTPUT);
   digitalWrite(RESET_PIN, LOW);
@@ -106,9 +122,10 @@ OpenPipeConfig::AudioStatus beginHeadphones(uint8_t tonic, const AudioBank &bank
   delay(10);
 
   constexpr uint8_t codecAddress = 0x18;
-  Wire.beginTransmission(codecAddress);
-  if (Wire.endTransmission() != 0) return OpenPipeConfig::AUDIO_NOT_DETECTED;
-  if (!codec.begin()) return OpenPipeConfig::AUDIO_SETUP_FAILED;
+  bus->beginTransmission(codecAddress);
+  startupWireError = bus->endTransmission();
+  if (startupWireError != 0) return OpenPipeConfig::AUDIO_NOT_DETECTED;
+  if (!codec.begin(codecAddress, bus)) return OpenPipeConfig::AUDIO_SETUP_FAILED;
   if (!audio.setBCLK(BCLK_PIN) || !audio.setDATA(DATA_PIN) ||
       !audio.setBitsPerSample(16) || !audio.setBuffers(3, BUFFER_FRAMES) ||
       !audio.begin(SAMPLE_RATE)) {

@@ -6,6 +6,8 @@ These versions identify the browser app. Instrument firmware has separate versio
 
 | Version | Applies to | Change |
 | --- | --- | --- |
+| 26.2.73 | OpenPipe | Live switch indicators and assignable DAC master and drone controls on XIAO and ESP32-S3 26.3.25. |
+| 26.2.72 | OpenPipe | T2 bell chart and independent SW1–SW3 assignments for XIAO RP2040 and ESP32-S3 26.3.24. |
 | 26.2.71 | OpenPipe | Single Hole Recorder live chart and simulator for 26.3.22. Older boards retain their soprano chart. |
 | 26.2.70 | PicoRecorder | Enable Sensor calibration for Pico 2 W v16.6 over MIDI. |
 | 26.2.69 | PicoRecorder | Edit SW5–SW8 under Buttons. Show paired resets and offer SW5/SW6 headphone defaults on compatible recorders. |

@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.71, OpenPipe firmware 26.3.22
+// OpenPipe 2026 Configurator 26.2.73, OpenPipe firmware through 26.3.25
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -118,7 +118,7 @@ function revisedGaita(version) {
 function renderChart(connected) {
   const name = connected && preset.value !== "" ? names[Number(preset.value)] : "";
   const file = name && fingeringKey(name)==="GAITA GALEGA" && !revisedGaita(deviceState?.versionParts)
-    ? (shortGaita(deviceState?.versionParts) ? "Gaita_Galega_through_26_3_11.svg" : "Gaita_Galega_pre_26_3_15.svg") : name && fingeringCharts[fingeringKey(name)];
+    ? (shortGaita(deviceState?.versionParts) ? "Gaita_Galega_through_26_3_11.svg" : "Gaita_Galega_pre_26_3_15.svg") : name && hasBell(fingeringKey(name)) ? "OpenPipe_Single_Hole_Bell.svg" : name && fingeringCharts[fingeringKey(name)];
   // A pending preset shows its static preview until applied.
   const live = Boolean(chartTable && name && Number(preset.value) === deviceState.active);
   byId("live-chart").hidden = !live;
@@ -346,9 +346,24 @@ const ohmiSensors = [["T1", 7], ["1", 3], ["2", 2], ["3", 1], ["4", 10]];
 const ohmi7HoleSensors = [["T1", 7], ["1", 6], ["2", 5], ["3", 4], ["4", 3]];
 // Older firmware still reports the original soprano preset by name.
 const legacySoprano = {"name":"Soprano Recorder (Single Holes)","tonic":72,"drone":48,"usesOn":true,"rows":[{"note":72,"patterns":[2164195583]},{"note":74,"patterns":[2164130047]},{"note":76,"patterns":[2163998975]},{"note":77,"patterns":[2163933439]},{"note":78,"patterns":[2163605759]},{"note":79,"patterns":[2163212543]},{"note":80,"patterns":[2163081471]},{"note":81,"patterns":[2162163967]},{"note":82,"patterns":[2161639677]},{"note":83,"patterns":[2160066815]},{"note":84,"patterns":[2157969663]},{"note":85,"patterns":[2155872511]},{"note":86,"patterns":[2149581055]},{"note":87,"patterns":[2151547135]},{"note":88,"patterns":[2155610367]},{"note":89,"patterns":[2155479295]},{"note":90,"patterns":[2155086079]},{"note":91,"patterns":[2154823935]},{"note":92,"patterns":[2154299647]},{"note":93,"patterns":[2153775359]},{"note":94,"patterns":[2154692863]},{"note":95,"patterns":[2154561791]},{"note":96,"patterns":[2152464639]},{"note":97,"patterns":[2153447679]},{"note":98,"patterns":[2153382143]}]};
+// Only the XIAO RP2040 and S3 implement T2 as the recorder bell.
+function dualChanter(s){
+  const [major,minor,patch]=s?.versionParts || [];
+  return (isXiao(s?.variantId) || s?.variantId===14) &&
+    (major>26 || (major===26 && (minor>3 || (minor===3 && patch>=24))));
+}
+function hasBell(key){return key==="SINGLE HOLE RECORDER" && dualChanter(deviceState);}
+const bellNotes=[{"note":59,"patterns":[2231305471]},{"note":61,"patterns":[2231239935]},{"note":63,"patterns":[2231108862]},{"note":85,"patterns":[2220492030]},{"note":88,"patterns":[2218132734]},{"note":89,"patterns":[2221671678]},{"note":89,"patterns":[2220623102]}];
+const bellTables=new WeakMap();
 function liveTable(key) {
   if (key === fingeringKey(legacySoprano.name)) return legacySoprano;
-  return (window.openPipeFingerings ?? preview.fingerings)?.find(t => fingeringKey(t.name) === key);
+  const base=(window.openPipeFingerings ?? preview.fingerings)?.find(t => fingeringKey(t.name) === key);
+  if(!base || !hasBell(key))return base;
+  if(!bellTables.has(base)){
+    const rows=base.rows.map(r=>({...r,patterns:r.patterns.map(n=>(n|1024)>>>0)}));
+    bellTables.set(base,{...base,rows:rows.concat(bellNotes)});
+  }
+  return bellTables.get(base);
 }
 function presetTonic() {
   return preview.samples?.tonics[names[deviceState?.active]] ??
@@ -777,7 +792,7 @@ function buildLiveChart(connected) {
   if (!table) return;
   byId("live-preset").textContent = fingeringLabel(activeName);
   chartColumns=chartPatterns(table,deviceState.versionParts);
-  mountHighlights(grid,chartColumns,chartSensors(key).length);
+  mountHighlights(grid,chartColumns,chartSensors(key).length + (hasBell(key)?1:0));
   byId("live-match").textContent = "Waiting for sensors…";
 }
 function highlightChart(mask) {
@@ -797,7 +812,7 @@ function updateMatchLabel(mask, matches = mask === undefined ? [] : chartMatches
 function showTouches(mask) {
   highlightChart(mask);
   const key = fingeringKey(names[deviceState.active] ?? "");
-  const sensors = key === "OHMI HIGHLAND" ? ohmiSensors :
+  const sensors = hasBell(key) ? [...chartSensors(key),["T2 bell",10]] : key === "OHMI HIGHLAND" ? ohmiSensors :
     key === "OHMI HIGHLAND (7-HOLE)" ? ohmi7HoleSensors : legacySensors;
   const display = deviceState.active + ":" + mask;
   if (display !== displayedTouches) {
@@ -812,7 +827,7 @@ function showTouches(mask) {
     }));
     displayedTouches = display;
   }
-  latestTouchOn = sensors === legacySensors && !["Cornemuse du Centre (16 pouces)", "Grande Cornemuse (20 pouces)"].some(name =>
+  latestTouchOn = key!=="SINGLE HOLE RECORDER" && sensors === legacySensors && !["Cornemuse du Centre (16 pouces)", "Grande Cornemuse (20 pouces)"].some(name =>
     fingeringKey(name) === fingeringKey(names[deviceState.active])) ? Boolean(mask & (1 << 10)) : null;
   touchMarkers.hidden = false;
   byId("touch-status").textContent = "";
@@ -824,6 +839,28 @@ const FN_APPLY=22, FN_SAVE=23;
 const fnNames=["Disabled","Drone on/off","Next sound bank","MIDI Panic","Previous sound bank",
   "Next fingering","Previous fingering","Touch/Breath toggle","Transpose up 1 semitone",
   "Transpose down 1 semitone","MIDI CC","Recalibrate breath sensor"];
+const dacActions=["DAC master volume down","DAC master volume up","DAC drone level down","DAC drone level up"];
+function supportsIndicators(s){
+  const [a,b,c]=s?.versionParts||[];
+  return dualChanter(s) && (a>26 || b>3 || c>=25);
+}
+function showSwitchActivity(flags,count){
+  for(let i=0;i<3;i++){
+    const item=byId("fn-live-"+i);
+    item.hidden=i>=count;
+    const on=!!(flags&(1<<i));
+    item.classList.toggle("pressed",on);
+    const label="SW"+(i+1)+(on?" · Pressed":"");
+    if(item.textContent!==label)item.textContent=label;
+  }
+}
+function updateDacReadout(flags,master,drone){
+  const level=(n,bit)=>n+"% "+(flags&bit ? "switch" : flags&64 ? "fixed" : "pot");
+  const text=flags&8 ? "DAC master "+level(master,16)+" · Drone "+level(drone,32)
+                     : "DAC unavailable. Volume actions affect onboard audio only.";
+  const node=byId("fn-dac");
+  if(node.textContent!==text)node.textContent=text;
+}
 const fnSlots=[0,1,2].map(i=>{
   const action=byId("fn-action-"+i), cc=byId("fn-cc-"+i);
   action.replaceChildren(...fnNames.map((label,id)=>new Option(label,String(id))));
@@ -837,14 +874,25 @@ function supportsButton(state){
   return minimum!==null && major===26 && (minor>3 || (minor===3 && patch>=minimum));
 }
 function setButtonFields(values){
+  const names=supportsIndicators(deviceState)?fnNames.concat(dacActions):fnNames;
   fnSlots.forEach(({action,cc,refresh},i)=>{
+    if(action.options.length!==names.length)
+      action.replaceChildren(...names.map((label,id)=>new Option(label,String(id))));
     action.value=String(values[i]);cc.value=String(values[i+3]);refresh();
   });
 }
 function validButtonValues(v){
   return v.length===6 && v.every((n,i)=>Number.isInteger(n) && n>=0 &&
-    (i<3 ? n<fnNames.length : n<=119 && n!==2));
+    (i<3 ? n<fnNames.length+(supportsIndicators(deviceState)?dacActions.length:0) : n<=119 && n!==2));
 }
+byId("fn-select").addEventListener("change",()=>{
+  const s=deviceState;
+  if(!s?.switchValues)return;
+  s.switchIndex=Number(byId("fn-select").value);
+  s.buttonValues=s.switchValues[s.switchIndex];
+  setButtonFields(s.buttonValues);
+  byId("fn-status").textContent="Apply or save before changing switches.";
+});
 async function writeButton(command){
   if(busy || !deviceState?.buttonValues || !output)return;
   const values=fnSlots.map(s=>Number(s.action.value));
@@ -857,9 +905,11 @@ async function writeButton(command){
   const attempt=generation;
   busy=true;render();
   try{
-    await request(command,values);
+    const index=deviceState.switchIndex||0;
+    await request(command,index ? [index,...values] : values);
     if(attempt!==generation)return;
     deviceState.buttonValues=values;
+    if(deviceState.switchValues)deviceState.switchValues[index]=values;
     setButtonFields(values);
     msg.textContent=command===FN_SAVE ? "Assignments saved on the chanter." : "Assignments applied until restart.";
   }catch(error){if(attempt===generation)msg.textContent=error.message;}
@@ -868,11 +918,24 @@ async function writeButton(command){
 byId("fn-apply").addEventListener("click",()=>writeButton(FN_APPLY));
 byId("fn-save").addEventListener("click",()=>writeButton(FN_SAVE));
 function readButtonState(data){
-  const s=deviceState, values=Array.from(data.slice(17,23));
+  const s=deviceState, sets=[Array.from(data.slice(17,23))];
+  if(data.length===40 || data.length===43)sets.push(Array.from(data.slice(27,33)),Array.from(data.slice(33,39)));
+  if(!sets.every(validButtonValues))return;
+  const index=(s.switchIndex||0)<sets.length ? (s.switchIndex||0) : 0;
+  const values=sets[index];
   if(!validButtonValues(values) || data[9]>=s.count || data[23]>3 ||
      (data[24]!==NONE && (data[24]<3 || data[24]>8)) ||
      data[25]>5 || data[26]<52 || data[26]>76)return;
-  const first=!s.buttonValues;
+  if(data.length===31 || data.length===43){
+    const [flags,master,drone]=data.slice(-4,-1);
+    if(master>100 || drone>100)return;
+    showSwitchActivity(flags,sets.length);
+    updateDacReadout(flags,master,drone);
+  }
+  const first=!s.buttonValues || s.switchValues?.length!==sets.length;
+  s.switchValues=sets;
+  s.switchIndex=index;
+  if(first)byId("fn-select").value=String(index);
   let changed=first;
   if(first){setButtonFields(values);byId("fn-status").textContent="Apply lasts until restart.";}
   s.buttonValues=values;
@@ -913,12 +976,13 @@ function pollTouches() {
   if (!deviceState || !output || busy || document.hidden) return;
   touchSequence = (touchSequence + 1) % 128;
   try {
-    output.send([...prefix, TOUCH_GET, touchSequence, supportsButton(deviceState) ? 2 : deviceState.sensorType ? 1 : 0, 0xf7]);
+    output.send([...prefix, TOUCH_GET, touchSequence, supportsIndicators(deviceState) ? 4 : dualChanter(deviceState) ? 3 : supportsButton(deviceState) ? 2 : deviceState.sensorType ? 1 : 0, 0xf7]);
   } catch {
     return;
   }
   if (Date.now() - lastTouchReply > 900) {
     latestTouchOn = null;
+    showSwitchActivity(0,deviceState.switchValues?.length||1);
     highlightChart(undefined);
     renderLive();
     touchMarkers.hidden = true;
@@ -1026,7 +1090,15 @@ function render() {
     (deviceState.breathSupported || (deviceState.variantId === 14 &&
       (supportsAllBreathFingerings(deviceState) || fingeringKey(names[deviceState.active]) === "GAITA GALEGA")));
   const hasButton=connected && !!deviceState.buttonValues;
-  if(hasButton) byId("fn-help").textContent=isXiao(deviceState.variantId)
+  const multi=hasButton && deviceState.switchValues?.length===3;
+  byId("fn-activity").hidden=byId("fn-dac").hidden=!(hasButton && supportsIndicators(deviceState));
+  byId("fn-choose").hidden=!multi;
+  byId("fn-select").disabled=busy || !multi;
+  if(hasButton) byId("fn-help").textContent=multi
+    ? "Not all three switches may be connected. Apply or save each switch before selecting another."
+    : dualChanter(deviceState) && isXiao(deviceState.variantId)
+    ? "Legacy electrodes. Use ELE11 for a split DAC or D10 for shared wiring."
+    : isXiao(deviceState.variantId)
     ? "XIAO RP2040 · Connect a normally open momentary switch between D10 (GPIO3) and GND. Release it after startup."
     : "ESP32-S3 · Assign the function switch after startup.";
   byId("op-function").hidden=!hasButton;
@@ -2322,10 +2394,10 @@ function receive(event) {
     renderLive();
     return;
   }
-  if (inputId && deviceState && !busy && (data.length === 15 || (deviceState.sensorType && (data.length === 18 || (data.length===28 && supportsButton(deviceState))) && data[14]<=3)) &&
+  if (inputId && deviceState && !busy && (data.length === 15 || (deviceState.sensorType && (data.length === 18 || ((data.length===28 || (data.length===40 && dualChanter(deviceState)) || ([31,43].includes(data.length) && supportsIndicators(deviceState))) && supportsButton(deviceState))) && data[14]<=3)) &&
       prefix.every((byte, i) => data[i] === byte) && data[6] === (TOUCH_GET | 0x40) &&
       data[7] === touchSequence && data[8] === 0 && data[data.length-1] === 0xf7) {
-    if(data.length===28)readButtonState(data);
+    if([28,31,40,43].includes(data.length))readButtonState(data);
     if (data.length>=18) {
       const level=data[15]+128*data[16];
       byId("op-pressure").textContent=[tr("Touch"),tr("Calibrating…"),level+" mV",tr("Check sensor at rest")][data[14]];

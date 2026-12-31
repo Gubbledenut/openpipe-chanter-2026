@@ -323,6 +323,19 @@ const unsigned long fingering_table_12[] = {
     0xFFFFFFFF
 };
 
+#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO) || defined(ARDUINO_SEEED_XIAO_RP2040)
+const unsigned long single_hole_bell[] = {59, 60, 36,
+    0x84FF04FF, 0x00000000,
+    0x84FE04FF, 0x02000000,
+    0x84FC04FE, 0x04000000,
+    0x845A04FE, 0x1A000000,
+    0x843604FE, 0x1D000000,
+    0x846C04FE, 0x1E000000,
+    0x845C04FE, 0x1E000000,
+    0xFFFFFFFF
+};
+#endif
+
 #define FINGERING_GAITA_GALEGA 0  // E5 = ON
 #define FINGERING_GAITA_ASTURIANA 1  // E5 = ON
 #define FINGERING_GREAT_HIGHLAND_BAGPIPE 2  // E5 = ON

@@ -93,18 +93,21 @@ uint8_t switchCheck(const uint8_t *values){
   for(int i=0;i<6;i++)sum=uint8_t(sum*31+values[i]);
   return sum;
 }
-bool saveSwitch(const uint8_t *values){
+int switchAddress(uint8_t index){return index ? 32+8*(index-1) : SWITCH_ADDRESS;}
+bool saveSwitch(const uint8_t *values, uint8_t index){
+  const int address=switchAddress(index);
   SwitchRecord old{}, next{0xB1,{},switchCheck(values)};
   memcpy(next.values,values,6);
-  EEPROM.get(SWITCH_ADDRESS,old);
+  EEPROM.get(address,old);
   if(!memcmp(&old,&next,sizeof(next)))return true;
-  EEPROM.put(SWITCH_ADDRESS,next);
+  EEPROM.put(address,next);
   if(EEPROM.commit())return true;
-  EEPROM.put(SWITCH_ADDRESS,old);
+  EEPROM.put(address,old);
   return false;
 }
 #endif
 FunctionSettings *button=nullptr;
+const char *const switchKeys[]={"actions","actions2","actions3"};
 constexpr uint8_t BUTTON_APPLY=22, BUTTON_SAVE=23;
 #endif
 bool breathSelected = false;
@@ -237,19 +240,21 @@ bool savePreset() {
 void receive(const uint8_t *data, size_t length) {
 #ifdef OPENPIPE_FUNCTION_BUTTON
   // Six data bytes, separate from the preset, breath and timing records.
-  if (button && length==15 && !memcmp(data,PREFIX,sizeof(PREFIX)) &&
-      (data[6]==BUTTON_APPLY || data[6]==BUTTON_SAVE) && data[7]<128 && data[14]==0xF7) {
-    uint8_t result=button->valid(data+8)?0:1;
+  if (button && (length==15 || length==16) && !memcmp(data,PREFIX,sizeof(PREFIX)) &&
+      (data[6]==BUTTON_APPLY || data[6]==BUTTON_SAVE) && data[7]<128 && data[length-1]==0xF7) {
+    const uint8_t index = length==16 ? data[8] : 0;
+    const uint8_t *actions = data+length-7;
+    uint8_t result=index<button->count && button->valid(actions) ? 0 : 1;
     if(!result && data[6]==BUTTON_SAVE){
 #if defined(ARDUINO_SEEED_XIAO_RP2040)
-      if(!saveSwitch(data+8))result=2;
+      if(!saveSwitch(actions,index))result=2;
 #else
       Preferences prefs;
-      if(!prefs.begin("op-switch") || prefs.putBytes("actions",data+8,6)!=6)result=2;
+      if(!prefs.begin("op-switch") || prefs.putBytes(switchKeys[index],actions,6)!=6)result=2;
       prefs.end();
 #endif
     }
-    if(!result)memcpy(button->values,data+8,6);
+    if(!result)memcpy(button->assignments(index),actions,6);
     memcpy(reply,PREFIX,sizeof(PREFIX));
     reply[6]=data[6]|64; reply[7]=data[7]; reply[8]=result;
     reply[9]=activePreset; reply[10]=savedPreset; reply[11]=TOTAL_FINGERINGS;
@@ -426,17 +431,31 @@ void receive(const uint8_t *data, size_t length) {
   } else if (command == TOUCH_GET) {
     reply[replyLength++] = touchMask & 0x7F;
     reply[replyLength++] = (touchMask >> 7) & 0x7F;
-    if ((argument==1 || argument==2) && sensor) {
+    if (argument>=1 && argument<=4 && sensor) {
       reply[replyLength++] = !breathSelected ? 0 : !sensor->ready() ? 1 : sensor->valid() ? 2 : 3;
       reply[replyLength++] = sensor->level() & 127;
       reply[replyLength++] = sensor->level() >> 7;
 #ifdef OPENPIPE_FUNCTION_BUTTON
-      if(argument==2 && button){
+      if(argument>=2 && button){
         memcpy(reply+replyLength,button->values,6);replyLength+=6;
         reply[replyLength++]=button->drone | (button->muted<<1);
         reply[replyLength++]=activeSound;
         reply[replyLength++]=button->bankStep;
         reply[replyLength++]=button->shift+64;
+        if(argument>=3 && button->count==3){
+          memcpy(reply+replyLength,button->extra,12);
+          replyLength+=12;
+        }
+        // Argument 4 appends one activity bit per switch, separate from audio flags.
+        if(argument==4){
+          // Bits 0..2 active switches, 3 DAC ready, 4..5 switch levels, 6 pots omitted.
+          reply[replyLength++]=button->pressMask | (audioStatus==AUDIO_READY ? 8 : 0) |
+            (button->assigned(FunctionSettings::MasterDown) ? 16 : 0) |
+            (button->assigned(FunctionSettings::DroneDown) ? 32 : 0) |
+            (button->potsFitted ? 0 : 64);
+          reply[replyLength++]=button->masterLevel;
+          reply[replyLength++]=button->droneLevel;
+        }
       }
 #endif
     }
@@ -550,19 +569,22 @@ uint8_t filterNote(uint8_t raw, bool gate, uint32_t now) {
 #ifdef OPENPIPE_FUNCTION_BUTTON
 void attachFunctionButton(FunctionSettings &settings){
   button=&settings;
+  for(uint8_t index=0;index<settings.count;++index){
+    auto *target=settings.assignments(index);
 #if defined(ARDUINO_SEEED_XIAO_RP2040)
   SwitchRecord record{};
-  EEPROM.get(SWITCH_ADDRESS,record);
+  EEPROM.get(switchAddress(index),record);
   if(record.tag==0xB1 && record.check==switchCheck(record.values) && settings.valid(record.values))
-    memcpy(settings.values,record.values,6);
+    memcpy(target,record.values,6);
 #else
   Preferences prefs;
   if(prefs.begin("op-switch",true)){
     uint8_t p[6];
-    if(prefs.getBytes("actions",p,6)==6 && settings.valid(p))memcpy(settings.values,p,6);
+    if(prefs.getBytes(switchKeys[index],p,6)==6 && settings.valid(p))memcpy(target,p,6);
     prefs.end();
   }
 #endif
+  }
 }
 void stepPreset(int direction){
   const uint8_t body=layout==NONE ? (activePreset==FINGERING_OHMI_HIGHLAND?OHMI:STANDARD) : layout;
@@ -599,7 +621,7 @@ void begin(uint8_t defaultPreset, Variant sketch) {
   storageReady = initializeStorage();
   if (!storageReady) Serial.println("OpenPipe: settings storage unavailable");
 #elif defined(ARDUINO_SEEED_XIAO_RP2040) || defined(ARDUINO_RASPBERRY_PI_PICO_2W) || defined(OPENPIPE_ESP32S3)
-  EEPROM.begin(variant == PICO2W_WIRELESS ? 64 : 32);
+  EEPROM.begin(variant == PICO2W_WIRELESS || variant == XIAO_AUDIO || variant == XIAO_MIDI ? 64 : 32);
 #endif
   loadRange();
   if (supportsBreathVariant(variant) && readBreathMode && writeBreathMode) {

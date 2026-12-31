@@ -4,6 +4,18 @@
 
 These are source milestones. Firmware downloads remain paused. For detailed changes and earlier releases see [Teensy](openpipe_2026_Teensy/CHANGELOG.md), [XIAO RP2040](openpipe_2026_XIAO/CHANGELOG.md) and [ESP32-S3](openpipe_2026_ESP32_S3_Mini/CHANGELOG.md). The [Pico 2 W guide](pico2w_openpipe_wifi/README.md) covers its onboard Wi-Fi page and BLE MIDI.
 
+## 26.3.25 · XIAO RP2040 and ESP32-S3
+
+XIAO uses programmable switches instead of pots for DAC volume. ESP32-S3 retains pot control unless overridden by assigned DAC actions. Report debounced switch activity to Configurator 26.2.73. Older clients still receive the original response sizes.
+
+## 26.3.24 · XIAO RP2040 and ESP32-S3
+
+New builds default to sequential electrodes and independent DAC control. For an existing instrument with original wiring set both ELECTRODE_LAYOUT and SEPARATE_DAC_I2C to 0 before upload. D10 on the XIAO becomes DAC reset with the split bus. Single Hole Recorder alone uses T2 as bell. Configurator 26.2.72 adds the bell chart and independent settings for three optional switches.
+
+## 26.3.23 · XIAO RP2040 source only
+
+Serial Monitor reports shared bus levels, MPR121 read health and touch mask, and DAC startup status every two seconds. Send i at rest to probe the active devices.
+
 ## 26.3.22 · all four chanter sketches
 
 Preset 6 now uses Single Hole Recorder at C4. Saved selections keep their slot. T1 is binary, half-thumb maps to open and T2 is unused. The alternate C♯5 yields to A5. Bell-dependent notes are unavailable.

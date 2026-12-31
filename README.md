@@ -9,7 +9,7 @@ David Jacobs’s continuation of the original OpenPipe project. The shared MPR12
 1. Connect the chanter with a USB data cable. Open Configurator in Chrome or Edge and choose **Connect MIDI**. Allow MIDI and SysEx access.
 2. Select **OpenPipe2026**. Identification can take a few seconds. Check the board and firmware shown after connection.
 3. Choose a fingering and press **Apply** to try it. Choose **Save as startup preset** to keep it after power-off.
-4. Turn on the speaker for browser playback. Hold T2 in Touch mode or blow in Breath mode. If the chart responds silently, check activation and the speaker first.
+4. Turn on the speaker for browser playback. In Touch mode hold T2 only on presets that use it for activation. In Breath mode blow to play. If the chart responds silently, check activation and the speaker first.
 
 Teensy and XIAO RP2040 use USB MIDI. The ESP32 also offers the **OpenPipe** BLE MIDI port. See [Bluetooth setup](docs/README.md#bluetooth) for macOS and direct browser connections.
 
@@ -77,7 +77,7 @@ Independent drone tuning on the board requires firmware compiled from the update
 
 ## Fingering charts
 
-These presets use the chanter electrode layout. Single Hole Recorder uses T1 and holes 1–7. T2 is unused. Cover all eight for C4. Play half-thumb notes with T1 open. T1 alone gives C♯5 and holes 1 and 2 give A5. Bell-only notes are omitted. Older firmware retains the soprano chart. For the separate recorder instrument, see the [PicoRecorder profiles](https://github.com/Gubbledenut/PicoRecorder_2026#fingering-profiles).
+These presets use the chanter electrode layout. Single Hole Recorder uses T1 and holes 1–7. XIAO RP2040 and ESP32-S3 from 26.3.24 use T2 as the [bell](docs/fingering-charts/OpenPipe_Single_Hole_Bell.pdf). Other builds ignore T2. Cover all eight for C4. Play half-thumb notes with T1 open. T1 alone gives C♯5 and holes 1 and 2 give A5. With a bell, add T2 to all-covered C4 for B3. Older firmware retains the soprano chart. For the separate recorder instrument, see the [PicoRecorder profiles](https://github.com/Gubbledenut/PicoRecorder_2026#fingering-profiles).
 
 ● Closed · ○ Open · ⊖ Either. The note and treble staff appear above the holes. Repeated pitches show alternate fingerings.
 
@@ -112,7 +112,8 @@ For Teensy 26.3.11, Configurator uses the historical Gaita chart. See [preset ch
 
 ## Boards and firmware
 
-XIAO RP2040, Teensy, ESP32-S3-Zero and Pico 2 W report **26.3.22**. Use Configurator **26.2.71** and the matching OPENPIPE2026 library. Open the board guide below for wiring and build instructions.
+**XIAO RP2040 and ESP32-S3 26.3.25** default to sequential electrodes and a separate DAC bus. For existing wiring set both ELECTRODE_LAYOUT and SEPARATE_DAC_I2C to 0. Remove the XIAO D10 switch before wiring D10 as DAC reset. Teensy and Pico 2 W remain at 26.3.22. Use Configurator **26.2.73** and the matching library.
+
 
 | Sketch | Hardware and output |
 | --- | --- |

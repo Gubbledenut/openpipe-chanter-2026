@@ -76,10 +76,23 @@ Mpr121Class::Mpr121Class(){
 
 }
 
-void Mpr121Class::config(void){
+void Mpr121Class::config(bool sequential, bool singleSwitch){
+  sequentialPins = sequential;
+  switchMask = sequential ? 0xE0 : singleSwitch ? 0x80 : 0;
 
   Wire.begin();
+  if (switchMask) mpr121Write(ELE_CFG, 0);
   mpr121QuickConfig();
+}
+
+// ELE9..11 are GPIO5..7, active low. Never turn a failed read into a press.
+bool Mpr121Class::readSwitches(uint8_t &pressed) {
+  if (!switchMask) return false;
+  Wire.beginTransmission(0x5A);
+  Wire.write(uint8_t(GPIO_DATA));
+  if (Wire.endTransmission(false) || Wire.requestFrom(uint8_t(0x5A),uint8_t(1)) != 1) return false;
+  pressed = (~Wire.read() & switchMask) >> (sequentialPins ? 5 : 7);
+  return true;
 
 }
 
@@ -111,7 +124,7 @@ int  Mpr121Class::readFingers(){
   Wire.write(uint8_t{0});  // Start at the touch status registers.
   if (Wire.endTransmission(false) != 0 ||
       Wire.requestFrom(uint8_t{0x5A}, uint8_t{2}) != 2) {
-#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO)
+#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO) || defined(ARDUINO_SEEED_XIAO_RP2040)
     ++readErrors;
     lastReadOK = false;
 #endif
@@ -121,12 +134,22 @@ int  Mpr121Class::readFingers(){
     return 0;
   }
 
-#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO)
+#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO) || defined(ARDUINO_SEEED_XIAO_RP2040)
   lastReadOK = true;
 #endif
   const uint8_t buffer[] = {static_cast<uint8_t>(Wire.read()),
                             static_cast<uint8_t>(Wire.read())};
 
+  if (sequentialPins) {
+    const unsigned int pads = buffer[0] | (unsigned(buffer[1]) << 8);
+    const bool four = fingering == FINGERING_4_HOLE_HIGHLAND ||
+      fingering == FINGERING_OH_4_C || fingering == FINGERING_OH_4_D;
+    const unsigned int logical = openPipeSequentialMask(pads, four);
+    fingers = logical & 0xff;
+    control = logical >> 10;
+    note = fingersToNote(logical);
+    return logical;
+  }
   // SORT MPR121 ELECTRODES
   fingers=   ((buffer[0]&(1<<0))>>0) |
     ((buffer[0]&(1<<1))>>0) |
@@ -156,6 +179,10 @@ char Mpr121Class::isON(void){
 }
 
 unsigned char Mpr121Class::fingersToNote(unsigned int touch) {
+#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO) || defined(ARDUINO_SEEED_XIAO_RP2040)
+  if (fingering == FINGERING_SINGLE_HOLE_RECORDER && (touch & 0x400))
+    return openPipeNoteForTouch(single_hole_bell, touch);
+#endif
   return openPipeNoteForTouch(fingering_table, touch);
 }
 
@@ -261,9 +288,15 @@ void Mpr121Class::mpr121QuickConfig(void)
 
   // Section E
   // Electrode Configuration
-  // Enable 6 Electrodes and set to run mode
-  // Set ELE_CFG to 0x00 to return to standby mode
-  mpr121Write(ELE_CFG, 0x0C); // Enables all 12 Electrodes
+  if (switchMask) {
+    // NXP AN3894: input with pull-up requires both control bits set.
+    mpr121Write(GPIO_DIR, 0);
+    mpr121Write(GPIO_CTRL0, switchMask);
+    mpr121Write(GPIO_CTRL1, switchMask);
+    mpr121Write(GPIO_EN, switchMask);
+  } else {
+    mpr121Write(ELE_CFG, 0x0C);
+  }
 
   // Section F
   // Enable Auto Config and auto Reconfig @3.3V
@@ -271,5 +304,6 @@ void Mpr121Class::mpr121QuickConfig(void)
   mpr121Write(ATO_CFGU, 0xC9);  // USL = (Vdd-0.7)/vdd*256
   mpr121Write(ATO_CFGL, 0x83);  // LSL = 0.65*USL
   mpr121Write(ATO_CFGT, 0xB5);  // Target = 0.9*USL
+  if (switchMask) mpr121Write(ELE_CFG, sequentialPins ? 9 : 11);
 
 }

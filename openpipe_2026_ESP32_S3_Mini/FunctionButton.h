@@ -6,7 +6,13 @@
 class FunctionButton {
  public:
   enum Event : uint8_t { Single, Double, Hold, Idle };
+  // Stretch a debounced tap across the 100 ms browser polling interval.
+  // This affects only the visual indicator, never the gesture timers.
+  bool indicated(uint32_t now) const {
+    return stable || (flashing && now - pressed < 170);
+  }
   Event poll(bool down, uint32_t now) {
+    if (now - pressed >= 170) flashing=false;
     if (down != raw) { raw = down; changed = now; }
     if (now - changed < 20) return Idle;
     if (!armed) { armed = !down; return Idle; }
@@ -14,6 +20,7 @@ class FunctionButton {
       stable = down;
       if (down) {
         pressed = changed;
+        flashing = true;
         held = false;
         if (pending && changed - released >= 300) {
           pending = false;
@@ -39,6 +46,7 @@ class FunctionButton {
     return Idle;
   }
  private:
+  bool flashing=false;
   bool armed=false, raw=false, stable=false, held=false, pending=false;
   uint32_t changed=0, pressed=0, released=0;
 };

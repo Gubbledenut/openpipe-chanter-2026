@@ -376,6 +376,12 @@ musette_de_cour = (
     (26, ("OOCOCCCO",)),  # G6
 )
 
+# PicoRecorder bell pressed (T2), with half thumb open. Offsets from B3.
+single_hole_bell = (
+    (0, "CCCCCCCC"), (2, "CCCCCCCO"), (4, "CCCCCCO?"),
+    (26, "OCOCCOC?"), (29, "OOCCOCC?"), (30, "OCCOCCO?"), (30, "OCOCCCO?"),
+)
+
 # Register new presets here. The second value says whether E5 is the ON switch.
 PRESETS = (
     (galician_mastergaita, True),
@@ -508,6 +514,11 @@ def generate_header():
                 lines.append("    " + ", ".join(f"0x{word:08X}" for word in encoded) + ",")
         lines += ["    0xFFFFFFFF", "};", ""]
 
+    lines += ["#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO) || defined(ARDUINO_SEEED_XIAO_RP2040)",
+              "const unsigned long single_hole_bell[] = {59, 60, 36,"]
+    for offset, pattern in single_hole_bell:
+        lines.append(f"    0x{encode_pattern(pattern, False) | 0x04000400:08X}, 0x{offset << 24:08X},")
+    lines += ["    0xFFFFFFFF", "};", "#endif", ""]
     for index, (symbol, role) in enumerate(definitions.items()):
         lines.append(f"#define {symbol} {index}  // E5 = {role}")
     lines += [

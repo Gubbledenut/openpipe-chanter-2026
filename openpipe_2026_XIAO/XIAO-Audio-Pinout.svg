@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" aria-labelledby="title description" width="210mm" height="475mm" viewBox="0 0 210 475" role="img">
   <title id="title">OpenPipe 2026 XIAO RP2040 wiring pinout</title>
-  <desc id="description">Required USB MIDI and MPR121 wiring, optional XGZP6847A or MPX5010GP breath sensor, audio module and volume pots, and touch sensor mappings.</desc>
+  <desc id="description">Required USB MIDI and MPR121 wiring, optional XGZP6847A or MPX5010GP breath sensor, audio module and optional switches, and touch sensor mappings.</desc>
   <style>text{font-family:Arial,sans-serif;fill:#192638;font-size:3.4px}.title{font-size:7px;font-weight:700}.sub{font-size:3.5px;fill:#405365}.heading{font-size:4.25px;font-weight:700}.small{font-size:3px;fill:#405365}.pin{font-size:3.35px;font-weight:600}</style>
   <rect width="210" height="297" fill="#fff" />
   <path d="M9 10H201" stroke="#246175" stroke-width="1.2" />
   <text x="9" y="21" text-anchor="start" class="title">OpenPipe 2026 XIAO RP2040</text>
-  <text x="9" y="28" text-anchor="start" class="sub">Wiring pinout  |  Source version 26.3.21</text>
+  <text x="9" y="28" text-anchor="start" class="sub">Wiring pinout  |  26.3.25   •   Sequential electrodes and separate DAC bus</text>
   <text x="9" y="34" text-anchor="start" class="sub">USB MIDI board: Seeed Studio XIAO RP2040</text>
   <rect x="9" y="40" width="192" height="45" rx="2.5" fill="#f2f5f8" stroke="#aabac8" stroke-width=".3" />
   <text x="14" y="47" text-anchor="start" class="heading">Required  |  USB MIDI and touch sensing</text>
@@ -41,12 +41,12 @@
   <path d="M67 240.0H83" stroke="#246175" stroke-width=".4" fill="none" transform="translate(0 -131)" />
   <circle cx="67" cy="240.0" r=".65" fill="#246175" transform="translate(0 -131)" />
   <circle cx="83" cy="240.0" r=".65" fill="#246175" transform="translate(0 -131)" />
-  <text x="87" y="241.15" text-anchor="start" class="pin" transform="translate(0 -131)">E9</text>
+  <text x="87" y="241.15" text-anchor="start" class="pin" transform="translate(0 -131)">E0</text>
   <text x="14" y="245.75" text-anchor="start" class="small" transform="translate(0 -131)">Finger 1 · top</text>
   <path d="M67 244.6H83" stroke="#866107" stroke-width=".4" fill="none" transform="translate(0 -131)" />
   <circle cx="67" cy="244.6" r=".65" fill="#866107" transform="translate(0 -131)" />
   <circle cx="83" cy="244.6" r=".65" fill="#866107" transform="translate(0 -131)" />
-  <text x="87" y="245.75" text-anchor="start" class="pin" transform="translate(0 -131)">E4</text>
+  <text x="87" y="245.75" text-anchor="start" class="pin" transform="translate(0 -131)">E1</text>
   <text x="14" y="250.35" text-anchor="start" class="small" transform="translate(0 -131)">Finger 2</text>
   <path d="M67 249.2H83" stroke="#866107" stroke-width=".4" fill="none" transform="translate(0 -131)" />
   <circle cx="67" cy="249.2" r=".65" fill="#866107" transform="translate(0 -131)" />
@@ -56,32 +56,32 @@
   <path d="M67 253.8H83" stroke="#a62f42" stroke-width=".4" fill="none" transform="translate(0 -131)" />
   <circle cx="67" cy="253.8" r=".65" fill="#a62f42" transform="translate(0 -131)" />
   <circle cx="83" cy="253.8" r=".65" fill="#a62f42" transform="translate(0 -131)" />
-  <text x="87" y="254.95000000000002" text-anchor="start" class="pin" transform="translate(0 -131)">E1</text>
+  <text x="87" y="254.95000000000002" text-anchor="start" class="pin" transform="translate(0 -131)">E3</text>
   <text x="14" y="259.54999999999995" text-anchor="start" class="small" transform="translate(0 -131)">Finger 4 · bottom</text>
   <path d="M67 258.4H83" stroke="#246175" stroke-width=".4" fill="none" transform="translate(0 -131)" />
   <circle cx="67" cy="258.4" r=".65" fill="#246175" transform="translate(0 -131)" />
   <circle cx="83" cy="258.4" r=".65" fill="#246175" transform="translate(0 -131)" />
-  <text x="87" y="259.54999999999995" text-anchor="start" class="pin" transform="translate(0 -131)">E5</text>
+  <text x="87" y="259.54999999999995" text-anchor="start" class="pin" transform="translate(0 -131)">E4</text>
   <text x="107" y="241.15" text-anchor="start" class="small" transform="translate(0 -131)">Rear thumb</text>
   <path d="M160 240.0H176" stroke="#344154" stroke-width=".4" fill="none" transform="translate(0 -131)" />
   <circle cx="160" cy="240.0" r=".65" fill="#344154" transform="translate(0 -131)" />
   <circle cx="176" cy="240.0" r=".65" fill="#344154" transform="translate(0 -131)" />
-  <text x="180" y="241.15" text-anchor="start" class="pin" transform="translate(0 -131)">E9</text>
+  <text x="180" y="241.15" text-anchor="start" class="pin" transform="translate(0 -131)">E0</text>
   <text x="107" y="245.75" text-anchor="start" class="small" transform="translate(0 -131)">1 · Left index</text>
   <path d="M160 244.6H176" stroke="#344154" stroke-width=".4" fill="none" transform="translate(0 -131)" />
   <circle cx="160" cy="244.6" r=".65" fill="#344154" transform="translate(0 -131)" />
   <circle cx="176" cy="244.6" r=".65" fill="#344154" transform="translate(0 -131)" />
-  <text x="180" y="245.75" text-anchor="start" class="pin" transform="translate(0 -131)">E10</text>
+  <text x="180" y="245.75" text-anchor="start" class="pin" transform="translate(0 -131)">E1</text>
   <text x="107" y="250.35" text-anchor="start" class="small" transform="translate(0 -131)">2 · Left middle</text>
   <path d="M160 249.2H176" stroke="#56438b" stroke-width=".4" fill="none" transform="translate(0 -131)" />
   <circle cx="160" cy="249.2" r=".65" fill="#56438b" transform="translate(0 -131)" />
   <circle cx="176" cy="249.2" r=".65" fill="#56438b" transform="translate(0 -131)" />
-  <text x="180" y="250.35" text-anchor="start" class="pin" transform="translate(0 -131)">E6</text>
+  <text x="180" y="250.35" text-anchor="start" class="pin" transform="translate(0 -131)">E2</text>
   <text x="107" y="254.95000000000002" text-anchor="start" class="small" transform="translate(0 -131)">3 · Left ring</text>
   <path d="M160 253.8H176" stroke="#246175" stroke-width=".4" fill="none" transform="translate(0 -131)" />
   <circle cx="160" cy="253.8" r=".65" fill="#246175" transform="translate(0 -131)" />
   <circle cx="176" cy="253.8" r=".65" fill="#246175" transform="translate(0 -131)" />
-  <text x="180" y="254.95000000000002" text-anchor="start" class="pin" transform="translate(0 -131)">E7</text>
+  <text x="180" y="254.95000000000002" text-anchor="start" class="pin" transform="translate(0 -131)">E3</text>
   <text x="107" y="259.54999999999995" text-anchor="start" class="small" transform="translate(0 -131)">4 · Right index</text>
   <path d="M160 258.4H176" stroke="#866107" stroke-width=".4" fill="none" transform="translate(0 -131)" />
   <circle cx="160" cy="258.4" r=".65" fill="#866107" transform="translate(0 -131)" />
@@ -91,31 +91,31 @@
   <path d="M160 263.0H176" stroke="#866107" stroke-width=".4" fill="none" transform="translate(0 -131)" />
   <circle cx="160" cy="263.0" r=".65" fill="#866107" transform="translate(0 -131)" />
   <circle cx="176" cy="263.0" r=".65" fill="#866107" transform="translate(0 -131)" />
-  <text x="180" y="264.15" text-anchor="start" class="pin" transform="translate(0 -131)">E2</text>
+  <text x="180" y="264.15" text-anchor="start" class="pin" transform="translate(0 -131)">E5</text>
   <text x="107" y="268.75" text-anchor="start" class="small" transform="translate(0 -131)">6 · Right ring</text>
   <path d="M160 267.6H176" stroke="#a62f42" stroke-width=".4" fill="none" transform="translate(0 -131)" />
   <circle cx="160" cy="267.6" r=".65" fill="#a62f42" transform="translate(0 -131)" />
   <circle cx="176" cy="267.6" r=".65" fill="#a62f42" transform="translate(0 -131)" />
-  <text x="180" y="268.75" text-anchor="start" class="pin" transform="translate(0 -131)">E1</text>
+  <text x="180" y="268.75" text-anchor="start" class="pin" transform="translate(0 -131)">E6</text>
   <text x="107" y="273.34999999999997" text-anchor="start" class="small" transform="translate(0 -131)">7 · Right little</text>
   <path d="M160 272.2H176" stroke="#866107" stroke-width=".4" fill="none" transform="translate(0 -131)" />
   <circle cx="160" cy="272.2" r=".65" fill="#866107" transform="translate(0 -131)" />
   <circle cx="176" cy="272.2" r=".65" fill="#866107" transform="translate(0 -131)" />
-  <text x="180" y="273.34999999999997" text-anchor="start" class="pin" transform="translate(0 -131)">E0</text>
-  <text x="107" y="277.95" text-anchor="start" class="small" transform="translate(0 -131)">Right thumb · ON</text>
+  <text x="180" y="273.34999999999997" text-anchor="start" class="pin" transform="translate(0 -131)">E7</text>
+  <text x="107" y="277.95" text-anchor="start" class="small" transform="translate(0 -131)">T2 · lower thumb</text>
   <path d="M160 276.8H176" stroke="#246175" stroke-width=".4" fill="none" transform="translate(0 -131)" />
   <circle cx="160" cy="276.8" r=".65" fill="#246175" transform="translate(0 -131)" />
   <circle cx="176" cy="276.8" r=".65" fill="#246175" transform="translate(0 -131)" />
-  <text x="180" y="277.95" text-anchor="start" class="pin" transform="translate(0 -131)">E5</text>
-  <text x="14" y="267" text-anchor="start" class="small" transform="translate(0 -131)">E5 selects notes. No separate ON pad.</text>
-  <text x="14" y="274" text-anchor="start" class="small" transform="translate(0 -131)">For OH 4 C / D, E5 is the ON pad instead.</text>
-  <text x="14" y="281" text-anchor="start" class="small" transform="translate(0 -131)">The seven-finger layout also covers Soprano Recorder.</text>
+  <text x="180" y="277.95" text-anchor="start" class="pin" transform="translate(0 -131)">E8</text>
+  <text x="14" y="267" text-anchor="start" class="small" transform="translate(0 -131)">E5–E8 unused on 4-hole Highland.</text>
+  <text x="14" y="274" text-anchor="start" class="small" transform="translate(0 -131)">T1 and fingers 1–4 play the notes.</text>
+  <text x="14" y="281" text-anchor="start" class="small" transform="translate(0 -131)">T2 acts as bell only for Single Hole Recorder. SW1–3 are optional on either layout.</text>
   <text x="14" y="160" text-anchor="start" class="small" style="font-size:2.5px">Optional breath input on D2 / GP28   •   Use the 10 kΩ / 15 kΩ divider shown below for either 5 V sensor.</text>
   <path d="M9 162H201" stroke="#246175" stroke-width=".65" />
   <rect x="9" y="90" width="192" height="76" rx="2.5" fill="#eef5fa" stroke="#aabac8" stroke-width=".3" transform="translate(0 78)" />
   <text x="14" y="97" text-anchor="start" class="heading" transform="translate(0 78)">Optional  |  Local headphone audio</text>
   <text x="14" y="103" text-anchor="start" class="sub" transform="translate(0 78)">Adafruit TLV320DAC3100 · headphones plug into the onboard 3.5 mm jack</text>
-  <text x="14" y="109" text-anchor="start" class="small" transform="translate(0 78)">Wire D4 (SDA) and D5 (SCL) to both boards in parallel. Use common GND.</text>
+  <text x="14" y="109" text-anchor="start" class="small" transform="translate(0 78)">DAC on its own bus. Remove any D10 switch before upload. Join all grounds.</text>
   <text x="14" y="115.15" text-anchor="start" class="pin" transform="translate(0 78)">5V (USB VBUS)</text>
   <path d="M66 114H95" fill="none" stroke="#a62f42" stroke-width=".45" transform="translate(0 78)" />
   <circle cx="66" cy="114" r=".85" fill="#a62f42" transform="translate(0 78)" />
@@ -126,12 +126,12 @@
   <circle cx="66" cy="120" r=".85" fill="#344154" transform="translate(0 78)" />
   <circle cx="95" cy="120" r=".85" fill="#344154" transform="translate(0 78)" />
   <text x="100" y="121.15" text-anchor="start" class="" transform="translate(0 78)">DAC GND</text>
-  <text x="14" y="127.15" text-anchor="start" class="pin" transform="translate(0 78)">D4 (GPIO6)</text>
+  <text x="14" y="127.15" text-anchor="start" class="pin" transform="translate(0 78)">D9 (GPIO4)</text>
   <path d="M66 126H95" fill="none" stroke="#246175" stroke-width=".45" transform="translate(0 78)" />
   <circle cx="66" cy="126" r=".85" fill="#246175" transform="translate(0 78)" />
   <circle cx="95" cy="126" r=".85" fill="#246175" transform="translate(0 78)" />
   <text x="100" y="127.15" text-anchor="start" class="" transform="translate(0 78)">DAC SDA</text>
-  <text x="14" y="133.15" text-anchor="start" class="pin" transform="translate(0 78)">D5 (GPIO7)</text>
+  <text x="14" y="133.15" text-anchor="start" class="pin" transform="translate(0 78)">D3 (GPIO29)</text>
   <path d="M66 132H95" fill="none" stroke="#246175" stroke-width=".45" transform="translate(0 78)" />
   <circle cx="66" cy="132" r=".85" fill="#246175" transform="translate(0 78)" />
   <circle cx="95" cy="132" r=".85" fill="#246175" transform="translate(0 78)" />
@@ -151,27 +151,21 @@
   <circle cx="66" cy="150" r=".85" fill="#56438b" transform="translate(0 78)" />
   <circle cx="95" cy="150" r=".85" fill="#56438b" transform="translate(0 78)" />
   <text x="100" y="151.15" text-anchor="start" class="" transform="translate(0 78)">DAC DIN</text>
-  <text x="14" y="157.15" text-anchor="start" class="pin" transform="translate(0 78)">D9 (GPIO4)</text>
+  <text x="14" y="157.15" text-anchor="start" class="pin" transform="translate(0 78)">D10 (GPIO3)</text>
   <path d="M66 156H95" fill="none" stroke="#56438b" stroke-width=".45" transform="translate(0 78)" />
   <circle cx="66" cy="156" r=".85" fill="#56438b" transform="translate(0 78)" />
   <circle cx="95" cy="156" r=".85" fill="#56438b" transform="translate(0 78)" />
   <text x="100" y="157.15" text-anchor="start" class="" transform="translate(0 78)">DAC RST</text>
   <text x="14" y="162" text-anchor="start" class="small" transform="translate(0 78)">Leave DAC MCK and speaker output unconnected.</text>
   <rect x="9" y="171" width="192" height="45" rx="2.5" fill="#faf6e9" stroke="#aabac8" stroke-width=".3" transform="translate(0 78)" />
-  <text x="14" y="178" text-anchor="start" class="heading" transform="translate(0 78)">Optional  |  Local audio pots (two 10 kΩ linear)</text>
-  <text x="14" y="184" text-anchor="start" class="small" transform="translate(0 78)">Wire each pot’s outer lugs to XIAO 3V3 and GND. Connect the centre wipers below.</text>
-  <text x="14" y="191.15" text-anchor="start" class="pin" transform="translate(0 78)">D0 (GPIO26)</text>
-  <path d="M66 190H95" fill="none" stroke="#866107" stroke-width=".45" transform="translate(0 78)" />
-  <circle cx="66" cy="190" r=".85" fill="#866107" transform="translate(0 78)" />
-  <circle cx="95" cy="190" r=".85" fill="#866107" transform="translate(0 78)" />
-  <text x="100" y="191.15" text-anchor="start" class="" transform="translate(0 78)">Master volume wiper</text>
-  <text x="14" y="197.15" text-anchor="start" class="pin" transform="translate(0 78)">D1 (GPIO27)</text>
-  <path d="M66 196H95" fill="none" stroke="#866107" stroke-width=".45" transform="translate(0 78)" />
-  <circle cx="66" cy="196" r=".85" fill="#866107" transform="translate(0 78)" />
-  <circle cx="95" cy="196" r=".85" fill="#866107" transform="translate(0 78)" />
-  <text x="100" y="197.15" text-anchor="start" class="" transform="translate(0 78)">Drone level wiper</text>
-  <text x="14" y="203" text-anchor="start" class="small" transform="translate(0 78)">Audio board fitted, pots omitted: tie D0 (GPIO26) to 3.3 V and D1 (GPIO27) to GND.</text>
-  <text x="14" y="210" text-anchor="start" class="small" transform="translate(0 78)">Fit controls only with the audio board.</text>
+  <g transform="translate(0 78)">
+    <text x="14" y="178" class="heading">Optional switches  |  DAC controls without pots</text>
+    <text x="14" y="184" class="small">Normally open switches to GND. Leave D0 and D1 disconnected.</text>
+    <text x="14" y="190">SW1 · E9</text><text x="54" y="190">Drone toggle</text><text x="121" y="190">Double · next bank</text>
+    <text x="14" y="196">SW2 · E10</text><text x="54" y="196">Tap · master down</text><text x="121" y="196">Double · master up</text>
+    <text x="14" y="202">SW3 · E11</text><text x="54" y="202">Tap · drone down</text><text x="121" y="202">Double · drone up</text>
+    <text x="14" y="209" class="small">Startup levels: master 30%, drone 35%. Assign gestures in Configurator.</text>
+  </g>
   <g id="physical-board-pin-map" aria-label="Physical controller pin locations">
     <title>Board pin locations</title>
     <desc>Controller orientation and highlighted wiring pins. Reference: https://wiki.seeedstudio.com/XIAO-RP2040/</desc>
@@ -211,15 +205,15 @@
   </g>
 
 <g id="breath-divider" transform="translate(0 299)">
-<path d="M9 0H201" stroke="#246175" stroke-width="1.2"/>
+<path d="M9 0H201" stroke="#246175" stroke-width="1.2" />
 <text x="9" y="10" class="heading">Breath control   /   Choose one 5 V sensor</text>
 <text x="9" y="17">Match PRESSURE_SENSOR to the module before compiling. Check pin 1 against the package marking.</text>
-<rect x="9" y="22" width="101" height="34" rx="2" fill="#edf8f3"/>
-<rect x="113" y="22" width="88" height="34" rx="2" fill="#edf3fa"/>
+<rect x="9" y="22" width="101" height="34" rx="2" fill="#edf8f3" />
+<rect x="113" y="22" width="88" height="34" rx="2" fill="#edf3fa" />
 <text x="13" y="29" class="heading">2   XGZP6847A   ·   0–5 kPa</text>
-<rect x="14" y="33" width="32" height="19" rx="2" fill="#24465a"/>
-<circle cx="30" cy="42.5" r="4" fill="#142636" stroke="#87aabc"/>
-<circle cx="16" cy="45" r=".8" fill="white"/>
+<rect x="14" y="33" width="32" height="19" rx="2" fill="#24465a" />
+<circle cx="30" cy="42.5" r="4" fill="#142636" stroke="#87aabc" />
+<circle cx="16" cy="45" r=".8" fill="white" />
 <text x="17" y="38" style="fill:white">6</text><text x="29" y="38" style="fill:white">5</text><text x="41" y="38" style="fill:white">4</text>
 <text x="17" y="50" style="fill:white">1</text><text x="29" y="50" style="fill:white">2</text><text x="41" y="50" style="fill:white">3</text>
 <text x="50" y="36">Port facing you   •   1 open</text>
@@ -231,9 +225,9 @@
 <text x="117" y="50">Leave unused pins open.</text>
 <text x="9" y="65" class="heading">Voltage divider   /   Use 1% resistors and a common ground</text>
 <g stroke="#246175" fill="none" stroke-width=".65">
-<path d="M38 79H58m24 0h73M108 79v6m0 12v5m-6 0h12m-10 2h8m-6 2h4"/>
-<rect x="58" y="77" width="24" height="4"/><rect x="106" y="85" width="4" height="12"/>
-<circle cx="108" cy="79" r="1.4" fill="#246175"/></g>
+<path d="M38 79H58m24 0h73M108 79v6m0 12v5m-6 0h12m-10 2h8m-6 2h4" />
+<rect x="58" y="77" width="24" height="4" /><rect x="106" y="85" width="4" height="12" />
+<circle cx="108" cy="79" r="1.4" fill="#246175" /></g>
 <text x="10" y="80" class="heading">Sensor OUT</text>
 <text x="70" y="74" text-anchor="middle">R1   10 kΩ</text>
 <text x="114" y="92">R2   15 kΩ</text>
@@ -243,13 +237,13 @@
 <text x="10" y="97">XGZP6847A     0.30 → 2.70 V</text>
 <text x="10" y="104">MPX5010GP    0.12 → 2.82 V</text>
 <text x="9" y="114">Measure the junction before attaching the ADC. Never wire OUT directly to the board input.</text>
-<text x="9" y="121">D2 is ADC2. Reserve D0 and D1 for the optional audio pots.</text>
+<text x="9" y="121">D2 is ADC2. Leave D0 and D1 disconnected.</text>
 <text x="9" y="128">Keep the port at rest when entering Breath mode. Set USE_DAC to 0 for MIDI only or 1 for local audio detection.</text>
 </g><g transform="translate(0 435)" font-family="sans-serif" fill="#192638" font-size="3.3">
-<rect width="210" height="40" fill="white"/>
-<text x="9" y="6" font-weight="bold" font-size="4.5">Optional function button · normally open</text>
-<text x="9" y="16">D10 (GPIO3)</text><path d="M36 15H66 L81 10 M82 15H110" stroke="#da6529" stroke-width=".7" fill="none"/>
-<circle cx="66" cy="15" r="1"/><circle cx="82" cy="15" r="1"/><text x="114" y="16">GND</text>
-<text x="9" y="23">Momentary switch · internal pull-up · no diode or resistor required. Leave D10 open if unused.</text>
-<text x="9" y="29">Tap — drone on/off     ·     Double-tap — next bank     ·     Hold 2 seconds — MIDI panic</text>
-<text x="9" y="35">Reassign in Configurator. Release after startup to arm. Upload procedure unchanged.</text></g></svg>
+<rect width="210" height="40" fill="white" />
+<text x="9" y="6" font-weight="bold" font-size="4.5">Optional switches   |   4-hole and 7-hole</text>
+<text x="9" y="16">E9 / E10 / E11</text><path d="M36 15H66 L81 10 M82 15H110" stroke="#da6529" stroke-width=".7" fill="none" />
+<circle cx="66" cy="15" r="1" /><circle cx="82" cy="15" r="1" /><text x="114" y="16">GND</text>
+<text x="9" y="23">SW1 = E9    ·    SW2 = E10    ·    SW3 = E11    ·    One normally open switch per input.</text>
+<text x="9" y="29">Internal pull-ups. Leave unused inputs open. Assign each switch in Configurator.</text>
+<text x="9" y="35">Original wiring: set both layout and split DAC options to 0. See Wiring.h.</text></g></svg>
