@@ -179,10 +179,11 @@ char Mpr121Class::isON(void){
 }
 
 unsigned char Mpr121Class::fingersToNote(unsigned int touch) {
-#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO) || defined(ARDUINO_SEEED_XIAO_RP2040)
-  if (fingering == FINGERING_SINGLE_HOLE_RECORDER && (touch & 0x400))
-    return openPipeNoteForTouch(single_hole_bell, touch);
-#endif
+  // A dedicated T2 note takes priority. Other fingerings allow either bell position.
+  if (fingering == FINGERING_SINGLE_HOLE_RECORDER && (touch & 0x400)) {
+    const uint8_t bell = openPipeNoteForTouch(single_hole_bell, touch);
+    if (bell != 0xFF) return bell;
+  }
   return openPipeNoteForTouch(fingering_table, touch);
 }
 

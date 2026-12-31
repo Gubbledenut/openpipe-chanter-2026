@@ -1,4 +1,4 @@
-// pico2w_openpipe_wifi 26.3.22 | OpenPipe by Xulio Coira / OpenPipe Labs.
+// pico2w_openpipe_wifi 26.3.26 | OpenPipe by Xulio Coira / OpenPipe Labs.
 // GPL-3.0-or-later. See repository credits and LICENSE.
 // Raspberry Pi Pico 2 W, Adafruit TinyUSB, IPv4 + Bluetooth.
 // See Wiring.h. Leave the sensor at rest when enabling Breath.
@@ -18,7 +18,7 @@
 //#define FINGERING FINGERING_SACKPIPA                   // E5 = ON, A tonic
 //#define FINGERING FINGERING_NORTHUMBRIAN_SMALLPIPES_HIGH_G // E5 = ON, G5 tonic
 //#define FINGERING FINGERING_MUSETTE_DE_COUR_SIX_FINGER_TONIC // E5 = ON, G4 tonic
-//#define FINGERING FINGERING_SINGLE_HOLE_RECORDER // T1 and 1-7, T2 unused
+//#define FINGERING FINGERING_SINGLE_HOLE_RECORDER // T1 and 1-7, T2 = bell (either unless assigned)
 //#define FINGERING FINGERING_OH_4_C            // E5 = ON, C tonic
 //#define FINGERING FINGERING_OH_4_D          // E5 = ON, D tonic
 #endif

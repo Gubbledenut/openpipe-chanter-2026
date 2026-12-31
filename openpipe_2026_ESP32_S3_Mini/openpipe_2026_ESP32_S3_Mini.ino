@@ -1,6 +1,6 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 // OpenPipe 2026 ESP32 S3 Mini for Waveshare ESP32-S3-Zero (WS-25081).
-// Firmware version: 26.3.25
+// Firmware version: 26.3.26
 
 // Hardware options. Change the numbers here before compiling.
 // 1 = MPX5010GP, 2 = XGZP6847A (5 V, 0-5 kPa, 0.5-4.5 V).
@@ -90,7 +90,7 @@ uint32_t pulseStarted=0;
 //#define FINGERING FINGERING_SACKPIPA                           // T2 = ON
 //#define FINGERING FINGERING_NORTHUMBRIAN_SMALLPIPES_HIGH_G      // T2 = ON
 //#define FINGERING FINGERING_MUSETTE_DE_COUR_SIX_FINGER_TONIC    // T2 = ON
-//#define FINGERING FINGERING_SINGLE_HOLE_RECORDER // T1 and 1-7, T2 = bell
+//#define FINGERING FINGERING_SINGLE_HOLE_RECORDER // T1 and 1-7, T2 = bell (either unless assigned)
 //#define FINGERING FINGERING_OH_4_C                             // Legacy; T2 = ON
 //#define FINGERING FINGERING_OH_4_D                             // Legacy; T2 = ON
 #endif

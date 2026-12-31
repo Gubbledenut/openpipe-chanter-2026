@@ -323,7 +323,6 @@ const unsigned long fingering_table_12[] = {
     0xFFFFFFFF
 };
 
-#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO) || defined(ARDUINO_SEEED_XIAO_RP2040)
 const unsigned long single_hole_bell[] = {59, 60, 36,
     0x84FF04FF, 0x00000000,
     0x84FE04FF, 0x02000000,
@@ -334,7 +333,6 @@ const unsigned long single_hole_bell[] = {59, 60, 36,
     0x845C04FE, 0x1E000000,
     0xFFFFFFFF
 };
-#endif
 
 #define FINGERING_GAITA_GALEGA 0  // E5 = ON
 #define FINGERING_GAITA_ASTURIANA 1  // E5 = ON
@@ -342,7 +340,7 @@ const unsigned long single_hole_bell[] = {59, 60, 36,
 #define FINGERING_OH_4_C 3  // E5 = ON
 #define FINGERING_OH_4_D 4  // E5 = ON
 #define FINGERING_4_HOLE_HIGHLAND 5  // E5 = note (finger 4)
-#define FINGERING_SINGLE_HOLE_RECORDER 6  // E5 = unused (T1 and holes 1-7)
+#define FINGERING_SINGLE_HOLE_RECORDER 6  // E5 = T2 bell (optional unless assigned)
 #define FINGERING_SACKPIPA 7  // E5 = ON
 #define FINGERING_UILLEANN_PIPES 8  // E5 = ON
 #define FINGERING_CORNEMUSE_DU_CENTRE_16_POUCES 9  // E5 = note (lower thumb T2)

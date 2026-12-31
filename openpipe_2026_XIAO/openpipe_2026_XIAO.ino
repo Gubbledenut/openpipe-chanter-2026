@@ -1,5 +1,5 @@
 // ohmi_2026_XIAO_Audio: OHMI USB MIDI and headphone chanter for Seeed Studio XIAO RP2040.
-// Firmware version: 26.3.25
+// Firmware version: 26.3.26
 
 // Hardware options. Change the numbers here before compiling.
 // 1 = MPX5010GP, 2 = XGZP6847A (5 V, 0-5 kPa, 0.5-4.5 V).
@@ -92,7 +92,7 @@ constexpr uint8_t NO_NOTE = 0xFF;
 //#define FINGERING FINGERING_SACKPIPA                   // T2 = ON, A tonic
 //#define FINGERING FINGERING_NORTHUMBRIAN_SMALLPIPES_HIGH_G // T2 = ON, G5 tonic
 //#define FINGERING FINGERING_MUSETTE_DE_COUR_SIX_FINGER_TONIC // T2 = ON, G4 tonic
-//#define FINGERING FINGERING_SINGLE_HOLE_RECORDER // T1 and 1-7, T2 = bell
+//#define FINGERING FINGERING_SINGLE_HOLE_RECORDER // T1 and 1-7, T2 = bell (either unless assigned)
 //#define FINGERING FINGERING_OH_4_C            // T2 = ON, C tonic
 //#define FINGERING FINGERING_OH_4_D          // T2 = ON, D tonic
 #endif
@@ -319,7 +319,7 @@ void reportI2C(bool playing) {
     }
   }
   snprintf(line, sizeof(line),
-    "v26.3.25 SDA(D4)=%d SCL(D5)=%d | MPR121 0x5A %s errors=%lu touch=0x%03X | DAC 0x18 %s SDA/SCL=%d/%d Wire=%u%s\r\n",
+    "v26.3.26 SDA(D4)=%d SCL(D5)=%d | MPR121 0x5A %s errors=%lu touch=0x%03X | DAC 0x18 %s SDA/SCL=%d/%d Wire=%u%s\r\n",
     int(sda), int(scl), Mpr121.lastReadOK ? "ready" : "read failed",
     (unsigned long)Mpr121.readErrors, unsigned(lastTouch), dac, int(digitalRead(splitDAC ? D9 : D4)), int(digitalRead(splitDAC ? D3 : D5)), unsigned(dacStartupWireError()), result);
   length = strlen(line);

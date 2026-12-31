@@ -485,7 +485,7 @@ def generate_header():
             definitions[symbol] = "ON"
         else:
             if len(rows[0][1][0]) == 8:
-                definitions[symbol] = "unused (T1 and holes 1-7)"
+                definitions[symbol] = "T2 bell (optional unless assigned)"
             elif mapping:
                 definitions[symbol] = "unused (T1 and holes 1-4)"
             else:
@@ -514,11 +514,10 @@ def generate_header():
                 lines.append("    " + ", ".join(f"0x{word:08X}" for word in encoded) + ",")
         lines += ["    0xFFFFFFFF", "};", ""]
 
-    lines += ["#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO) || defined(ARDUINO_SEEED_XIAO_RP2040)",
-              "const unsigned long single_hole_bell[] = {59, 60, 36,"]
+    lines += ["const unsigned long single_hole_bell[] = {59, 60, 36,"]
     for offset, pattern in single_hole_bell:
         lines.append(f"    0x{encode_pattern(pattern, False) | 0x04000400:08X}, 0x{offset << 24:08X},")
-    lines += ["    0xFFFFFFFF", "};", "#endif", ""]
+    lines += ["    0xFFFFFFFF", "};", ""]
     for index, (symbol, role) in enumerate(definitions.items()):
         lines.append(f"#define {symbol} {index}  // E5 = {role}")
     lines += [

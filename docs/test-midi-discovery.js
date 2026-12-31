@@ -159,6 +159,23 @@ const tests = `
     assert(chartMatches(chartColumns,255)[0].note===60 && chartMatches(chartColumns,1279)[0].note===59,"Bell lowers C4 to B3");
     buildLiveChart(false);
   }
+  names=["Single Hole Recorder"];
+  for (const variantId of [0,1,3,14,15]) {
+    deviceState={active:0,variantId,versionParts:[26,3,26]};
+    buildLiveChart(true);
+    renderChart(true);
+    assert(chartColumns.length===39 && chartImage.src.includes("OpenPipe_Optional_Bell.svg"),"Optional bell chart");
+    let added=0;
+    for(let touch=0; touch<256; ++touch){
+      const open=chartMatches(chartColumns,touch);
+      const closed=chartMatches(chartColumns,touch|1024);
+      const special=bellNotes.find(r=>r.patterns.some(p=>((touch|1024)&p&65535)===((p>>>16)&32767)));
+      assert(open.length<=1 && closed.length<=1 && closed[0]?.note===(special?.note??open[0]?.note),"Bell priority");
+      if(closed.length && !special)added++;
+    }
+    assert(added===60,"All safe bell alternatives");
+    buildLiveChart(false);
+  }
   names=["Soprano Recorder (Single Holes)"];
   deviceState={active:0,versionParts:[26,3,11]};
   buildLiveChart(true);

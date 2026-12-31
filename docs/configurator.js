@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.73, OpenPipe firmware through 26.3.25
+// OpenPipe 2026 Configurator 26.2.74, OpenPipe firmware through 26.3.26
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -118,7 +118,7 @@ function revisedGaita(version) {
 function renderChart(connected) {
   const name = connected && preset.value !== "" ? names[Number(preset.value)] : "";
   const file = name && fingeringKey(name)==="GAITA GALEGA" && !revisedGaita(deviceState?.versionParts)
-    ? (shortGaita(deviceState?.versionParts) ? "Gaita_Galega_through_26_3_11.svg" : "Gaita_Galega_pre_26_3_15.svg") : name && hasBell(fingeringKey(name)) ? "OpenPipe_Single_Hole_Bell.svg" : name && fingeringCharts[fingeringKey(name)];
+    ? (shortGaita(deviceState?.versionParts) ? "Gaita_Galega_through_26_3_11.svg" : "Gaita_Galega_pre_26_3_15.svg") : name && hasBell(fingeringKey(name)) ? (optionalBell() ? "OpenPipe_Optional_Bell.svg" : "OpenPipe_Single_Hole_Bell.svg") : name && fingeringCharts[fingeringKey(name)];
   // A pending preset shows its static preview until applied.
   const live = Boolean(chartTable && name && Number(preset.value) === deviceState.active);
   byId("live-chart").hidden = !live;
@@ -346,19 +346,38 @@ const ohmiSensors = [["T1", 7], ["1", 3], ["2", 2], ["3", 1], ["4", 10]];
 const ohmi7HoleSensors = [["T1", 7], ["1", 6], ["2", 5], ["3", 4], ["4", 3]];
 // Older firmware still reports the original soprano preset by name.
 const legacySoprano = {"name":"Soprano Recorder (Single Holes)","tonic":72,"drone":48,"usesOn":true,"rows":[{"note":72,"patterns":[2164195583]},{"note":74,"patterns":[2164130047]},{"note":76,"patterns":[2163998975]},{"note":77,"patterns":[2163933439]},{"note":78,"patterns":[2163605759]},{"note":79,"patterns":[2163212543]},{"note":80,"patterns":[2163081471]},{"note":81,"patterns":[2162163967]},{"note":82,"patterns":[2161639677]},{"note":83,"patterns":[2160066815]},{"note":84,"patterns":[2157969663]},{"note":85,"patterns":[2155872511]},{"note":86,"patterns":[2149581055]},{"note":87,"patterns":[2151547135]},{"note":88,"patterns":[2155610367]},{"note":89,"patterns":[2155479295]},{"note":90,"patterns":[2155086079]},{"note":91,"patterns":[2154823935]},{"note":92,"patterns":[2154299647]},{"note":93,"patterns":[2153775359]},{"note":94,"patterns":[2154692863]},{"note":95,"patterns":[2154561791]},{"note":96,"patterns":[2152464639]},{"note":97,"patterns":[2153447679]},{"note":98,"patterns":[2153382143]}]};
-// Only the XIAO RP2040 and S3 implement T2 as the recorder bell.
+// 26.3.24–25 used a strict T2 chart on the XIAO and S3 only.
+function optionalBell(){
+  const [a,b,c]=deviceState?.versionParts || [];
+  return a>26 || (a===26 && (b>3 || (b===3 && c>=26)));
+}
 function dualChanter(s){
   const [major,minor,patch]=s?.versionParts || [];
   return (isXiao(s?.variantId) || s?.variantId===14) &&
     (major>26 || (major===26 && (minor>3 || (minor===3 && patch>=24))));
 }
-function hasBell(key){return key==="SINGLE HOLE RECORDER" && dualChanter(deviceState);}
+function hasBell(key){return key==="SINGLE HOLE RECORDER" && (optionalBell() || dualChanter(deviceState));}
 const bellNotes=[{"note":59,"patterns":[2231305471]},{"note":61,"patterns":[2231239935]},{"note":63,"patterns":[2231108862]},{"note":85,"patterns":[2220492030]},{"note":88,"patterns":[2218132734]},{"note":89,"patterns":[2221671678]},{"note":89,"patterns":[2220623102]}];
 const bellTables=new WeakMap();
+// T2 is optional except where a bell note shares the hand position.
+// Split D#6 by holes 5 and 6 so E6 alone owns the closed-bell overlap.
+const optionalTables=new WeakMap();
+function withOptionalBell(base){
+  if(!optionalTables.has(base)){
+    const rows=base.rows.map(row=>({...row,patterns:row.patterns.flatMap(code=>{
+      if(code===0x803000f8) return [0x803000fc,0x803400fe,0x803604fe];
+      const reserved=bellNotes.some(b=>b.patterns.some(p=>(p & 0xfbfffbff)===(code|0)));
+      return [reserved ? (code|1024)>>>0 : code];
+    })}));
+    optionalTables.set(base,{...base,rows:rows.concat(bellNotes)});
+  }
+  return optionalTables.get(base);
+}
 function liveTable(key) {
   if (key === fingeringKey(legacySoprano.name)) return legacySoprano;
   const base=(window.openPipeFingerings ?? preview.fingerings)?.find(t => fingeringKey(t.name) === key);
   if(!base || !hasBell(key))return base;
+  if(optionalBell())return withOptionalBell(base);
   if(!bellTables.has(base)){
     const rows=base.rows.map(r=>({...r,patterns:r.patterns.map(n=>(n|1024)>>>0)}));
     bellTables.set(base,{...base,rows:rows.concat(bellNotes)});
@@ -1181,6 +1200,15 @@ recorderCharts.push([
   [0x025, 91, 0x600],
 ]);
 const profileNames=["Double Hole Recorder","Original Teensycorder","Single Hole Recorder"];
+let recorderBell=false;
+const optionalRecorderRows=recorderCharts[2].flatMap(([closed,note,either=0])=>{
+  if(note===87)return [[0x019,87,0xf80],[0x059,87,0xe00],[0x1d9,87,0x600]];
+  const reserved=recorderCharts[2].some(([other])=>other===(closed|0x800));
+  return [[closed,note,reserved ? either : either|0x800]];
+});
+function recorderRows(profile){
+  return profile===2 && recorderBell ? optionalRecorderRows : recorderCharts[profile];
+}
 function recorderKey(profile,mask) {
   if (profile===0 && mask!==4095 && (mask & ~0x600)!==0x803) return mask & 2047;
   if (profile===2) {
@@ -1191,7 +1219,7 @@ function recorderKey(profile,mask) {
 }
 function recorderMatch(profile,mask) {
   const key=recorderKey(profile,mask);
-  return recorderCharts[profile].find(([closed,,either=0])=>(key & ~either)===closed);
+  return recorderRows(profile).find(([closed,,either=0])=>(key & ~either)===closed);
 }
 
 const recorderPorts = new Set();
@@ -1783,6 +1811,7 @@ function recorderView(show) {
   pc("connection").hidden = pc("panel").hidden = !show;
   pc("profile-result").textContent = "";
   pc("profile-warning").hidden = true;
+  recorderBell=false;
   oldDisplayFirmware = false;
   byId("chanter-layout").hidden = show;
   recorderBreath = 0;
@@ -1843,7 +1872,7 @@ function chartSource(path) {
     return chartSources.get(path);
 }
 function shiftedRecorderSVG(source, profile, offset) {
-  return shiftedChartSVG(source,recorderCharts[profile].map(row=>row[1]),offset);
+  return shiftedChartSVG(source,recorderRows(profile).map(row=>row[1]),offset);
 }
 function shiftedChartSVG(source, rows, offset) {
   let index=0;
@@ -1857,7 +1886,7 @@ function shiftedChartSVG(source, rows, offset) {
 async function setRecorderImage(profile, offset) {
   clearRecorderImage();
   const request=imageRequest;
-  const file=["Picocorder_V8","Teensycorder_Original","Teensycorder_single"][profile];
+  const file=profile===2 && recorderBell ? "Teensycorder_optional_bell" : ["Picocorder_V8","Teensycorder_Original","Teensycorder_single"][profile];
   const path="fingering-charts/"+file+"_fingering.svg?v=26.2.39&gs4=1&support7=2";
   const img=pc("image"), link=pc("image-link"), hint=pc("image-hint");
   img.onerror=()=>{
@@ -1893,7 +1922,7 @@ function renderRecorderChart(profile,mask,pressure) {
   const offset=recorderShift ?? 0;
   const pitch=n=>pcNote(soundingNote(n,offset));
 
-  const rows = recorderCharts[profile];
+  const rows = recorderRows(profile);
   const note = recorderMatch(profile,mask);
   fingeredNote = note?.[1];
   updatePitches();
@@ -1996,6 +2025,12 @@ function recorderReply(event) {
     if (recorderActive && event.target.id===inputId && d[7]===recorderVersionSequence &&
         d[11]>0 && d[11]<128 && d[12]<128) {
       pc("firmware").textContent = "Firmware v"+d[11]+"."+d[12];
+      const supportsBell=d[11]>16 || (d[11]===16 && d[12]>=7);
+      if(recorderBell!==supportsBell){
+        recorderBell=supportsBell;
+        chartOffset=undefined;
+        if(recorderProfile===2 && recorderMask!==undefined)renderRecorderChart(2,recorderMask,chartPressure);
+      }
       const atLeast15 = minor => d[11]>15 || (d[11]===15 && d[12]>=minor);
       const rfPlus=/nRF/i.test(output?.name||"");
       const s3Recorder=/PicoRecorder\s+S3\b/i.test(output?.name||"");
