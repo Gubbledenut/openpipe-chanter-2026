@@ -10,6 +10,7 @@
 void selectDacBus(bool split);
 TwoWire &dacWire();
 void holdHeadphonesInReset();
+void releaseHeadphoneReset();
 uint8_t dacStartupWireError();
 OpenPipeConfig::AudioStatus beginHeadphones(uint8_t tonic, const AudioBank &bank);
 void serviceHeadphones(uint8_t note, bool droneOn);

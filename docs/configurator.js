@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.74, OpenPipe firmware through 26.3.26
+// OpenPipe 2026 Configurator 26.2.75, OpenPipe firmware through 26.3.28
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -991,6 +991,135 @@ function readButtonState(data){
   if(changed)render();
 }
 
+// Chanter calibration uses physical MPR121 indexes. Digital switches stay in Button Setup.
+const PAD_GET=24, PAD_APPLY=25, PAD_SAVE=26, PAD_RECAL=27, PAD_DEFAULTS=28;
+const padPanel=byId("op-pads"), padStatus=byId("op-pad-status"), padFields=byId("op-pad-fields");
+let padSession="", padSeq=0, padPairs, padRows=[], padLast=0, padLayout;
+function supportsPads(state){
+  const [a,b,c]=state?.versionParts || [];
+  return [1,3,14].includes(state?.variantId) && (a>26 || (a===26 && (b>3 || (b===3 && c>=28))));
+}
+function padMapping(key,sequential){
+  const four=["OHMI HIGHLAND","OH 4 C","OH 4 D"].includes(key);
+  const labels=["T1","1","2","3","4","5","6","7",key==="SINGLE HOLE RECORDER"?"T2 bell":"T2"];
+  const pins=sequential ? [0,1,2,3,4,5,6,7,8] : four ? [9,4,2,1,5] : [9,10,6,7,4,2,1,0,5];
+  const count=key==="OH 4 C" || key==="OH 4 D" ? 4 : four || key==="OHMI HIGHLAND (7-HOLE)" ? 5 : 9;
+  return pins.slice(0,count).map((pin,i)=>({pin,label:labels[i]}));
+}
+function renderPads(connected){
+  const enabled=connected && supportsPads(deviceState);
+  padPanel.hidden=!enabled;
+  if(!enabled)padPanel.open=false;
+  const session=enabled ? [generation,inputId,deviceState.active].join("/") : "";
+  if(session!==padSession){
+    padSession=session;padPairs=undefined;padRows=[];padLast=0;padLayout=undefined;
+    byId("op-pad-grid").replaceChildren();
+    byId("op-pad-live").textContent="Waiting for readings…";
+    padStatus.textContent="";
+  }
+  padFields.disabled=busy || !padPairs;
+}
+function pollPads(){
+  if(!padSession || padPanel.hidden || !padPanel.open || busy || pending || document.hidden || !output)return;
+  if(Date.now()-padLast>1000){
+    byId("op-pad-live").textContent="Waiting for readings…";
+    padFields.disabled=true;
+  }
+  padSeq=(padSeq+1)&127;
+  try{output.send([...prefix,PAD_GET,padSeq,0,247]);}catch{padFields.disabled=true;}
+}
+padPanel.addEventListener("toggle",pollPads);
+setInterval(pollPads,200);
+function updatePads(data,refresh){
+  const layout=data[12];
+  if(!padPairs || layout!==padLayout){
+    padLayout=layout;
+    const grid=byId("op-pad-grid");
+    grid.replaceChildren();
+    padRows=padMapping(fingeringKey(names[deviceState.active]||""),layout).map(row=>{
+      const name=document.createElement("span");
+      name.textContent=row.label+" · E"+row.pin;
+      grid.appendChild(name);
+      const signal=document.createElement("span");
+      row.meter=document.createElement("meter");row.meter.max=40;
+      row.reading=document.createElement("output");
+      signal.appendChild(row.meter);signal.appendChild(row.reading);grid.appendChild(signal);
+      for(const field of ["Touch","Release"]){
+        const input=document.createElement("input");
+        input.type="number";input.min=1;input.max=127;input.step=1;input.required=true;
+        input.setAttribute("aria-label",row.label+" "+field);
+        grid.appendChild(input);row[field]=input;
+      }
+      return row;
+    });
+    refresh=true;
+  }
+  if(refresh){
+    padPairs=Array.from(data.slice(13,37));
+    for(const r of padRows){
+      r.Touch.value=padPairs[2*r.pin];r.Release.value=padPairs[2*r.pin+1];
+    }
+  }
+  if(data[6]===(PAD_GET|64)){
+    padLast=Date.now();
+    byId("op-pad-live").textContent=(layout?"Sequential":"Legacy")+" wiring · "+names[deviceState.active]+" · live counts";
+    for(const r of padRows){
+      const level=data[37+r.pin];
+      r.meter.value=level;r.reading.textContent=String(level);
+    }
+    padFields.disabled=busy;
+  }
+}
+function receivePads(data){
+  if(data.length!==50 || data[49]!==247 || !prefix.every((b,i)=>data[i]===b) ||
+      data[6]<88 || data[6]>92 || !padSession || data[12]>1)return false;
+  if(data[6]===(PAD_GET|64)){
+    if(!busy && data[7]===padSeq && data[9]===deviceState.active){
+      if(data[8]){
+        byId("op-pad-live").textContent="MPR121 read failed. Check the sensor connection.";
+        padFields.disabled=true;
+        for(const r of padRows){r.meter.value=0;r.reading.textContent="–";}
+      }else updatePads(data,false);
+    }
+    return true;
+  }
+  if(pending && (pending.command|64)===data[6] && pending.id===data[7]){
+    const done=pending;pending=undefined;clearTimeout(done.timer);
+    if(data[8])done.reject(new Error(["","Invalid thresholds.","Save failed.","MPR121 write failed. Check the connection."][data[8]]||"Calibration failed."));
+    else done.resolve(data);
+  }
+  return true;
+}
+async function writePads(cmd,trial=false){
+  if(!padPairs || busy || pending || padFields.disabled || !output)return;
+  const session=padSession;
+  const values=padPairs.slice();
+  if(cmd===PAD_APPLY || cmd===PAD_SAVE){
+    for(const row of padRows){
+      const touch=trial?5:Number(row.Touch.value), release=trial?3:Number(row.Release.value);
+      if(!Number.isInteger(touch)||!Number.isInteger(release)||touch>127||release<1||release>touch){
+        padStatus.textContent=row.label+" needs whole counts from 1 to 127. Release cannot exceed touch.";return;
+      }
+      values[row.pin*2]=touch;values[row.pin*2+1]=release;
+    }
+  }
+  const attempt=generation;
+  busy=true;render();
+  try{
+    const data=await request(cmd,cmd===PAD_APPLY || cmd===PAD_SAVE ? values : 0);
+    if(session!==padSession)return;
+    if(cmd!==PAD_RECAL)updatePads(data,true);
+    padStatus.textContent=cmd===PAD_SAVE?"Saved on the chanter.":cmd===PAD_RECAL?"Baselines restarted. Thresholds unchanged.":
+      cmd===PAD_DEFAULTS?"All pads restored to 1 / 1 until restart.":"Applied until restart.";
+  }catch(error){if(session===padSession)padStatus.textContent=error.message;}
+  finally{if(attempt===generation){busy=false;render();pollPads();}}
+}
+byId("op-pad-trial").addEventListener("click",()=>writePads(PAD_APPLY,true));
+byId("op-pad-apply").addEventListener("click",()=>writePads(PAD_APPLY));
+byId("op-pad-save").addEventListener("click",()=>writePads(PAD_SAVE));
+byId("op-pad-reset").addEventListener("click",()=>writePads(PAD_RECAL));
+byId("op-pad-defaults").addEventListener("click",()=>writePads(PAD_DEFAULTS));
+
 function pollTouches() {
   if (!deviceState || !output || busy || document.hidden) return;
   touchSequence = (touchSequence + 1) % 128;
@@ -1048,6 +1177,7 @@ speaker.addEventListener("click", async () => {
 
 function render() {
   const connected = Boolean(deviceState && output);
+  renderPads(connected);
   connect.textContent = warblActive ? "WARBL connected" : recorderActive ? (retryRecorder?"Reconnecting MIDI…":"PicoRecorder connected") : connected ? tr("Chanter connected") : tr("Connect MIDI");
   if (recorderActive) {
     pc("model").textContent = recorderModel(output);
@@ -2441,6 +2571,7 @@ function receive(event) {
     showTouches(data[12] | (data[13] << 7));
     return;
   }
+  if (receivePads(data)) return;
   if (!pending || data.length < 13 ||
       !prefix.every((byte, i) => data[i] === byte) || data[data.length - 1] !== 0xf7 ||
       data[6] !== (pending.command | 0x40) || data[7] !== pending.id) return;

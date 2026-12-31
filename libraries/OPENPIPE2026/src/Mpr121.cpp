@@ -308,3 +308,42 @@ void Mpr121Class::mpr121QuickConfig(void)
   if (switchMask) mpr121Write(ELE_CFG, sequentialPins ? 9 : 11);
 
 }
+
+#if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO) || defined(ARDUINO_SEEED_XIAO_RP2040)
+static bool readPadRegisters(uint8_t first, uint8_t *data, uint8_t count) {
+  Wire.beginTransmission(0x5A);
+  Wire.write(first);
+  if (Wire.endTransmission(false) || Wire.requestFrom(uint8_t(0x5A),count)!=count) return false;
+  for (uint8_t i=0;i<count;++i) data[i]=Wire.read();
+  return true;
+}
+
+bool Mpr121Class::padLevels(uint8_t *levels) {
+  uint8_t filtered[24], baseline[12];
+  if (!readPadRegisters(0x04,filtered,24) || !readPadRegisters(0x1E,baseline,12)) return false;
+  for (unsigned i=0;i<12;++i) {
+    const int drop=int(baseline[i])*4 - (filtered[2*i] | ((filtered[2*i+1]&3)<<8));
+    levels[i]=constrain(drop,0,127);
+  }
+  return true;
+}
+
+static bool writePadRegisters(uint8_t first,const uint8_t *values,uint8_t count) {
+  Wire.beginTransmission(0x5A);
+  Wire.write(first);
+  Wire.write(values,count);
+  return Wire.endTransmission()==0;
+}
+
+bool Mpr121Class::setPadThresholds(const uint8_t *values,bool recalibrate) {
+  // Preserve electrode count and GPIO mode. CL=10 reloads baselines from the first sample.
+  const uint8_t count=sequentialPins ? 9 : switchMask ? 11 : 12;
+  const uint8_t stop=0, run=count | (recalibrate ? 0x80 : 0);
+  uint8_t check[24];
+  if (!writePadRegisters(ELE_CFG,&stop,1)) return false;
+  const bool written=writePadRegisters(ELE0_T,values,count*2) &&
+    readPadRegisters(ELE0_T,check,count*2) && !memcmp(values,check,count*2);
+  const bool started=writePadRegisters(ELE_CFG,&run,1);
+  return written && started;
+}
+#endif

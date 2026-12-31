@@ -1,5 +1,13 @@
 # OpenPipe 2026 XIAO changelog
 
+## 26.3.28 · Chanter sensor calibration
+
+- Add per-electrode touch and release thresholds, live readings, recalibration and saved defaults for legacy and sequential wiring. Keep switch assignments separate.
+
+## 26.3.27 · XIAO RP2040
+
+- Wait 100 ms after DAC reset, allow up to five attempts and scan the independent bus after failure. Send **i** at rest to rescan and restart the DAC without rebooting the chanter.
+
 ## 26.3.25 · XIAO RP2040 and ESP32-S3
 
 XIAO uses programmable switches instead of pots for DAC volume. ESP32-S3 retains pot control unless overridden by assigned DAC actions. Report debounced switch activity to Configurator 26.2.73. Older clients still receive the original response sizes.

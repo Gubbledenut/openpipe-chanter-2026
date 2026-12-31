@@ -113,13 +113,19 @@ static uint8_t startupWireError = 0;
 uint8_t dacStartupWireError() { return startupWireError; }
 
 void holdHeadphonesInReset() {
+  if (audioReady) audio.end();
+  audioReady = false;
+  masterGain = droneGain = chanterGain = 0;
   pinMode(RESET_PIN, OUTPUT);
   digitalWrite(RESET_PIN, LOW);
 }
 
-OpenPipeConfig::AudioStatus beginHeadphones(uint8_t tonic, const AudioBank &bank) {
+void releaseHeadphoneReset() {
+  startupWireError = 0;
   digitalWrite(RESET_PIN, HIGH);
-  delay(10);
+}
+
+OpenPipeConfig::AudioStatus beginHeadphones(uint8_t tonic, const AudioBank &bank) {
 
   constexpr uint8_t codecAddress = 0x18;
   bus->beginTransmission(codecAddress);

@@ -18,7 +18,7 @@ Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a 
 
 See the wiring options below before connecting any switches.
 
-Source version **26.3.25** supports optional XGZP6847A or MPX5010GP breath activation alongside USB MIDI and touch input. Local audio is optional. D0 and D1 are unused. See the [wiring SVG](XIAO-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
+Source version **26.3.28** supports optional XGZP6847A or MPX5010GP breath activation alongside USB MIDI and touch input. Local audio is optional. D0 and D1 are unused. See the [wiring SVG](XIAO-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
 
 ## Wiring pinout
 
@@ -163,6 +163,21 @@ Set `I2C_DIAGNOSTICS 1` in the main sketch and open Serial Monitor at **115200 b
 - **MPR121 0x5A ready** means the last two-byte read succeeded. **read failed** means the register write or read failed. Errors accumulate until restart. A zero mask during a failed read does not establish whether the holes are covered.
 - **touch=0x000** with successful reads means no mapped pads are registering. The mask should change as you cover holes, even without a sounding note.
 - **DAC 0x18** shows the startup result. Wire=2 means no address acknowledgement. Wire=0 after a probe means the address responded. Setup can still fail later. Off and starting have no probe result.
-- Send **i** while silent for an extra address check. A low bus skips that device’s check. A failed DAC stays in reset and is skipped until the board restarts. Routine reports use existing reads and add no bus traffic.
+- The XIAO releases DAC reset and waits 100 ms before each of up to five attempts. The periodic report shows **tries**. If all attempts fail, it scans the separate DAC bus before holding the DAC in reset.
+- Stop playing and send **i** to check the MPR121 and restart the DAC, even if the previous attempt failed. This briefly interrupts working headphone audio. Wait for the next full report. The scan runs only on the separate bus, D9 SDA and D3 SCL. Legacy shared wiring skips the scan.
+- **scan=0x18** means the codec address responded during the scan. **scan=none** means no address responded. **scan=bus low** means at least one line was low. **scan=not run** is normal on a successful automatic start. Look for **DAC 0x18 started** to confirm setup.
+
 
 Set `I2C_DIAGNOSTICS 0` to disable reports. Close Serial Monitor before uploading.
+
+## Sensor calibration in Configurator
+
+Connect by USB MIDI and open **Sensor calibration** above **Function button**. The panel reads the wiring layout from firmware 26.3.28 and shows the pads for the active fingering. E numbers are physical MPR121 electrodes. An unwired pad can still appear. Mechanical switches remain under **Function button**.
+
+1. Leave all touch pads clear and select **Recalibrate** to restart baseline tracking. This keeps the applied thresholds.
+2. Compare each pad's resting and lightly touched readings. The meter shows the drop from baseline in counts. The bar tops out at 40 and the number at 127.
+3. **Try 5 / 3** temporarily sets the visible pads to touch 5, release 3. These are PicoRecorder starting values. The chanter uses hardware touch detection, so test light touches and fast lifts before saving.
+4. Set touch above resting fluctuations and below the lightest reliable touch. Set release lower than touch. The allowed range is 1–127 counts with release no higher than touch.
+5. **Apply** tests changes until restart. **Save as default** applies and stores the thresholds on the instrument. **Restore sensor defaults** applies 1 / 1 to all pads. Save again to keep that reset.
+
+Settings follow physical electrodes across fingerings. Recheck them if changing between legacy and sequential wiring. Close the panel when finished to stop extra meter reads.

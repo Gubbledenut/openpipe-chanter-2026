@@ -33,6 +33,9 @@ public:
 	void setFingering(int fing);
 	int readFingers();
 #if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO) || defined(ARDUINO_SEEED_XIAO_RP2040)
+    bool sequentialLayout() const { return sequentialPins; }
+    bool padLevels(uint8_t *levels);
+    bool setPadThresholds(const uint8_t *values, bool recalibrate);
     uint32_t readErrors = 0;
     bool lastReadOK = false;
 #endif

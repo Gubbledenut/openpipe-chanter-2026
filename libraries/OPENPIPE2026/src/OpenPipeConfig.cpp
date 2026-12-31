@@ -1,5 +1,8 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 #include "OpenPipeConfig.h"
+#ifdef OPENPIPE_FUNCTION_BUTTON
+#include "Mpr121.h"
+#endif
 
 #if defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO)
 #define OPENPIPE_ESP32S3
@@ -237,7 +240,86 @@ bool savePreset() {
   return savedPreset == activePreset || storePreset(activePreset, layout);
 }
 
+#ifdef OPENPIPE_FUNCTION_BUTTON
+// Physical ELE0..11 touch/release pairs. Unused channels stay at factory values.
+enum PadCommand : uint8_t { PAD_GET=24, PAD_APPLY, PAD_SAVE, PAD_RECAL, PAD_DEFAULTS };
+struct PadRecord { uint8_t tag, pairs[24], check; };
+uint8_t padPairs[24];
+uint8_t padCheck(const uint8_t *v) {
+  uint8_t c=0x73;
+  for (unsigned i=0;i<24;++i) c=uint8_t(c*31+v[i]);
+  return c;
+}
+bool validPairs(const uint8_t *v) {
+  for(unsigned i=0;i<24;i+=2)
+    if(!v[i] || v[i]>127 || !v[i+1] || v[i+1]>v[i])return false;
+  return true;
+}
+bool padStorage(PadRecord &r,bool save) {
+#ifdef OPENPIPE_ESP32S3
+  Preferences prefs;
+  if(!prefs.begin("op-touch",!save))return false;
+  const size_t n=save ? prefs.putBytes("pads",&r,sizeof r) : prefs.getBytes("pads",&r,sizeof r);
+  prefs.end();
+  return n==sizeof r;
+#else
+  // XIAO button slots end at 47. Use a separate record at 64..89.
+  PadRecord old{};
+  EEPROM.get(64,old);
+  if(!save){ r=old; return true; }
+  if(!memcmp(&old,&r,sizeof r))return true;
+  EEPROM.put(64,r);
+  if(EEPROM.commit())return true;
+  EEPROM.put(64,old);
+  return false;
+#endif
+}
+void loadPads(){
+  memset(padPairs,1,sizeof padPairs);
+  PadRecord r{};
+  if(padStorage(r,false) && r.tag==0xC1 && r.check==padCheck(r.pairs) && validPairs(r.pairs)){
+    if(Mpr121.setPadThresholds(r.pairs,true))memcpy(padPairs,r.pairs,24);
+    else Mpr121.setPadThresholds(padPairs,true);
+  }
+}
+void padRequest(const uint8_t *data,size_t length){
+  const uint8_t cmd=data[6];
+  const bool write=cmd==PAD_APPLY || cmd==PAD_SAVE;
+  if(length!=(write?33:10) || data[7]>127 || (!write && data[8]!=0))return;
+  uint8_t result=0;
+  if(cmd!=PAD_GET){
+    PadRecord next{0xC1,{},0};
+    if(write)memcpy(next.pairs,data+8,24);
+    else if(cmd==PAD_DEFAULTS)memset(next.pairs,1,24);
+    else memcpy(next.pairs,padPairs,24);
+    next.check=padCheck(next.pairs);
+    if(!validPairs(next.pairs))result=1;
+    else if(!Mpr121.setPadThresholds(next.pairs,cmd==PAD_RECAL)){
+      Mpr121.setPadThresholds(padPairs,false);
+      result=3;
+    } else if(cmd==PAD_SAVE && !padStorage(next,true)){
+      result=Mpr121.setPadThresholds(padPairs,false)?2:3;
+    } else memcpy(padPairs,next.pairs,24);
+  }
+  memcpy(reply,PREFIX,sizeof PREFIX);
+  reply[6]=cmd|64;reply[7]=data[7];reply[8]=result;
+  reply[9]=activePreset;reply[10]=savedPreset;reply[11]=TOTAL_FINGERINGS;
+  reply[12]=Mpr121.sequentialLayout();
+  memcpy(reply+13,padPairs,24);
+  memset(reply+37,0,12);
+  if(cmd==PAD_GET && !Mpr121.padLevels(reply+37))reply[8]=3;
+  reply[49]=0xF7;replyLength=50;
+}
+#endif
+
 void receive(const uint8_t *data, size_t length) {
+#ifdef OPENPIPE_FUNCTION_BUTTON
+  if(length>=10 && data[6]>=PAD_GET && data[6]<=PAD_DEFAULTS &&
+     !memcmp(data,PREFIX,sizeof PREFIX) && data[length-1]==0xF7){
+    padRequest(data,length);
+    return;
+  }
+#endif
 #ifdef OPENPIPE_FUNCTION_BUTTON
   // Six data bytes, separate from the preset, breath and timing records.
   if (button && (length==15 || length==16) && !memcmp(data,PREFIX,sizeof(PREFIX)) &&
@@ -621,7 +703,10 @@ void begin(uint8_t defaultPreset, Variant sketch) {
   storageReady = initializeStorage();
   if (!storageReady) Serial.println("OpenPipe: settings storage unavailable");
 #elif defined(ARDUINO_SEEED_XIAO_RP2040) || defined(ARDUINO_RASPBERRY_PI_PICO_2W) || defined(OPENPIPE_ESP32S3)
-  EEPROM.begin(variant == PICO2W_WIRELESS || variant == XIAO_AUDIO || variant == XIAO_MIDI ? 64 : 32);
+  EEPROM.begin(variant == XIAO_AUDIO || variant == XIAO_MIDI ? 128 : variant == PICO2W_WIRELESS ? 64 : 32);
+#endif
+#ifdef OPENPIPE_FUNCTION_BUTTON
+  loadPads();
 #endif
   loadRange();
   if (supportsBreathVariant(variant) && readBreathMode && writeBreathMode) {

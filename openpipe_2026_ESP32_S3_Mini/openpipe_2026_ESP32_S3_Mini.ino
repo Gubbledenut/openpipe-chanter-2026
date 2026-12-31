@@ -1,6 +1,6 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 // OpenPipe 2026 ESP32 S3 Mini for Waveshare ESP32-S3-Zero (WS-25081).
-// Firmware version: 26.3.26
+// Firmware version: 26.3.28
 
 // Hardware options. Change the numbers here before compiling.
 // 1 = MPX5010GP, 2 = XGZP6847A (5 V, 0-5 kPa, 0.5-4.5 V).
@@ -8,26 +8,26 @@
 // Select Breath in Configurator at rest. Use Touch if no sensor is fitted.
 #define PRESSURE_SENSOR 2
 // 0 = MIDI only, 1 = detect TLV320DAC3100 breakout.
-#define USE_DAC 1
+#define USE_DAC 0
 // 1 = read both pots unless a switch is assigned to that level.
 // 0 = no pots fitted. Leave wipers disconnected. Start at master 30%, drone 35%.
 // Assign DAC level down/up to any gesture in Configurator and Save as default.
-#define USE_VOLUME_POTS 1
+#define USE_VOLUME_POTS 0
 #if USE_VOLUME_POTS != 0 && USE_VOLUME_POTS != 1
 #error "Select USE_VOLUME_POTS 0 or 1"
 #endif
 // 1 = ELE0 T1, ELE1-7 fingers, ELE8 T2, optional SW1-3 on ELE9-11.
 // 0 = original OpenPipe touch wiring. See Wiring.h before upgrading.
-#define ELECTRODE_LAYOUT 1
+#define ELECTRODE_LAYOUT 0
 // 1 = independent DAC control bus. 0 = original shared SDA/SCL.
 // Split: DAC SDA GPIO11, SCL GPIO12. GPIO10 upload switch is unchanged.
-#define SEPARATE_DAC_I2C 1
+#define SEPARATE_DAC_I2C 0
 #if (ELECTRODE_LAYOUT != 0 && ELECTRODE_LAYOUT != 1) || (SEPARATE_DAC_I2C != 0 && SEPARATE_DAC_I2C != 1)
 #error "Select 0 or 1 for both wiring options"
 #endif
 // 1 = USB Serial Monitor report every 2 seconds at 115200. Send i at rest
 // to recheck the DAC address. 0 = disable reporting.
-#define I2C_DIAGNOSTICS 1
+#define I2C_DIAGNOSTICS 0
 // 1 = optional normally open switch from GPIO10 to GND (safe if absent).
 // Hold while powering up for USB upload. Release for normal playing.
 // 0 = leave GPIO10 untouched. Onboard BOOT works in either configuration.

@@ -1,5 +1,5 @@
 // ohmi_2026_XIAO_Audio: OHMI USB MIDI and headphone chanter for Seeed Studio XIAO RP2040.
-// Firmware version: 26.3.26
+// Firmware version: 26.3.28
 
 // Hardware options. Change the numbers here before compiling.
 // 1 = MPX5010GP, 2 = XGZP6847A (5 V, 0-5 kPa, 0.5-4.5 V).
@@ -21,7 +21,7 @@
 #error "Select 0 or 1 for both wiring options"
 #endif
 // 1 = USB Serial Monitor at 115200, report every 2 seconds. Send i at rest
-// to check both addresses. 0 = disable diagnostic output.
+// to restart the DAC and scan its separate bus. 0 = disable diagnostic output.
 #define I2C_DIAGNOSTICS 1
 // With legacy electrodes and split DAC, move the D10 switch to ELE11.
 // Playing gestures only. Release the switch after startup to arm it.
@@ -100,7 +100,12 @@ constexpr uint8_t NO_NOTE = 0xFF;
 uint8_t activeSound = DEFAULT_SOUND_BANK;
 uint8_t activeAudioTonic;
 bool audioReady = false;
-bool audioStartupPending = true;
+enum class DacStep { Boot, Reset, Settle, Scan, Probe, Idle };
+DacStep dacStep = DacStep::Boot;
+uint8_t dacAttempts = 0, scanAddress = 0;
+char scanResult[64] = "not run";
+bool manualScan = false;
+constexpr uint8_t MAX_DAC_ATTEMPTS = 5;
 uint32_t touchStartedAt = 0;
 constexpr uint32_t DAC_START_DELAY_MS = 1200;
 
@@ -260,26 +265,85 @@ void setup() {
   touchStartedAt = millis();
 }
 
+void resetDacAttempt() {
+  audioReady = false;
+  holdHeadphonesInReset();
+  touchStartedAt = millis();
+  dacStep = DacStep::Reset;
+}
+
 void startHeadphonesWhenReady() {
-  if (!audioStartupPending || millis() - touchStartedAt < DAC_START_DELAY_MS) return;
-  audioStartupPending = false;
-  activeAudioTonic = OpenPipeConfig::audioTonic();
-  const auto audioStatus = beginHeadphones(activeAudioTonic, audioBank(activeSound));
-  audioReady = audioStatus == OpenPipeConfig::AUDIO_READY;
-  OpenPipeConfig::setAudioStatus(audioStatus);
-  if (USE_DAC && audioReady) {
-    applyDacLevels();
-    OpenPipeConfig::registerSounds(AUDIO_BANK_MASK, DEFAULT_SOUND_BANK);
-  } else {
-    holdHeadphonesInReset();
+  // Timed waits return immediately. Scan at most one address per loop.
+  const uint32_t elapsed = millis() - touchStartedAt;
+  switch (dacStep) {
+    case DacStep::Idle: return;
+    case DacStep::Boot:
+      if (elapsed < DAC_START_DELAY_MS) return;
+      break;
+    case DacStep::Reset:
+      if (elapsed < 20) return;
+      break;
+    case DacStep::Settle:
+      if (elapsed < 100) return;
+      if (splitDAC && manualScan) {
+        scanAddress = 8;
+        scanResult[0] = 0;
+        dacStep = DacStep::Scan;
+      } else dacStep = DacStep::Probe;
+      return;
+    case DacStep::Scan: {
+      if (!digitalRead(D9) || !digitalRead(D3)) {
+        strcpy(scanResult, "bus low");
+      } else {
+        dacWire().beginTransmission(scanAddress);
+        if (dacWire().endTransmission() == 0) {
+          const size_t used = strlen(scanResult);
+          if (used + 6 < sizeof(scanResult))
+            snprintf(scanResult + used, sizeof(scanResult)-used, "%s0x%02X", used ? "," : "", unsigned(scanAddress));
+        }
+        if (++scanAddress <= 0x77) return;
+        if (!scanResult[0]) strcpy(scanResult, "none");
+      }
+      manualScan = false;
+      if (dacAttempts == MAX_DAC_ATTEMPTS) {
+        holdHeadphonesInReset();
+        dacStep = DacStep::Idle;
+      } else dacStep = DacStep::Probe;
+      return;
+    }
+    case DacStep::Probe: {
+      ++dacAttempts;
+      activeAudioTonic = OpenPipeConfig::audioTonic();
+      const auto status = beginHeadphones(activeAudioTonic, audioBank(activeSound));
+      audioReady = status == OpenPipeConfig::AUDIO_READY;
+      if (!audioReady && dacAttempts < MAX_DAC_ATTEMPTS) {
+        resetDacAttempt();
+        return;
+      }
+      OpenPipeConfig::setAudioStatus(status);
+      dacStep = DacStep::Idle;
+      if (audioReady) {
+        applyDacLevels();
+        OpenPipeConfig::registerSounds(AUDIO_BANK_MASK, activeSound);
+        activeAudioTonic = 255; // Restore transpose and drone on the next pass.
+      } else if (splitDAC) {
+        scanAddress = 8;
+        scanResult[0] = 0;
+        dacStep = DacStep::Scan;
+      } else holdHeadphonesInReset();
+      return;
+    }
   }
+  releaseHeadphoneReset();
+  touchStartedAt = millis();
+  dacStep = DacStep::Settle;
 }
 
 #if I2C_DIAGNOSTICS
-// Only an explicit request adds bus transactions. Stream in small chunks
+// Periodic reports use cached results. Stream in small chunks
 // so a slow or closed Serial Monitor cannot hold up the audio loop.
 void reportI2C(bool playing) {
-  static char line[224];
+  static char line[320];
   static size_t sent = 0, length = 0;
   static uint32_t lastReport = 0;
   if (sent < length) {
@@ -297,7 +361,7 @@ void reportI2C(bool playing) {
   lastReport = millis();
   if (!Serial) return;
   const bool sda = digitalRead(D4), scl = digitalRead(D5);
-  const char *dac = !USE_DAC ? "off" : audioStartupPending ? "starting" :
+  const char *dac = !USE_DAC ? "off" : dacStep == DacStep::Scan ? "scanning" : dacStep != DacStep::Idle ? "starting" :
     dacStartupWireError() ? "startup no ACK" : audioReady ? "started" : "setup failed";
   char result[68] = "";
   if (check) {
@@ -309,19 +373,22 @@ void reportI2C(bool playing) {
         Wire.beginTransmission(0x5A);
         touchAck = Wire.endTransmission() == 0 ? "ACK" : "no ACK";
       }
-      const char *dacAck = "skipped";
-      // A failed DAC is held in reset. Do not disturb it during diagnostics.
-      if (USE_DAC && audioReady && digitalRead(splitDAC ? D9 : D4) && digitalRead(splitDAC ? D3 : D5)) {
-        dacWire().beginTransmission(0x18);
-        dacAck = dacWire().endTransmission() == 0 ? "ACK" : "no ACK";
-      }
-      snprintf(result, sizeof(result), " | probe 0x5A %s 0x18 %s", touchAck, dacAck);
+      const char *action = "off";
+      if (USE_DAC && dacStep == DacStep::Idle) {
+        dacAttempts = 0;
+        manualScan = splitDAC;
+        strcpy(scanResult, "pending");
+        resetDacAttempt();
+        action = "restarting";
+        dac = "starting";
+      } else if (USE_DAC) action = "busy";
+      snprintf(result, sizeof(result), " | probe 0x5A %s DAC %s", touchAck, action);
     }
   }
   snprintf(line, sizeof(line),
-    "v26.3.26 SDA(D4)=%d SCL(D5)=%d | MPR121 0x5A %s errors=%lu touch=0x%03X | DAC 0x18 %s SDA/SCL=%d/%d Wire=%u%s\r\n",
+    "v26.3.28 SDA(D4)=%d SCL(D5)=%d | MPR121 0x5A %s errors=%lu touch=0x%03X | DAC 0x18 %s SDA/SCL=%d/%d Wire=%u tries=%u/5 scan=%s%s\r\n",
     int(sda), int(scl), Mpr121.lastReadOK ? "ready" : "read failed",
-    (unsigned long)Mpr121.readErrors, unsigned(lastTouch), dac, int(digitalRead(splitDAC ? D9 : D4)), int(digitalRead(splitDAC ? D3 : D5)), unsigned(dacStartupWireError()), result);
+    (unsigned long)Mpr121.readErrors, unsigned(lastTouch), dac, int(digitalRead(splitDAC ? D9 : D4)), int(digitalRead(splitDAC ? D3 : D5)), unsigned(dacStartupWireError()), unsigned(dacAttempts), !USE_DAC || !splitDAC ? "off" : scanResult[0] ? scanResult : "running", result);
   length = strlen(line);
   sent = 0;
 }

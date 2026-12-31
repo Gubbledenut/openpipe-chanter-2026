@@ -380,3 +380,11 @@ body:has(#pc-panel:not([hidden])) .configurator-version {color:#86e4b4;font-weig
 #fn-activity span {flex:1;text-align:center;font-size:.8rem;font-weight:650;background:#e5eeea;color:#23483e;border-radius:.45rem;padding:.5rem .1rem;min-height:2.6em;display:grid;place-items:center}
 #fn-activity span[hidden] {display:none}
 #fn-activity .pressed {background:#12634c;color:white}
+
+#op-pads{margin-top:1rem;border-top:1px solid currentColor;padding-top:.65rem}
+#op-pad-fields{min-width:0;margin:.75rem 0;padding:.5rem}
+.op-pad-grid{display:grid;grid-template-columns:1.3fr 1.35fr 1fr 1fr;align-items:center;gap:.4rem;font-size:.86rem;margin:.4rem 0}
+.op-pad-grid input{min-width:0;width:100%;box-sizing:border-box;padding:.35rem}
+.op-pad-grid meter{width:100%;display:block}
+.op-pad-grid output{font-variant-numeric:tabular-nums}
+#op-pad-fields button{margin:.25rem 0}

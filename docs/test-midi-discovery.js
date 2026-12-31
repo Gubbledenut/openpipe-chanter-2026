@@ -78,6 +78,28 @@ const tests = `
   }
   const ga = {name:"GAITA GALEGA",rows:[{note:77,patterns:[0x80f000f8,0x80f600fe]}]};
   names=[ga.name];
+  for(const variantId of [1,3,14]){
+    assert(supportsPads({variantId,versionParts:[26,3,28]}),"Calibration supported");
+    assert(!supportsPads({variantId,versionParts:[26,3,27]}),"Earlier firmware hidden");
+  }
+  for(const variantId of [0,2,7,8,15])
+    assert(!supportsPads({variantId,versionParts:[26,3,28]}),"Other boards unchanged");
+  assert(padMapping("OHMI HIGHLAND",0).map(r=>r.pin).join()==="9,4,2,1,5","Legacy 4 hole");
+  assert(padMapping("OHMI HIGHLAND (7-HOLE)",0).map(r=>r.pin).join()==="9,10,6,7,4","Legacy 7 hole OHMI");
+  assert(padMapping("OHMI HIGHLAND",1).map(r=>r.pin).join()==="0,1,2,3,4","Sequential 4 hole");
+  deviceState={active:0,variantId:14,versionParts:[26,3,28]};
+  renderPads(true);
+  assert(!padPanel.hidden,"Sensor panel visible");
+  const padData=[...prefix,88,padSeq,0,0,0,13,0,...Array(24).fill(1),...Array.from({length:12},(_,i)=>i),247];
+  updatePads(padData,false);
+  assert(padRows.length===9 && padRows[0].reading.textContent==="9" && padRows[8].pin===5,"Legacy meters");
+  padRows[1].Touch.value="10";
+  updatePads(padData,false);
+  assert(padRows[1].Touch.value==="10","Meter updates preserve edits");
+  padData[12]=1;updatePads(padData,false);
+  assert(padRows.map(r=>r.pin).join()==="0,1,2,3,4,5,6,7,8","Switches excluded");
+  renderPads(false);
+  assert(padPanel.hidden && !padPairs,"Disconnect clears settings");
   preview.fingerings=[ga];
   deviceState={active:0,versionParts:[26,3,14]};
   buildLiveChart(true);

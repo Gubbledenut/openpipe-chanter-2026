@@ -16,7 +16,11 @@ enum Layout : uint8_t { STANDARD = 0, OHMI = 1 };
 enum AudioStatus : uint8_t { AUDIO_UNSUPPORTED, AUDIO_NOT_DETECTED, AUDIO_READY, AUDIO_SETUP_FAILED };
 constexpr uint8_t NONE = 127;
 constexpr uint8_t MAX_FRAME = 64;
+#if defined(ARDUINO_SEEED_XIAO_RP2040) || defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO)
+constexpr uint8_t FIRMWARE_VERSION[] = {26, 3, 28};
+#else
 constexpr uint8_t FIRMWARE_VERSION[] = {26, 3, 26};
+#endif
 constexpr uint8_t LEGACY_VERSION[] = {26, 3, 15};
 uint8_t filterNote(uint8_t raw, bool gate, uint32_t now);
 constexpr char FIRMWARE_VERSION_SUFFIX = '\0';
