@@ -423,7 +423,7 @@ void receive(const uint8_t *data, size_t length) {
       if (argument == NONE) selectedDrone = NONE;
     }
   } else if (command == DRONE_APPLY) {
-    if (audioStatus != AUDIO_READY || (argument != NONE && (argument < 24 || argument > (variant == XIAO_AUDIO && FIRMWARE_VERSION[2] >= 21 ? 83 : 71)))) {
+    if (audioStatus != AUDIO_READY || (argument != NONE && (argument < 24 || argument > (variant == XIAO_AUDIO ? 83 : 71)))) {
       status = 1;
     } else {
       selectedDrone = argument;
@@ -518,15 +518,17 @@ void receive(const uint8_t *data, size_t length) {
       reply[replyLength++] = sensor->level() & 127;
       reply[replyLength++] = sensor->level() >> 7;
 #ifdef OPENPIPE_FUNCTION_BUTTON
-      if(argument>=2 && button){
+      if(argument>=2 && button && button->count){
         memcpy(reply+replyLength,button->values,6);replyLength+=6;
         reply[replyLength++]=button->drone | (button->muted<<1);
         reply[replyLength++]=activeSound;
         reply[replyLength++]=button->bankStep;
         reply[replyLength++]=button->shift+64;
-        if(argument>=3 && button->count==3){
-          memcpy(reply+replyLength,button->extra,12);
-          replyLength+=12;
+        // One six-byte assignment per fitted switch. Zero returns sensor data only.
+        if(argument>=3 && button->count>1){
+          const uint8_t bytes=button->count==2 ? 6 : 12;
+          memcpy(reply+replyLength,button->extra,bytes);
+          replyLength+=bytes;
         }
         // Argument 4 appends one activity bit per switch, separate from audio flags.
         if(argument==4){

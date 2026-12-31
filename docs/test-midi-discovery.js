@@ -694,6 +694,15 @@ assert(element("op-range").hidden,"Legacy activation has no range controls");
  writeButton(FN_APPLY);
  assert(messages.at(-1).data.slice(8,11).join(",")==="2,14,15","Assign drone down/up to SW3");
  clearTimeout(pending.timer);pending=undefined;busy=false;
+ deviceState.versionParts=[27,0,0];
+ const two=[...live.slice(0,33),10,35,50,247];
+ receive({target:{id:"input"},data:two});
+ assert(deviceState.switchValues.length===2 && element("fn-select").options.length===2 &&
+   element("fn-live-2").hidden && element("fn-live-1").textContent==="SW2 · Pressed","Only two enabled buttons");
+ deviceState={...deviceState,buttonValues:null,switchValues:null};
+ receive({target:{id:"input"},data:[...live.slice(0,17),247]});
+ render();
+ assert(element("op-function").hidden,"Zero buttons hides Function button");
  soundState=oldSound;
  deviceState=previous;
  render();

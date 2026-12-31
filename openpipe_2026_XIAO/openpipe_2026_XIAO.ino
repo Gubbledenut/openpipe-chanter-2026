@@ -1,5 +1,5 @@
 // ohmi_2026_XIAO_Audio: OHMI USB MIDI and headphone chanter for Seeed Studio XIAO RP2040.
-// Firmware version: 26.3.28
+// Firmware version: 27.0.0
 
 // Hardware options. Change the numbers here before compiling.
 // 1 = MPX5010GP, 2 = XGZP6847A (5 V, 0-5 kPa, 0.5-4.5 V).
@@ -13,6 +13,14 @@
 // 1 = ELE0 T1, ELE1-7 fingers, ELE8 T2, optional SW1-3 on ELE9-11.
 // 0 = original OpenPipe touch wiring. See Wiring.h before upgrading.
 #define ELECTRODE_LAYOUT 1
+// Programmable buttons fitted. Set before uploading.
+// 0 = none, 1 = SW1, 2 = SW1 + SW2, 3 = SW1 + SW2 + SW3.
+// Sequential (layout 1) uses ELE9, ELE10, ELE11 in that order.
+// Legacy (layout 0) supports 0 or 1 only. See Wiring.h.
+// This setting does not disable a separate firmware upload shortcut.
+#define BUTTON_COUNT 0
+static_assert(BUTTON_COUNT >= 0 && BUTTON_COUNT <= 3, "Choose BUTTON_COUNT 0 to 3");
+static_assert(ELECTRODE_LAYOUT || BUTTON_COUNT <= 1, "SW2 and SW3 require sequential wiring and ELECTRODE_LAYOUT 1");
 // 1 = independent DAC control bus. 0 = original shared SDA/SCL.
 // Split: DAC SDA D9, SCL D3, RESET D10. REMOVE any D10 switch first!
 // Original build with D10 switch: set BOTH options to 0.
@@ -210,6 +218,7 @@ void runGesture(uint8_t index, uint8_t event, uint32_t now) {
 }
 
 void serviceFunctionButton(){
+  if (!BUTTON_COUNT) return;
   const uint32_t now=millis();
   if(pulseCC!=255 && now-pulseStarted>=80){
     functionCC(pulseCC,0);
@@ -230,7 +239,7 @@ void serviceFunctionButton(){
 }
 
 void setup() {
-  if (directSwitch) pinMode(FUNCTION_PIN,INPUT_PULLUP);
+  if (BUTTON_COUNT && directSwitch) pinMode(FUNCTION_PIN,INPUT_PULLUP);
   // Hold the powered DAC in reset before starting the shared I²C bus.
   if (USE_DAC) { selectDacBus(SEPARATE_DAC_I2C); holdHeadphonesInReset(); }
   Wire.setTimeout(20, true);
@@ -244,7 +253,7 @@ void setup() {
   delay(500);
   TinyUSBDevice.attach();
   // Arduino-Pico's XIAO variant uses D4 and D5 for the default Wire bus.
-  Mpr121.config(ELECTRODE_LAYOUT, !ELECTRODE_LAYOUT && splitDAC);
+  Mpr121.config(ELECTRODE_LAYOUT, !ELECTRODE_LAYOUT && splitDAC && BUTTON_COUNT, BUTTON_COUNT);
   OpenPipeConfig::attachBreath(breath);
   OpenPipeConfig::configureBreathStorage(readBreathSetting, writeBreathSetting);
   OpenPipeConfig::begin(FINGERING, USE_DAC ? OpenPipeConfig::XIAO_AUDIO : OpenPipeConfig::XIAO_MIDI);
@@ -257,7 +266,7 @@ void setup() {
     functions.extra[1][0]=F::DroneDown;
     functions.extra[1][1]=F::DroneUp;
   }
-  functions.count = ELECTRODE_LAYOUT ? 3 : 1;
+  functions.count = BUTTON_COUNT;
   OpenPipeConfig::attachFunctionButton(functions);
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);
@@ -386,7 +395,7 @@ void reportI2C(bool playing) {
     }
   }
   snprintf(line, sizeof(line),
-    "v26.3.28 SDA(D4)=%d SCL(D5)=%d | MPR121 0x5A %s errors=%lu touch=0x%03X | DAC 0x18 %s SDA/SCL=%d/%d Wire=%u tries=%u/5 scan=%s%s\r\n",
+    "v27.0.0 SDA(D4)=%d SCL(D5)=%d | MPR121 0x5A %s errors=%lu touch=0x%03X | DAC 0x18 %s SDA/SCL=%d/%d Wire=%u tries=%u/5 scan=%s%s\r\n",
     int(sda), int(scl), Mpr121.lastReadOK ? "ready" : "read failed",
     (unsigned long)Mpr121.readErrors, unsigned(lastTouch), dac, int(digitalRead(splitDAC ? D9 : D4)), int(digitalRead(splitDAC ? D3 : D5)), unsigned(dacStartupWireError()), unsigned(dacAttempts), !USE_DAC || !splitDAC ? "off" : scanResult[0] ? scanResult : "running", result);
   length = strlen(line);

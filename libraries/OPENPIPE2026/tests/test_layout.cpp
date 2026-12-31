@@ -76,7 +76,7 @@ int main() {
   command(HOLD_SET, 121);
   assert(reply[8] == 1 && reply[13] == 40);
   command(GET, 3);
-  assert(reply[12] == ESP32S3_BREATH_AUDIO && reply[13] == 26 && reply[14] == 3 &&
+  assert(reply[12] == ESP32S3_BREATH_AUDIO && reply[13] == FIRMWARE_VERSION[0] && reply[14] == FIRMWARE_VERSION[1] &&
          reply[15] == FIRMWARE_VERSION[2] && reply[16] == 'A' && reply[17] == 0);
   command(LAYOUT_GET);
   assert(replyLength == 15 && reply[12] == STANDARD && reply[13] == 0 && layout == NONE);
@@ -119,7 +119,7 @@ int main() {
     const bool supportsBreath = board != ESP32S3_AUDIO;
     assert(reply[8] == (supportsBreath ? 0 : 1) && breathMode() == supportsBreath);
     command(GET, 3);
-    assert(reply[13] == 26 && reply[14] == 3 &&
+    assert(reply[13] == FIRMWARE_VERSION[0] && reply[14] == FIRMWARE_VERSION[1] &&
            reply[15] == FIRMWARE_VERSION[2]);
     command(GET, 5);
     assert(reply[19] == 0);
@@ -132,8 +132,8 @@ int main() {
     storedBreath = 0;
     begin(FINGERING_GAITA_GALEGA, board);
     command(GET, 5);
-    assert(replyLength == 21 && reply[12] == board && reply[13] == 26 &&
-           reply[14] == 3 && reply[15] == FIRMWARE_VERSION[2] && reply[19] == FEATURE_BREATH_CONTROL);
+    assert(replyLength == 21 && reply[12] == board && reply[13] == FIRMWARE_VERSION[0] &&
+           reply[14] == FIRMWARE_VERSION[1] && reply[15] == FIRMWARE_VERSION[2] && reply[19] == FEATURE_BREATH_CONTROL);
     command(BREATH_SET, 1);
     assert(reply[8] == 0 && breathMode());
     command(BREATH_SAVE);
@@ -205,7 +205,7 @@ int main() {
     begin(FINGERING_GAITA_GALEGA, XIAO_MIDI);
     assert(current() == FINGERING_GAITA_GALEGA && savedPreset == NONE);
     command(GET);
-    assert(reply[11] == 13 && reply[13] == 26 && reply[14] == 3 && reply[15] == FIRMWARE_VERSION[2]);
+    assert(reply[11] == 13 && reply[13] == FIRMWARE_VERSION[0] && reply[14] == FIRMWARE_VERSION[1] && reply[15] == FIRMWARE_VERSION[2]);
   }
   const SavedPreset old{STORAGE_MAGIC, nameHash(fingerings[FINGERING_OHMI_HIGHLAND].name)};
   EEPROM.put(0, old);
@@ -340,6 +340,15 @@ int main() {
   three.pressMask=5;
   command(TOUCH_GET,4);
   assert(replyLength==43 && (reply[39]&7)==5 && reply[42]==247);
+  three.count=0;
+  command(TOUCH_GET,4);
+  assert(replyLength==18);
+  three.count=2;
+  three.pressMask=2;
+  command(TOUCH_GET,4);
+  assert(replyLength==37 && reply[27]==12 && (reply[33]&7)==2);
+  receive(extra,sizeof extra);
+  assert(reply[8]==1);
   three.count=1;
   three.pressMask=1;
   command(TOUCH_GET,4);

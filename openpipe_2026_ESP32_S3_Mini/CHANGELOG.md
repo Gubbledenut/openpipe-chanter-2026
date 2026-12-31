@@ -1,5 +1,9 @@
 # ESP32-S3 changelog
 
+## 27.0.0 · XIAO RP2040 and ESP32-S3 buttons
+
+Set BUTTON_COUNT to 0–3 before uploading. Default 0 disables button scans. Sequential wiring enables the first N switches. Legacy wiring supports one at most. Use Configurator 27.0.0 or Local 27.0.0-L for two switches.
+
 ## 26.3.28 · Chanter sensor calibration
 
 - Add per-electrode touch and release thresholds, live readings, recalibration and saved defaults for legacy and sequential wiring. Keep switch assignments separate.

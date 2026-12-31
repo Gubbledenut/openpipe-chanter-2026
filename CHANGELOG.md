@@ -4,6 +4,10 @@
 
 These are source milestones. Firmware downloads remain paused. For detailed changes and earlier releases see [Teensy](openpipe_2026_Teensy/CHANGELOG.md), [XIAO RP2040](openpipe_2026_XIAO/CHANGELOG.md) and [ESP32-S3](openpipe_2026_ESP32_S3_Mini/CHANGELOG.md). The [Pico 2 W guide](pico2w_openpipe_wifi/README.md) covers its onboard Wi-Fi page and BLE MIDI.
 
+## 27.0.0 · XIAO RP2040 and ESP32-S3 buttons
+
+Set BUTTON_COUNT to 0–3 before uploading. Default 0 disables button scans. Sequential wiring enables the first N switches. Legacy wiring supports one at most. Use Configurator 27.0.0 or Local 27.0.0-L for two switches.
+
 ## 26.3.25 · XIAO RP2040 and ESP32-S3
 
 XIAO uses programmable switches instead of pots for DAC volume. ESP32-S3 retains pot control unless overridden by assigned DAC actions. Report debounced switch activity to Configurator 26.2.73. Older clients still receive the original response sizes.

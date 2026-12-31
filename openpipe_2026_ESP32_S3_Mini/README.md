@@ -4,7 +4,7 @@ Gaita Galega adds C6 with only hole 2 covered among the upper holes and holes 4�
 
 For the Waveshare ESP32-S3-Zero development board (Core Electronics WS-25081). Capacitive touch uses an MPR121 at I²C address `0x5A` and the shared fingering driver used by the Teensy and XIAO sketches. The ESP32 sends MIDI simultaneously over USB-C and Bluetooth Low Energy (BLE MIDI). An optional Adafruit TLV320DAC3100 breakout adds 3.5 mm headphone audio and two optional potentiometers, like the XIAO. Without the DAC, USB and BLE MIDI still work; the Configurator's computer-speaker preview remains available. The default fingering is Gaita Galega.
 
-This sketch reports firmware **26.3.28**. Use the matching OPENPIPE2026 library and Configurator **26.2.55** or later for the function button.
+This sketch reports firmware **27.0.0**. Use the matching OPENPIPE2026 library and Configurator **26.2.55** or later for the function button.
 
 ## BOOT and function button
 
@@ -160,7 +160,7 @@ Set I2C_DIAGNOSTICS to 0 to disable reporting. USB MIDI continues independently.
 
 ## Sensor calibration in Configurator
 
-Connect by USB MIDI and open **Sensor calibration** above **Function button**. The panel reads the wiring layout from firmware 26.3.28 and shows the pads for the active fingering. E numbers are physical MPR121 electrodes. An unwired pad can still appear. Mechanical switches remain under **Function button**.
+Connect by USB MIDI and open **Sensor calibration** above **Function button**. The panel reads the wiring layout from firmware 27.0.0 and shows the pads for the active fingering. E numbers are physical MPR121 electrodes. An unwired pad can still appear. Mechanical switches remain under **Function button**.
 
 1. Leave all touch pads clear and select **Recalibrate** to restart baseline tracking. This keeps the applied thresholds.
 2. Compare each pad's resting and lightly touched readings. The meter shows the drop from baseline in counts. The bar tops out at 40 and the number at 127.
@@ -169,3 +169,7 @@ Connect by USB MIDI and open **Sensor calibration** above **Function button**. T
 5. **Apply** tests changes until restart. **Save as default** applies and stores the thresholds on the instrument. **Restore sensor defaults** applies 1 / 1 to all pads. Save again to keep that reset.
 
 Settings follow physical electrodes across fingerings. Recheck them if changing between legacy and sequential wiring. Close the panel when finished to stop extra meter reads.
+
+### Optional programmable buttons
+
+Set `BUTTON_COUNT` in the main sketch before uploading. The default 0 hides Function button. Choose 1 for SW1, 2 for SW1–SW2 or 3 for all three. Sequential wiring uses ELE9, ELE10 and ELE11 in order, each switched to ground. Legacy wiring supports 0 or 1 only, as shown in Wiring.h. Configurator 27.0.0 or Local 27.0.0-L reads the configured count over MIDI. It cannot test which switches are physically connected. Save each button separately.

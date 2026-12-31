@@ -1,6 +1,6 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
 // OpenPipe 2026 ESP32 S3 Mini for Waveshare ESP32-S3-Zero (WS-25081).
-// Firmware version: 26.3.28
+// Firmware version: 27.0.0
 
 // Hardware options. Change the numbers here before compiling.
 // 1 = MPX5010GP, 2 = XGZP6847A (5 V, 0-5 kPa, 0.5-4.5 V).
@@ -19,6 +19,14 @@
 // 1 = ELE0 T1, ELE1-7 fingers, ELE8 T2, optional SW1-3 on ELE9-11.
 // 0 = original OpenPipe touch wiring. See Wiring.h before upgrading.
 #define ELECTRODE_LAYOUT 0
+// Programmable buttons fitted. Set before uploading.
+// 0 = none, 1 = SW1, 2 = SW1 + SW2, 3 = SW1 + SW2 + SW3.
+// Sequential (layout 1) uses ELE9, ELE10, ELE11 in that order.
+// Legacy (layout 0) supports 0 or 1 only. See Wiring.h.
+// This setting does not disable a separate firmware upload shortcut.
+#define BUTTON_COUNT 0
+static_assert(BUTTON_COUNT >= 0 && BUTTON_COUNT <= 3, "Choose BUTTON_COUNT 0 to 3");
+static_assert(ELECTRODE_LAYOUT || BUTTON_COUNT <= 1, "SW2 and SW3 require sequential wiring and ELECTRODE_LAYOUT 1");
 // 1 = independent DAC control bus. 0 = original shared SDA/SCL.
 // Split: DAC SDA GPIO11, SCL GPIO12. GPIO10 upload switch is unchanged.
 #define SEPARATE_DAC_I2C 0
@@ -287,6 +295,7 @@ void runGesture(uint8_t index, uint8_t event, uint32_t now) {
 }
 
 void serviceFunctionButton(){
+  if (!BUTTON_COUNT) return;
   const uint32_t now=millis();
   if(pulseCC!=255 && now-pulseStarted>=80){
     functionCC(pulseCC,0);
@@ -334,13 +343,13 @@ void setup() {
 #endif
   USB.begin();
   Wire.setPins(MPR121_SDA_PIN, MPR121_SCL_PIN);
-  Mpr121.config(ELECTRODE_LAYOUT);
+  Mpr121.config(ELECTRODE_LAYOUT, false, BUTTON_COUNT);
   OpenPipeConfig::attachBreath(breath);
   OpenPipeConfig::configureBreathStorage(readBreathSetting, writeBreathSetting);
   OpenPipeConfig::begin(FINGERING, OpenPipeConfig::ESP32S3_BREATH_AUDIO);
   OpenPipeConfig::setAudioStatus(USE_DAC ? OpenPipeConfig::AUDIO_NOT_DETECTED : OpenPipeConfig::AUDIO_UNSUPPORTED);
   functions.potsFitted = USE_VOLUME_POTS;
-  functions.count = ELECTRODE_LAYOUT ? 3 : 1;
+  functions.count = BUTTON_COUNT;
   OpenPipeConfig::attachFunctionButton(functions);
   activeFingering = OpenPipeConfig::current();
   Mpr121.setFingering(activeFingering);

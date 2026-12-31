@@ -17,7 +17,7 @@ enum AudioStatus : uint8_t { AUDIO_UNSUPPORTED, AUDIO_NOT_DETECTED, AUDIO_READY,
 constexpr uint8_t NONE = 127;
 constexpr uint8_t MAX_FRAME = 64;
 #if defined(ARDUINO_SEEED_XIAO_RP2040) || defined(ARDUINO_WAVESHARE_ESP32_S3_ZERO)
-constexpr uint8_t FIRMWARE_VERSION[] = {26, 3, 28};
+constexpr uint8_t FIRMWARE_VERSION[] = {27, 0, 0};
 #else
 constexpr uint8_t FIRMWARE_VERSION[] = {26, 3, 26};
 #endif

@@ -1,3 +1,5 @@
+// BUTTON_COUNT in the .ino defaults to 0. Sequential wiring uses the first N of
+// SW1 ELE9, SW2 ELE10, SW3 ELE11. Legacy wiring allows only 0 or 1.
 #pragma once
 /*
  * openpipe_2026_ESP32_S3_Mini | Wiring reference only
@@ -16,7 +18,7 @@
  * 4-hole Highland: E0=T1, E1-E4=fingers 1-4. Leave E5-E8 open.
  * 7-hole: E0=T1, E1-E7=holes 1-7, E8=T2. OHMI 7-hole uses E0-E4.
  * Only Single Hole Recorder uses T2 as the bell. Half thumb plays open.
- * Both layouts: SW1=E9, SW2=E10, SW3=E11. Normally open switches to GND.
+ * Sequential electrodes, both finger layouts: SW1=E9, SW2=E10, SW3=E11. Normally open switches to GND.
  * Fit any subset. Internal pull-ups, no diode. Do not connect a voltage.
  * Original wiring: set ELECTRODE_LAYOUT 0 and SEPARATE_DAC_I2C 0.
  * Legacy 4-hole T1,1-4: E9 E4 E2 E1 E5.

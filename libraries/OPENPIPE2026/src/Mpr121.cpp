@@ -76,12 +76,12 @@ Mpr121Class::Mpr121Class(){
 
 }
 
-void Mpr121Class::config(bool sequential, bool singleSwitch){
+void Mpr121Class::config(bool sequential, bool singleSwitch, uint8_t buttonCount){
   sequentialPins = sequential;
-  switchMask = sequential ? 0xE0 : singleSwitch ? 0x80 : 0;
+  switchMask = sequential ? (((1u << (buttonCount < 3 ? buttonCount : 3)) - 1u) << 5) : singleSwitch ? 0x80 : 0;
 
   Wire.begin();
-  if (switchMask) mpr121Write(ELE_CFG, 0);
+  if (sequentialPins || switchMask) mpr121Write(ELE_CFG, 0);
   mpr121QuickConfig();
 }
 
@@ -289,7 +289,7 @@ void Mpr121Class::mpr121QuickConfig(void)
 
   // Section E
   // Electrode Configuration
-  if (switchMask) {
+  if (sequentialPins || switchMask) {
     // NXP AN3894: input with pull-up requires both control bits set.
     mpr121Write(GPIO_DIR, 0);
     mpr121Write(GPIO_CTRL0, switchMask);
@@ -305,7 +305,7 @@ void Mpr121Class::mpr121QuickConfig(void)
   mpr121Write(ATO_CFGU, 0xC9);  // USL = (Vdd-0.7)/vdd*256
   mpr121Write(ATO_CFGL, 0x83);  // LSL = 0.65*USL
   mpr121Write(ATO_CFGT, 0xB5);  // Target = 0.9*USL
-  if (switchMask) mpr121Write(ELE_CFG, sequentialPins ? 9 : 11);
+  if (sequentialPins || switchMask) mpr121Write(ELE_CFG, sequentialPins ? 9 : 11);
 
 }
 

@@ -18,7 +18,7 @@ Use the [USB configurator](../README.md#openpipe-2026-configurator) to choose a 
 
 See the wiring options below before connecting any switches.
 
-Source version **26.3.28** supports optional XGZP6847A or MPX5010GP breath activation alongside USB MIDI and touch input. Local audio is optional. D0 and D1 are unused. See the [wiring SVG](XIAO-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
+Source version **27.0.0** supports optional XGZP6847A or MPX5010GP breath activation alongside USB MIDI and touch input. Local audio is optional. D0 and D1 are unused. See the [wiring SVG](XIAO-Audio-Pinout.svg) for the connections. Bluetooth MIDI is available on the ESP32 sketch only.
 
 ## Wiring pinout
 
@@ -172,7 +172,7 @@ Set `I2C_DIAGNOSTICS 0` to disable reports. Close Serial Monitor before uploadin
 
 ## Sensor calibration in Configurator
 
-Connect by USB MIDI and open **Sensor calibration** above **Function button**. The panel reads the wiring layout from firmware 26.3.28 and shows the pads for the active fingering. E numbers are physical MPR121 electrodes. An unwired pad can still appear. Mechanical switches remain under **Function button**.
+Connect by USB MIDI and open **Sensor calibration** above **Function button**. The panel reads the wiring layout from firmware 27.0.0 and shows the pads for the active fingering. E numbers are physical MPR121 electrodes. An unwired pad can still appear. Mechanical switches remain under **Function button**.
 
 1. Leave all touch pads clear and select **Recalibrate** to restart baseline tracking. This keeps the applied thresholds.
 2. Compare each pad's resting and lightly touched readings. The meter shows the drop from baseline in counts. The bar tops out at 40 and the number at 127.
@@ -181,3 +181,7 @@ Connect by USB MIDI and open **Sensor calibration** above **Function button**. T
 5. **Apply** tests changes until restart. **Save as default** applies and stores the thresholds on the instrument. **Restore sensor defaults** applies 1 / 1 to all pads. Save again to keep that reset.
 
 Settings follow physical electrodes across fingerings. Recheck them if changing between legacy and sequential wiring. Close the panel when finished to stop extra meter reads.
+
+### Optional programmable buttons
+
+Set `BUTTON_COUNT` in the main sketch before uploading. The default 0 hides Function button. Choose 1 for SW1, 2 for SW1–SW2 or 3 for all three. Sequential wiring uses ELE9, ELE10 and ELE11 in order, each switched to ground. Legacy wiring supports 0 or 1 only, as shown in Wiring.h. Configurator 27.0.0 or Local 27.0.0-L reads the configured count over MIDI. It cannot test which switches are physically connected. Save each button separately.

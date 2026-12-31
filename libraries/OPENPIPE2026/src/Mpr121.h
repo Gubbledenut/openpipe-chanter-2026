@@ -27,7 +27,7 @@ public:
 	unsigned char note;
 	unsigned char drone_note;
 	Mpr121Class();
-	void config(bool sequential = false, bool singleSwitch = false);
+	void config(bool sequential = false, bool singleSwitch = false, uint8_t buttonCount = 3);
     bool readSwitches(uint8_t &pressed);
 	void power(char vcc_pin, char gnd_pin);
 	void setFingering(int fing);

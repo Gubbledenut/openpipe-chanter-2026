@@ -1,5 +1,5 @@
 // Original OpenPipe by Xulio Coira / OpenPipe Labs; see project README for credits.
-// OpenPipe 2026 Configurator 26.2.75, OpenPipe firmware through 26.3.28
+// OpenPipe 2026 Configurator 27.0.0, OpenPipe firmware through 27.0.0
 // Revision timestamp: 2026-12-23T10:47:00+10:00 (Australia/Brisbane)
 "use strict";
 
@@ -890,7 +890,7 @@ const fnSlots=[0,1,2].map(i=>{
 function supportsButton(state){
   const [major,minor,patch]=state?.versionParts || [];
   const minimum = isXiao(state?.variantId) ? 21 : state?.variantId===14 ? 19 : null;
-  return minimum!==null && major===26 && (minor>3 || (minor===3 && patch>=minimum));
+  return minimum!==null && (major>26 || (major===26 && (minor>3 || (minor===3 && patch>=minimum))));
 }
 function setButtonFields(values){
   const names=supportsIndicators(deviceState)?fnNames.concat(dacActions):fnNames;
@@ -938,6 +938,7 @@ byId("fn-apply").addEventListener("click",()=>writeButton(FN_APPLY));
 byId("fn-save").addEventListener("click",()=>writeButton(FN_SAVE));
 function readButtonState(data){
   const s=deviceState, sets=[Array.from(data.slice(17,23))];
+  if(data.length===37)sets.push(Array.from(data.slice(27,33)));
   if(data.length===40 || data.length===43)sets.push(Array.from(data.slice(27,33)),Array.from(data.slice(33,39)));
   if(!sets.every(validButtonValues))return;
   const index=(s.switchIndex||0)<sets.length ? (s.switchIndex||0) : 0;
@@ -945,7 +946,7 @@ function readButtonState(data){
   if(!validButtonValues(values) || data[9]>=s.count || data[23]>3 ||
      (data[24]!==NONE && (data[24]<3 || data[24]>8)) ||
      data[25]>5 || data[26]<52 || data[26]>76)return;
-  if(data.length===31 || data.length===43){
+  if([31,37,43].includes(data.length)){
     const [flags,master,drone]=data.slice(-4,-1);
     if(master>100 || drone>100)return;
     showSwitchActivity(flags,sets.length);
@@ -954,7 +955,11 @@ function readButtonState(data){
   const first=!s.buttonValues || s.switchValues?.length!==sets.length;
   s.switchValues=sets;
   s.switchIndex=index;
-  if(first)byId("fn-select").value=String(index);
+  if(first){
+    const select=byId("fn-select");
+    select.replaceChildren(...sets.map((_,i)=>new Option("SW"+(i+1)+" · ELE"+(9+i),String(i))));
+    select.value=String(index);
+  }
   let changed=first;
   if(first){setButtonFields(values);byId("fn-status").textContent="Apply lasts until restart.";}
   s.buttonValues=values;
@@ -1239,11 +1244,14 @@ function render() {
     (deviceState.breathSupported || (deviceState.variantId === 14 &&
       (supportsAllBreathFingerings(deviceState) || fingeringKey(names[deviceState.active]) === "GAITA GALEGA")));
   const hasButton=connected && !!deviceState.buttonValues;
-  const multi=hasButton && deviceState.switchValues?.length===3;
+  const multi=hasButton && deviceState.switchValues?.length>1;
   byId("fn-activity").hidden=byId("fn-dac").hidden=!(hasButton && supportsIndicators(deviceState));
   byId("fn-choose").hidden=!multi;
   byId("fn-select").disabled=busy || !multi;
-  if(hasButton) byId("fn-help").textContent=multi
+  if(hasButton) byId("fn-help").textContent=dualChanter(deviceState) &&
+    deviceState.versionParts[0]>=27
+    ? (multi ? deviceState.switchValues.length+" buttons configured. Apply or save each before selecting another." : "SW1 configured. See Wiring.h for the selected wiring layout.")
+    : multi
     ? "Not all three switches may be connected. Apply or save each switch before selecting another."
     : dualChanter(deviceState) && isXiao(deviceState.variantId)
     ? "Legacy electrodes. Use ELE11 for a split DAC or D10 for shared wiring."
@@ -2559,10 +2567,10 @@ function receive(event) {
     renderLive();
     return;
   }
-  if (inputId && deviceState && !busy && (data.length === 15 || (deviceState.sensorType && (data.length === 18 || ((data.length===28 || (data.length===40 && dualChanter(deviceState)) || ([31,43].includes(data.length) && supportsIndicators(deviceState))) && supportsButton(deviceState))) && data[14]<=3)) &&
+  if (inputId && deviceState && !busy && (data.length === 15 || (deviceState.sensorType && (data.length === 18 || ((data.length===28 || (data.length===40 && dualChanter(deviceState)) || ([31,37,43].includes(data.length) && supportsIndicators(deviceState))) && supportsButton(deviceState))) && data[14]<=3)) &&
       prefix.every((byte, i) => data[i] === byte) && data[6] === (TOUCH_GET | 0x40) &&
       data[7] === touchSequence && data[8] === 0 && data[data.length-1] === 0xf7) {
-    if([28,31,40,43].includes(data.length))readButtonState(data);
+    if([28,31,37,40,43].includes(data.length))readButtonState(data);
     if (data.length>=18) {
       const level=data[15]+128*data[16];
       byId("op-pressure").textContent=[tr("Touch"),tr("Calibrating…"),level+" mV",tr("Check sensor at rest")][data[14]];
